@@ -173,7 +173,8 @@ export class NotificationService {
 /** صفحة كل مستند دراسة يشير إليه إشعار (RelatedEntityType = «Study» + نوع المستند) */
 const STUDY_PAGES: Record<string, string> = {
   StudyRequest: '/studies/requests', StudyAssignment: '/studies/assignments', StudyResponse: '/studies/responses',
-  StudyStartOrder: '/studies/start-orders', StudyDesignApproval: '/studies/design-approvals', StudyProject: '/studies/projects'
+  StudyStartOrder: '/studies/start-orders', StudyDesignApproval: '/studies/design-approvals', StudyProject: '/studies/projects',
+  StudyDiwanTransaction: '/studies/diwan'
 };
 
 /** الوجهة عند فتح الإشعار: طلبات تنتظر قرار المدير → المراجعة، وبقية إشعارات الإجازات → «إجازاتي»، وغيرها → الملف الشخصي */

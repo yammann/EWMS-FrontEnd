@@ -30,6 +30,7 @@ export const DOCUMENT_KINDS = Object.keys(DOCUMENT_META) as StudyDocumentKind[];
 export function ownerLink(ownerType: StudyOwnerType, ownerId: number): string | null {
   if (ownerType === 5) return `/studies/projects/${ownerId}`;
   if (ownerType === 10) return `/studies/design-approvals/${ownerId}`;
+  if (ownerType === 14) return `/studies/diwan/${ownerId}`;
   const kind = DOCUMENT_KINDS.find(k => DOCUMENT_META[k].ownerType === ownerType);
   return kind ? `/studies/${DOCUMENT_META[kind].segment}/${ownerId}` : null;
 }

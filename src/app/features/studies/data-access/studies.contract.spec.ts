@@ -6,6 +6,7 @@ import { query } from '@core/http/query';
 import { StudyApprovalsService } from './study-approvals.service';
 import { StudyAttachmentsService } from './study-attachments.service';
 import { StudyDocumentsService } from './study-documents.service';
+import { StudyDiwanService } from './study-diwan.service';
 import { StudyDrawingsService } from './study-drawings.service';
 import { StudyLookupsService } from './study-lookups.service';
 import { StudyPrintService } from './study-print.service';
@@ -32,10 +33,10 @@ describe('Central studies API contract', () => {
     service.stageTypes().subscribe();
     http.expectOne('/api/StudyLookups/StageTypes/GetAll').flush([]);
 
-    service.updateStageType(3, { name: 'معماري', defaultOrder: 50, defaultWeight: 30, linkedDocument: 0, isActive: true }).subscribe();
+    service.updateStageType(3, { name: 'معماري', defaultOrder: 50, defaultWeight: 30, linkedDocument: 0, isActive: true, track: 1 }).subscribe();
     const put = http.expectOne('/api/StudyLookups/StageTypes/Update/3');
     expect(put.request.method).toBe('PUT');
-    expect(put.request.body).toEqual({ name: 'معماري', defaultOrder: 50, defaultWeight: 30, linkedDocument: 0, isActive: true });
+    expect(put.request.body).toEqual({ name: 'معماري', defaultOrder: 50, defaultWeight: 30, linkedDocument: 0, isActive: true, track: 1 });
     put.flush({});
 
     service.employees({ departmentId: 6 }).subscribe();
@@ -146,24 +147,32 @@ describe('Central studies API contract', () => {
     expect(http.expectOne('/api/StudyAttachments/Delete/7').request.method).toBe('DELETE');
   });
 
-  it('registers Diwan paper references and sends the scanned reply in the same request', () => {
-    const service = TestBed.inject(StudyDocumentsService);
-    const reference = { number: '0007/A', date: '2026-11-19', rowVersion: 'AAAAAAAAAAA=' };
-    service.registerDiwanDispatch(3, reference).subscribe();
-    const dispatch = http.expectOne('/api/StudyResponses/Diwan/3/Dispatch');
-    expect(dispatch.request.body).toEqual(reference);
-    dispatch.flush({});
+  it('drives the Diwan transaction through its own routes, without a decision from the clerk', () => {
+    const diwan = TestBed.inject(StudyDiwanService);
+    diwan.list({ diwanStage: 5, search: '', page: 1 }).subscribe();
+    http.expectOne('/api/StudyDiwanTransactions/GetAll?diwanStage=5&page=1').flush({ items: [] });
 
-    service.registerDiwanReply(3, reference, 1, new File(['%PDF'], 'reply.pdf')).subscribe();
-    const reply = http.expectOne(r => r.url.startsWith('/api/StudyResponses/Diwan/3/Reply?'));
-    expect(new URLSearchParams(reply.request.url.split('?')[1]).get('number')).toBe('0007/A');
-    expect((reply.request.body as FormData).get('file')).toBeInstanceOf(File);
-    reply.flush({});
+    const body = { responseId: 3, dispatchNumber: '7', dispatchDate: '2026-11-29' };
+    diwan.create(body).subscribe();
+    const create = http.expectOne('/api/StudyDiwanTransactions/Create');
+    expect(create.request.body).toEqual(body);
+    create.flush({});
+    diwan.submit(4).subscribe();
+    http.expectOne('/api/StudyDiwanTransactions/Submit/4').flush({});
 
-    service.reviewDiwanReply(3, 1, '', reference.rowVersion).subscribe();
-    const review = http.expectOne('/api/StudyResponses/Diwan/3/Review');
-    expect(review.request.body).toEqual({ action: 1, note: '', rowVersion: reference.rowVersion });
-    review.flush({});
+    diwan.refer(4, 2, ' سبب ', 'v1').subscribe();
+    const refer = http.expectOne('/api/StudyDiwanTransactions/Refer/4');
+    expect(refer.request.method).toBe('PUT');
+    expect(refer.request.body).toEqual({ centralDecision: 2, note: 'سبب', rowVersion: 'v1' });
+    refer.flush({});
+    diwan.returnToDiwan(4, ' ناقص ', 'v2').subscribe();
+    const back = http.expectOne('/api/StudyDiwanTransactions/Return/4');
+    expect(back.request.body).toEqual({ reason: 'ناقص', rowVersion: 'v2' });
+    back.flush({});
+    diwan.requestRevision(4, 1, ' المدة ', 'v3').subscribe();
+    const revision = http.expectOne('/api/StudyDiwanTransactions/RequestRevision/4');
+    expect(revision.request.body).toEqual({ kind: 1, reason: 'المدة', rowVersion: 'v3' });
+    revision.flush({});
   });
 
   it('saves the planning part of a response on its own route and reads print data per document type', () => {

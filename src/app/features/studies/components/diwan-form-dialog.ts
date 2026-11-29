@@ -1,0 +1,107 @@
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { localDateInput } from '@core/utils/format';
+import { LETTERS_AND_DIGITS_HINT, lettersAndDigits } from '@core/utils/validators';
+import { Alert } from '@shared/ui/alert';
+import { FormActions } from '@shared/ui/form-actions';
+import { Modal } from '@shared/ui/modal';
+import { trackRequest } from '@shared/ui/track-request';
+import { StudyDiwanService } from '../data-access/study-diwan.service';
+import { StudyDiwanStage, StudyDiwanTransaction } from '../data-access/studies.models';
+import { dateOnly } from '../utils/document-meta';
+import { optional } from '../utils/form-rows';
+
+/**
+ * نموذج موظف الديوان (بلا قرار):
+ * - معاملة جديدة: الصادر إلى الديوان المركزي لرد معتمد.
+ * - معاملة لديه: الصادر ورقم الرد المركزي وتاريخه.
+ * - «جاهزة لصادر جديد» (بعد تعديل الرد): صادر جديد على المعاملة نفسها، والرد المركزي يُسجَّل حين يرد.
+ */
+@Component({
+  selector: 'app-study-diwan-form-dialog',
+  imports: [ReactiveFormsModule, Modal, Alert, FormActions],
+  styleUrls: ['../../../shared/styles/data-tools.scss', './study-form.scss'],
+  template: `
+    <app-modal [heading]="heading()" [subheading]="subheading()" [busy]="saving()" (closed)="closed.emit()">
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="modal-body form-stack">
+          <app-alert [message]="error()" />
+          <div class="form-grid-2">
+            <label class="form-field"><span class="form-label">رقم الصادر</span><input formControlName="dispatchNumber" maxlength="50" dir="auto">
+              @if (form.controls.dispatchNumber.touched && form.controls.dispatchNumber.invalid) { <small class="form-error">{{ form.controls.dispatchNumber.hasError('lettersAndDigits') ? lettersHint : 'رقم الصادر مطلوب' }}</small> }</label>
+            <label class="form-field"><span class="form-label">تاريخ الصادر</span><input type="date" formControlName="dispatchDate"></label>
+            @if (withReply()) {
+              <label class="form-field"><span class="form-label">رقم الرد المركزي</span><input formControlName="replyNumber" maxlength="50" dir="auto">
+                @if (form.controls.replyNumber.invalid) { <small class="form-error">{{ lettersHint }}</small> }</label>
+              <label class="form-field"><span class="form-label">تاريخ الرد المركزي</span><input type="date" formControlName="replyDate">
+                @if (form.hasError('range')) { <small class="form-error">لا يسبق تاريخ الصادر</small> }</label>
+            }
+            <label class="form-field full"><span class="form-label">ملاحظات <small class="hint">(اختياري)</small></span>
+              <textarea formControlName="notes" rows="3" maxlength="1000"></textarea></label>
+          </div>
+          @if (withReply()) { <p class="hint">الإرسال إلى رئيس الفرع يتطلب رقم الرد وتاريخه وصورة الكتاب في المرفقات.</p> }
+        </div>
+        <app-form-actions [busy]="saving()" [disabled]="form.invalid" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
+      </form>
+    </app-modal>
+  `
+})
+export class StudyDiwanFormDialog implements OnInit {
+  private service = inject(StudyDiwanService);
+
+  /** معاملة جديدة: الرد المعتمد */
+  response = input<{ id: number; responseNumber: string } | null>(null);
+  /** تعديل: المعاملة القائمة */
+  transaction = input<StudyDiwanTransaction | null>(null);
+  saved = output<StudyDiwanTransaction>();
+  closed = output<void>();
+
+  lettersHint = LETTERS_AND_DIGITS_HINT;
+  saving = signal(false);
+  error = signal('');
+
+  private newRound = computed(() => this.transaction()?.stage === StudyDiwanStage.ReadyToResend);
+  withReply = computed(() => !!this.transaction() && !this.newRound());
+  heading = computed(() => !this.transaction() ? 'تسجيل الصادر إلى الديوان المركزي' : this.newRound() ? 'صادر جديد على المعاملة' : 'الصادر والرد المركزي');
+  subheading = computed(() => {
+    const t = this.transaction();
+    return t ? `${t.transactionNumber} — ${t.responseNumber}` : 'إشعار الرد ' + (this.response()?.responseNumber ?? '');
+  });
+
+  form = inject(FormBuilder).nonNullable.group({
+    dispatchNumber: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(50), lettersAndDigits]],
+    dispatchDate: [localDateInput(), Validators.required],
+    replyNumber: ['', [Validators.maxLength(50), lettersAndDigits]],
+    replyDate: [''],
+    notes: ['', Validators.maxLength(1000)]
+  }, { validators: group => {
+    const dispatch = group.get('dispatchDate')?.value, reply = group.get('replyDate')?.value;
+    return dispatch && reply && reply < dispatch ? { range: true } : null;
+  } });
+
+  ngOnInit() {
+    const t = this.transaction();
+    if (!t) return;
+    // الصادر الجديد يبدأ فارغاً: لا يُعاد صادر الجولة السابقة
+    if (this.newRound()) this.form.patchValue({ notes: t.notes ?? '' });
+    else this.form.patchValue({
+      dispatchNumber: t.dispatchNumber, dispatchDate: dateOnly(t.dispatchDate),
+      replyNumber: t.replyNumber ?? '', replyDate: dateOnly(t.replyDate), notes: t.notes ?? ''
+    });
+  }
+
+  save() {
+    this.form.markAllAsTouched();
+    if (this.form.invalid || this.saving()) return;
+    const v = this.form.getRawValue();
+    const t = this.transaction();
+    const body = {
+      responseId: t?.responseId ?? this.response()!.id,
+      dispatchNumber: v.dispatchNumber.trim(), dispatchDate: v.dispatchDate,
+      replyNumber: this.withReply() ? optional(v.replyNumber) : null,
+      replyDate: this.withReply() ? v.replyDate || null : null,
+      notes: optional(v.notes), rowVersion: t?.rowVersion ?? null
+    };
+    trackRequest(t ? this.service.update(t.id, body) : this.service.create(body), this.saving, this.error, saved => this.saved.emit(saved));
+  }
+}

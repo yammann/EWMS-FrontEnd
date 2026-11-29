@@ -22,7 +22,7 @@ export const PRIORITIES: readonly EnumOption[] = [
 /** توصية الرد: «غير متاح» (3) لا يُصدر بعدها أمر بدء */
 export const StudyRecommendation = { Accept: 1, Modify: 2, NotAvailable: 3 } as const;
 export const RECOMMENDATIONS: readonly EnumOption[] = [{ value: 1, label: 'قبول' }, { value: 2, label: 'تعديل' }, { value: 3, label: 'غير متاح' }];
-export const BUILDING_TYPES: readonly EnumOption[] = [{ value: 1, label: 'إعادة تأهيل' }, { value: 2, label: 'إنشاء جديد' }];
+export const BUILDING_TYPES: readonly EnumOption[] = [{ value: 1, label: 'إعادة تأهيل' }, { value: 2, label: 'إنشاء جديد' }, { value: 3, label: 'إعادة تأهيل جزئي' }];
 
 export const StudyProjectStatus = { Running: 1, Suspended: 2, Completed: 3, Cancelled: 4 } as const;
 export type StudyProjectStatus = (typeof StudyProjectStatus)[keyof typeof StudyProjectStatus];
@@ -70,8 +70,15 @@ export const LINKED_DOCUMENTS: readonly EnumOption<StudyLinkedDocument>[] = [
   { value: 3, label: 'إشعار الرد' }, { value: 4, label: 'أمر البدء' }
 ];
 
+/** مسار الدراسة: 1 دورة كاملة (المركزية)، 2 تنسيق ومتابعة (الأفرع الجغرافية) */
+export const StudyTrack = { Full: 1, Coordination: 2 } as const;
+export type StudyTrack = (typeof StudyTrack)[keyof typeof StudyTrack];
+export const STUDY_TRACKS: readonly EnumOption<StudyTrack>[] = [
+  { value: 1, label: 'دورة كاملة (المركزية)' }, { value: 2, label: 'تنسيق ومتابعة (فرع جغرافي)' }
+];
+
 /** صاحب التواقيع والمرفقات والسجل (StudyEntityType) */
 export const StudyOwnerType = {
-  Request: 1, Assignment: 2, Response: 3, StartOrder: 4, Project: 5, Drawing: 8, Version: 9, DesignApproval: 10
+  Request: 1, Assignment: 2, Response: 3, StartOrder: 4, Project: 5, Drawing: 8, Version: 9, DesignApproval: 10, DiwanTransaction: 14
 } as const;
 export type StudyOwnerType = (typeof StudyOwnerType)[keyof typeof StudyOwnerType];

@@ -1,6 +1,8 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AppPermission } from '@core/constants/access';
 import { orEmpty } from '@core/http/or-empty';
+import { AuthService } from '@core/services/auth.service';
 import { Alert } from '@shared/ui/alert';
 import { FormActions } from '@shared/ui/form-actions';
 import { Modal } from '@shared/ui/modal';
@@ -8,7 +10,7 @@ import { trackRequest } from '@shared/ui/track-request';
 import { StudyLookupsService } from '../data-access/study-lookups.service';
 import { StudyProjectsService } from '../data-access/study-projects.service';
 import {
-  EDITABLE_PROJECT_STATUSES, StudyEmployee, StudyProject, StudyProjectInput, StudyProjectStatus, StudyStartOrder
+  EDITABLE_PROJECT_STATUSES, StudyEmployee, StudyProject, StudyProjectInput, StudyProjectStatus, StudyStartOrder, StudyTrack
 } from '../data-access/studies.models';
 import { dateOnly } from '../utils/document-meta';
 import { optional } from '../utils/form-rows';
@@ -71,7 +73,8 @@ export class StudyProjectFormDialog implements OnInit {
   saving = signal(false);
   error = signal('');
   missing = signal('');
-  employees = signal<StudyEmployee[]>([]);
+  employees = signal<Pick<StudyEmployee, 'id' | 'fullName' | 'departmentName'>[]>([]);
+  private orgWide = inject(AuthService, { optional: true })?.hasPermission(AppPermission.ViewOrganizationDashboard) ?? false;
 
   needsCode = computed(() => !this.project() && !this.startOrder()?.projectCode);
   subheading = computed(() => this.project()?.code ?? ('أمر البدء ' + (this.startOrder()?.orderNumber ?? '')));
@@ -100,7 +103,12 @@ export class StudyProjectFormDialog implements OnInit {
       if (this.needsCode()) this.form.controls.code.addValidators(Validators.required);
     }
     const branchId = p?.branchId ?? o?.branchId;
-    if (branchId) {
+    if (branchId && p?.track === StudyTrack.Coordination) {
+      // مدير مشروع الفرع الجغرافي رئيس قسم التنسيق والارتباط فقط
+      this.lookups.coordinationHeads(this.orgWide ? branchId : null)
+        .pipe(orEmpty(() => this.missing.set('تعذّر تحميل رؤساء التنسيق — يبقى المدير كما هو.')))
+        .subscribe(list => this.employees.set(list));
+    } else if (branchId) {
       this.lookups.employees({ branchId }).pipe(orEmpty(() => this.missing.set('تعذّر تحميل موظفي الفرع — يبقى المدير كما هو.')))
         .subscribe(list => this.employees.set(list));
     }
@@ -112,7 +120,8 @@ export class StudyProjectFormDialog implements OnInit {
     const v = this.form.getRawValue();
     const p = this.project();
     const body: StudyProjectInput = {
-      startOrderId: p?.startOrderId ?? this.startOrder()!.id,
+      // مشروع الفرع الجغرافي بلا أمر بدء: لا يُرسل الحقل
+      ...(p ? (p.startOrderId ? { startOrderId: p.startOrderId } : {}) : { startOrderId: this.startOrder()!.id }),
       name: v.name.trim(), plannedStartDate: v.plannedStartDate, plannedEndDate: v.plannedEndDate,
       managerUserId: v.managerUserId || null,
       ...(p ? { status: v.status, rowVersion: p.rowVersion } : { code: optional(v.code) })

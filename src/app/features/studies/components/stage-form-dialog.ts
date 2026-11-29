@@ -72,7 +72,9 @@ export class StudyStageFormDialog implements OnInit {
   /** الأنواع الفعّالة غير المرتبطة بمستند (مراحل المستندات يُنشئها النظام) + نوع المرحلة الحالية عند التعديل */
   types = computed(() => {
     const current = this.stage();
-    return this.stageTypes().filter(t => t.id === current?.stageTypeId || (t.isActive && t.linkedDocument === StudyLinkedDocument.None));
+    const track = this.project().track ?? 1;
+    return this.stageTypes().filter(t => t.id === current?.stageTypeId
+      || (t.isActive && t.linkedDocument === StudyLinkedDocument.None && (t.track ?? 1) === track));
   });
 
   form = this.fb.nonNullable.group({

@@ -91,7 +91,6 @@ export class MainLayout {
       // فرع الدراسات المركزية: تُضاف صفحاته هنا مع كل مرحلة من بناء الواجهة
       { id: 'studies', title: 'الدراسات', icon: 'ruler', items: [
         canAny(STUDY_DOCUMENTS_VIEW) && { path: '/studies/documents', label: 'مستندات الدراسة', icon: 'docText' },
-        can(AppPermission.ViewStudyResponses) && { path: '/studies/diwan', label: 'معاملات الديوان', icon: 'clipboard' },
         can(AppPermission.ViewStudyProjects) && { path: '/studies/projects', label: 'مشاريع الدراسات', icon: 'folderChart' },
         can(AppPermission.UpdateStudyTaskProgress) && { path: '/studies/my-tasks', label: 'مهامي في الدراسات', icon: 'checklist' },
         canAny(STUDY_SIGN) && { path: '/studies/approvals', label: 'بانتظار توقيعي', icon: 'pencil' },

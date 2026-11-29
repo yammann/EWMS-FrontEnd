@@ -1,4 +1,5 @@
-import { Route, Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Route, Router, Routes } from '@angular/router';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { AppPermission, MANAGE_STUDY_LOOKUPS, STUDY_DOCUMENTS_VIEW, STUDY_SIGN } from '@core/constants/access';
 import { StudyDocumentKind } from './data-access/studies.models';
@@ -37,8 +38,12 @@ export const STUDIES_ROUTES: Routes = [
         loadComponent: () => import('./pages/study-documents-page/study-documents-page').then(m => m.StudyDocumentsPage)
       },
       {
-        path: 'diwan', canActivate: [permissionGuard], data: { permission: AppPermission.ViewStudyResponses },
-        loadComponent: () => import('./pages/study-diwan-page/study-diwan-page').then(m => m.StudyDiwanPage)
+        // معاملات الديوان تبويب في «مستندات الدراسة»؛ يبقى الرابط القديم يعمل
+        path: 'diwan', pathMatch: 'full', redirectTo: () => inject(Router).createUrlTree(['/studies/documents'], { queryParams: { type: 'diwan' } })
+      },
+      {
+        path: 'diwan/:id', canActivate: [permissionGuard], data: { permission: AppPermission.ViewStudyDiwanTransactions, back: '/studies/documents' },
+        loadComponent: () => import('./pages/study-diwan-transaction-page/study-diwan-transaction-page').then(m => m.StudyDiwanTransactionPage)
       },
       documentRoute('requests'),
       documentRoute('assignments'),

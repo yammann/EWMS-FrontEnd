@@ -32,14 +32,16 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
     { key: 'study-requests', title: 'طلبات تجهيز الدراسة', names: ['ViewStudyRequests', 'CreateStudyRequest', 'EditStudyRequest', 'DeleteStudyRequest'] },
     { key: 'study-assignments', title: 'التكليفات الداخلية IPA', names: ['ViewStudyAssignments', 'CreateStudyAssignment', 'EditStudyAssignment', 'DeleteStudyAssignment'] },
     { key: 'study-responses', title: 'إشعارات الرد', names: ['ViewStudyResponses', 'CreateStudyResponse', 'EditStudyResponse', 'EditStudyResponsePlanning', 'DeleteStudyResponse'] },
-    { key: 'study-diwan', title: 'معاملات الديوان', names: ['ManageStudyDiwanCorrespondence'] },
+    { key: 'study-diwan', title: 'معاملات الديوان', names: [
+      'ViewStudyDiwanTransactions', 'CreateStudyDiwanTransaction', 'EditStudyDiwanTransaction', 'DeleteStudyDiwanTransaction',
+      'HandleStudyDiwanRejection'] },
     { key: 'study-start-orders', title: 'أوامر بدء الدراسة PIO', names: ['ViewStudyStartOrders', 'CreateStudyStartOrder', 'EditStudyStartOrder', 'DeleteStudyStartOrder'] },
     { key: 'study-signatures', title: 'التواقيع (صلاحية لكل صفة موقّع)', names: [
-      'SignStudyAsFollowingDepartment', 'SignStudyAsPlanning', 'SignStudyAsCompetentDepartment', 'SignStudyAsBranchHead',
-      'SignStudyAsSendingDepartment', 'SignStudyAsDesignManagement', 'SignStudyAsQualityControl', 'SignStudyAsProjectManagement'] },
+      'SignStudyAsFollowingDepartment', 'SignStudyAsPlanning', 'SignStudyAsBranchHead',
+      'SignStudyAsSendingDepartment', 'SignStudyAsDesignManagement', 'SignStudyAsQualityControl', 'SignStudyAsProjectManagement', 'SignStudyAsCoordination'] },
     { key: 'study-projects', title: 'المشاريع والفريق', names: [
       'ViewStudyProjects', 'ViewFullStudyProject', 'ViewDepartmentStudyTasks', 'ViewOfficeStudyTasks',
-      'CreateStudyProject', 'EditStudyProject', 'DeleteStudyProject',
+      'CreateStudyProject', 'CreateRegionalStudyProject', 'EditStudyProject', 'DeleteStudyProject',
       'AddStudyProjectDepartment', 'RemoveStudyProjectDepartment', 'AddStudyProjectMember', 'RemoveStudyProjectMember'] },
     { key: 'study-stages', title: 'المراحل والمهام', names: [
       'CreateStudyStage', 'EditStudyStage', 'DeleteStudyStage', 'CloseStudyStage',

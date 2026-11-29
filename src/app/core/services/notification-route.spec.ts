@@ -11,6 +11,7 @@ describe('notificationRoute for studies', () => {
     expect(notificationRoute(note('StudyAssignment', 16), false)).toBe('/studies/assignments/16');
     expect(notificationRoute(note('StudyResponse', 13), false)).toBe('/studies/responses/13');
     expect(notificationRoute(note('StudyStartOrder', 9), false)).toBe('/studies/start-orders/9');
+    expect(notificationRoute(note('StudyDiwanTransaction', 6), false)).toBe('/studies/diwan/6');
     expect(notificationRoute(note('StudyDesignApproval', 7), false)).toBe('/studies/design-approvals/7');
     expect(notificationRoute(note('StudyProject', 7), false)).toBe('/studies/projects/7');
   });

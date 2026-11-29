@@ -21,18 +21,20 @@ function open(c: StudyChain, current: 'requests' | 'assignments' | 'project' | n
 }
 
 describe('StudyChainView', () => {
-  it('shows the Diwan case between the approved response and the unissued start order', () => {
-    const { steps } = open(chain({ responseId: 3, responseStatus: 3, diwanStage: StudyDiwanStage.AwaitingBranchHead }));
+  it('shows the Diwan transaction between the response and the start order, linked once created', () => {
+    const { steps } = open(chain({ responseId: 3, responseStatus: 3, diwanId: 6, diwanNumber: 'DWN-26-0001', diwanStatus: 2,
+      diwanStage: StudyDiwanStage.AtBranchHead }));
     expect(steps[3].textContent).toContain('معاملة الديوان');
-    expect(steps[3].textContent).toContain('بانتظار إجراء رئيس الفرع');
+    expect(steps[3].textContent).toContain('بانتظار رئيس الفرع');
+    expect(steps[3].querySelector('a')?.getAttribute('href')).toBe('/studies/diwan/6');
     expect(steps[3].classList.contains('wait')).toBe(true);
     expect(steps[4].textContent).toContain('لم يصدر بعد');
   });
   it('shapes each step by its state: done, waiting, missing', () => {
     const { view, steps } = open(chain());
-    expect(view.steps().map(s => view.tone(s))).toEqual(['done', 'wait', 'missing', 'missing', 'missing']);
+    expect(view.steps().map(s => view.tone(s))).toEqual(['done', 'wait', 'missing', 'missing', 'missing', 'missing']);
     expect(steps.map(li => li.className.includes('done') ? 'done' : li.className.includes('wait') ? 'wait' : 'missing'))
-      .toEqual(['done', 'wait', 'missing', 'missing', 'missing']);
+      .toEqual(['done', 'wait', 'missing', 'missing', 'missing', 'missing']);
     expect(steps[2].textContent).toContain('لم يصدر بعد');
   });
 
@@ -50,6 +52,7 @@ describe('StudyChainView', () => {
       projectId: 5, projectCode: 'ST-26-001', projectStatus: 3 });
     const { view, steps } = open(done, 'project');
     expect(view.steps().map(s => view.tone(s))).toEqual(['done', 'wait', 'done', 'done', 'done']);
+    expect(view.steps().some(s => s.key === 'diwan')).toBe(false);
     expect(steps[0].querySelector('a')?.getAttribute('href')).toBe('/studies/requests/1');
     expect(steps[4].querySelector('a')).toBeNull();
     expect(steps[4].textContent).toContain('مكتمل');

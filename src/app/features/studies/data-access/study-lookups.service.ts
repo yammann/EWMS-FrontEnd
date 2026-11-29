@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '@core/services/api.service';
 import { query } from '@core/http/query';
-import { StudyEmployee, StudyLookup, StudyLookupInput, StudyStageType, StudyStageTypeInput } from './studies.models';
+import { CoordinationHead, StudyEmployee, StudyLookup, StudyLookupInput, StudyBranch, StudyBranchInput, StudyStageType, StudyStageTypeInput } from './studies.models';
 
 /** قوائم الدراسات البسيطة (اسم + فعّال) */
 export type StudySimpleLookupKind = 'attachmentTypes' | 'disciplines' | 'beneficiaries';
@@ -34,6 +34,20 @@ export class StudyLookupsService {
    */
   employees(filter: { branchId?: number | null; departmentId?: number | null } = {}): Observable<StudyEmployee[]> {
     return this.api.get<StudyEmployee[]>('/StudyLookups/Employees' + query(filter));
+  }
+
+  /** أفرع الدراسات في فرع المستخدم (كل الفروع لنظرة المؤسسة) */
+  studyBranches(activeOnly = false): Observable<StudyBranch[]> {
+    return this.api.get<StudyBranch[]>('/StudyLookups/StudyBranches/GetAll' + query({ activeOnly: activeOnly || null }));
+  }
+
+  createStudyBranch(body: StudyBranchInput) { return this.api.post<StudyBranch>('/StudyLookups/StudyBranches/Create', body); }
+  updateStudyBranch(id: number, body: StudyBranchInput) { return this.api.put<StudyBranch>(`/StudyLookups/StudyBranches/Update/${id}`, body); }
+  deleteStudyBranch(id: number) { return this.api.delete<{ message: string }>(`/StudyLookups/StudyBranches/Delete/${id}`); }
+
+  /** رؤساء قسم التنسيق والارتباط (branchId لمن يتصفح المؤسسة) */
+  coordinationHeads(branchId?: number | null) {
+    return this.api.get<CoordinationHead[]>('/StudyLookups/CoordinationHeads' + query({ branchId }));
   }
 
   lookup(kind: StudySimpleLookupKind, activeOnly = false): Observable<StudyLookup[]> {

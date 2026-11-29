@@ -36,7 +36,10 @@ export interface ProjectStage {
 }
 
 export interface StudyProject {
-  id: number; code: string; name: string; startOrderId: number; startOrderNumber: string;
+  id: number; code: string; name: string;
+  /** null لمشروع فرع جغرافي (بلا أمر بدء) */
+  startOrderId: number | null; startOrderNumber: string | null;
+  requestId?: number; requestNumber?: string; studyBranchName?: string; track?: number;
   branchId: number; branchName: string; managerUserId: number; managerName: string;
   plannedStartDate: string; plannedEndDate: string; actualStartDate: string | null; actualEndDate: string | null;
   status: StudyProjectStatus; statusName: string; progress: number;
@@ -50,8 +53,14 @@ export interface StudyProject {
   chain: StudyChain | null;
   departments: ProjectDepartment[]; stages: ProjectStage[]; approvals: StudyApproval[];
 }
+/** إحالة طلب معتمد لفرع جغرافي إلى فرعه */
+export interface StudyRegionalProjectInput {
+  requestId: number; name: string; referralDate: string; plannedStartDate: string; plannedEndDate: string;
+  managerUserId?: number | null; adminArchiveNumber?: string | null;
+}
 export interface StudyProjectInput {
-  startOrderId: number;
+  /** لمشاريع المركزية فقط */
+  startOrderId?: number;
   /** يُطلب فقط إن لم يكن للتكليف كود */
   code?: string | null;
   name: string; plannedStartDate: string; plannedEndDate: string; actualStartDate?: string | null;

@@ -28,10 +28,14 @@
   <app-alert [message]="actionError()" />
 
   @if (doc(); as d) {
-    @if (d.status === 4 && response()?.diwanStage === 6) {
-      <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" /> رفض الديوان المركزي الدراسة — انظر الكتاب المركزي وملاحظة رئيس الفرع في «معاملة الديوان». يعدّل القسم المتابع الرد ويرسله للاعتماد، ثم يُرسل إلى الديوان المركزي بصادر جديد.</p>
+    @if (d.status === 4 && response()?.diwanStage === 7) {
+      <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
+        <span>رفض مركزي — تعديل فني مطلوب من القسم المتابع.<br>سبب الرفض: {{ response()?.diwanRejectionNote || '—' }}<br>المطلوب: {{ response()?.diwanRevisionReason || '—' }}</span></p>
     } @else if (d.status === 4) {
       <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" /> رُفض المستند — انظر سبب الرفض في التواقيع أدناه. عدّله ثم أرسله من جديد.</p>
+    } @else if (response()?.diwanStage === 6) {
+      <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
+        <span>رفض مركزي — تعديل تخطيطي لدى مدير المشاريع.<br>سبب الرفض: {{ response()?.diwanRejectionNote || '—' }}<br>المطلوب: {{ response()?.diwanRevisionReason || '—' }}</span></p>
     } @else if (d.status === 5) {
       <p class="alert state-note" role="status"><app-icon name="lock" [size]="16" /> المستند ملغى ويبقى للأرشيف فقط.</p>
     }
@@ -44,11 +48,6 @@
     }
 
     @if (d.chain) { <section class="panel"><app-study-chain [chain]="d.chain" [current]="kind()" [responseNumber]="responseNumber()" /></section> }
-    @if (response(); as s) {
-      @if (s.diwanCase; as diwan) {
-        <app-study-diwan-panel [response]="s" [diwan]="diwan" [openAction]="diwanAction()" (saved)="diwanSaved($event)" (startOrder)="dialog.set('next')" />
-      }
-    }
 
     <!-- ═════════ الطلب ═════════ -->
     @if (request(); as r) {
@@ -57,6 +56,7 @@
         <dl class="facts">
           <div><dt>تاريخ الطلب</dt><dd>{{ r.requestDate | date:'yyyy/MM/dd' }}</dd></div>
           <div><dt>الاستعجال</dt><dd>{{ r.urgencyName }}</dd></div>
+          <div><dt>فرع الدراسة</dt><dd>{{ r.studyBranchName || '—' }}</dd></div>
           <div><dt>نوع العمل</dt><dd>{{ r.workTypeName }}</dd></div>
           <div><dt>رقم الطلب من الديوان المركزي</dt><dd dir="rtl">{{ r.requestNumber }}</dd></div>
           <div><dt>رقم أرشيف ديوان الوزارة</dt><dd>{{ r.ministryArchiveNumber || 'بدون' }}</dd></div>
@@ -79,7 +79,7 @@
           <div><dt>طبيعة العقار</dt><dd>{{ r.propertyNature || '—' }}</dd></div>
           <div><dt>الموقع</dt><dd>{{ r.siteName || '—' }}</dd></div>
           <div><dt>المتابع لدى الجهة</dt><dd>{{ r.followerName || '—' }}</dd></div>
-          <div><dt>هاتف المتابع</dt><dd>@if (r.followerPhone) { <bdi dir="ltr">{{ formatPhone(r.followerPhone) }}</bdi> } @else { — }</dd></div>
+          <div><dt>رقم المتابع</dt><dd><bdi>{{ r.followerPhone || '—' }}</bdi></dd></div>
           @if (r.notes) { <div class="wide"><dt>ملاحظات عامة</dt><dd>{{ r.notes }}</dd></div> }
         </dl>
       </section>
@@ -116,6 +116,7 @@
           <div><dt>مدير المشروع المقترح</dt><dd>{{ s.proposedManagerName || '—' }}</dd></div>
           <div><dt>التوصية الفنية النهائية</dt><dd>{{ s.recommendationName }}</dd></div>
           <div><dt>مساحة الموقع العام</dt><dd>{{ s.siteArea != null ? s.siteArea + ' م²' : '—' }}</dd></div>
+          @if (s.siteNote) { <div class="wide"><dt>ملاحظة الموقع العام</dt><dd>{{ s.siteNote }}</dd></div> }
           <div><dt>التكلفة المبدئية</dt><dd>
             {{ responseMoney(s.initialCost, s.costsInUsd) }}
             @if (s.costsInUsd && syrianEquivalent(s.initialCost, s.usdToSypRate); as amount) {
@@ -131,7 +132,7 @@
           <div class="table-wrap"><table>
             <thead><tr><th>نوع البناء</th><th>عدد المباني</th><th>المساحة الإجمالية للمباني</th></tr></thead>
             <tbody>@for (b of s.buildings; track b.buildingType) {
-              <tr><td class="cell-strong">{{ b.buildingTypeName }}</td><td class="mono">{{ b.buildingCount }}</td><td class="mono">{{ b.buildingsArea }} م²</td></tr>
+              <tr><td class="cell-strong">{{ b.buildingTypeName }}</td><td class="mono">{{ b.totalRepetitions ?? b.buildingCount }}</td><td class="mono">{{ b.buildingsArea }} م²</td></tr>
             }</tbody>
           </table></div>
         }
@@ -140,12 +141,14 @@
         <section class="panel">
           <div class="panel-heading"><div><h2>تفاصيل المباني</h2></div></div>
           <div class="table-wrap"><table>
-            <thead><tr><th>نوع البناء</th><th>رمز المبنى</th><th>وظيفة المبنى</th><th>المساحة (م²)</th></tr></thead>
+            <thead><tr><th>نوع البناء</th><th>رمز المبنى</th><th>وظيفة المبنى</th><th>مساحة الواحد (م²)</th><th>التكرار</th><th>المساحة الكلية (م²)</th><th>ملاحظة</th></tr></thead>
             <tbody>
               @for (b of s.buildings; track b.buildingType) {
                 @for (detail of b.details ?? []; track $index) {
                   <tr><td>{{ b.buildingTypeName }}</td><td><bdi>{{ detail.code }}</bdi></td>
-                    <td>{{ detail.function }}</td><td class="mono">{{ detail.area }}</td></tr>
+                    <td>{{ detail.function }}</td><td class="mono">{{ detail.area }}</td>
+                    <td class="mono">{{ detail.repetitions ?? 1 }}</td><td class="mono">{{ detail.totalArea ?? detail.area }}</td>
+                    <td>{{ detail.note || '—' }}</td></tr>
                 }
               }
             </tbody>
@@ -156,11 +159,12 @@
         <div class="panel-heading"><div><h2>الجدول التفصيلي للتكلفة المبدئية</h2></div></div>
         @if (!s.costItems.length) { <p class="muted">لا بنود.</p> } @else {
           <div class="table-wrap"><table>
-            <thead><tr><th>البند</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>المجموع</th></tr></thead>
+            <thead><tr><th>البند</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>التكرار</th><th>المجموع</th></tr></thead>
             <tbody>@for (c of s.costItems; track c.id) {
               <tr>
                 <td>{{ c.description }}</td><td>{{ c.unit }}</td><td class="mono">{{ c.quantity }}</td>
                 <td class="mono">{{ responseMoney(c.unitPrice, s.costsInUsd) }}</td>
+                <td class="mono">{{ c.repetitions ?? 1 }}</td>
                 <td class="mono">
                   {{ responseMoney(c.total, s.costsInUsd) }}
                   @if (s.costsInUsd && syrianEquivalent(c.total, s.usdToSypRate); as amount) {
@@ -169,7 +173,7 @@
                 </td>
               </tr>
             }</tbody>
-            <tfoot><tr><td colspan="4">الإجمالي</td><td class="mono cell-strong">{{ responseMoney(s.totalCost, s.costsInUsd) }}</td></tr></tfoot>
+            <tfoot><tr><td colspan="5">الإجمالي</td><td class="mono cell-strong">{{ responseMoney(s.totalCost, s.costsInUsd) }}</td></tr></tfoot>
           </table></div>
         }
       </section>
@@ -201,8 +205,8 @@
         <div class="panel-heading"><div><h2>بيان أمر البدء</h2></div></div>
         <dl class="facts">
           <div><dt>أمر التكليف المرجعي</dt><dd class="mono">{{ o.assignmentNumber }}</dd></div>
-          @if (o.diwanReplyNumber; as replyNumber) {
-            <div><dt>كتاب الموافقة المركزي المحال</dt><dd><bdi>{{ replyNumber }}</bdi></dd></div>
+          @if (o.diwanTransactionId) {
+            <div><dt>معاملة الديوان</dt><dd><a class="mono" [routerLink]="['/studies/diwan', o.diwanTransactionId]">{{ o.diwanTransactionNumber }}</a></dd></div>
           }
           <div><dt>كود المشروع</dt><dd class="mono">{{ o.projectCode || '—' }}</dd></div>
           <div><dt>تاريخ الأمر</dt><dd>{{ o.orderDate | date:'yyyy/MM/dd' }}</dd></div>
@@ -273,9 +277,15 @@
     }
     @case ('next') {
       @switch (kind()) {
-        @case ('requests') { @defer (on immediate) { <app-study-assignment-form-dialog [parent]="assignmentParent()!" (closed)="dialog.set(null)" (saved)="created('assignments', $event.id)" /> } }
+        @case ('requests') {
+          @if (request()?.canCreateRegionalProject) {
+            @defer (on immediate) { <app-study-regional-project-form-dialog [request]="request()!" (closed)="dialog.set(null)" (saved)="projectCreated($event.id)" /> }
+          } @else {
+            @defer (on immediate) { <app-study-assignment-form-dialog [parent]="assignmentParent()!" (closed)="dialog.set(null)" (saved)="created('assignments', $event.id)" /> }
+          }
+        }
         @case ('assignments') { @defer (on immediate) { <app-study-response-form-dialog [parent]="responseParent()!" (closed)="dialog.set(null)" (saved)="created('responses', $event.id)" /> } }
-        @case ('responses') { @defer (on immediate) { <app-study-start-order-form-dialog [parent]="startOrderParent()!" (closed)="dialog.set(null)" (saved)="created('start-orders', $event.id)" /> } }
+        @case ('responses') { @defer (on immediate) { <app-study-diwan-form-dialog [response]="response()" (closed)="dialog.set(null)" (saved)="diwanCreated($event.id)" /> } }
         @case ('startOrders') { @defer (on immediate) { <app-study-project-form-dialog [startOrder]="startOrder()" (closed)="dialog.set(null)" (saved)="projectCreated($event.id)" /> } }
       }
     }

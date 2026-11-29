@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { Pagination } from '@core/utils/pagination';
 import { integer } from '@core/utils/validators';
 import { Alert } from '@shared/ui/alert';
@@ -13,14 +13,15 @@ import { Modal } from '@shared/ui/modal';
 import { PageHeader } from '@shared/ui/page-header';
 import { Pager } from '@shared/ui/pager';
 import { RowActions } from '@shared/ui/row-actions';
+import { StudyBranchesPanel } from '../../components/study-branches-panel';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyLookupsService, StudySimpleLookupKind } from '../../data-access/study-lookups.service';
 import {
-  LINKED_DOCUMENTS, StudyLinkedDocument, StudyLookup, StudyLookupInput, StudyStageType, StudyStageTypeInput
+  LINKED_DOCUMENTS, STUDY_TRACKS, StudyLinkedDocument, StudyTrack, StudyLookup, StudyLookupInput, StudyStageType, StudyStageTypeInput
 } from '../../data-access/studies.models';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
-type SettingsKind = 'stageTypes' | StudySimpleLookupKind;
+type SettingsKind = 'stageTypes' | StudySimpleLookupKind | 'studyBranches';
 /** صف الجدول: القوائم البسيطة اسم + فعّال، وأنواع المراحل تزيد الترتيب والوزن والمستند المرتبط */
 type SettingsRow = StudyLookup & Partial<Omit<StudyStageType, 'id' | 'name' | 'isActive'>>;
 type SettingsBody = StudyStageTypeInput | StudyLookupInput;
@@ -31,6 +32,7 @@ const KINDS: Record<SettingsKind, { label: string; single: string; hint: string 
     hint: 'الأنواع الفعّالة تُنسخ إلى كل مشروع جديد بترتيبها ووزنها. النوع المرتبط بمستند (الطلب أو التكليف أو الرد أو أمر البدء) '
       + 'يُنشأ في المشروع مرحلةً مغلقة بتواريخ ذلك المستند. تعديل نوع لا يغيّر مراحل المشاريع الموجودة.'
   },
+  studyBranches: { label: 'أفرع الدراسات', single: 'فرع دراسة', hint: '' },
   attachmentTypes: { label: 'أنواع المرفقات', single: 'نوع مرفق', hint: 'يُختار نوع لكل ملف يُرفع على مستندات الدراسة ومشاريعها ومخططاتها.' },
   disciplines: { label: 'الاختصاصات الهندسية', single: 'اختصاص', hint: 'تُستعمل في تقدير الكادر في الرد، وفي مهندسي أمر البدء.' },
   beneficiaries: {
@@ -46,7 +48,7 @@ const KIND_KEYS = Object.keys(KINDS) as SettingsKind[];
  */
 @Component({
   selector: 'app-study-settings-page',
-  imports: [SearchSelect, SelectOption, ReactiveFormsModule, PageHeader, Alert, EmptyState, Modal, FormActions, Pager, RowActions],
+  imports: [SearchSelect, SelectOption, ReactiveFormsModule, PageHeader, Alert, EmptyState, Modal, FormActions, Pager, RowActions, StudyBranchesPanel],
   templateUrl: './study-settings-page.html',
   styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', '../../../../shared/styles/list-tools.scss'],
   styles: [`
@@ -64,12 +66,17 @@ export class StudySettingsPage {
   can = inject(StudyAccess).can;
   kinds = KIND_KEYS;
   meta = KINDS;
-  linkedDocuments = LINKED_DOCUMENTS;
+  tracks = STUDY_TRACKS;
+  /** أفرع الدراسات لها مكوّنها (جدول ونموذج مختلفان) */
+  isBranches = computed(() => this.kind() === 'studyBranches');
 
   kind = signal<SettingsKind>('stageTypes');
   current = computed(() => KINDS[this.kind()]);
   isStage = computed(() => this.kind() === 'stageTypes');
   isBeneficiary = computed(() => this.kind() === 'beneficiaries');
+  private track = signal<number>(1);
+  /** نوع مرحلة مسار التنسيق لا يرتبط إلا بالطلب أو بلا شيء */
+  linkedDocuments = computed(() => this.track() === StudyTrack.Coordination ? LINKED_DOCUMENTS.filter(d => d.value <= 1) : LINKED_DOCUMENTS);
   nameMaxLength = computed(() => this.kind() === 'beneficiaries' ? 200 : 100);
 
   form = inject(FormBuilder).nonNullable.group({
@@ -78,13 +85,14 @@ export class StudySettingsPage {
     isActive: [true],
     defaultOrder: [0, [Validators.required, Validators.min(0), Validators.max(1000), integer]],
     defaultWeight: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
-    linkedDocument: [0 as StudyLinkedDocument]
+    linkedDocument: [0 as StudyLinkedDocument],
+    track: [1 as number]
   });
 
   crud = new CrudPage<SettingsRow, SettingsBody>({
     // التبويب من الرابط: التحميل يبدأ عند قراءة ?tab=
     immediate: false,
-    load: () => this.isStage() ? this.service.stageTypes() : this.service.lookup(this.kind() as Exclude<SettingsKind, 'stageTypes'>),
+    load: () => this.isStage() ? this.service.stageTypes() : this.isBranches() ? of([]) : this.service.lookup(this.simpleKind()),
     create: body => this.send(body),
     update: (id, body) => this.send(body, id),
     remove: item => this.isStage() ? this.service.deleteStageType(item.id) : this.service.deleteLookup(this.simpleKind(), item.id),
@@ -92,7 +100,7 @@ export class StudySettingsPage {
     onOpen: item => this.form.reset({
       name: item?.name ?? '', code: item?.code ?? '', isActive: item?.isActive ?? true,
       defaultOrder: item?.defaultOrder ?? this.nextOrder(), defaultWeight: item?.defaultWeight ?? 0,
-      linkedDocument: item?.linkedDocument ?? 0
+      linkedDocument: item?.linkedDocument ?? 0, track: item?.track ?? 1
     }),
     messages: {
       saved: 'تم الحفظ', deleted: 'تم الحذف', plural: 'قوائم الدراسات',
@@ -102,9 +110,19 @@ export class StudySettingsPage {
   pager = new Pagination(() => this.crud.items());
 
   /** مجموع أوزان أنواع المراحل الفعّالة: ما يأخذه مشروع جديد (للعلم — الخادم لا يشترط 100) */
-  activeWeight = computed(() => this.crud.items().filter(i => i.isActive).reduce((sum, i) => sum + (i.defaultWeight ?? 0), 0));
+  /** مجموع الأوزان لكل مسار على حدة: لكل مشروع أنواع مساره فقط */
+  activeWeight = computed(() => this.weightOf(StudyTrack.Full));
+  coordinationWeight = computed(() => this.weightOf(StudyTrack.Coordination));
+  private weightOf(track: number) {
+    return this.crud.items().filter(i => i.isActive && (i.track ?? 1) === track).reduce((sum, i) => sum + (i.defaultWeight ?? 0), 0);
+  }
 
   constructor() {
+    this.form.controls.track.valueChanges.pipe(takeUntilDestroyed()).subscribe(track => {
+      this.track.set(track);
+      const linked = this.form.controls.linkedDocument;
+      if (track === StudyTrack.Coordination && linked.value > 1) linked.setValue(0);
+    });
     inject(ActivatedRoute).queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => {
       const tab = p.get('tab') as SettingsKind | null;
       this.kind.set(tab && KIND_KEYS.includes(tab) ? tab : 'stageTypes');
@@ -121,6 +139,7 @@ export class StudySettingsPage {
     this.router.navigate([], { queryParams: { tab: kind === 'stageTypes' ? null : kind }, queryParamsHandling: 'merge' });
   }
 
+  trackLabel(value: number | undefined) { return STUDY_TRACKS.find(t => t.value === (value ?? 1))?.label ?? '—'; }
   linkedLabel(value: number | undefined) { return LINKED_DOCUMENTS.find(d => d.value === value)?.label ?? '—'; }
 
   save() {
@@ -128,12 +147,12 @@ export class StudySettingsPage {
     if (this.form.invalid) return;
     const v = this.form.getRawValue();
     const body: SettingsBody = this.isStage()
-      ? { name: v.name.trim(), isActive: v.isActive, defaultOrder: v.defaultOrder, defaultWeight: v.defaultWeight, linkedDocument: v.linkedDocument }
+      ? { name: v.name.trim(), isActive: v.isActive, defaultOrder: v.defaultOrder, defaultWeight: v.defaultWeight, linkedDocument: v.linkedDocument, track: v.track }
       : { name: v.name.trim(), isActive: v.isActive, ...(this.isBeneficiary() ? { code: v.code.trim() } : {}) };
     this.crud.save(body);
   }
 
-  private simpleKind() { return this.kind() as Exclude<SettingsKind, 'stageTypes'>; }
+  private simpleKind() { return this.kind() as StudySimpleLookupKind; }
 
   private send(body: SettingsBody, id?: number): Observable<unknown> {
     if (this.isStage()) {

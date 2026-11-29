@@ -106,9 +106,11 @@ export class StudyApprovalsPanel {
 /** صلاحية التوقيع لكل صفة موقّع (تطابق StudyRules.SignPermission في الخادم) */
 const SIGN_PERMISSION: Record<number, AppPermissionName> = {
   1: AppPermission.SignStudyAsFollowingDepartment, 2: AppPermission.SignStudyAsPlanning,
-  3: AppPermission.SignStudyAsCompetentDepartment, 4: AppPermission.SignStudyAsBranchHead,
+  // 3 (رئيس القسم المختص) صفة قديمة لسطور أوامر بدء موقّعة قبل 2026-11-29؛ لا صلاحية لها
+  4: AppPermission.SignStudyAsBranchHead,
   5: AppPermission.SignStudyAsSendingDepartment, 6: AppPermission.SignStudyAsDesignManagement,
-  7: AppPermission.SignStudyAsQualityControl, 8: AppPermission.SignStudyAsProjectManagement
+  7: AppPermission.SignStudyAsQualityControl, 8: AppPermission.SignStudyAsProjectManagement,
+  9: AppPermission.SignStudyAsCoordination
 };
 /** الصفات المحدودة بقسم المستند: المتابع والمختص والمرسل */
 const DEPARTMENT_ROLES = new Set([1, 3, 5]);

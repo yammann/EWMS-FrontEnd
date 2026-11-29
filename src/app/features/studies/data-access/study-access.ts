@@ -28,6 +28,7 @@ export class StudyAccess {
       createResponse: has(AppPermission.CreateStudyResponse),
       viewStartOrders: has(AppPermission.ViewStudyStartOrders),
       createStartOrder: has(AppPermission.CreateStudyStartOrder),
+      viewDiwan: has(AppPermission.ViewStudyDiwanTransactions),
       cancelDocuments: has(AppPermission.CancelStudyDocuments),
       sign: this.auth.hasAnyPermission(STUDY_SIGN),
 

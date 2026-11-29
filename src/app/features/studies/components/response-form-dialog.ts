@@ -12,6 +12,7 @@ import { StudyDocumentsService } from '../data-access/study-documents.service';
 import { StudyLookupsService } from '../data-access/study-lookups.service';
 import { BUILDING_TYPES, RECOMMENDATIONS, ResponseBuildingDetail, StudyEmployee, StudyResponse, StudyResponseInput } from '../data-access/studies.models';
 import { dateOnly } from '../utils/document-meta';
+import { optional } from '../utils/form-rows';
 import { responseMoney, syrianEquivalent } from '../utils/response-pricing';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
@@ -20,6 +21,9 @@ export interface ResponseParent { assignmentId: number; assignmentNumber: string
 
 const MAX_ROWS = 200;
 const MAX_BUILDING_AREA = 9_999_999_999.99;
+const MAX_REPETITIONS = 1000;
+const wholeNumber = (c: AbstractControl<number | null>) =>
+  c.value == null || Number.isInteger(c.value) ? null : { wholeNumber: true };
 const hasTwoDecimals = (c: AbstractControl<number | null>) =>
   c.value == null || c.value === Number(c.value.toFixed(2)) ? null : { areaPrecision: true };
 const validUsdRate = (c: AbstractControl<number | null>) => {
@@ -31,14 +35,16 @@ type BuildingType = typeof BUILDING_TYPES[number]['value'];
 type PricedBuilding = ResponseBuildingDetail & { buildingType: BuildingType; unitPrice: number | null };
 type PricedBuildingGroup = FormGroup<{
   buildingType: FormControl<BuildingType>; code: FormControl<string>; function: FormControl<string>;
-  area: FormControl<number | null>; unitPrice: FormControl<number | null>;
+  area: FormControl<number | null>; repetitions: FormControl<number | null>; unitPrice: FormControl<number | null>;
+  note: FormControl<string>;
 }>;
 
 /**
  * إشعار الرد — جزء «القسم المتابع» من النموذج الورقي: تاريخ الرد، مدير المشروع المقترح، التوصية،
- * مساحة الموقع العام، التكلفة المبدئية، والمباني: سطر لكل مبنى (نوعه، رمزه، وظيفته، مساحته، سعر المتر).
+ * مساحة الموقع العام وملاحظتها، التكلفة المبدئية، والمباني: سطر لكل مبنى (نوعه، رمزه، وظيفته، مساحة الواحد،
+ * تكراره، سعر المتر، ملاحظة). مساحة المبنى وكلفته تُحسبان مع التكرار.
  * يُرسل الشكل الموحّد: لكل نوع عدد المباني ومساحتها وتفاصيلها، وبند تكلفة لكل مبنى بالترتيب نفسه
- * (الوصف «النوع — الرمز — الوظيفة»، الوحدة م²، الكمية = المساحة). الجدولان يُستبدلان كاملين عند كل حفظ.
+ * (الوصف «النوع — الرمز — الوظيفة»، الوحدة م²، الكمية = مساحة الواحد، والتكرار نفسه). الجدولان يُستبدلان كاملين عند كل حفظ.
  * جزء «التخطيط وإدارة المشاريع» (المدة والكوادر والموارد اللوجستية) له نافذته (StudyResponsePlanningDialog)
  * ويحفظه صاحبه بعد توقيع القسم المتابع.
  */
@@ -81,6 +87,7 @@ export class StudyResponseFormDialog implements OnInit {
     proposedManagerUserId: [0],
     recommendation: [1, Validators.required],
     siteArea: [null as number | null, Validators.min(0)],
+    siteNote: ['', Validators.maxLength(1000)],
     initialCost: [null as number | null, Validators.min(0)],
     usdToSypRate: [null as number | null, validUsdRate],
     pricedBuildings: this.fb.array<PricedBuildingGroup>([])
@@ -88,7 +95,7 @@ export class StudyResponseFormDialog implements OnInit {
 
   private pricedBuildings = toSignal(this.form.controls.pricedBuildings.valueChanges, { initialValue: [] });
   private usdRate = toSignal(this.form.controls.usdToSypRate.valueChanges, { initialValue: null });
-  costTotal = computed(() => this.pricedBuildings().reduce((sum, b) => sum + (b.area ?? 0) * (b.unitPrice ?? 0), 0));
+  costTotal = computed(() => this.pricedBuildings().reduce((sum, b) => sum + (b.area ?? 0) * (b.unitPrice ?? 0) * (b.repetitions ?? 0), 0));
 
   ngOnInit() {
     const r = this.response();
@@ -96,7 +103,7 @@ export class StudyResponseFormDialog implements OnInit {
       this.costsInUsd.set(r.costsInUsd || (r.initialCost == null && !r.costItems.length));
       this.form.patchValue({
         responseDate: dateOnly(r.responseDate), proposedManagerUserId: r.proposedManagerUserId ?? 0,
-        recommendation: r.recommendation, siteArea: r.siteArea, initialCost: r.initialCost,
+        recommendation: r.recommendation, siteArea: r.siteArea, siteNote: r.siteNote ?? '', initialCost: r.initialCost,
         usdToSypRate: r.usdToSypRate ?? null
       });
       this.loadBuildings(r);
@@ -111,9 +118,11 @@ export class StudyResponseFormDialog implements OnInit {
   private loadBuildings(r: StudyResponse) {
     const details = BUILDING_TYPES.flatMap(type =>
       (r.buildings.find(b => b.buildingType === type.value)?.details ?? []).map(d => ({ ...d, buildingType: type.value })));
-    const priced = r.costItems.length === details.length && details.every((d, i) => r.costItems[i].quantity === d.area);
+    const priced = r.costItems.length === details.length && details.every((d, i) =>
+      r.costItems[i].quantity === d.area && (r.costItems[i].repetitions ?? 1) === (d.repetitions ?? 1));
     details.forEach((d, i) => this.addBuilding({
       buildingType: d.buildingType, code: d.code, function: d.function, area: d.area,
+      repetitions: d.repetitions, note: d.note,
       unitPrice: priced ? r.costItems[i].unitPrice : null
     }));
     const undetailed = r.buildings.some(b => b.buildingCount > (b.details?.length ?? 0));
@@ -135,19 +144,24 @@ export class StudyResponseFormDialog implements OnInit {
     rows.push(this.fb.nonNullable.group({
       buildingType: [building?.buildingType ?? BUILDING_TYPES[0].value],
       code, function: buildingFunction, area,
-      unitPrice: [building?.unitPrice ?? null, [Validators.required, Validators.min(0)]]
+      repetitions: [(building?.repetitions ?? 1) as number | null,
+        [Validators.required, Validators.min(1), Validators.max(MAX_REPETITIONS), wholeNumber]],
+      unitPrice: [building?.unitPrice ?? null, [Validators.required, Validators.min(0)]],
+      note: [building?.note ?? '', Validators.maxLength(500)]
     }));
   }
 
+  /** rows = أسطر التفاصيل، count = عدد المباني مع التكرار، area = المساحة كاملة */
   buildingSummary(type: BuildingType) {
     const rows = this.pricedBuildings().filter(row => row.buildingType === type);
-    const area = rows.reduce((sum, row) => sum + Math.round((row.area ?? 0) * 100), 0) / 100;
-    return { count: rows.length, area };
+    const count = rows.reduce((sum, row) => sum + (row.repetitions ?? 0), 0);
+    const area = rows.reduce((sum, row) => sum + Math.round((row.area ?? 0) * 100) * (row.repetitions ?? 0), 0) / 100;
+    return { rows: rows.length, count, area };
   }
 
   buildingCost(row: PricedBuildingGroup) {
-    const { area, unitPrice } = row.getRawValue();
-    return (area ?? 0) * (unitPrice ?? 0);
+    const { area, unitPrice, repetitions } = row.getRawValue();
+    return (area ?? 0) * (unitPrice ?? 0) * (repetitions ?? 0);
   }
 
   private buildingDescription(building: Pick<PricedBuilding, 'buildingType' | 'code' | 'function'>) {
@@ -186,15 +200,20 @@ export class StudyResponseFormDialog implements OnInit {
       responseDate: v.responseDate,
       proposedManagerUserId: v.proposedManagerUserId || null,
       recommendation: v.recommendation,
-      siteArea: v.siteArea, initialCost: v.initialCost,
+      siteArea: v.siteArea, siteNote: optional(v.siteNote), initialCost: v.initialCost,
       costsInUsd: this.costsInUsd(), usdToSypRate: this.costsInUsd() ? v.usdToSypRate : null,
       buildings: BUILDING_TYPES.flatMap(type => {
         const details = pricedBuildings.filter(row => row.buildingType === type.value)
-          .map(row => ({ code: row.code.trim(), function: row.function.trim(), area: row.area! }));
-        const { count, area } = this.buildingSummary(type.value);
-        return count ? [{ buildingType: type.value, buildingCount: count, buildingsArea: area, details }] : [];
+          .map(row => ({
+            code: row.code.trim(), function: row.function.trim(), area: row.area!,
+            repetitions: row.repetitions!, note: optional(row.note)
+          }));
+        const { rows, area } = this.buildingSummary(type.value);
+        return rows ? [{ buildingType: type.value, buildingCount: rows, buildingsArea: area, details }] : [];
       }),
-      costItems: pricedBuildings.map(row => ({ description: this.buildingDescription(row), unit: 'م²', quantity: row.area!, unitPrice: row.unitPrice! })),
+      costItems: pricedBuildings.map(row => ({
+        description: this.buildingDescription(row), unit: 'م²', quantity: row.area!, unitPrice: row.unitPrice!, repetitions: row.repetitions!
+      })),
       rowVersion: r?.rowVersion ?? null
     };
     const call = r ? this.service.update('responses', r.id, body) : this.service.create('responses', body);

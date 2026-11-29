@@ -17,6 +17,8 @@ type StepTone = 'done' | 'wait' | 'bad' | 'off' | 'missing';
 const PROJECT_STATUS_NAMES: Record<number, string> = { 1: 'جارٍ', 2: 'معلّق', 3: 'مكتمل', 4: 'ملغى' };
 /** حالة المشروع بألوان حالات المستند: جارٍ/معلّق = بانتظار، مكتمل = معتمد، ملغى = ملغى */
 const PROJECT_TONE: Record<number, number> = { 1: 2, 2: 2, 3: 3, 4: 5 };
+/** شكل خطوة الديوان من مرحلتها: موافقة منجزة، رفض مرفوضة، ملغاة، وما سواها جارية */
+const DIWAN_TONE: Partial<Record<StudyDiwanStage, number>> = { 4: 3, 5: 4, 9: 5 };
 const docStatusName = (s: number | null) => DOCUMENT_STATUSES.find(x => x.value === s)?.label ?? '';
 
 /**
@@ -96,7 +98,7 @@ const docStatusName = (s: number | null) => DOCUMENT_STATUSES.find(x => x.value 
 export class StudyChainView {
   chain = input.required<StudyChain>();
   /** المستند المعروض في الصفحة */
-  current = input<StudyDocumentKind | 'project' | null>(null);
+  current = input<StudyDocumentKind | 'project' | 'diwan' | null>(null);
   /** رقم الرد RSP (بيانات السلسلة من الخادم لا تحمله): تُمرّره الصفحة بعد جلبه، وإلا يظهر اسم الخطوة */
   responseNumber = input<string | null>(null);
 
@@ -116,12 +118,13 @@ export class StudyChainView {
   steps = computed<ChainStep[]>(() => {
     const c = this.chain();
     const stage = c.diwanStage;
-    const diwan: ChainStep[] = stage ? [{
-      key: 'diwan', label: 'معاملة الديوان', number: null,
-      status: c.responseStatus === 5 ? 5 : stage === StudyDiwanStage.Referred ? 3 : stage >= StudyDiwanStage.Rejected ? 4 : 2,
-      statusName: c.responseStatus === 5 ? 'أُلغي إشعار الرد' : DIWAN_STAGES[stage], link: null
+    // خطوة ثابتة بعد الرد؛ الأوامر الأقدم من معاملات الديوان بلا معاملة فلا تظهر لها
+    const diwan: ChainStep[] = c.diwanId || !c.startOrderId ? [{
+      key: 'diwan', label: 'معاملة الديوان', number: c.diwanNumber ?? null,
+      status: stage ? DIWAN_TONE[stage] ?? 2 : null,
+      statusName: stage ? DIWAN_STAGES[stage] : '', link: c.diwanId ? `/studies/diwan/${c.diwanId}` : null
     }] : [];
-    return [
+    const all: ChainStep[] = [
       { key: 'requests', label: 'طلب تجهيز الدراسة', number: c.requestNumber, status: c.requestStatus, statusName: docStatusName(c.requestStatus), link: `/studies/requests/${c.requestId}` },
       { key: 'assignments', label: 'التكليف الداخلي', number: c.assignmentNumber, status: c.assignmentStatus, statusName: docStatusName(c.assignmentStatus), link: c.assignmentId ? `/studies/assignments/${c.assignmentId}` : null },
       { key: 'responses', label: 'إشعار الرد', number: c.responseId ? (this.responseNumber() ?? 'إشعار الرد') : null, status: c.responseStatus, statusName: docStatusName(c.responseStatus), link: c.responseId ? `/studies/responses/${c.responseId}` : null },
@@ -129,5 +132,7 @@ export class StudyChainView {
       { key: 'startOrders', label: 'أمر البدء', number: c.startOrderNumber, status: c.startOrderStatus, statusName: docStatusName(c.startOrderStatus), link: c.startOrderId ? `/studies/start-orders/${c.startOrderId}` : null },
       { key: 'project', label: 'المشروع', number: c.projectCode, status: c.projectStatus ? PROJECT_TONE[c.projectStatus] : null, statusName: c.projectStatus ? PROJECT_STATUS_NAMES[c.projectStatus] : '', link: c.projectId ? `/studies/projects/${c.projectId}` : null }
     ];
+    // مسار التنسيق (فرع جغرافي): الطلب ثم المشروع
+    return c.track === 2 ? all.filter(s => s.key === 'requests' || s.key === 'project') : all;
   });
 }

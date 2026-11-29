@@ -32,6 +32,8 @@
         }
         <div class="form-grid-3">
           <label class="form-field"><span class="form-label">مساحة الموقع العام (م²)</span><input type="number" formControlName="siteArea" min="0" step="any"></label>
+          <label class="form-field"><span class="form-label">ملاحظة الموقع العام <small class="hint">(اختياري)</small></span>
+            <input formControlName="siteNote" maxlength="1000"></label>
           @if (costsInUsd()) {
             <label class="form-field">
               <span class="form-label">دولار واحد يساوي (ل.س)</span>
@@ -75,9 +77,13 @@
                   <input formControlName="function" maxlength="200" required>
                   @if (row.controls.function.touched && row.controls.function.invalid) { <small class="form-error">أدخل وظيفة المبنى.</small> }
                 </label>
-                <label class="form-field"><span class="form-label">المساحة (م²)</span>
+                <label class="form-field"><span class="form-label">مساحة المبنى الواحد (م²)</span>
                   <input type="number" formControlName="area" min="0.01" step="0.01" required>
                   @if (row.controls.area.touched && row.controls.area.invalid) { <small class="form-error">أدخل مساحة موجبة بخانتين عشريتين على الأكثر ضمن الحد المسموح.</small> }
+                </label>
+                <label class="form-field"><span class="form-label">عدد التكرارات</span>
+                  <input type="number" formControlName="repetitions" min="1" max="1000" step="1" required>
+                  @if (row.controls.repetitions.touched && row.controls.repetitions.invalid) { <small class="form-error">عدد صحيح من 1 إلى 1000.</small> }
                 </label>
                 <label class="form-field"><span class="form-label">سعر المتر المربع ({{ costUnit() }})</span>
                   <input type="number" formControlName="unitPrice" min="0" step="any" required>
@@ -85,7 +91,7 @@
                 </label>
                 <div class="priced-building-total">
                   <div class="form-field">
-                    <span class="form-label">تكلفة المبنى</span>
+                    <span class="form-label">التكلفة مع التكرار</span>
                     <div class="cost-line-total">
                       <strong>{{ costMoney(buildingCost(row)) }}</strong>
                       @if (row.controls.unitPrice.value != null && equivalent(buildingCost(row)); as amount) {
@@ -96,6 +102,8 @@
                   <button type="button" class="icon-btn row-remove" [attr.aria-label]="'حذف المبنى ' + (i + 1)"
                           (click)="remove(form.controls.pricedBuildings, i)"><app-icon name="trash" [size]="16" /></button>
                 </div>
+                <label class="form-field building-note"><span class="form-label">ملاحظة <small class="hint">(اختياري)</small></span>
+                  <input formControlName="note" maxlength="500"></label>
               </div>
             </fieldset>
           }
@@ -107,7 +115,7 @@
         </div>
         @for (type of buildingTypes; track type.value) {
           @let summary = buildingSummary(type.value);
-          @if (summary.count) {
+          @if (summary.rows) {
             <p class="hint">{{ type.label }} — عدد المباني {{ summary.count }}، إجمالي المساحة {{ qty(summary.area) }} م²</p>
             @if (summary.area > maxBuildingArea) { <small class="form-error">إجمالي المساحة يتجاوز الحد المسموح.</small> }
           }

@@ -1,18 +1,19 @@
 <div class="page">
   <app-page-header eyebrow="فرع الدراسات" heading="مستندات الدراسة"
     subtitle="الطلب ← التكليف الداخلي ← إشعار الرد ← معاملة الديوان ← أمر البدء">
-    @if (kind() === 'requests' && can().createRequest) { <button class="btn" type="button" (click)="creating.set(true)">+ طلب تجهيز دراسة</button> }
-    <button class="btn btn-ghost" type="button" (click)="load()" [disabled]="loading()">تحديث</button>
+    @if (!diwan() && kind() === 'requests' && can().createRequest) { <button class="btn" type="button" (click)="creating.set(true)">+ طلب تجهيز دراسة</button> }
+    @if (!diwan()) { <button class="btn btn-ghost" type="button" (click)="load()" [disabled]="loading()">تحديث</button> }
   </app-page-header>
 
-  @if (kinds().length > 1) {
+  @if (tabs().length > 1) {
     <nav class="segmented" role="tablist" aria-label="نوع المستند">
-      @for (k of kinds(); track k) {
-        <button type="button" role="tab" [class.on]="kind() === k" [attr.aria-selected]="kind() === k" (click)="setKind(k)">{{ meta[k].plural }}</button>
+      @for (t of tabs(); track t) {
+        <button type="button" role="tab" [class.on]="isOn(t)" [attr.aria-selected]="isOn(t)" (click)="setTab(t)">{{ tabLabel(t) }}</button>
       }
     </nav>
   }
 
+  @if (diwan()) { <app-study-diwan-list /> } @else {
   <div class="filters">
     <div class="filters-row">
       <input #q class="search" type="search" dir="auto" placeholder="بحث بالرقم أو الجهة أو الكود…" aria-label="بحث"
@@ -21,14 +22,7 @@
         <option value="0" [selected]="!status()">كل الحالات</option>
         @for (x of statuses; track x.value) { <option [value]="x.value" [selected]="x.value === status()">{{ x.label }}</option> }
       </app-select>
-      @if (kind() === 'responses') {
-        <app-select #ds (change)="diwanStage.set($any(+ds.value)); changed()" aria-label="حالة معاملة الديوان">
-          <option value="0" [selected]="!diwanStage()">كل حالات الديوان</option>
-          @for (stage of diwanStages; track stage.value) {
-            <option [value]="stage.value" [selected]="stage.value === diwanStage()">{{ stage.label }}</option>
-          }
-        </app-select>
-      }
+      
       @if (orgWide() && branches().length) {
         <app-select #b (change)="branchId.set(+b.value); changed()" aria-label="الفرع">
           <option value="0" [selected]="!branchId()">كل الفروع</option>
@@ -75,6 +69,7 @@
       <app-pager [sizes]="[]" [page]="page()" [pageSize]="pageSize" [total]="total()" [disabled]="loading()" (pageChange)="goTo($event)" />
     }
   </section>
+  }
 </div>
 
 @if (creating()) {

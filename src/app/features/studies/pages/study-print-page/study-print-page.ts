@@ -3,7 +3,6 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { PRINT_HEADER } from '@core/constants/print';
 import { money } from '@core/utils/format';
-import { formatPhone } from '@core/utils/phone';
 import { BackButton } from '@shared/ui/back-button';
 import { Icon } from '@shared/ui/icon';
 import { Logo } from '@shared/ui/logo';
@@ -37,7 +36,15 @@ export class StudyPrintPage {
   fields = computed<Field[]>(() => {
     const d = this.data();
     if (!d) return [];
-    const r = d.request, a = d.assignment, s = d.response, o = d.startOrder, c = d.designApproval;
+    const r = d.request, a = d.assignment, s = d.response, o = d.startOrder, c = d.designApproval, w = d.diwanTransaction;
+    if (w) return [
+      { label: 'الجهة المستفيدة', value: w.mainBeneficiary }, { label: 'إشعار الرد', value: w.responseNumber },
+      { label: 'كود المشروع', value: text(w.projectCode) }, { label: 'التوصية الفنية', value: w.recommendationName },
+      { label: 'رقم الصادر', value: w.dispatchNumber }, { label: 'تاريخ الصادر', value: day(w.dispatchDate) },
+      { label: 'رقم الرد المركزي', value: text(w.replyNumber) }, { label: 'تاريخ الرد المركزي', value: day(w.replyDate) },
+      { label: 'قرار الديوان المركزي', value: text(w.centralDecisionName) }, { label: 'المرحلة', value: w.stageName },
+      { label: 'ملاحظات', value: text(w.notes), wide: true }
+    ];
     if (r) return [
       { label: 'الجهة المستفيدة الرئيسية', value: r.mainBeneficiary }, { label: 'الجهة الفرعية', value: text(r.subBeneficiary) },
       { label: 'رقم الطلب من الديوان المركزي', value: r.requestNumber }, { label: 'رمز الجهة', value: text(r.entityCode) },
@@ -47,8 +54,9 @@ export class StudyPrintPage {
       { label: 'المحافظة', value: r.governorateName }, { label: 'المنطقة', value: text(r.area) },
       { label: 'المدينة / القرية', value: text(r.cityOrVillage) }, { label: 'طبيعة العقار', value: text(r.propertyNature) },
       { label: 'نوع العمل', value: r.workTypeName }, { label: 'الاستعجال', value: r.urgencyName },
+      { label: 'فرع الدراسة', value: text(r.studyBranchName) },
       { label: 'المتابع لدى الجهة', value: text(r.followerName) },
-      { label: 'هاتف المتابع', value: r.followerPhone ? formatPhone(r.followerPhone) : '', ltr: true },
+      { label: 'رقم المتابع', value: text(r.followerPhone) },
       { label: 'الموقع', value: text(r.siteName), wide: true },
       { label: 'ملاحظات عامة', value: text(r.notes), wide: true }
     ];
@@ -68,12 +76,13 @@ export class StudyPrintPage {
       { label: 'التكليف المرجعي', value: s.assignmentNumber }, { label: 'كود المشروع', value: text(s.projectCode) },
       { label: 'القسم المتابع', value: s.followingDepartmentName }, { label: 'تاريخ الرد', value: day(s.responseDate) },
       { label: 'مدير المشروع المقترح', value: text(s.proposedManagerName) }, { label: 'التوصية الفنية النهائية', value: s.recommendationName },
-      { label: 'مساحة الموقع العام', value: s.siteArea != null ? s.siteArea + ' م²' : '' }, { label: 'التكلفة المبدئية', value: s.initialCost != null ? responseMoney(s.initialCost, s.costsInUsd) : '' },
+      { label: 'مساحة الموقع العام', value: s.siteArea != null ? s.siteArea + ' م²' : '' },
+      ...(s.siteNote ? [{ label: 'ملاحظة الموقع العام', value: s.siteNote, wide: true }] : []), { label: 'التكلفة المبدئية', value: s.initialCost != null ? responseMoney(s.initialCost, s.costsInUsd) : '' },
       { label: 'تقدير المدة اللازمة لإعداد الدراسة', value: s.requiredDays ? s.requiredDays + ' يوم تقويمي' : '', wide: true }
     ];
     if (o) return [
       { label: 'أمر التكليف المرجعي', value: o.assignmentNumber }, { label: 'كود المشروع', value: text(o.projectCode) },
-      ...(o.diwanReplyNumber ? [{ label: 'كتاب الموافقة المركزي المحال', value: o.diwanReplyNumber }] : []),
+      ...(o.diwanTransactionNumber ? [{ label: 'معاملة الديوان', value: o.diwanTransactionNumber }] : []),
       { label: 'تاريخ الأمر', value: day(o.orderDate) }, { label: 'القسم المختص', value: o.competentDepartmentName },
       { label: 'مدير المشروع', value: o.projectManagerName }, { label: 'تاريخ بدء الدراسة', value: day(o.studyStartDate) },
       { label: 'الحد الأقصى للإنهاء', value: day(o.studyDeadline), wide: true }
@@ -89,14 +98,21 @@ export class StudyPrintPage {
 
   tables = computed<Table[]>(() => {
     const d = this.data();
-    const s = d?.response, o = d?.startOrder;
+    const s = d?.response, o = d?.startOrder, w = d?.diwanTransaction;
+    if (w) return [
+      { title: 'الجولات', head: ['الجولة', 'الصادر', 'الرد المركزي', 'القرار', 'ملاحظة رئيس الفرع', 'تعديل الرد'],
+        rows: w.rounds.map(x => [text(x.roundNumber), x.dispatchNumber + ' — ' + day(x.dispatchDate), x.replyNumber + ' — ' + day(x.replyDate),
+          x.centralDecisionName, text(x.referralNote), [x.revisionKindName, x.revisionReason].filter(Boolean).join(': ')]) }
+    ].filter(t => t.rows.length);
     if (s) return [
-      { title: 'المباني', head: ['نوع البناء', 'عدد المباني', 'المساحة الإجمالية للمباني (م²)'], rows: s.buildings.map(b => [b.buildingTypeName, text(b.buildingCount), text(b.buildingsArea)]) },
-      { title: 'تفاصيل المباني', head: ['نوع البناء', 'رمز المبنى', 'وظيفة المبنى', 'المساحة (م²)'],
-        rows: s.buildings.flatMap(b => (b.details ?? []).map(d => [b.buildingTypeName, d.code, d.function, text(d.area)])) },
-      { title: 'الجدول التفصيلي للتكلفة المبدئية', head: ['البند', 'الوحدة', 'الكمية', 'سعر الوحدة', 'المجموع'],
-        rows: s.costItems.map(c => [c.description, c.unit, text(c.quantity), responseMoney(c.unitPrice, s.costsInUsd), responseMoney(c.total, s.costsInUsd)]),
-        foot: s.costItems.length ? ['الإجمالي', '', '', '', responseMoney(s.totalCost, s.costsInUsd)] : undefined },
+      { title: 'المباني', head: ['نوع البناء', 'عدد المباني', 'المساحة الإجمالية للمباني (م²)'], rows: s.buildings.map(b => [b.buildingTypeName, text(b.totalRepetitions ?? b.buildingCount), text(b.buildingsArea)]) },
+      { title: 'تفاصيل المباني', head: ['نوع البناء', 'رمز المبنى', 'وظيفة المبنى', 'مساحة الواحد (م²)', 'التكرار', 'المساحة الكلية (م²)', 'ملاحظة'],
+        rows: s.buildings.flatMap(b => (b.details ?? []).map(d => [b.buildingTypeName, d.code, d.function, text(d.area),
+          text(d.repetitions ?? 1), text(d.totalArea ?? d.area), text(d.note)])) },
+      { title: 'الجدول التفصيلي للتكلفة المبدئية', head: ['البند', 'الوحدة', 'الكمية', 'سعر الوحدة', 'التكرار', 'المجموع'],
+        rows: s.costItems.map(c => [c.description, c.unit, text(c.quantity), responseMoney(c.unitPrice, s.costsInUsd), text(c.repetitions ?? 1),
+          responseMoney(c.total, s.costsInUsd)]),
+        foot: s.costItems.length ? ['الإجمالي', '', '', '', '', responseMoney(s.totalCost, s.costsInUsd)] : undefined },
       { title: 'الكوادر الهندسية المقترحة', head: ['الاختصاص', 'العدد'], rows: s.staffEstimates.map(x => [x.disciplineName, text(x.staffCount)]) },
       { title: 'الموارد اللوجستية اللازمة', head: ['المورد', 'الكمية', 'ملاحظة'], rows: s.logisticItems.map(x => [x.item, text(x.quantity), text(x.note)]) }
     ].filter(t => t.rows.length);

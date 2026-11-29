@@ -94,20 +94,20 @@ describe('StudyResponseFormDialog', () => {
     const first = { code: 'A-01', function: 'إدارة', area: 10.15 };
     const second = { code: 'B-01', function: 'مختبر', area: 5.2 };
     const third = { code: 'A-02', function: 'مستودع', area: 4 };
-    dialog.form.controls.pricedBuildings.at(0).setValue({ ...first, buildingType: 1, unitPrice: 20 });
+    dialog.form.controls.pricedBuildings.at(0).setValue({ ...first, buildingType: 1, unitPrice: 20, repetitions: 1, note: '' });
     dialog.addBuilding({ ...second, buildingType: 2, unitPrice: 10 });
     dialog.addBuilding({ ...third, buildingType: 1, unitPrice: 5 });
     dialog.save();
     const request = http.expectOne('/api/StudyResponses/Create');
     // النوع أولاً (إعادة تأهيل ثم إنشاء جديد)، ثم ترتيب الإدخال داخل النوع
     expect(request.request.body.buildings).toEqual([
-      { buildingType: 1, buildingCount: 2, buildingsArea: 14.15, details: [first, third] },
-      { buildingType: 2, buildingCount: 1, buildingsArea: 5.2, details: [second] }
+      { buildingType: 1, buildingCount: 2, buildingsArea: 14.15, details: [first, third].map(d => ({ ...d, repetitions: 1, note: null })) },
+      { buildingType: 2, buildingCount: 1, buildingsArea: 5.2, details: [{ ...second, repetitions: 1, note: null }] }
     ]);
     expect(request.request.body.costItems).toEqual([
-      { description: 'إعادة تأهيل — A-01 — إدارة', unit: 'م²', quantity: first.area, unitPrice: 20 },
-      { description: 'إعادة تأهيل — A-02 — مستودع', unit: 'م²', quantity: third.area, unitPrice: 5 },
-      { description: 'إنشاء جديد — B-01 — مختبر', unit: 'م²', quantity: second.area, unitPrice: 10 }
+      { description: 'إعادة تأهيل — A-01 — إدارة', unit: 'م²', quantity: first.area, unitPrice: 20, repetitions: 1 },
+      { description: 'إعادة تأهيل — A-02 — مستودع', unit: 'م²', quantity: third.area, unitPrice: 5, repetitions: 1 },
+      { description: 'إنشاء جديد — B-01 — مختبر', unit: 'م²', quantity: second.area, unitPrice: 10, repetitions: 1 }
     ]);
     request.flush({ id: 9 });
   });
@@ -127,7 +127,7 @@ describe('StudyResponseFormDialog', () => {
     fixture.detectChanges();
     expect(dialog.form.controls.pricedBuildings.getRawValue()).toEqual([
       { ...a, buildingType: 1, unitPrice: 25 }, { ...b, buildingType: 2, unitPrice: 30 }, { ...c, buildingType: 2, unitPrice: 12 }
-    ]);
+    ].map(row => ({ ...row, repetitions: 1, note: '' })));
     expect(dialog.incomplete()).toBe(false);
     expect(fixture.nativeElement.querySelector('.alert-warning')).toBeNull();
     expect(fixture.nativeElement.querySelector('.table-cost-total').textContent).toContain('442 دولار');
@@ -143,14 +143,14 @@ describe('StudyResponseFormDialog', () => {
     fixture.detectChanges();
     expect(dialog.incomplete()).toBe(true);
     expect(fixture.nativeElement.querySelector('.alert-warning')?.textContent).toContain('أكمل الأسطر الناقصة');
-    expect(dialog.form.controls.pricedBuildings.getRawValue()).toEqual([{ ...detail, buildingType: 1, unitPrice: null }]);
+    expect(dialog.form.controls.pricedBuildings.getRawValue()).toEqual([{ ...detail, buildingType: 1, unitPrice: null, repetitions: 1, note: '' }]);
     dialog.save();
     http.expectNone('/api/StudyResponses/Update/9');
 
     dialog.form.controls.pricedBuildings.at(0).controls.unitPrice.setValue(25);
     dialog.save();
     const request = http.expectOne('/api/StudyResponses/Update/9');
-    expect(request.request.body.costItems).toEqual([{ description: 'إعادة تأهيل — A-01 — إدارة', unit: 'م²', quantity: 10, unitPrice: 25 }]);
+    expect(request.request.body.costItems).toEqual([{ description: 'إعادة تأهيل — A-01 — إدارة', unit: 'م²', quantity: 10, unitPrice: 25, repetitions: 1 }]);
     request.flush({ id: 9 });
   });
 
@@ -163,5 +163,41 @@ describe('StudyResponseFormDialog', () => {
     expect(dialog.incomplete()).toBe(true);
     expect(dialog.form.controls.pricedBuildings.length).toBe(0);
     expect(fixture.nativeElement.querySelector('.alert-warning')).not.toBeNull();
+  });
+
+  it('counts repetitions in area and cost, keeps notes, and orders partial rehabilitation last', () => {
+    const { fixture, http, dialog } = open();
+    dialog.form.controls.siteNote.setValue('  أرض منحدرة  ');
+    dialog.addBuilding({ buildingType: 3, code: 'C-01', function: 'سكن', area: 10.5, repetitions: 3, note: ' واجهة ', unitPrice: 2 });
+    dialog.addBuilding({ buildingType: 1, code: 'A-01', function: 'إدارة', area: 4, unitPrice: 5 });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.table-cost-total').textContent).toContain('83 دولار');
+    expect(dialog.buildingSummary(3)).toEqual({ rows: 1, count: 3, area: 31.5 });
+    dialog.save();
+    const request = http.expectOne('/api/StudyResponses/Create');
+    expect(request.request.body.siteNote).toBe('أرض منحدرة');
+    expect(request.request.body.buildings[1]).toEqual({
+      buildingType: 3, buildingCount: 1, buildingsArea: 31.5,
+      details: [{ code: 'C-01', function: 'سكن', area: 10.5, repetitions: 3, note: 'واجهة' }]
+    });
+    expect(request.request.body.costItems[1]).toEqual(
+      { description: 'إعادة تأهيل جزئي — C-01 — سكن', unit: 'م²', quantity: 10.5, unitPrice: 2, repetitions: 3 });
+    request.flush({ id: 9 });
+  });
+
+  it('keeps saved repetitions, notes and the partial type when editing, and rejects a fractional repetition', () => {
+    const detail = { code: 'C-01', function: 'سكن', area: 10, repetitions: 4, note: 'ملاحظة', totalArea: 40 };
+    const { http, dialog } = open({
+      id: 9, responseDate: '2026-11-18', recommendation: 1, costsInUsd: true, siteNote: 'قديمة',
+      buildings: [{ buildingType: 3, buildingTypeName: 'إعادة تأهيل جزئي', buildingCount: 1, totalRepetitions: 4, buildingsArea: 40, details: [detail] }],
+      costItems: [{ ...cost(1, 'إعادة تأهيل جزئي — C-01 — سكن', 10, 5), repetitions: 4 }]
+    });
+    expect(dialog.incomplete()).toBe(false);
+    const row = dialog.form.controls.pricedBuildings.at(0);
+    expect(row.getRawValue()).toMatchObject({ buildingType: 3, repetitions: 4, note: 'ملاحظة', unitPrice: 5 });
+    expect(dialog.form.controls.siteNote.value).toBe('قديمة');
+    row.controls.repetitions.setValue(1.5);
+    dialog.save();
+    http.expectNone('/api/StudyResponses/Update/9');
   });
 });

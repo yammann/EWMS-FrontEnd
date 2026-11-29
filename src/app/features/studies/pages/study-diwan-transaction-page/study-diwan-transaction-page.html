@@ -1,0 +1,120 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">فرع الدراسات · معاملة ديوان</span>
+      <h1 class="title">
+        @if (item(); as t) { <span class="mono">{{ t.transactionNumber }}</span> <app-study-status-chip [status]="t.status" [name]="t.stageName" /> }
+        @else { {{ loading() ? 'جارٍ التحميل…' : 'معاملة ديوان' }} }
+      </h1>
+      @if (item(); as t) { <p class="muted">{{ t.branchName }} · {{ t.mainBeneficiary }} · الجولة {{ t.roundNumber }}</p> }
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-ghost" [routerLink]="['/studies/documents']" [queryParams]="{ type: 'diwan' }">كل المعاملات</a>
+      @if (item(); as t) {
+        @if (canPrint()) { <a class="btn btn-ghost" [routerLink]="['/studies/print/diwan-transactions', t.id]"><app-icon name="printer" [size]="16" /> طباعة</a> }
+        @if (t.canEdit) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="open('edit')">{{ editLabel() }}</button> }
+        @if (t.canSubmit) { <button class="btn" type="button" [disabled]="busy()" (click)="submit()">إرسال إلى رئيس الفرع</button> }
+        @if (t.canReturn) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="open('return')">إعادة إلى الديوان</button> }
+        @if (t.canRefer) { <button class="btn" type="button" [disabled]="busy()" (click)="open('refer')">إحالة إلى مدير المشاريع</button> }
+        @if (t.canRequestRevision) { <button class="btn" type="button" [disabled]="busy()" (click)="open('revision')">اختيار نوع التعديل</button> }
+        @if (t.canCreateStartOrder) { <button class="btn" type="button" [disabled]="busy()" (click)="openStartOrder()">+ إصدار أمر البدء</button> }
+      }
+    </div>
+  </header>
+
+  <app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+  <app-alert [message]="actionError()" />
+
+  @if (item(); as t) {
+    <p class="alert state-note" role="status"><app-icon name="info" [size]="16" /> <span><strong>{{ t.stageName }}</strong><br>{{ note() }}</span></p>
+    @if (returnReason(); as reason) {
+      <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" /> سبب الإعادة: {{ reason }}</p>
+    }
+
+    @if (t.chain) { <section class="panel"><app-study-chain [chain]="t.chain" current="diwan" [responseNumber]="t.responseNumber" /></section> }
+
+    <section class="panel">
+      <div class="panel-heading"><div><h2>بيانات المعاملة</h2></div></div>
+      <dl class="facts">
+        <div><dt>إشعار الرد</dt><dd><a class="mono" [routerLink]="['/studies/responses', t.responseId]">{{ t.responseNumber }}</a></dd></div>
+        <div><dt>كود المشروع</dt><dd class="mono">{{ t.projectCode || '—' }}</dd></div>
+        <div><dt>التوصية الفنية</dt><dd>{{ t.recommendationName }}</dd></div>
+        <div><dt>رقم الصادر</dt><dd><bdi>{{ t.dispatchNumber }}</bdi></dd></div>
+        <div><dt>تاريخ الصادر</dt><dd>{{ t.dispatchDate | date:'yyyy/MM/dd' }}</dd></div>
+        <div><dt>رقم الرد المركزي</dt><dd><bdi>{{ t.replyNumber || '—' }}</bdi></dd></div>
+        <div><dt>تاريخ الرد المركزي</dt><dd>{{ t.replyDate ? (t.replyDate | date:'yyyy/MM/dd') : '—' }}</dd></div>
+        <div><dt>قرار الديوان المركزي</dt><dd>{{ t.centralDecisionName || '—' }}</dd></div>
+        @for (a of t.approvals; track a.id) {
+          <div><dt>{{ a.signerRoleName }}</dt><dd>
+            {{ a.signerName || 'لم يقرّر بعد' }}
+            @if (a.decidedAt) { <small class="muted"> · {{ a.decisionName }} · {{ a.decidedAt | date:'yyyy/MM/dd' }}</small> }
+          </dd></div>
+        }
+        @if (t.notes) { <div class="wide"><dt>ملاحظات</dt><dd>{{ t.notes }}</dd></div> }
+        <div><dt>أنشأها</dt><dd>{{ t.createdByName }} · {{ t.createdAt | utc | date:'yyyy/MM/dd' }}</dd></div>
+      </dl>
+    </section>
+
+    <app-study-attachments [ownerType]="ownerType" [ownerId]="t.id" [canWrite]="canAttach()" (changed)="logVersion.set(logVersion() + 1)" />
+
+    @if (t.rounds.length) {
+      <section class="panel">
+        <div class="panel-heading"><div><h2>الجولات السابقة</h2><p>صف لكل إحالة من رئيس الفرع.</p></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>الجولة</th><th>الصادر</th><th>الرد المركزي</th><th>القرار</th><th>الإحالة</th><th>تعديل الرد</th></tr></thead>
+          <tbody>
+            @for (r of t.rounds; track r.roundNumber) {
+              <tr>
+                <td class="mono">{{ r.roundNumber }}</td>
+                <td><bdi>{{ r.dispatchNumber }}</bdi><small>{{ r.dispatchDate | date:'yyyy/MM/dd' }}</small></td>
+                <td><bdi>{{ r.replyNumber }}</bdi><small>{{ r.replyDate | date:'yyyy/MM/dd' }}</small></td>
+                <td>{{ r.centralDecisionName }}</td>
+                <td>{{ r.referredByName }}<small>{{ r.referredAt | date:'yyyy/MM/dd' }}</small>@if (r.referralNote) { <small>{{ r.referralNote }}</small> }</td>
+                <td>
+                  @if (r.revisionKindName) { {{ r.revisionKindName }}<small>{{ r.revisionByName }}</small><small>{{ r.revisionReason }}</small> }
+                  @else { — }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table></div>
+      </section>
+    }
+
+    @if (access().viewActivityLog) { <app-study-activity [requestId]="t.requestId" [reloadKey]="logKey()" /> }
+
+    @if (t.canCancel || t.canDelete) {
+      <section class="panel danger-zone">
+        <div>
+          <h2>{{ t.canDelete ? 'حذف المسودة' : 'إلغاء المعاملة' }}</h2>
+          <p>{{ t.canDelete ? 'المعاملة في جولتها الأولى ولم تُرسل تُحذف نهائياً.' : 'الإلغاء هو الرفض النهائي: ينهي سلسلة الرد ولا تُنشأ له معاملة أخرى.' }}</p>
+        </div>
+        <div class="header-actions">
+          @if (t.canCancel) { <button class="btn btn-danger" type="button" [disabled]="busy()" (click)="open('cancel')">إلغاء المعاملة</button> }
+          @if (t.canDelete) { <button class="btn btn-danger" type="button" [disabled]="busy()" (click)="remove()">حذف</button> }
+        </div>
+      </section>
+    }
+  } @else if (loading()) {
+    <app-empty-state>جارٍ التحميل…</app-empty-state>
+  }
+</div>
+
+@if (item(); as t) {
+  @switch (dialog()) {
+    @case ('edit') { @defer (on immediate) { <app-study-diwan-form-dialog [transaction]="t" (closed)="dialog.set(null)" (saved)="saved($event, 'تم الحفظ')" /> } }
+    @case ('refer') { @defer (on immediate) { <app-study-diwan-action-dialog mode="refer" [transaction]="t" (closed)="dialog.set(null)" (saved)="saved($event, 'أُحيلت إلى مدير المشاريع')" /> } }
+    @case ('revision') { @defer (on immediate) { <app-study-diwan-action-dialog mode="revision" [transaction]="t" (closed)="dialog.set(null)" (saved)="saved($event, 'أُحيل الرد للتعديل')" /> } }
+    @case ('return') {
+      @defer (on immediate) { <app-study-reason-dialog heading="إعادة إلى الديوان" [subheading]="t.transactionNumber" label="سبب الإعادة" confirmLabel="إعادة"
+        hint="يصحّح الديوان المعاملة أو مرفقاتها ثم يرسلها من جديد." [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="returnToDiwan($event)" /> }
+    }
+    @case ('cancel') {
+      @defer (on immediate) { <app-study-reason-dialog heading="إلغاء المعاملة" [subheading]="t.transactionNumber" label="سبب الإلغاء" confirmLabel="إلغاء المعاملة"
+        hint="ينهي الإلغاء سلسلة الرد، ويبقى للأرشيف." [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="cancel($event)" /> }
+    }
+    @case ('startOrder') {
+      @if (startOrderParent(); as parent) { @defer (on immediate) { <app-study-start-order-form-dialog [parent]="parent" (closed)="dialog.set(null)" (saved)="startOrderCreated($event.id)" /> } }
+    }
+  }
+}

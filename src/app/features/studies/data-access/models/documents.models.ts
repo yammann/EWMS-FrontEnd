@@ -1,14 +1,10 @@
 /** فرع الدراسات المركزية — المستندات (من studies.models.ts؛ التعليق الشارح للنسخة هناك) */
 import { StudyApproval, StudyChain } from './chain.models';
 import { StudyDocumentStatus } from './enums.models';
-import { StudyDiwanCase, StudyDiwanStage } from './diwan.models';
+import { StudyDiwanStage } from './diwan.models';
 
 export interface StudyDocumentFilter {
   status?: StudyDocumentStatus | null; search?: string | null; branchId?: number | null;
-  diwanStage?: StudyDiwanStage | null;
-  diwanOnly?: boolean;
-  /** المعاملات التي تنتظر إجراءً فقط، الأقدم انتظاراً أولاً */
-  diwanOpen?: boolean;
   from?: string | null; to?: string | null; page?: number; pageSize?: number;
 }
 
@@ -52,7 +48,10 @@ export interface StudyRequest extends StudyDocumentBase {
   propertyNature: string | null; workType: number; workTypeName: string;
   followerName: string | null; followerPhone: string | null; notes: string | null;
   siteId: number | null; siteName: string | null; branchId: number; branchName: string;
+  studyBranchId: number; studyBranchName: string; track: number;
   canCreateAssignment: boolean;
+  /** طلب معتمد لفرع جغرافي: «إحالة إلى الفرع» */
+  canCreateRegionalProject?: boolean;
 }
 export interface StudyRequestInput {
   requestNumber: string; requestDate: string; urgency: number; diwanRequestNumber?: string | null;
@@ -63,8 +62,8 @@ export interface StudyRequestInput {
   governorateCode: string; area?: string | null; cityOrVillage?: string | null; propertyNature?: string | null;
   workType: number; followerName?: string | null; followerPhone?: string | null; notes?: string | null;
   siteId?: number | null;
-  /** لنظرة المؤسسة فقط؛ غيرها يأخذ فرع المستخدم */
-  branchId?: number | null;
+  /** فرع الدراسة (إلزامي): يحدد مسار الدراسة، ومنه يأخذ الخادم فرع الطلب في النظام */
+  studyBranchId: number;
   rowVersion?: string | null;
 }
 
@@ -86,13 +85,19 @@ export interface StudyAssignmentInput {
   rowVersion?: string | null;
 }
 
-/** سطر نوع بناء: العدد والمساحة فقط (مساحة الموقع والتكلفة المبدئية حقلان للرد كله) */
-export interface ResponseBuildingDetail { code: string; function: string; area: number; }
+/** مبنى: area مساحة المبنى الواحد، وtotalArea = المساحة × التكرار (يحسبها الخادم) */
+export interface ResponseBuildingDetail {
+  code: string; function: string; area: number; repetitions?: number; note?: string | null; totalArea?: number;
+}
+/** سطر نوع بناء: buildingCount عدد أسطر التفاصيل، وtotalRepetitions عدد المباني الفعلي، والمساحة كاملة مع التكرار */
 export interface ResponseBuilding {
-  buildingType: number; buildingTypeName: string; buildingCount: number; buildingsArea: number;
+  buildingType: number; buildingTypeName: string; buildingCount: number; buildingsArea: number; totalRepetitions?: number;
   details?: ResponseBuildingDetail[];
 }
-export interface ResponseCostItem { id: number; sortOrder: number; description: string; unit: string; quantity: number; unitPrice: number; total: number; }
+/** total = الكمية × سعر الوحدة × التكرار */
+export interface ResponseCostItem {
+  id: number; sortOrder: number; description: string; unit: string; quantity: number; unitPrice: number; repetitions?: number; total: number;
+}
 export interface ResponseStaff { disciplineId: number; disciplineName: string; staffCount: number; }
 export interface StudyItem { id: number; item: string; quantity: number; note: string | null; }
 
@@ -104,7 +109,7 @@ export interface StudyResponse extends StudyDocumentBase {
   recommendation: number; recommendationName: string; requiredDays: number | null;
   /** RSP-yy-nnnn */
   responseNumber: string;
-  siteArea: number | null; initialCost: number | null;
+  siteArea: number | null; siteNote?: string | null; initialCost: number | null;
   costsInUsd: boolean; usdToSypRate: number | null;
   /** مجموع جدول البنود (يحسبه الخادم) */
   totalCost: number;
@@ -113,23 +118,20 @@ export interface StudyResponse extends StudyDocumentBase {
   canEditFollowingPart: boolean;
   /** جزء التخطيط: وقّع القسم المتابع ولم يوقّع التخطيط (في التفاصيل فقط) */
   canEditPlanningPart: boolean;
-  canCreateStartOrder: boolean;
-  diwanStage?: StudyDiwanStage | null;
-  diwanCase?: StudyDiwanCase | null;
-  /** لقائمة الديوان */
+  /** رد معتمد بلا معاملة ديوان ولا أمر بدء */
+  canCreateDiwanTransaction?: boolean;
+  diwanStage?: StudyDiwanStage | null; diwanStageName?: string | null;
+  /** أثناء تعديل الرد بعد رفض مركزي فقط */
+  diwanRevisionReason?: string | null; diwanRejectionNote?: string | null;
   mainBeneficiary?: string;
-  diwanDispatchNumber?: string | null; diwanDispatchDate?: string | null;
-  /** بداية انتظار المرحلة الحالية (المعاملة المفتوحة فقط) */
-  diwanSince?: string | null;
-  canRegisterDiwanDispatch?: boolean; canRegisterDiwanReply?: boolean; canReviewDiwan?: boolean;
 }
-/** جزء القسم المتابع: الجدولان يُستبدلان كاملين عند كل حفظ؛ المباني مبنيان على الأكثر */
+/** جزء القسم المتابع: الجدولان يُستبدلان كاملين عند كل حفظ؛ سطر واحد لكل نوع بناء */
 export interface StudyResponseInput {
   assignmentId: number; responseDate: string; proposedManagerUserId?: number | null;
-  recommendation: number; siteArea?: number | null; initialCost?: number | null;
+  recommendation: number; siteArea?: number | null; siteNote?: string | null; initialCost?: number | null;
   costsInUsd: boolean; usdToSypRate: number | null;
   buildings: Omit<ResponseBuilding, 'buildingTypeName'>[];
-  costItems: { description: string; unit: string; quantity: number; unitPrice: number }[];
+  costItems: { description: string; unit: string; quantity: number; unitPrice: number; repetitions: number }[];
   rowVersion?: string | null;
 }
 /** جزء التخطيط وإدارة المشاريع (PUT UpdatePlanning): الكوادر والموارد اللوجستية والمدة، تُرسل كاملة */
@@ -146,7 +148,8 @@ export interface StartOrderEngineer { engineerUserId: number; engineerName: stri
 /** أمر بدء الدراسة (PIO) */
 export interface StudyStartOrder extends StudyDocumentBase {
   id: number; responseId: number; assignmentId: number; assignmentNumber: string; projectCode: string | null;
-  diwanReplyId?: number | null; diwanReplyNumber?: string | null;
+  /** الأوامر الأقدم من معاملات الديوان بلا معاملة */
+  diwanTransactionId?: number | null; diwanTransactionNumber?: string | null;
   requestId: number; branchId: number; branchName: string;
   competentDepartmentId: number; competentDepartmentName: string;
   projectManagerUserId: number; projectManagerName: string;
@@ -155,7 +158,7 @@ export interface StudyStartOrder extends StudyDocumentBase {
   canCreateProject: boolean;
 }
 export interface StudyStartOrderInput {
-  diwanReplyId?: number; competentDepartmentId: number; projectManagerUserId: number;
+  diwanTransactionId?: number; competentDepartmentId: number; projectManagerUserId: number;
   orderDate: string; studyStartDate: string; studyDeadline: string;
   engineers: { engineerUserId: number; disciplineId: number }[];
   resources: StudyItemInput[];

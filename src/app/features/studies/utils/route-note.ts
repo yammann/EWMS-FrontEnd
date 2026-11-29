@@ -1,4 +1,4 @@
-import { DIWAN_STAGES, StudyApproval, StudyChain, StudyDecision, StudyDiwanStage, StudyDocumentKind, StudyPerson } from '../data-access/studies.models';
+import { DIWAN_STAGES, StudyApproval, StudyChain, StudyDecision, StudyDiwanStage, StudyDocumentKind, StudyPerson, StudyRecommendation } from '../data-access/studies.models';
 
 export type RouteTone = 'info' | 'wait' | 'done';
 
@@ -7,7 +7,6 @@ export interface RouteNote { tone: RouteTone; title: string; text: string; link?
 
 export interface RouteDoc {
   status: number; approvals: StudyApproval[]; chain: StudyChain | null; followingDepartmentName?: string; recommendation?: number;
-  diwanStage?: StudyDiwanStage | null;
   nextSigners?: StudyPerson[] | null; nextSignersTotal?: number; nextIssuers?: StudyPerson[] | null; nextIssuersTotal?: number;
 }
 
@@ -22,14 +21,14 @@ export function peopleText(people: readonly StudyPerson[], total = people.length
 const SIGNERS: Partial<Record<StudyDocumentKind, string>> = {
   assignments: 'رئيس الفرع',
   responses: 'القسم المتابع ثم التخطيط وإدارة المشاريع',
-  startOrders: 'رئيس القسم المختص ثم رئيس الفرع'
+  startOrders: 'رئيس الفرع'
 };
 
 /** المرحلة التالية بعد كل مستند وصلاحية من يصدرها (الخادم لا يرسل إشعاراً لهم، فتُذكر هنا) */
 const NEXT: Record<StudyDocumentKind, { name: string; who: (d: RouteDoc) => string }> = {
   requests: { name: 'التكليف الداخلي', who: () => 'يُصدره من يملك صلاحية «إصدار تكليف داخلي» في الفرع' },
   assignments: { name: 'إشعار الرد', who: d => `يكتبه القسم المتابع${d.followingDepartmentName ? ' (' + d.followingDepartmentName + ')' : ''}` },
-  responses: { name: 'معاملة الديوان', who: () => 'يتابعها ديوان فرع الدراسات' },
+  responses: { name: 'معاملة الديوان', who: () => 'يسجّلها ديوان فرع الدراسات' },
   startOrders: { name: 'مشروع الدراسة', who: () => 'يُنشئه من يملك صلاحية «إنشاء مشروع» (إدارة المشاريع)' }
 };
 
@@ -49,6 +48,7 @@ function nextIssued(kind: StudyDocumentKind, c: StudyChain | null): { label: str
  * الرفض والإلغاء لهما تنبيههما الخاص في الصفحة (يرجع null).
  */
 export function routeNote(kind: StudyDocumentKind, d: RouteDoc): RouteNote | null {
+  if (kind === 'requests' && d.chain?.track === 2) return regionalRouteNote(d);
   const next = NEXT[kind];
   switch (d.status) {
     case 1:
@@ -80,23 +80,20 @@ export function routeNote(kind: StudyDocumentKind, d: RouteDoc): RouteNote | nul
   }
 }
 
-const DIWAN_DETAIL: Record<StudyDiwanStage, string> = {
-  1: 'يتولى ديوان فرع الدراسات إرسال المعاملة ورقياً وتسجيل الصادر.',
-  2: 'يتابع ديوان فرع الدراسات ورود كتاب الديوان المركزي.',
-  3: 'يراجع رئيس فرع الدراسات كتاب الرد المركزي.',
-  4: 'يراجع ديوان فرع الدراسات ملاحظة رئيس الفرع ويعيد تسجيل الرد.',
-  5: 'تُعد إدارة المشاريع أمر البدء من كتاب الموافقة المركزي المحال.',
-  6: 'رفض الديوان المركزي الدراسة، فعاد إشعار الرد إلى القسم المتابع ليعدّله ويرسله للاعتماد، ثم يُرسل بصادر جديد.',
-  7: 'وُثّق الرد المركزي. التوصية الفنية «غير متاح» تمنع البدء.'
-};
-
-function diwanRouteNote(d: RouteDoc): RouteNote {
-  const stage = d.diwanStage ?? StudyDiwanStage.AwaitingDispatch;
-  const closed = stage === StudyDiwanStage.ClosedWithoutStart;
-  const people = d.nextIssuers?.length ? ` الإجراء لدى ${peopleText(d.nextIssuers, d.nextIssuersTotal)}.`
-    : d.nextIssuers?.length === 0 ? ' لا يوجد موظف مكلّف بهذا الإجراء في الفرع.' : '';
-  const title = stage === StudyDiwanStage.AwaitingDispatch ? 'اعتُمد إشعار الرد وأُحيل إلى ديوان الدراسات' : DIWAN_STAGES[stage];
-  return { tone: closed ? 'done' : 'wait', title, text: DIWAN_DETAIL[stage] + people };
+/** طلب فرع جغرافي: بعد تسجيله يُحال إلى الفرع فيصير مشروعاً مباشرة */
+function regionalRouteNote(d: RouteDoc): RouteNote | null {
+  const c = d.chain!;
+  if (d.status === 1) {
+    return { tone: 'info', title: 'مسودة لم تُسجَّل بعد', text: 'عند التسجيل النهائي يُعتمد الطلب فوراً، ثم يُحال إلى الفرع.' };
+  }
+  if (d.status !== 3) return null;
+  if (c.projectId) {
+    return { tone: 'done', title: 'أُحيلت الدراسة إلى الفرع', text: 'المشروع:', link: `/studies/projects/${c.projectId}`, linkLabel: c.projectCode ?? 'المشروع' };
+  }
+  return {
+    tone: 'wait', title: 'سُجّل الطلب، والخطوة التالية: «الإحالة إلى الفرع»',
+    text: issuersText('الإحالة إلى الفرع', 'يُحيلها من يملك صلاحية «الإحالة إلى الفرع الجغرافي»', d)
+  };
 }
 
 /** من يصدر المستند التالي: أسماؤهم من الخادم، أو تنبيه إن لم يملك الصلاحية أحد، أو الوصف العام للخوادم التي لا ترسل الأسماء */
@@ -105,4 +102,20 @@ function issuersText(nextName: string, generic: string, d: RouteDoc): string {
   return d.nextIssuers.length
     ? `لم يصدر بعد — يُصدره: ${peopleText(d.nextIssuers, d.nextIssuersTotal)}.`
     : `لم يصدر بعد، ولا موظف في الفرع يملك صلاحية إصدار «${nextName}» — راجع مدير النظام.`;
+}
+
+/** بعد اعتماد الرد: أين معاملة الديوان */
+function diwanRouteNote(d: RouteDoc): RouteNote {
+  const c = d.chain;
+  const people = d.nextIssuers?.length ? ` الخطوة لدى: ${peopleText(d.nextIssuers, d.nextIssuersTotal)}.`
+    : d.nextIssuers?.length === 0 ? ' لا يوجد موظف مكلّف بهذه الخطوة في الفرع.' : '';
+  if (!c?.diwanId) {
+    return { tone: 'wait', title: 'اعتُمد إشعار الرد، والخطوة التالية: «معاملة الديوان»', text: 'يسجّل ديوان فرع الدراسات الصادر من هذه الصفحة.' + people };
+  }
+  const link = { link: `/studies/diwan/${c.diwanId}`, linkLabel: c.diwanNumber ?? 'معاملة الديوان' };
+  const stage = c.diwanStage;
+  if (stage === StudyDiwanStage.CentralApproved && d.recommendation === StudyRecommendation.NotAvailable) {
+    return { tone: 'done', title: 'أُغلقت الدراسة', text: 'وافق الديوان المركزي والتوصية الفنية «غير متاح»: لا يصدر أمر بدء.', ...link };
+  }
+  return { tone: 'wait', title: stage ? DIWAN_STAGES[stage] : 'معاملة الديوان', text: 'المعاملة:' + people, ...link };
 }

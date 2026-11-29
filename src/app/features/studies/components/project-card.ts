@@ -26,7 +26,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
 
       <div class="title">
         <strong>{{ p.name }}</strong>
-        <small>أمر البدء {{ p.startOrderNumber }}@if (showBranch()) { · {{ p.branchName }} }</small>
+        <small>@if (p.startOrderNumber) { أمر البدء {{ p.startOrderNumber }} } @else { {{ p.studyBranchName }} }@if (showBranch()) { · {{ p.branchName }} }</small>
       </div>
 
       <div class="body">

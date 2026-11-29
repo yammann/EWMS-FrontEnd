@@ -18,10 +18,10 @@ import { dateOnly } from '../utils/document-meta';
 import { ItemRow, itemRow, itemValue } from '../utils/form-rows';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
-/** كتاب الموافقة المحال لإصدار أمر البدء، مع بيانات التكليف الموروثة */
+/** معاملة الديوان الموافَق عليها لإصدار أمر البدء، مع بيانات التكليف الموروثة */
 export interface StartOrderParent {
-  diwanReplyId?: number;
-  diwanReplyNumber?: string;
+  diwanTransactionId?: number;
+  diwanNumber?: string;
   branchId: number;
   proposedManagerUserId: number | null;
 }
@@ -35,7 +35,7 @@ const deadlineAfterStart = (g: AbstractControl): ValidationErrors | null => {
 
 /**
  * أمر بدء دراسة المشروع (PIO) — حقول النموذج الورقي: القسم المختص، مدير المشروع، تاريخ البدء والحد الأقصى للإنهاء،
- * الموارد والكوادر الهندسية المخصصة. يوقّعه رئيس القسم المختص ثم رئيس الفرع.
+ * الموارد والكوادر الهندسية المخصصة. يوقّعه رئيس الفرع وحده؛ القسم المختص حقل في بياناته ويصير قسماً مشاركاً في المشروع.
  */
 @Component({
   selector: 'app-study-start-order-form-dialog',
@@ -124,7 +124,7 @@ export class StudyStartOrderFormDialog implements OnInit {
     const v = this.form.getRawValue();
     const o = this.order();
     const body: StudyStartOrderInput = {
-      diwanReplyId: this.parent().diwanReplyId,
+      diwanTransactionId: this.parent().diwanTransactionId,
       competentDepartmentId: v.competentDepartmentId, projectManagerUserId: v.projectManagerUserId,
       orderDate: v.orderDate, studyStartDate: v.studyStartDate, studyDeadline: v.studyDeadline,
       engineers: v.engineers.map(e => ({ engineerUserId: e.engineerUserId, disciplineId: e.disciplineId })),

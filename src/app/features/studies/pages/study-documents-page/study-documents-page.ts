@@ -15,17 +15,21 @@ import { PageHeader } from '@shared/ui/page-header';
 import { Pager } from '@shared/ui/pager';
 import { latestRequest } from '@shared/ui/track-request';
 import { StudyRequestFormDialog } from '../../components/request-form-dialog';
+import { StudyDiwanList } from '../../components/study-diwan-list';
 import { StudyStatusChip } from '../../components/study-status-chip';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
 import {
-  DIWAN_STAGES, DOCUMENT_STATUSES, StudyAssignment, StudyDiwanStage, StudyDocumentKind, StudyDocumentStatus, StudyRequest, StudyResponse, StudyStartOrder
+  DOCUMENT_STATUSES, StudyAssignment, StudyDocumentKind, StudyDocumentStatus, StudyRequest, StudyResponse, StudyStartOrder
 } from '../../data-access/studies.models';
 import { DOCUMENT_KINDS, DOCUMENT_META, documentDate, documentNumber } from '../../utils/document-meta';
 import { responseMoney } from '../../utils/response-pricing';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
 const PAGE_SIZE = 20;
+
+/** تبويبات الصفحة: المستندات الأربعة، ومعاملات الديوان بين الردود وأوامر البدء (ترتيب السلسلة) */
+type DocumentTab = StudyDocumentKind | 'diwan';
 
 /** سطر موحّد للجداول الأربعة: رقم، تاريخ، عنوان وسطر ثانٍ، وأعمدة إضافية حسب النوع */
 interface ListRow {
@@ -61,7 +65,7 @@ function toRows(kind: StudyDocumentKind, result: PagedResult<unknown>): ListRow[
         const r = item as StudyResponse;
         return { ...row, number, date, title: r.projectCode ? 'كود ' + r.projectCode : 'إشعار الرد', subtitle: '',
           extra: [r.followingDepartmentName, r.recommendationName, responseMoney(r.totalCost, r.costsInUsd),
-            r.diwanStage ? DIWAN_STAGES[r.diwanStage] : ''] };
+            r.diwanStageName ?? ''] };
       }
       case 'startOrders': {
         const o = item as StudyStartOrder;
@@ -73,13 +77,13 @@ function toRows(kind: StudyDocumentKind, result: PagedResult<unknown>): ListRow[
 }
 
 /**
- * مستندات الدراسة: تبويب لكل نوع يملك المستخدم عرضه (الطلبات، التكليفات، الردود، أوامر البدء)، بحث بالرقم أو الجهة
+ * مستندات الدراسة: تبويب لكل نوع يملك المستخدم عرضه (الطلبات، التكليفات، الردود، معاملات الديوان، أوامر البدء)، بحث بالرقم أو الجهة
  * أو الكود، وفلتر بالحالة والفترة، وفرع لمن يتصفح المؤسسة. الإنشاء هنا للطلب فقط؛ بقية المستندات تُنشأ من صفحة
  * المستند المعتمد السابق («إصدار تكليف»، «كتابة الرد»…) كي تبقى السلسلة مربوطة.
  */
 @Component({
   selector: 'app-study-documents-page',
-  imports: [SearchSelect, SelectOption, DatePipe, RouterLink, PageHeader, Alert, EmptyState, Pager, StudyStatusChip, StudyRequestFormDialog],
+  imports: [SearchSelect, SelectOption, DatePipe, RouterLink, PageHeader, Alert, EmptyState, Pager, StudyStatusChip, StudyRequestFormDialog, StudyDiwanList],
   templateUrl: './study-documents-page.html',
   styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', '../../../../shared/styles/list-tools.scss'],
   styles: [`
@@ -100,23 +104,31 @@ export class StudyDocumentsPage {
   can = inject(StudyAccess).can;
   meta = DOCUMENT_META;
   statuses = DOCUMENT_STATUSES;
-  diwanStages = Object.entries(DIWAN_STAGES).map(([value, label]) => ({ value: Number(value) as StudyDiwanStage, label }));
   pageSize = PAGE_SIZE;
 
   /** الأنواع التي يملك المستخدم عرضها */
   kinds = computed(() => DOCUMENT_KINDS.filter(k => this.auth.hasPermission(DOCUMENT_META[k].view)));
+  tabs = computed<DocumentTab[]>(() => {
+    const tabs: DocumentTab[] = [...this.kinds()];
+    if (this.auth.hasPermission(AppPermission.ViewStudyDiwanTransactions)) {
+      const at = tabs.indexOf('startOrders');
+      tabs.splice(at < 0 ? tabs.length : at, 0, 'diwan');
+    }
+    return tabs;
+  });
+  /** تبويب معاملات الديوان له قائمته وفلاتره */
+  diwan = signal(false);
   kind = signal<StudyDocumentKind>('requests');
   columns = computed(() => EXTRA_COLUMNS[this.kind()]);
   orgWide = computed(() => this.auth.hasPermission(AppPermission.ViewOrganizationDashboard));
 
   status = signal<StudyDocumentStatus | 0>(0);
-  diwanStage = signal<StudyDiwanStage | 0>(0);
   search = signal('');
   from = signal('');
   to = signal('');
   branchId = signal(0);
   branches = signal<Branch[]>([]);
-  hasFilter = computed(() => !!(this.status() || this.diwanStage() || this.search().trim() || this.from() || this.to() || this.branchId()));
+  hasFilter = computed(() => !!(this.status() || this.search().trim() || this.from() || this.to() || this.branchId()));
 
   rows = signal<ListRow[]>([]);
   total = signal(0);
@@ -133,24 +145,28 @@ export class StudyDocumentsPage {
       inject(LookupsService).branchOptions().pipe(orEmpty(() => undefined)).subscribe(b => this.branches.set(b));
     }
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => {
-      const allowed = this.kinds();
-      const wanted = p.get('type') as StudyDocumentKind | null;
+      const allowed = this.tabs();
+      const wanted = p.get('type') as DocumentTab | null;
       const next = wanted && allowed.includes(wanted) ? wanted : allowed[0];
-      if (!next) return;
-      if (next !== this.kind()) { this.kind.set(next); this.diwanStage.set(0); this.rows.set([]); this.total.set(0); }
+      this.diwan.set(next === 'diwan');
+      if (!next || next === 'diwan') return;
+      if (next !== this.kind()) { this.kind.set(next); this.rows.set([]); this.total.set(0); }
       this.page.set(1);
       this.load();
     });
   }
 
-  setKind(kind: StudyDocumentKind) {
-    this.router.navigate([], { queryParams: { type: kind === this.kinds()[0] ? null : kind }, queryParamsHandling: 'merge' });
+  setTab(tab: DocumentTab) {
+    this.router.navigate([], { queryParams: { type: tab === this.tabs()[0] ? null : tab }, queryParamsHandling: 'merge' });
   }
+
+  tabLabel(tab: DocumentTab) { return tab === 'diwan' ? 'معاملات الديوان' : DOCUMENT_META[tab].plural; }
+  isOn(tab: DocumentTab) { return this.diwan() ? tab === 'diwan' : tab === this.kind(); }
 
   changed() { this.search$.next(); }
 
   clearFilters() {
-    this.status.set(0); this.diwanStage.set(0); this.search.set(''); this.from.set(''); this.to.set(''); this.branchId.set(0);
+    this.status.set(0); this.search.set(''); this.from.set(''); this.to.set(''); this.branchId.set(0);
     this.page.set(1); this.load();
   }
 
@@ -160,7 +176,6 @@ export class StudyDocumentsPage {
     const kind = this.kind();
     const filter = {
       status: this.status() || null, search: this.search().trim() || null, from: this.from() || null, to: this.to() || null,
-      diwanStage: kind === 'responses' ? this.diwanStage() || null : null,
       branchId: this.branchId() || null, page: this.page(), pageSize: PAGE_SIZE
     };
     const call = this.service.list(kind, filter) as Observable<PagedResult<unknown>>;

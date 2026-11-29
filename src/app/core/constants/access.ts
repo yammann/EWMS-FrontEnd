@@ -86,15 +86,18 @@ export const AppPermission = {
   EditStudyAssignment: 'EditStudyAssignment', DeleteStudyAssignment: 'DeleteStudyAssignment',
   ViewStudyResponses: 'ViewStudyResponses', CreateStudyResponse: 'CreateStudyResponse', EditStudyResponse: 'EditStudyResponse', DeleteStudyResponse: 'DeleteStudyResponse',
   EditStudyResponsePlanning: 'EditStudyResponsePlanning',
-  ManageStudyDiwanCorrespondence: 'ManageStudyDiwanCorrespondence',
+  ViewStudyDiwanTransactions: 'ViewStudyDiwanTransactions', CreateStudyDiwanTransaction: 'CreateStudyDiwanTransaction',
+  EditStudyDiwanTransaction: 'EditStudyDiwanTransaction', DeleteStudyDiwanTransaction: 'DeleteStudyDiwanTransaction',
+  HandleStudyDiwanRejection: 'HandleStudyDiwanRejection',
   ViewStudyStartOrders: 'ViewStudyStartOrders', CreateStudyStartOrder: 'CreateStudyStartOrder',
   EditStudyStartOrder: 'EditStudyStartOrder', DeleteStudyStartOrder: 'DeleteStudyStartOrder',
   CancelStudyDocuments: 'CancelStudyDocuments',
   // التواقيع: صلاحية لكل صفة موقّع (صفات الأقسام الثلاث محدودة بقسم المستند)
   SignStudyAsFollowingDepartment: 'SignStudyAsFollowingDepartment', SignStudyAsPlanning: 'SignStudyAsPlanning',
-  SignStudyAsCompetentDepartment: 'SignStudyAsCompetentDepartment', SignStudyAsBranchHead: 'SignStudyAsBranchHead',
+  SignStudyAsBranchHead: 'SignStudyAsBranchHead',
   SignStudyAsSendingDepartment: 'SignStudyAsSendingDepartment', SignStudyAsDesignManagement: 'SignStudyAsDesignManagement',
   SignStudyAsQualityControl: 'SignStudyAsQualityControl', SignStudyAsProjectManagement: 'SignStudyAsProjectManagement',
+  SignStudyAsCoordination: 'SignStudyAsCoordination', CreateRegionalStudyProject: 'CreateRegionalStudyProject',
   /** حدّ رؤية تفاصيل المشروع: الكاملة، أو مهام قسمي، أو مهام مكتبي (وبلا شيء منها مهامي فقط) */
   ViewFullStudyProject: 'ViewFullStudyProject', ViewDepartmentStudyTasks: 'ViewDepartmentStudyTasks', ViewOfficeStudyTasks: 'ViewOfficeStudyTasks',
   ViewStudyProjects: 'ViewStudyProjects', CreateStudyProject: 'CreateStudyProject', EditStudyProject: 'EditStudyProject', DeleteStudyProject: 'DeleteStudyProject',
@@ -168,9 +171,9 @@ export const REPORT_ACCESS: readonly AppPermissionName[] = [
 export const MANAGE_STUDY_LOOKUPS: readonly AppPermissionName[] = [AppPermission.CreateStudyLookup, AppPermission.EditStudyLookup, AppPermission.DeleteStudyLookup];
 /** التوقيع بأي صفة (نفس سياسة AnyStudySign) — صندوق «بانتظار توقيعي» */
 export const STUDY_SIGN: readonly AppPermissionName[] = [
-  AppPermission.SignStudyAsFollowingDepartment, AppPermission.SignStudyAsPlanning, AppPermission.SignStudyAsCompetentDepartment,
+  AppPermission.SignStudyAsFollowingDepartment, AppPermission.SignStudyAsPlanning,
   AppPermission.SignStudyAsBranchHead, AppPermission.SignStudyAsSendingDepartment, AppPermission.SignStudyAsDesignManagement,
-  AppPermission.SignStudyAsQualityControl, AppPermission.SignStudyAsProjectManagement
+  AppPermission.SignStudyAsQualityControl, AppPermission.SignStudyAsProjectManagement, AppPermission.SignStudyAsCoordination
 ];
 
 /** أي لوحة متابعة (الصفحة الرئيسية) */
@@ -182,7 +185,8 @@ export const DEPARTMENT_DASHBOARD_ACCESS: readonly AppPermissionName[] = [AppPer
 export const OFFICE_DASHBOARD_ACCESS: readonly AppPermissionName[] = [
   AppPermission.ViewBranchDashboard, AppPermission.ViewDepartmentDashboard, AppPermission.ViewOfficeDashboard
 ];
-/** صفحة «مستندات الدراسة»: عرض أي نوع من المستندات الأربعة */
+/** صفحة «مستندات الدراسة»: عرض أي نوع من المستندات الأربعة أو معاملات الديوان */
 export const STUDY_DOCUMENTS_VIEW: readonly AppPermissionName[] = [
-  AppPermission.ViewStudyRequests, AppPermission.ViewStudyAssignments, AppPermission.ViewStudyResponses, AppPermission.ViewStudyStartOrders
+  AppPermission.ViewStudyRequests, AppPermission.ViewStudyAssignments, AppPermission.ViewStudyResponses, AppPermission.ViewStudyStartOrders,
+  AppPermission.ViewStudyDiwanTransactions
 ];

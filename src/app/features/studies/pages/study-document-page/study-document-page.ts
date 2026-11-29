@@ -3,7 +3,6 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
-import { formatPhone } from '@core/utils/phone';
 import { money } from '@core/utils/format';
 import { UtcPipe } from '@shared/pipes/format.pipes';
 import { Alert } from '@shared/ui/alert';
@@ -21,13 +20,14 @@ import { StudyApprovalsPanel } from '../../components/approvals-panel';
 import { AssignmentParent, StudyAssignmentFormDialog } from '../../components/assignment-form-dialog';
 import { StudyAttachments } from '../../components/study-attachments';
 import { StudyProjectFormDialog } from '../../components/project-form-dialog';
+import { StudyRegionalProjectFormDialog } from '../../components/regional-project-form-dialog';
 import { StudyReasonDialog } from '../../components/reason-dialog';
 import { StudyRequestFormDialog } from '../../components/request-form-dialog';
 import { ResponseParent, StudyResponseFormDialog } from '../../components/response-form-dialog';
 import { StudyResponsePlanningDialog } from '../../components/response-planning-dialog';
 import { StartOrderParent, StudyStartOrderFormDialog } from '../../components/start-order-form-dialog';
 import { StudyChainView } from '../../components/study-chain';
-import { StudyDiwanPanel } from '../../components/study-diwan-panel';
+import { StudyDiwanFormDialog } from '../../components/diwan-form-dialog';
 import { StudyStatusChip } from '../../components/study-status-chip';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
@@ -52,7 +52,7 @@ type Dialog = 'edit' | 'planning' | 'next' | 'cancel' | 'project' | null;
   imports: [ActionButton, 
     DatePipe, UtcPipe, RouterLink, ActionIcon, Alert, DeleteActionContent, EmptyState, Icon, StudyChainView, StudyStatusChip, StudyApprovalsPanel, StudyReasonDialog,
     StudyRequestFormDialog, StudyAssignmentFormDialog, StudyResponseFormDialog, StudyStartOrderFormDialog,
-    StudyAttachments, StudyActivity, StudyResponsePlanningDialog, StudyProjectFormDialog, StudyDiwanPanel
+    StudyAttachments, StudyActivity, StudyResponsePlanningDialog, StudyProjectFormDialog, StudyRegionalProjectFormDialog, StudyDiwanFormDialog
   ],
   templateUrl: './study-document-page.html',
   styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss', './study-document-page.scss']
@@ -82,13 +82,10 @@ export class StudyDocumentPage {
   money = money;
   responseMoney = responseMoney;
   syrianEquivalent = syrianEquivalent;
-  formatPhone = formatPhone;
   notAvailable = StudyRecommendation.NotAvailable;
 
   /** رقم الرد RSP لبطاقة «إشعار الرد» في السلسلة */
   responseNumber = signal<string | null>(null);
-  /** إجراء ديوان طُلب فتحه من القائمة */
-  diwanAction = signal<string | null>(null);
   number = computed(() => { const d = this.doc(); return d ? documentNumber(this.kind(), d) : ''; });
   request = computed(() => this.kind() === 'requests' ? this.doc() as StudyRequest | null : null);
   assignment = computed(() => this.kind() === 'assignments' ? this.doc() as StudyAssignment | null : null);
@@ -123,6 +120,8 @@ export class StudyDocumentPage {
   next = computed<{ label: string } | null>(() => {
     const r = this.request(), a = this.assignment();
     if (r?.canCreateAssignment) return { label: 'إصدار تكليف داخلي' };
+    if (r?.canCreateRegionalProject) return { label: 'إحالة إلى الفرع' };
+    if (this.response()?.canCreateDiwanTransaction) return { label: 'تسجيل الصادر إلى الديوان' };
     if (a?.canCreateResponse) return { label: 'كتابة إشعار الرد' };
     if (this.startOrder()?.canCreateProject && this.access().createProject) return { label: 'إنشاء مشروع' };
     return null;
@@ -154,14 +153,9 @@ export class StudyDocumentPage {
     return null;
   });
   startOrderParent = computed<StartOrderParent | null>(() => {
-    const s = this.response(), o = this.startOrder();
-    const reply = s?.diwanCase?.replies[0];
-    if (s && reply) return {
-      diwanReplyId: reply.id, diwanReplyNumber: reply.number,
-      branchId: s.branchId, proposedManagerUserId: s.proposedManagerUserId
-    };
-    if (o) return { branchId: o.branchId, proposedManagerUserId: null };
-    return null;
+    const o = this.startOrder();
+    // أمر البدء يُنشأ من صفحة معاملة الديوان؛ هنا تعديله فقط
+    return o ? { branchId: o.branchId, proposedManagerUserId: null, diwanNumber: o.diwanTransactionNumber ?? undefined } : null;
   });
 
   constructor() {
@@ -172,8 +166,6 @@ export class StudyDocumentPage {
         this.service.responseNumberOf(d?.chain).subscribe(n => this.responseNumber.set(n));
       });
     });
-    // ?diwan=dispatch|reply|confirm من قائمة معاملات الديوان: تُفتح نافذة الإجراء مباشرةً
-    inject(ActivatedRoute).queryParamMap.pipe(takeUntilDestroyed()).subscribe(q => this.diwanAction.set(q.get('diwan')));
     inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
       this.id.set(Number(p.get('id')));
       this.doc.set(null);
@@ -191,12 +183,13 @@ export class StudyDocumentPage {
     const id = this.id();
     const action = kind === 'requests' ? 'save' : 'send';
     const message = kind === 'requests'
-      ? 'تسجيل الطلب نهائياً؟ يصبح معتمداً ولا يُعدَّل بعدها، ويمكن إصدار التكليف له.'
+      ? `تسجيل الطلب نهائياً؟ يصبح معتمداً ولا يُعدَّل بعدها، ويمكن ${this.request()?.track === 2 ? 'إحالته إلى الفرع' : 'إصدار التكليف له'}.`
       : 'إرسال المستند للاعتماد؟ لا يُعدَّل أثناء التوقيع، ويُعاد إليك إن رُفض.';
     if (!await this.confirm.ask(message, this.submitLabel(), undefined, action) || this.kind() !== kind || this.id() !== id) return;
     this.run('submit', this.service.submit(kind, id) as Observable<AnyStudyDocument>, d => {
       this.doc.set(d);
-      this.toast.success(kind === 'requests' ? 'سُجّل الطلب نهائياً — الخطوة التالية: إصدار التكليف الداخلي' : 'أُرسل المستند للاعتماد — انظر «أين وصل» أعلى الصفحة', action);
+      const nextStep = (d as StudyRequest).track === 2 ? 'الإحالة إلى الفرع' : 'إصدار التكليف الداخلي';
+      this.toast.success(kind === 'requests' ? `سُجّل الطلب نهائياً — الخطوة التالية: ${nextStep}` : 'أُرسل المستند للاعتماد — انظر «أين وصل» أعلى الصفحة', action);
     });
   }
 
@@ -226,6 +219,13 @@ export class StudyDocumentPage {
     this.router.navigate(['/studies/projects', id]);
   }
 
+  /** سُجّل الصادر فأُنشئت معاملة الديوان: إلى صفحتها */
+  diwanCreated(id: number) {
+    this.dialog.set(null);
+    this.toast.success('أُنشئت معاملة الديوان — سجّل الرد المركزي حين يرد وأرفق كتابه');
+    this.router.navigate(['/studies/diwan', id]);
+  }
+
   /** أُنشئ المستند التالي: إلى صفحته */
   created(segment: string, id: number) {
     this.dialog.set(null);
@@ -235,11 +235,6 @@ export class StudyDocumentPage {
 
   /** تغيّر سطر توقيع: يُعاد تحميل المستند (قد تتغيّر حالته وأعلامه) */
   decided() { this.toast.success('حُفظ القرار'); this.load(); }
-
-  diwanSaved(response: StudyResponse) {
-    this.doc.set(response);
-    this.toast.success('حُفظ الإجراء على معاملة الديوان');
-  }
 
   private run<T>(action: keyof typeof this.pending, call: Observable<T>, done: (value: T) => void) {
     if (!this.busy()) trackRequest(call, this.pending[action], this.actionError, done);

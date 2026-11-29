@@ -10,6 +10,7 @@ const BENEFICIARIES: StudyLookup[] = [
   { id: 8, name: 'الجهة الثانية', code: '0008', isActive: true }
 ];
 const BENEFICIARY_URL = '/api/StudyLookups/Beneficiaries/GetAll?activeOnly=true';
+const BRANCHES = [{ id: 4, branchId: 1, branchName: 'الدراسات', name: 'المركزية', isActive: true }];
 
 const SITES = [
   { id: 1, name: 'موقع دمشق', governorateCode: 'SY02', governorateName: 'دمشق' },
@@ -17,7 +18,8 @@ const SITES = [
   { id: 3, name: 'موقع ثانٍ في دمشق', governorateCode: 'SY02', governorateName: 'دمشق' }
 ];
 
-function open(canSeeSites: boolean, request: Partial<StudyRequest> | null = null, beneficiaries: StudyLookup[] | null = BENEFICIARIES) {
+function open(canSeeSites: boolean, request: Partial<StudyRequest> | null = null, beneficiaries: StudyLookup[] | null = BENEFICIARIES,
+  branches: object[] = BRANCHES) {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [provideHttpClient(), provideHttpClientTesting(),
@@ -27,6 +29,7 @@ function open(canSeeSites: boolean, request: Partial<StudyRequest> | null = null
   if (request) fixture.componentRef.setInput('request', request);
   fixture.detectChanges();
   const http = TestBed.inject(HttpTestingController);
+  http.expectOne('/api/StudyLookups/StudyBranches/GetAll' + (request ? '' : '?activeOnly=true')).flush(branches);
   if (beneficiaries) http.expectOne(request ? '/api/StudyLookups/Beneficiaries/GetAll' : BENEFICIARY_URL).flush(beneficiaries);
   return { fixture, http, form: fixture.componentInstance.form, c: fixture.componentInstance };
 }
@@ -82,7 +85,7 @@ describe('StudyRequestFormDialog beneficiaries', () => {
   it('keeps a saved inactive beneficiary and its original name when editing', () => {
     const { fixture, http, form, c } = open(false, {
       id: 10, requestNumber: '001/د/2026', mainBeneficiaryId: 9, mainBeneficiary: 'الجهة القديمة', requestDate: '2026-11-18',
-      governorateCode: 'SY02', urgency: 2, workType: 1, branchId: 1, entityCode: 'OLD'
+      governorateCode: 'SY02', urgency: 2, workType: 1, studyBranchId: 4, status: 1, entityCode: 'OLD'
     }, [...BENEFICIARIES, { id: 9, name: 'جهة معطلة', code: '0009', isActive: false }]);
     fixture.detectChanges();
     expect(form.controls.mainBeneficiaryId.value).toBe(9);
@@ -150,7 +153,7 @@ describe('StudyRequestFormDialog beneficiaries', () => {
   it('requires completing the code in settings when a saved beneficiary has no configured code', () => {
     const { fixture, http, form, c } = open(false, {
       id: 10, mainBeneficiaryId: 9, mainBeneficiary: 'جهة قديمة', entityCode: 'OLD', requestDate: '2026-11-18',
-      governorateCode: 'SY02', urgency: 2, workType: 1, branchId: 1
+      governorateCode: 'SY02', urgency: 2, workType: 1, studyBranchId: 4, status: 1
     }, [{ id: 9, name: 'جهة قديمة', code: null, isActive: true }]);
     fixture.detectChanges();
     expect(form.controls.entityCode.value).toBe('');
@@ -195,7 +198,7 @@ describe('StudyRequestFormDialog manual request number', () => {
     const { http, form, c } = open(false, {
       id: 10, requestNumber: '001/2026', diwanRequestNumber: 'رقم أرشيف سابق',
       mainBeneficiaryId: 7, mainBeneficiary: BENEFICIARIES[0].name, requestDate: '2026-11-18',
-      governorateCode: 'SY02', urgency: 2, workType: 1, branchId: 1, rowVersion: 'version'
+      governorateCode: 'SY02', urgency: 2, workType: 1, studyBranchId: 4, status: 1, rowVersion: 'version'
     });
     expect(form.controls.requestNumber.value).toBe('001/2026');
     form.controls.requestNumber.setValue(' 002/2026 ');
@@ -203,5 +206,64 @@ describe('StudyRequestFormDialog manual request number', () => {
     const update = http.expectOne('/api/StudyRequests/Update/10');
     expect(update.request.body).toMatchObject({ requestNumber: '002/2026', diwanRequestNumber: 'رقم أرشيف سابق', rowVersion: 'version' });
     update.flush({ id: 10, requestNumber: '002/2026' });
+  });
+});
+
+describe('StudyRequestFormDialog study branch and follower number', () => {
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+  const TWO = [...BRANCHES, { id: 5, branchId: 1, branchName: 'الدراسات', name: 'الشمالية', isActive: true }];
+
+  it('requires a study branch and sends it instead of the old branchId', () => {
+    const { http, form, c } = open(false, null, BENEFICIARIES, TWO);
+    form.patchValue({ mainBeneficiaryId: 7, governorateCode: 'SY02', requestNumber: '1' });
+    c.save();
+    expect(form.controls.studyBranchId.invalid).toBe(true);
+    http.expectNone('/api/StudyRequests/Create');
+    form.controls.studyBranchId.setValue(5);
+    c.save();
+    const create = http.expectOne('/api/StudyRequests/Create');
+    expect(create.request.body.studyBranchId).toBe(5);
+    expect(create.request.body).not.toHaveProperty('branchId');
+    create.flush({ id: 1 });
+  });
+
+  it('preselects the only available study branch', () => {
+    expect(open(false).form.controls.studyBranchId.value).toBe(4);
+  });
+
+  it('locks the study branch outside drafts but still sends it', () => {
+    const { http, form, c } = open(false, {
+      id: 10, status: 4, studyBranchId: 4, requestNumber: '1', requestDate: '2026-11-18', mainBeneficiaryId: 7,
+      mainBeneficiary: 'الجهة الأولى', governorateCode: 'SY02', urgency: 2, workType: 1
+    });
+    expect(form.controls.studyBranchId.disabled).toBe(true);
+    c.save();
+    const update = http.expectOne('/api/StudyRequests/Update/10');
+    expect(update.request.body.studyBranchId).toBe(4);
+    update.flush({ id: 10 });
+  });
+
+  it('accepts any symbol in the follower number, limited only by length', () => {
+    const { http, form, c } = open(false);
+    form.patchValue({ mainBeneficiaryId: 7, governorateCode: 'SY02', requestNumber: '1' });
+    form.controls.followerPhone.setValue('x'.repeat(51));
+    expect(form.controls.followerPhone.invalid).toBe(true);
+    form.controls.followerPhone.setValue('  +963 (11) #12.5_ب  ');
+    c.save();
+    const create = http.expectOne('/api/StudyRequests/Create');
+    expect(create.request.body.followerPhone).toBe('+963 (11) #12.5_ب');
+    create.flush({ id: 1 });
+  });
+
+  it('allows only letters and digits (with space, - and /) in the request number', () => {
+    const { http, form, c } = open(false);
+    form.patchValue({ mainBeneficiaryId: 7, governorateCode: 'SY02' });
+    for (const bad of ['12.5', '#12', '--/']) {
+      form.controls.requestNumber.setValue(bad);
+      expect(form.controls.requestNumber.hasError('lettersAndDigits')).toBe(true);
+    }
+    form.controls.requestNumber.setValue('٠٠١/د-2026');
+    c.save();
+    http.expectOne('/api/StudyRequests/Create').flush({ id: 1 });
   });
 });

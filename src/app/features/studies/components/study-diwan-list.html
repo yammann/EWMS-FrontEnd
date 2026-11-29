@@ -1,0 +1,41 @@
+<div class="filters">
+  <div class="filters-row">
+    <input #q class="search" type="search" dir="auto" placeholder="بحث برقم المعاملة أو الصادر أو الرد أو الكود أو الجهة…" aria-label="بحث"
+           [value]="search()" (input)="search.set(q.value); changed()">
+    <app-select #s (change)="stage.set($any(+s.value)); changed()" aria-label="مرحلة المعاملة">
+      <option value="0" [selected]="!stage()">كل المراحل</option>
+      @for (x of stages; track x.value) { <option [value]="x.value" [selected]="x.value === stage()">{{ x.label }}</option> }
+    </app-select>
+    <button class="btn btn-ghost btn-sm" type="button" (click)="load()" [disabled]="loading()">تحديث</button>
+  </div>
+</div>
+
+<app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+<section class="panel">
+  @if (loading() && !rows().length) {
+    <app-empty-state>جارٍ التحميل…</app-empty-state>
+  } @else if (!rows().length && !error()) {
+    <div class="empty-state">
+      <h3>{{ search().trim() || stage() ? 'لا توجد نتائج مطابقة' : 'لا توجد معاملات ديوان بعد' }}</h3>
+      <p>{{ search().trim() || stage() ? 'جرّب تعديل البحث أو المرحلة.' : 'افتح إشعار رد معتمد وسجّل الصادر.' }}</p>
+    </div>
+  } @else if (rows().length) {
+    <div class="table-wrap" [class.dim]="loading()"><table>
+      <thead><tr><th>المعاملة</th><th>الجهة والمشروع</th><th>المرحلة</th><th>الصادر</th><th>الرد المركزي</th><th class="actions-th"></th></tr></thead>
+      <tbody>
+        @for (t of rows(); track t.id) {
+          <tr>
+            <td><a class="mono cell-strong" [routerLink]="['/studies/diwan', t.id]">{{ t.transactionNumber }}</a><small class="mono">{{ t.responseNumber }}</small></td>
+            <td><span class="cell-strong">{{ t.mainBeneficiary || '—' }}</span>@if (t.projectCode) { <small class="mono">{{ t.projectCode }}</small> }</td>
+            <td><app-study-status-chip [status]="t.status" [name]="t.stageName" /></td>
+            <td><bdi>{{ t.dispatchNumber }}</bdi><small>{{ t.dispatchDate | date:'yyyy/MM/dd' }}</small></td>
+            <td><bdi>{{ t.replyNumber || '—' }}</bdi>@if (t.centralDecisionName) { <small>{{ t.centralDecisionName }}</small> }</td>
+            <td><a class="btn btn-sm" [routerLink]="['/studies/diwan', t.id]">فتح</a></td>
+          </tr>
+        }
+      </tbody>
+    </table></div>
+    <app-pager [sizes]="[]" [page]="page()" [pageSize]="pageSize" [total]="total()" [disabled]="loading()" (pageChange)="goTo($event)" />
+  }
+</section>

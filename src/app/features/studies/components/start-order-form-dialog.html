@@ -1,5 +1,5 @@
 <app-modal size="lg" [heading]="order() ? 'تعديل أمر البدء' : 'أمر بدء دراسة مشروع (PIO)'"
-           [subheading]="order()?.orderNumber ?? ('كتاب الموافقة المركزي ' + parent().diwanReplyNumber)"
+           [subheading]="order()?.orderNumber ?? ('معاملة الديوان ' + (parent().diwanNumber ?? ''))"
            [busy]="saving()" (closed)="closed.emit()">
   <form [formGroup]="form" (ngSubmit)="save()">
     <div class="modal-body form-stack">

@@ -44,7 +44,12 @@
       <div class="overall"><span class="muted">نسبة إنجاز المشروع</span><app-study-progress [percent]="p.progress" label="نسبة إنجاز المشروع" /></div>
       <dl class="facts">
         <div><dt>مدير المشروع</dt><dd>{{ p.managerName }}</dd></div>
-        <div><dt>أمر البدء</dt><dd>@if (p.chain?.startOrderId) { <a class="mono" [routerLink]="['/studies/start-orders', p.chain!.startOrderId]">{{ p.startOrderNumber }}</a> } @else { {{ p.startOrderNumber }} }</dd></div>
+        @if (regional()) {
+          <div><dt>فرع الدراسة</dt><dd>{{ p.studyBranchName }}</dd></div>
+          <div><dt>طلب الدراسة</dt><dd><a class="mono" [routerLink]="['/studies/requests', p.requestId]">{{ p.requestNumber }}</a></dd></div>
+        } @else {
+          <div><dt>أمر البدء</dt><dd>@if (p.chain?.startOrderId) { <a class="mono" [routerLink]="['/studies/start-orders', p.chain!.startOrderId]">{{ p.startOrderNumber }}</a> } @else { {{ p.startOrderNumber }} }</dd></div>
+        }
         <div><dt>{{ p.canViewFull ? 'المراحل' : 'مراحلك' }}</dt><dd>{{ p.stages.length }}</dd></div>
         <div><dt>التخطيط</dt><dd>{{ fmt(p.plannedStartDate) }} ← {{ fmt(p.plannedEndDate) }}</dd></div>
         <div><dt>الفعلي</dt><dd>{{ fmt(p.actualStartDate) }} ← {{ fmt(p.actualEndDate) }}</dd></div>
@@ -59,11 +64,11 @@
 
     <nav class="segmented" role="tablist" aria-label="أقسام المشروع">
       @for (t of visibleTabs(); track t.key) {
-        <button type="button" role="tab" [class.on]="tab() === t.key" [attr.aria-selected]="tab() === t.key" (click)="setTab(t.key)">{{ t.label }}</button>
+        <button type="button" role="tab" [class.on]="activeTab() === t.key" [attr.aria-selected]="activeTab() === t.key" (click)="setTab(t.key)">{{ t.label }}</button>
       }
     </nav>
 
-    @switch (tab()) {
+    @switch (activeTab()) {
       @case ('stages') { <app-study-project-stages-panel [project]="p" [tasks]="tasks()" (changed)="reload()" /> }
       @case ('gantt') {
         <section class="panel">

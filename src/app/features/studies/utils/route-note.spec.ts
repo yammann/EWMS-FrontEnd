@@ -20,12 +20,12 @@ describe('routeNote', () => {
   });
 
   it('lists the signers of a draft that needs signatures', () => {
-    expect(routeNote('startOrders', { status: 1, approvals: [], chain: null })!.text).toContain('رئيس القسم المختص ثم رئيس الفرع');
+    expect(routeNote('startOrders', { status: 1, approvals: [], chain: null })!.text).toContain('بالترتيب: رئيس الفرع.');
     expect(routeNote('responses', { status: 1, approvals: [], chain: null })!.text).toContain('القسم المتابع ثم التخطيط وإدارة المشاريع');
   });
 
   it('names the next pending signer and the progress', () => {
-    const n = routeNote('startOrders', { status: 2, chain: null, approvals: [row(2, 1, 'رئيس الفرع'), row(1, 2, 'رئيس القسم المختص')] })!;
+    const n = routeNote('startOrders', { status: 2, chain: null, approvals: [row(2, 1, 'رئيس الفرع'), row(1, 2, 'القسم المتابع')] })!;
     expect(n.tone).toBe('wait');
     expect(n.title).toBe('بانتظار توقيع «رئيس الفرع»');
     expect(n.text).toContain('اكتمل 1 من 2');
@@ -51,10 +51,19 @@ describe('routeNote', () => {
     expect(n.text).toContain('قسم إدارة التصميم');
   });
 
-  it('routes approved responses to the Diwan even if the recommendation is unavailable', () => {
-    const response = { status: 3, approvals: [], chain: chain(), recommendation: 3 };
-    expect(routeNote('responses', response)!.title).toContain('أُحيل إلى ديوان الدراسات');
-    expect(routeNote('responses', { ...response, diwanStage: StudyDiwanStage.ClosedWithoutStart })!.title).toContain('غير متاح');
+  it('points an approved response to the Diwan, then to its transaction stage', () => {
+    const response = { status: 3, approvals: [], chain: chain(), recommendation: 1 };
+    expect(routeNote('responses', response)!.title).toContain('معاملة الديوان');
+    const rejected = routeNote('responses', {
+      ...response, chain: chain({ diwanId: 6, diwanNumber: 'DWN-26-0001', diwanStage: StudyDiwanStage.CentralRejected })
+    })!;
+    expect(rejected.title).toContain('بانتظار مدير المشاريع');
+    expect(rejected.link).toBe('/studies/diwan/6');
+    const closed = routeNote('responses', {
+      ...response, recommendation: 3, chain: chain({ diwanId: 6, diwanStage: StudyDiwanStage.CentralApproved })
+    })!;
+    expect(closed.tone).toBe('done');
+    expect(closed.text).toContain('غير متاح');
   });
 
   it('shows nothing for rejected or cancelled documents', () => {

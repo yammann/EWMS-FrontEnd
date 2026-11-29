@@ -14,26 +14,30 @@
             <input formControlName="requestNumber" maxlength="30" dir="auto" required
                    [attr.aria-invalid]="invalidNumber" [attr.aria-describedby]="invalidNumber ? 'study-request-number-error' : null">
             @if (invalidNumber) {
-              <small class="form-error" id="study-request-number-error">{{ requestNumber.hasError('maxlength') ? 'الحد الأقصى 30 حرفاً.' : 'أدخل رقم الطلب.' }}</small>
+              <small class="form-error" id="study-request-number-error">{{ requestNumber.hasError('maxlength') ? 'الحد الأقصى 30 حرفاً.' : requestNumber.hasError('lettersAndDigits') ? lettersHint + '.' : 'أدخل رقم الطلب.' }}</small>
             }
           </label>
           <label class="form-field"><span class="form-label">تاريخ الطلب</span><input type="date" formControlName="requestDate"></label>
         </div>
-        <div class="request-options" [class.form-grid-3]="chooseBranch()" [class.form-grid-2]="!chooseBranch()">
+        <div class="request-options form-grid-3">
           <label class="form-field"><span class="form-label">الاستعجال</span>
             <app-select formControlName="urgency">@for (u of urgencies; track u.value) { <option [ngValue]="u.value">{{ u.label }}</option> }</app-select></label>
           <label class="form-field"><span class="form-label">نوع العمل</span>
             <app-select formControlName="workType">@for (w of workTypes; track w.value) { <option [ngValue]="w.value">{{ w.label }}</option> }</app-select></label>
-          @if (chooseBranch()) {
-            <label class="form-field request-branch"><span class="form-label">الفرع</span>
-              <app-select formControlName="branchId">
-                <option [ngValue]="0" disabled>اختر الفرع…</option>
-                @for (b of branches(); track b.id) { <option [ngValue]="b.id">{{ b.name }}</option> }
-              </app-select>
-              @if (form.controls.branchId.touched && form.controls.branchId.invalid) { <small class="form-error">اختر الفرع</small> }
-            </label>
-          }
+          <label class="form-field request-branch"><span class="form-label">فرع الدراسة <small>(مطلوب)</small></span>
+            <app-select formControlName="studyBranchId">
+              <option [ngValue]="0" disabled>{{ studyBranchesLoading() ? 'جارٍ تحميل أفرع الدراسة…' : 'اختر فرع الدراسة…' }}</option>
+              @for (b of studyBranchOptions(); track b.id) {
+                <option [ngValue]="b.id">{{ b.name }}{{ manySystemBranches() ? ' — ' + b.branchName : '' }}</option>
+              }
+            </app-select>
+            @if (form.controls.studyBranchId.touched && form.controls.studyBranchId.invalid) { <small class="form-error">اختر فرع الدراسة</small> }
+            @if (!studyBranchesLoading() && !studyBranchError() && !studyBranchOptions().length) {
+              <small class="hint">لا توجد أفرع دراسة فعّالة.</small>
+            }
+          </label>
         </div>
+        @if (studyBranchError()) { <app-alert [message]="studyBranchError()" retryLabel="إعادة المحاولة" (retry)="loadStudyBranches()" /> }
       </section>
 
       <section class="form-section">
@@ -98,12 +102,12 @@
         <h3>المتابعة</h3>
         <div class="form-grid-2">
           <label class="form-field"><span class="form-label">اسم المتابع لدى الجهة</span><input formControlName="followerName" maxlength="150"></label>
-          <label class="form-field"><span class="form-label">رقم تواصل المتابع</span><input formControlName="followerPhone" dir="ltr" inputmode="tel" maxlength="20">
-            @if (form.controls.followerPhone.touched && form.controls.followerPhone.invalid) { <small class="form-error">رقم هاتف سوري غير صالح</small> }</label>
+          <label class="form-field"><span class="form-label">رقم المتابع</span><input formControlName="followerPhone" dir="auto" maxlength="50">
+            @if (form.controls.followerPhone.touched && form.controls.followerPhone.invalid) { <small class="form-error">الحد الأقصى 50 حرفاً</small> }</label>
           <label class="form-field full"><span class="form-label">ملاحظات عامة</span><textarea formControlName="notes" rows="3" maxlength="2000"></textarea></label>
         </div>
       </section>
     </div>
-    <app-form-actions [busy]="saving()" [disabled]="form.invalid || beneficiariesLoading() || !!beneficiaryError()" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
+    <app-form-actions [busy]="saving()" [disabled]="form.invalid || beneficiariesLoading() || !!beneficiaryError() || studyBranchesLoading() || !!studyBranchError()" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
   </form>
 </app-modal>

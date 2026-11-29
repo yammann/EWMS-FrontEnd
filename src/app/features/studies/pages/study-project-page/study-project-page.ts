@@ -29,7 +29,7 @@ import { StudyStatusChip } from '../../components/study-status-chip';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
-import { StageTask, StudyOwnerType, StudyProject } from '../../data-access/studies.models';
+import { StageTask, StudyOwnerType, StudyProject, StudyTrack } from '../../data-access/studies.models';
 import { ActionButton } from '@shared/ui/action-button';
 
 type Tab = 'stages' | 'gantt' | 'team' | 'drawings' | 'more';
@@ -82,8 +82,11 @@ export class StudyProjectPage {
   tab = signal<Tab>('stages');
   logVersion = signal(0);
 
-  /** المخططات: تظهر لمن يملك عرضها فقط */
-  visibleTabs = computed(() => TABS.filter(t => t.key !== 'drawings' || this.access().viewDrawings));
+  /** مسار التنسيق (فرع جغرافي): بلا أمر بدء ولا مخططات */
+  regional = computed(() => this.project()?.track === StudyTrack.Coordination);
+  /** المخططات: لمن يملك عرضها، ولا تظهر لمشروع فرع جغرافي */
+  visibleTabs = computed(() => TABS.filter(t => t.key !== 'drawings' || (this.access().viewDrawings && !this.regional())));
+  activeTab = computed<Tab>(() => this.tab() === 'drawings' && this.regional() ? 'stages' : this.tab());
 
   /** يشرح لمن لا يرى المشروع كاملاً ما يُعرض له (مستوى الرؤية من الخادم، وتُمنح صلاحياته من صفحة الأدوار) */
   viewNote = computed(() => {
@@ -139,7 +142,8 @@ export class StudyProjectPage {
 
   async requestCompletion() {
     const id = this.id();
-    if (!await this.confirm.ask('إرسال إنجاز المشروع للاعتماد؟ يوقّع عليه إدارة المشاريع ثم رئيس الفرع.', 'إرسال', undefined, 'send') || this.id() !== id) return;
+    const signers = this.regional() ? 'التنسيق والارتباط ثم ضبط الجودة' : 'إدارة المشاريع ثم رئيس الفرع';
+    if (!await this.confirm.ask(`إرسال إنجاز المشروع للاعتماد؟ يوقّع عليه ${signers}.`, 'إرسال', undefined, 'send') || this.id() !== id) return;
     this.run('send', this.service.requestCompletion(id), p => { this.project.set(p); this.toast.success('أُرسل الإنجاز للاعتماد', 'send'); this.logVersion.update(v => v + 1); });
   }
 

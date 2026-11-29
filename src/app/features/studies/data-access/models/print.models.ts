@@ -1,4 +1,5 @@
 /** فرع الدراسات المركزية — الطباعة (من studies.models.ts؛ التعليق الشارح للنسخة هناك) */
+import { StudyDiwanTransaction } from './diwan.models';
 import { StudyAssignment, StudyRequest, StudyResponse, StudyStartOrder } from './documents.models';
 import { DesignApproval } from './drawings.models';
 import { StudyDecision } from './enums.models';
@@ -17,11 +18,11 @@ export interface StudyPrint {
   /** CDA فقط: رقم أمر بدء المشروع */
   startOrderNumber: string | null;
   request: StudyRequest | null; assignment: StudyAssignment | null; response: StudyResponse | null;
-  startOrder: StudyStartOrder | null; designApproval: DesignApproval | null;
+  startOrder: StudyStartOrder | null; designApproval: DesignApproval | null; diwanTransaction?: StudyDiwanTransaction | null;
   signatures: StudyPrintSignature[];
 }
 /** أنواع النماذج المطبوعة: جزء الرابط (/studies/print/:segment/:id) ← مسار الـ API */
 export const STUDY_PRINT_ROUTES = {
-  requests: 'Request', assignments: 'Assignment', responses: 'Response', 'start-orders': 'StartOrder', 'design-approvals': 'DesignApproval'
+  requests: 'Request', assignments: 'Assignment', responses: 'Response', 'start-orders': 'StartOrder', 'design-approvals': 'DesignApproval', 'diwan-transactions': 'DiwanTransaction'
 } as const;
 export type StudyPrintSegment = keyof typeof STUDY_PRINT_ROUTES;
