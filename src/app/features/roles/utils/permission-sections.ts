@@ -41,7 +41,7 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
       'SignStudyAsSendingDepartment', 'SignStudyAsDesignManagement', 'SignStudyAsQualityControl', 'SignStudyAsProjectManagement', 'SignStudyAsCoordination'] },
     { key: 'study-projects', title: 'المشاريع والفريق', names: [
       'ViewStudyProjects', 'ViewFullStudyProject', 'ViewDepartmentStudyTasks', 'ViewOfficeStudyTasks',
-      'CreateStudyProject', 'CreateRegionalStudyProject', 'EditStudyProject', 'DeleteStudyProject',
+      'CreateStudyProject', 'EditStudyProject', 'DeleteStudyProject',
       'AddStudyProjectDepartment', 'RemoveStudyProjectDepartment', 'AddStudyProjectMember', 'RemoveStudyProjectMember'] },
     { key: 'study-stages', title: 'المراحل والمهام', names: [
       'CreateStudyStage', 'EditStudyStage', 'DeleteStudyStage', 'CloseStudyStage',

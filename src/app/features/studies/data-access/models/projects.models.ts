@@ -53,11 +53,6 @@ export interface StudyProject {
   chain: StudyChain | null;
   departments: ProjectDepartment[]; stages: ProjectStage[]; approvals: StudyApproval[];
 }
-/** إحالة طلب معتمد لفرع جغرافي إلى فرعه */
-export interface StudyRegionalProjectInput {
-  requestId: number; name: string; referralDate: string; plannedStartDate: string; plannedEndDate: string;
-  managerUserId?: number | null; adminArchiveNumber?: string | null;
-}
 export interface StudyProjectInput {
   /** لمشاريع المركزية فقط */
   startOrderId?: number;

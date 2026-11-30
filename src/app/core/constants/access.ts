@@ -97,7 +97,7 @@ export const AppPermission = {
   SignStudyAsBranchHead: 'SignStudyAsBranchHead',
   SignStudyAsSendingDepartment: 'SignStudyAsSendingDepartment', SignStudyAsDesignManagement: 'SignStudyAsDesignManagement',
   SignStudyAsQualityControl: 'SignStudyAsQualityControl', SignStudyAsProjectManagement: 'SignStudyAsProjectManagement',
-  SignStudyAsCoordination: 'SignStudyAsCoordination', CreateRegionalStudyProject: 'CreateRegionalStudyProject',
+  SignStudyAsCoordination: 'SignStudyAsCoordination',
   /** حدّ رؤية تفاصيل المشروع: الكاملة، أو مهام قسمي، أو مهام مكتبي (وبلا شيء منها مهامي فقط) */
   ViewFullStudyProject: 'ViewFullStudyProject', ViewDepartmentStudyTasks: 'ViewDepartmentStudyTasks', ViewOfficeStudyTasks: 'ViewOfficeStudyTasks',
   ViewStudyProjects: 'ViewStudyProjects', CreateStudyProject: 'CreateStudyProject', EditStudyProject: 'EditStudyProject', DeleteStudyProject: 'DeleteStudyProject',

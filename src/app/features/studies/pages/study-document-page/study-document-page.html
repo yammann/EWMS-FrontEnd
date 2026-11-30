@@ -16,6 +16,7 @@
           @if (response()?.canEditFollowingPart) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="dialog.set('edit')"><app-action-icon kind="edit" /> تعديل جزء القسم المتابع</button> }
           @if (response()?.canEditPlanningPart) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="dialog.set('planning')"><app-action-icon kind="edit" /> جزء التخطيط</button> }
         } @else if (d.canEdit) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="dialog.set('edit')"><app-action-icon kind="edit" /> تعديل</button> }
+        @if (request()?.canSetOfficialNumber) { <button class="btn" type="button" [disabled]="busy()" (click)="dialog.set('officialNumber')">تسجيل الرقم الرسمي</button> }
         @if (d.canSubmit) {
           <button class="btn" type="button" [appAction]="kind() === 'requests' ? 'save' : 'send'" [busy]="pending.submit()" [disabled]="busy()" (click)="submit()">{{ submitLabel() }}</button>
         }
@@ -38,6 +39,10 @@
         <span>رفض مركزي — تعديل تخطيطي لدى مدير المشاريع.<br>سبب الرفض: {{ response()?.diwanRejectionNote || '—' }}<br>المطلوب: {{ response()?.diwanRevisionReason || '—' }}</span></p>
     } @else if (d.status === 5) {
       <p class="alert state-note" role="status"><app-icon name="lock" [size]="16" /> المستند ملغى ويبقى للأرشيف فقط.</p>
+    }
+
+    @if (request()?.isVerbal) {
+      <p class="alert alert-warning state-note" role="status"><app-icon name="info" [size]="16" /> طلب شفهي لم يصل كتابه الرسمي بعد: رقمه «XXX» في الطلب وفي كود المشروع إلى أن يُسجَّل الرقم الرسمي.</p>
     }
 
     @if (route(); as r) {
@@ -291,6 +296,9 @@
     }
     @case ('planning') {
       @if (response(); as s) { @defer (on immediate) { <app-study-response-planning-dialog [response]="s" (closed)="dialog.set(null)" (saved)="edited($event)" /> } }
+    }
+    @case ('officialNumber') {
+      @if (request(); as r) { @defer (on immediate) { <app-study-official-number-dialog [request]="r" (closed)="dialog.set(null)" (saved)="officialNumberSet($event)" /> } }
     }
     @case ('cancel') {
       @defer (on immediate) { <app-study-reason-dialog heading="إلغاء المستند" [subheading]="number()" label="سبب الإلغاء" confirmLabel="إلغاء المستند"

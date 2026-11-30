@@ -6,7 +6,7 @@ import { allPages } from '../utils/all-pages';
 import { query } from '@core/http/query';
 import {
   ProjectStage, StageTask, StageTaskInput, StageTaskProgressInput, StudyActivityLog,
-  StudyProject, StudyProjectFilter, StudyProjectInput, StudyRegionalProjectInput, StudyStageInput
+  StudyProject, StudyProjectFilter, StudyProjectInput, StudyStageInput
 } from './studies.models';
 
 /** مهام المشروع كلها (حد الخادم 2000): total العدد الكلي، وtruncated = قُطع الرد فالمعروض بعضها */
@@ -25,7 +25,6 @@ export class StudyProjectsService {
   list(filter: StudyProjectFilter = {}) { return this.api.get<PagedResult<StudyProject>>('/StudyProjects/GetAll' + query(filter)); }
   get(id: number) { return this.api.get<StudyProject>(`/StudyProjects/Get/${id}`); }
   create(body: StudyProjectInput) { return this.api.post<StudyProject>('/StudyProjects/Create', body); }
-  createRegional(body: StudyRegionalProjectInput) { return this.api.post<StudyProject>('/StudyProjects/CreateRegional', body); }
   update(id: number, body: StudyProjectInput) { return this.api.put<StudyProject>(`/StudyProjects/Update/${id}`, body); }
   remove(id: number) { return this.api.delete<{ message: string }>(`/StudyProjects/Delete/${id}`); }
   cancel(id: number, reason: string) { return this.api.put<StudyProject>(`/StudyProjects/Cancel/${id}`, { reason: reason.trim() }); }

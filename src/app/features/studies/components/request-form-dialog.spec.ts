@@ -243,6 +243,30 @@ describe('StudyRequestFormDialog study branch and follower number', () => {
     update.flush({ id: 10 });
   });
 
+  it('saves a verbal request without a number, and refuses XXX as an official number', () => {
+    const { http, form, c } = open(false);
+    form.patchValue({ mainBeneficiaryId: 7, governorateCode: 'SY02', requestNumber: 'xxx' });
+    expect(form.controls.requestNumber.hasError('verbalNumber')).toBe(true);
+    form.controls.isVerbal.setValue(true);
+    expect(form.controls.requestNumber.disabled).toBe(true);
+    c.save();
+    const create = http.expectOne('/api/StudyRequests/Create');
+    expect(create.request.body).toMatchObject({ isVerbal: true, requestNumber: 'XXX' });
+    create.flush({ id: 1 });
+  });
+
+  it('opens a verbal request with an empty, locked number field', () => {
+    const { form } = open(false, {
+      id: 10, status: 1, isVerbal: true, studyBranchId: 4, requestNumber: 'XXX', requestDate: '2026-11-18', mainBeneficiaryId: 7,
+      mainBeneficiary: 'الجهة الأولى', governorateCode: 'SY02', urgency: 2, workType: 1
+    });
+    expect(form.controls.isVerbal.value).toBe(true);
+    expect(form.controls.requestNumber.disabled).toBe(true);
+    form.controls.isVerbal.setValue(false);
+    expect(form.controls.requestNumber.enabled).toBe(true);
+    expect(form.controls.requestNumber.value).toBe('');
+  });
+
   it('accepts any symbol in the follower number, limited only by length', () => {
     const { http, form, c } = open(false);
     form.patchValue({ mainBeneficiaryId: 7, governorateCode: 'SY02', requestNumber: '1' });

@@ -1,7 +1,14 @@
 /** فرع الدراسات المركزية — المستندات (من studies.models.ts؛ التعليق الشارح للنسخة هناك) */
 import { StudyApproval, StudyChain } from './chain.models';
 import { StudyDocumentStatus } from './enums.models';
+import { AbstractControl, ValidationErrors } from '@angular/forms';
 import { StudyDiwanStage } from './diwan.models';
+
+/** رقم الطلب الشفهي إلى أن يصل كتابه الرسمي (StudyRules.VerbalRequestNumber) */
+export const VERBAL_REQUEST_NUMBER = 'XXX';
+/** XXX (بأي حالة أحرف) محجوز للطلب الشفهي فلا يُقبل رقماً رسمياً */
+export const notVerbalPlaceholder = (c: AbstractControl<string | null>): ValidationErrors | null =>
+  (c.value ?? '').trim().toUpperCase() === VERBAL_REQUEST_NUMBER ? { verbalNumber: true } : null;
 
 export interface StudyDocumentFilter {
   status?: StudyDocumentStatus | null; search?: string | null; branchId?: number | null;
@@ -50,11 +57,15 @@ export interface StudyRequest extends StudyDocumentBase {
   siteId: number | null; siteName: string | null; branchId: number; branchName: string;
   studyBranchId: number; studyBranchName: string; track: number;
   canCreateAssignment: boolean;
-  /** طلب معتمد لفرع جغرافي: «إحالة إلى الفرع» */
-  canCreateRegionalProject?: boolean;
+  /** طلب شفهي: requestNumber = XXX إلى أن يُسجَّل رقمه الرسمي */
+  isVerbal?: boolean;
+  /** طلب شفهي غير ملغى: «تسجيل الرقم الرسمي» */
+  canSetOfficialNumber?: boolean;
 }
 export interface StudyRequestInput {
   requestNumber: string; requestDate: string; urgency: number; diwanRequestNumber?: string | null;
+  /** شفهي: يتجاهل الخادم requestNumber ويحفظ XXX */
+  isVerbal: boolean;
   ministryArchiveNumber?: string | null; ministryArchiveDate?: string | null;
   adminArchiveNumber?: string | null; adminArchiveDate?: string | null;
   beneficiaryArchiveNumber?: string | null; addedDate?: string | null; entityCode?: string | null;

@@ -6,7 +6,7 @@ import { allPages } from '../utils/all-pages';
 import { query } from '@core/http/query';
 import {
   STUDY_DOCUMENT_ROUTES, StudyActivityLog, StudyChain,
-  StudyDocumentFilter, StudyDocumentKind, StudyDocumentKinds, StudyResponse, StudyResponsePlanningInput
+  StudyDocumentFilter, StudyDocumentKind, StudyDocumentKinds, StudyRequest, StudyResponse, StudyResponsePlanningInput
 } from './studies.models';
 
 type Item<K extends StudyDocumentKind> = StudyDocumentKinds[K]['item'];
@@ -49,6 +49,11 @@ export class StudyDocumentsService {
   }
   cancel<K extends StudyDocumentKind>(kind: K, id: number, reason: string): Observable<Item<K>> {
     return this.api.put<Item<K>>(`${this.base(kind)}/Cancel/${id}`, { reason: reason.trim() });
+  }
+
+  /** الرقم الرسمي لطلب شفهي: يحل محل XXX في الطلب وفي كود التكليف والمشروع، ما لم يُلغَ الطلب */
+  setOfficialNumber(id: number, requestNumber: string, rowVersion: string): Observable<StudyRequest> {
+    return this.api.put<StudyRequest>(`/StudyRequests/OfficialNumber/${id}`, { requestNumber: requestNumber.trim(), rowVersion });
   }
 
   /** جزء التخطيط وإدارة المشاريع من الرد: يحفظه من يملك EditStudyResponsePlanning بعد توقيع القسم المتابع وقبل توقيع التخطيط */

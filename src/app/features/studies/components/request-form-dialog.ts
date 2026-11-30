@@ -15,7 +15,7 @@ import { trackRequest } from '@shared/ui/track-request';
 import { StudyDocumentsService } from '../data-access/study-documents.service';
 import { StudyLookupsService } from '../data-access/study-lookups.service';
 import { SiteLookupService, SiteOption } from '@core/services/site-lookup.service';
-import { StudyBranch, StudyDocumentStatus, StudyLookup, StudyRequest, StudyRequestInput, URGENCIES, WORK_TYPES } from '../data-access/studies.models';
+import { StudyBranch, StudyDocumentStatus, StudyLookup, StudyRequest, StudyRequestInput, URGENCIES, VERBAL_REQUEST_NUMBER, notVerbalPlaceholder, WORK_TYPES } from '../data-access/studies.models';
 import { dateOnly } from '../utils/document-meta';
 import { optional } from '../utils/form-rows';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
@@ -32,6 +32,8 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
   styleUrls: ['../../../shared/styles/data-tools.scss', './study-form.scss'],
   styles: [`
     .request-options { gap: 16px; }
+    .check-inline { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-size: 13px; }
+    .check-inline input { margin-top: 3px; }
     @media (max-width: 760px) { .request-branch { grid-column: 1 / -1; } }
     @media (max-width: 640px) { .request-options { grid-template-columns: minmax(0, 1fr); } }
   `],
@@ -51,6 +53,7 @@ export class StudyRequestFormDialog implements OnInit {
 
   governorates = GOVERNORATES;
   lettersHint = LETTERS_AND_DIGITS_HINT;
+  verbalNumber = VERBAL_REQUEST_NUMBER;
   urgencies = URGENCIES;
   workTypes = WORK_TYPES;
   saving = signal(false);
@@ -97,7 +100,9 @@ export class StudyRequestFormDialog implements OnInit {
 
   form = inject(FormBuilder).nonNullable.group({
     studyBranchId: [0, [Validators.required, Validators.min(1)]],
-    requestNumber: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(30), lettersAndDigits]],
+    /** طلب شفهي: لا رقم بعد، ويحفظ الخادم XXX */
+    isVerbal: [false],
+    requestNumber: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(30), lettersAndDigits, notVerbalPlaceholder]],
     requestDate: [localDateInput(), Validators.required],
     urgency: [2, Validators.required],
     workType: [1, Validators.required],
@@ -165,11 +170,20 @@ export class StudyRequestFormDialog implements OnInit {
     this.form.controls.entityCode.setValue(beneficiary?.code?.trim() ?? '');
   }
 
+  private verbalWatch = this.form.controls.isVerbal.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.applyVerbal());
+
+  /** الطلب الشفهي بلا رقم: يُعطَّل الحقل ويُعرض XXX فيه */
+  private applyVerbal() {
+    const number = this.form.controls.requestNumber;
+    if (this.form.controls.isVerbal.value) number.disable({ emitEvent: false });
+    else number.enable({ emitEvent: false });
+  }
+
   ngOnInit() {
     const r = this.request();
     if (r) {
       this.form.reset({
-        studyBranchId: r.studyBranchId, requestNumber: r.requestNumber, requestDate: dateOnly(r.requestDate), urgency: r.urgency, workType: r.workType,
+        studyBranchId: r.studyBranchId, isVerbal: !!r.isVerbal, requestNumber: r.isVerbal ? '' : r.requestNumber, requestDate: dateOnly(r.requestDate), urgency: r.urgency, workType: r.workType,
         mainBeneficiaryId: r.mainBeneficiaryId ?? 0, subBeneficiary: r.subBeneficiary ?? '', entityCode: r.entityCode ?? '',
         governorateCode: r.governorateCode, siteId: r.siteId ?? 0, area: r.area ?? '', cityOrVillage: r.cityOrVillage ?? '', propertyNature: r.propertyNature ?? '',
         ministryArchiveNumber: r.ministryArchiveNumber ?? '', ministryArchiveDate: dateOnly(r.ministryArchiveDate),
@@ -180,6 +194,7 @@ export class StudyRequestFormDialog implements OnInit {
     }
     // فرع الدراسة يتغير في المسودة فقط
     if (r && r.status !== StudyDocumentStatus.Draft) this.form.controls.studyBranchId.disable();
+    this.applyVerbal();
     this.loadStudyBranches();
     this.loadBeneficiaries();
     this.governorate.set(this.form.controls.governorateCode.value);
@@ -204,7 +219,7 @@ export class StudyRequestFormDialog implements OnInit {
     const beneficiary = this.beneficiaryOptions().find(b => b.id === v.mainBeneficiaryId);
     if (!beneficiary?.code?.trim()) return;
     const body: StudyRequestInput = {
-      requestNumber: v.requestNumber.trim(), requestDate: v.requestDate, urgency: v.urgency, workType: v.workType,
+      isVerbal: v.isVerbal, requestNumber: v.isVerbal ? VERBAL_REQUEST_NUMBER : v.requestNumber.trim(), requestDate: v.requestDate, urgency: v.urgency, workType: v.workType,
       mainBeneficiaryId: beneficiary.id, mainBeneficiary: beneficiary.name,
       subBeneficiary: optional(v.subBeneficiary), entityCode: beneficiary.code.trim(),
       governorateCode: v.governorateCode, area: optional(v.area), cityOrVillage: optional(v.cityOrVillage), propertyNature: optional(v.propertyNature),

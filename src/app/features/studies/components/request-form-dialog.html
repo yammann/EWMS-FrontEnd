@@ -10,13 +10,19 @@
         <div class="form-grid-2">
           @let requestNumber = form.controls.requestNumber;
           @let invalidNumber = requestNumber.touched && requestNumber.invalid;
-          <label class="form-field"><span class="form-label">رقم الديوان المركزي <small>(مطلوب)</small></span>
-            <input formControlName="requestNumber" maxlength="30" dir="auto" required
+          <div class="form-field">
+          <label class="form-field"><span class="form-label">رقم الديوان المركزي @if (!form.controls.isVerbal.value) { <small>(مطلوب)</small> }</span>
+            <input formControlName="requestNumber" maxlength="30" dir="auto" [required]="!form.controls.isVerbal.value"
+                   [placeholder]="form.controls.isVerbal.value ? verbalNumber : ''"
                    [attr.aria-invalid]="invalidNumber" [attr.aria-describedby]="invalidNumber ? 'study-request-number-error' : null">
             @if (invalidNumber) {
-              <small class="form-error" id="study-request-number-error">{{ requestNumber.hasError('maxlength') ? 'الحد الأقصى 30 حرفاً.' : requestNumber.hasError('lettersAndDigits') ? lettersHint + '.' : 'أدخل رقم الطلب.' }}</small>
+              <small class="form-error" id="study-request-number-error">{{ requestNumber.hasError('maxlength') ? 'الحد الأقصى 30 حرفاً.' : requestNumber.hasError('lettersAndDigits') ? lettersHint + '.'
+                : requestNumber.hasError('verbalNumber') ? '«' + verbalNumber + '» للطلب الشفهي: اختر «طلب شفهي» أو أدخل الرقم الرسمي.' : 'أدخل رقم الطلب.' }}</small>
             }
           </label>
+          <label class="check-inline"><input type="checkbox" formControlName="isVerbal">
+            <span>طلب شفهي <small class="hint">— لم يصل كتابه بعد: يُحفظ برقم «{{ verbalNumber }}» ويُسجَّل الرقم الرسمي لاحقاً</small></span></label>
+          </div>
           <label class="form-field"><span class="form-label">تاريخ الطلب</span><input type="date" formControlName="requestDate"></label>
         </div>
         <div class="request-options form-grid-3">

@@ -21,6 +21,7 @@ import { AssignmentParent, StudyAssignmentFormDialog } from '../../components/as
 import { StudyAttachments } from '../../components/study-attachments';
 import { StudyProjectFormDialog } from '../../components/project-form-dialog';
 import { StudyRegionalProjectFormDialog } from '../../components/regional-project-form-dialog';
+import { StudyOfficialNumberDialog } from '../../components/official-number-dialog';
 import { StudyReasonDialog } from '../../components/reason-dialog';
 import { StudyRequestFormDialog } from '../../components/request-form-dialog';
 import { ResponseParent, StudyResponseFormDialog } from '../../components/response-form-dialog';
@@ -40,7 +41,7 @@ import { RouteDoc, routeNote } from '../../utils/route-note';
 import { ActionButton } from '@shared/ui/action-button';
 
 /** نافذة مفتوحة: تعديل المستند نفسه أو إصدار التالي في السلسلة */
-type Dialog = 'edit' | 'planning' | 'next' | 'cancel' | 'project' | null;
+type Dialog = 'edit' | 'planning' | 'next' | 'cancel' | 'project' | 'officialNumber' | null;
 
 /**
  * صفحة مستند دراسة (طلب، تكليف، رد، أمر بدء) — نوعه من بيانات المسار.
@@ -52,7 +53,7 @@ type Dialog = 'edit' | 'planning' | 'next' | 'cancel' | 'project' | null;
   imports: [ActionButton, 
     DatePipe, UtcPipe, RouterLink, ActionIcon, Alert, DeleteActionContent, EmptyState, Icon, StudyChainView, StudyStatusChip, StudyApprovalsPanel, StudyReasonDialog,
     StudyRequestFormDialog, StudyAssignmentFormDialog, StudyResponseFormDialog, StudyStartOrderFormDialog,
-    StudyAttachments, StudyActivity, StudyResponsePlanningDialog, StudyProjectFormDialog, StudyRegionalProjectFormDialog, StudyDiwanFormDialog
+    StudyAttachments, StudyActivity, StudyResponsePlanningDialog, StudyProjectFormDialog, StudyRegionalProjectFormDialog, StudyDiwanFormDialog, StudyOfficialNumberDialog
   ],
   templateUrl: './study-document-page.html',
   styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss', './study-document-page.scss']
@@ -207,6 +208,11 @@ export class StudyDocumentPage {
       this.toast.success('حُذفت المسودة', 'delete');
       this.router.navigate(['/studies/documents'], { queryParams: { type: kind === 'requests' ? null : kind } });
     });
+  }
+
+  officialNumberSet(d: StudyRequest) {
+    this.dialog.set(null); this.doc.set(d);
+    this.toast.success('سُجّل الرقم الرسمي للطلب', 'save');
   }
 
   /** حُفظ المستند نفسه بعد التعديل */

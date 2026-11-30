@@ -55,7 +55,8 @@ function toRows(kind: StudyDocumentKind, result: PagedResult<unknown>): ListRow[
     switch (kind) {
       case 'requests': {
         const r = item as StudyRequest;
-        return { ...row, number, date, title: r.mainBeneficiary, subtitle: r.subBeneficiary ?? '', extra: [r.governorateName, r.workTypeName, r.urgencyName] };
+        return { ...row, number, date, title: r.mainBeneficiary,
+          subtitle: [r.isVerbal ? 'طلب شفهي' : '', r.subBeneficiary ?? ''].filter(Boolean).join(' · '), extra: [r.governorateName, r.workTypeName, r.urgencyName] };
       }
       case 'assignments': {
         const a = item as StudyAssignment;
