@@ -139,7 +139,10 @@ export class StudyDiwanTransactionPage {
     const t = this.item()!;
     const parent = { diwanTransactionId: t.id, diwanNumber: t.transactionNumber, branchId: t.branchId };
     this.documents.get('responses', t.responseId).pipe(catchError(() => of(null))).subscribe(r => {
-      this.startOrderParent.set({ ...parent, proposedManagerUserId: r?.proposedManagerUserId ?? null });
+      this.startOrderParent.set({
+        ...parent, proposedManagerUserId: r?.proposedManagerUserId ?? null,
+        track: t.chain?.track ?? r?.chain?.track, followingDepartmentId: r?.followingDepartmentId ?? null
+      });
       this.open('startOrder');
     });
   }

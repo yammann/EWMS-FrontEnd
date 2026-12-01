@@ -26,11 +26,18 @@ const SIGNERS: Partial<Record<StudyDocumentKind, string>> = {
 
 /** المرحلة التالية بعد كل مستند وصلاحية من يصدرها (الخادم لا يرسل إشعاراً لهم، فتُذكر هنا) */
 const NEXT: Record<StudyDocumentKind, { name: string; who: (d: RouteDoc) => string }> = {
-  requests: { name: 'التكليف الداخلي', who: () => 'يُصدره من يملك صلاحية «إصدار تكليف داخلي» في الفرع' },
+  requests: { name: 'التكليف الداخلي', who: d => regional(d)
+    ? 'يُصدره موظفو قسم التنسيق والارتباط (وهو القسم المتابع لدراسة الفرع الجغرافي)'
+    : 'يُصدره من يملك صلاحية «إصدار تكليف داخلي» في الفرع' },
   assignments: { name: 'إشعار الرد', who: d => `يكتبه القسم المتابع${d.followingDepartmentName ? ' (' + d.followingDepartmentName + ')' : ''}` },
   responses: { name: 'معاملة الديوان', who: () => 'يسجّلها ديوان فرع الدراسات' },
-  startOrders: { name: 'مشروع الدراسة', who: () => 'يُنشئه من يملك صلاحية «إنشاء مشروع» (إدارة المشاريع)' }
+  startOrders: { name: 'مشروع الدراسة', who: d => regional(d)
+    ? 'يُنشئه موظفو قسم التنسيق والارتباط'
+    : 'يُنشئه من يملك صلاحية «إنشاء مشروع» (إدارة المشاريع)' }
 };
+
+/** دراسة فرع جغرافي: سلسلتها كالمركزية ويعبّئها التنسيق والارتباط */
+const regional = (d: RouteDoc) => d.chain?.track === 2;
 
 /** المستند التالي إن صدر: رقمه أو اسمه ورابطه */
 function nextIssued(kind: StudyDocumentKind, c: StudyChain | null): { label: string; link: string } | null {
@@ -48,7 +55,7 @@ function nextIssued(kind: StudyDocumentKind, c: StudyChain | null): { label: str
  * الرفض والإلغاء لهما تنبيههما الخاص في الصفحة (يرجع null).
  */
 export function routeNote(kind: StudyDocumentKind, d: RouteDoc): RouteNote | null {
-  if (kind === 'requests' && d.chain?.track === 2) return regionalRouteNote(d);
+  if (kind === 'requests' && regional(d) && d.chain?.projectId && !d.chain.assignmentId) return legacyReferralNote(d.chain);
   const next = NEXT[kind];
   switch (d.status) {
     case 1:
@@ -80,20 +87,9 @@ export function routeNote(kind: StudyDocumentKind, d: RouteDoc): RouteNote | nul
   }
 }
 
-/** طلب فرع جغرافي: بعد تسجيله يُحال إلى الفرع فيصير مشروعاً مباشرة */
-function regionalRouteNote(d: RouteDoc): RouteNote | null {
-  const c = d.chain!;
-  if (d.status === 1) {
-    return { tone: 'info', title: 'مسودة لم تُسجَّل بعد', text: 'عند التسجيل النهائي يُعتمد الطلب فوراً، ثم يُحال إلى الفرع.' };
-  }
-  if (d.status !== 3) return null;
-  if (c.projectId) {
-    return { tone: 'done', title: 'أُحيلت الدراسة إلى الفرع', text: 'المشروع:', link: `/studies/projects/${c.projectId}`, linkLabel: c.projectCode ?? 'المشروع' };
-  }
-  return {
-    tone: 'wait', title: 'سُجّل الطلب، والخطوة التالية: «الإحالة إلى الفرع»',
-    text: issuersText('الإحالة إلى الفرع', 'يُحيلها من يملك صلاحية «الإحالة إلى الفرع الجغرافي»', d)
-  };
+/** طلب فرع جغرافي أُحيل مباشرة قبل 2026-11-29 (حُذفت الإحالة): مشروعه بلا تكليف */
+function legacyReferralNote(c: StudyChain): RouteNote {
+  return { tone: 'done', title: 'أُحيلت الدراسة إلى الفرع', text: 'المشروع:', link: `/studies/projects/${c.projectId}`, linkLabel: c.projectCode ?? 'المشروع' };
 }
 
 /** من يصدر المستند التالي: أسماؤهم من الخادم، أو تنبيه إن لم يملك الصلاحية أحد، أو الوصف العام للخوادم التي لا ترسل الأسماء */

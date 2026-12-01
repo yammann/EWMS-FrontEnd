@@ -7,9 +7,13 @@ import { AuthService } from '@core/services/auth.service';
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { ToastService } from '@shared/ui/toast.service';
 import { StudyAccess } from '../data-access/study-access';
-import { StudyChain, StudyRequest } from '../data-access/studies.models';
+import { of } from 'rxjs';
+import { LookupsService } from '@core/services/lookups.service';
+import { StudyChain } from '../data-access/studies.models';
+import { StudyDocumentsService } from '../data-access/study-documents.service';
+import { StudyLookupsService } from '../data-access/study-lookups.service';
 import { routeNote } from '../utils/route-note';
-import { StudyRegionalProjectFormDialog } from './regional-project-form-dialog';
+import { StudyStartOrderFormDialog } from './start-order-form-dialog';
 import { StudyBranchesPanel } from './study-branches-panel';
 import { StudyChainView } from './study-chain';
 
@@ -20,45 +24,49 @@ const CHAIN = {
 } as StudyChain;
 
 describe('regional study track', () => {
-  it('shows only the request and the project in the chain', () => {
+  it('shows the full chain, and the short one only for a legacy referral project', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(StudyChainView);
     fixture.componentRef.setInput('chain', CHAIN);
+    expect(fixture.componentInstance.steps().map(s => s.key)).toContain('assignments');
+    fixture.componentRef.setInput('chain', { ...CHAIN, projectId: 8, projectCode: '1-26-N-12-4' });
     expect(fixture.componentInstance.steps().map(s => s.key)).toEqual(['requests', 'project']);
-    fixture.componentRef.setInput('chain', { ...CHAIN, track: 1 });
-    expect(fixture.componentInstance.steps().length).toBeGreaterThan(2);
   });
 
-  it('points an approved request to the referral, then to its project', () => {
+  it('points an approved request to the assignment issued by coordination', () => {
     const request = { status: 3, approvals: [], chain: CHAIN };
-    expect(routeNote('requests', request)!.title).toContain('الإحالة إلى الفرع');
-    const referred = routeNote('requests', { ...request, chain: { ...CHAIN, projectId: 8, projectCode: '1-26-N-12-4' } })!;
-    expect(referred.link).toBe('/studies/projects/8');
+    const note = routeNote('requests', request)!;
+    expect(note.title).toContain('التكليف الداخلي');
+    expect(note.text).toContain('التنسيق والارتباط');
+    const legacy = routeNote('requests', { ...request, chain: { ...CHAIN, projectId: 8, projectCode: '1-26-N-12-4' } })!;
+    expect(legacy.link).toBe('/studies/projects/8');
   });
 
-  it('requires the archive number only when the request lacks it, and sends the referral', () => {
+  it('locks the start order competent department to coordination and picks its head as manager', () => {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
-      { provide: AuthService, useValue: { hasPermission: () => false } }] });
-    const fixture = TestBed.createComponent(StudyRegionalProjectFormDialog);
-    fixture.componentRef.setInput('request', { id: 3, branchId: 7, requestNumber: '12', studyBranchName: 'الشمالية', adminArchiveNumber: null } as StudyRequest);
+    TestBed.configureTestingModule({ providers: [
+      { provide: AuthService, useValue: { hasPermission: () => false } },
+      { provide: LookupsService, useValue: { departments: () => of([{ id: 5, name: 'التنسيق والارتباط', branchId: 7 }]) } },
+      { provide: StudyLookupsService, useValue: {
+        employees: () => of([{ id: 30, fullName: 'موظف', departmentId: 9, departmentName: 'التخطيط' }]),
+        coordinationHeads: () => of([{ id: 21, fullName: 'رئيس التنسيق', departmentName: 'التنسيق والارتباط', jobTitle: null }]),
+        lookup: () => of([])
+      } },
+      { provide: StudyDocumentsService, useValue: { create: vi.fn(() => of({ id: 1 })) } }
+    ] });
+    const fixture = TestBed.createComponent(StudyStartOrderFormDialog);
+    fixture.componentRef.setInput('parent', { diwanTransactionId: 4, branchId: 7, proposedManagerUserId: 30, track: 2, followingDepartmentId: 5 });
     fixture.detectChanges();
-    const http = TestBed.inject(HttpTestingController);
-    http.expectOne('/api/StudyLookups/CoordinationHeads').flush([{ id: 21, fullName: 'رئيس التنسيق', departmentName: null, jobTitle: null }]);
     const dialog = fixture.componentInstance;
-    dialog.form.patchValue({ name: ' مشروع ', referralDate: '2026-11-28', plannedStartDate: '2026-12-01', plannedEndDate: '2026-12-31' });
+    expect(dialog.form.controls.competentDepartmentId.disabled).toBe(true);
+    expect(dialog.form.controls.competentDepartmentId.value).toBe(5);
+    expect(dialog.managers().map(m => m.id)).toEqual([21]);
+    expect(dialog.form.controls.projectManagerUserId.value).toBe(21);
+    dialog.form.controls.studyDeadline.setValue('2026-12-31');
     dialog.save();
-    http.expectNone('/api/StudyProjects/CreateRegional');
-    dialog.form.controls.adminArchiveNumber.setValue(' 45 ');
-    dialog.save();
-    const create = http.expectOne('/api/StudyProjects/CreateRegional');
-    expect(create.request.body).toEqual({
-      requestId: 3, name: 'مشروع', referralDate: '2026-11-28', plannedStartDate: '2026-12-01', plannedEndDate: '2026-12-31',
-      managerUserId: 21, adminArchiveNumber: '45'
-    });
-    create.flush({ id: 8 });
-    http.verify();
+    const service = TestBed.inject(StudyDocumentsService) as unknown as { create: ReturnType<typeof vi.fn> };
+    expect(service.create).toHaveBeenCalledWith('startOrders', expect.objectContaining({ competentDepartmentId: 5, projectManagerUserId: 21, engineers: [] }));
   });
 
   it('locks the code and track of a used study branch and still sends them', async () => {

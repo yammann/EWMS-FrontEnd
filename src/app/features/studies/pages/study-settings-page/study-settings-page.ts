@@ -74,9 +74,8 @@ export class StudySettingsPage {
   current = computed(() => KINDS[this.kind()]);
   isStage = computed(() => this.kind() === 'stageTypes');
   isBeneficiary = computed(() => this.kind() === 'beneficiaries');
-  private track = signal<number>(1);
-  /** نوع مرحلة مسار التنسيق لا يرتبط إلا بالطلب أو بلا شيء */
-  linkedDocuments = computed(() => this.track() === StudyTrack.Coordination ? LINKED_DOCUMENTS.filter(d => d.value <= 1) : LINKED_DOCUMENTS);
+  /** يرتبط نوع المرحلة بأي مستند في المسارين (منذ 2026-11-29 صار الفرع الجغرافي بالسلسلة كاملة) */
+  linkedDocuments = computed(() => LINKED_DOCUMENTS);
   nameMaxLength = computed(() => this.kind() === 'beneficiaries' ? 200 : 100);
 
   form = inject(FormBuilder).nonNullable.group({
@@ -118,11 +117,6 @@ export class StudySettingsPage {
   }
 
   constructor() {
-    this.form.controls.track.valueChanges.pipe(takeUntilDestroyed()).subscribe(track => {
-      this.track.set(track);
-      const linked = this.form.controls.linkedDocument;
-      if (track === StudyTrack.Coordination && linked.value > 1) linked.setValue(0);
-    });
     inject(ActivatedRoute).queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => {
       const tab = p.get('tab') as SettingsKind | null;
       this.kind.set(tab && KIND_KEYS.includes(tab) ? tab : 'stageTypes');

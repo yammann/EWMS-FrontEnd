@@ -15,13 +15,15 @@
               <option [ngValue]="0" disabled>اختر القسم…</option>
               @for (d of departments(); track d.id) { <option [ngValue]="d.id">{{ d.name }}</option> }
             </app-select>
-            @if (form.controls.competentDepartmentId.touched && form.controls.competentDepartmentId.invalid) { <small class="form-error">اختر القسم المختص</small> }</label>
+            @if (form.controls.competentDepartmentId.touched && form.controls.competentDepartmentId.invalid) { <small class="form-error">اختر القسم المختص</small> }
+            @else if (regional()) { <small class="hint">فرع جغرافي: قسم التكليف المتابع (التنسيق والارتباط)</small> }</label>
           <label class="form-field"><span class="form-label">مدير المشروع</span>
             <app-select formControlName="projectManagerUserId">
               <option [ngValue]="0" disabled>اختر…</option>
-              @for (e of employees(); track e.id) { <option [ngValue]="e.id">{{ e.fullName }}{{ e.departmentName ? ' — ' + e.departmentName : '' }}</option> }
+              @for (e of managers(); track e.id) { <option [ngValue]="e.id">{{ e.fullName }}{{ e.departmentName ? ' — ' + e.departmentName : '' }}</option> }
             </app-select>
-            @if (form.controls.projectManagerUserId.touched && form.controls.projectManagerUserId.invalid) { <small class="form-error">اختر مدير المشروع</small> }</label>
+            @if (form.controls.projectManagerUserId.touched && form.controls.projectManagerUserId.invalid) { <small class="form-error">اختر مدير المشروع</small> }
+            @else if (regional()) { <small class="hint">رئيس قسم التنسيق والارتباط</small> }</label>
         </div>
       </section>
 
@@ -52,8 +54,8 @@
       </section>
 
       <section class="form-section" formArrayName="engineers">
-        <h3>الكوادر الهندسية المخصصة لإعداد الدراسة</h3>
-        @if (!form.controls.engineers.length) { <p class="rows-empty">لا مهندسين بعد.</p> }
+        <h3>الكوادر الهندسية المخصصة لإعداد الدراسة @if (regional()) { <small class="hint">(اختياري للفرع الجغرافي)</small> }</h3>
+        @if (!form.controls.engineers.length) { <p class="rows-empty">{{ regional() ? 'لا مهندسين — مهندسو الفرع الجغرافي ليسوا في النظام.' : 'لا مهندسين بعد.' }}</p> }
         <div class="rows">
           @for (e of form.controls.engineers.controls; track e; let i = $index) {
             <div class="row engineer-row" [formGroupName]="i">

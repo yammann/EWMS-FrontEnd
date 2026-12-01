@@ -13,7 +13,9 @@ import { Modal } from '@shared/ui/modal';
 import { trackRequest } from '@shared/ui/track-request';
 import { StudyDocumentsService } from '../data-access/study-documents.service';
 import { StudyLookupsService } from '../data-access/study-lookups.service';
-import { StudyEmployee, StudyLookup, StudyStartOrder, StudyStartOrderInput } from '../data-access/studies.models';
+import { StudyEmployee, StudyLookup, StudyStartOrder, StudyStartOrderInput, StudyTrack } from '../data-access/studies.models';
+import { AppPermission } from '@core/constants/access';
+import { AuthService } from '@core/services/auth.service';
 import { dateOnly } from '../utils/document-meta';
 import { ItemRow, itemRow, itemValue } from '../utils/form-rows';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
@@ -24,6 +26,10 @@ export interface StartOrderParent {
   diwanNumber?: string;
   branchId: number;
   proposedManagerUserId: number | null;
+  /** 2 = فرع جغرافي: القسم المختص = القسم المتابع (التنسيق والارتباط)، والمدير رئيسه، والمهندسون اختياريون */
+  track?: number;
+  /** القسم المتابع في التكليف: القسم المختص الوحيد المقبول لأمر بدء الفرع الجغرافي */
+  followingDepartmentId?: number | null;
 }
 
 type EngineerRow = FormGroup<{ engineerUserId: FormControl<number>; disciplineId: FormControl<number> }>;
@@ -36,6 +42,7 @@ const deadlineAfterStart = (g: AbstractControl): ValidationErrors | null => {
 /**
  * أمر بدء دراسة المشروع (PIO) — حقول النموذج الورقي: القسم المختص، مدير المشروع، تاريخ البدء والحد الأقصى للإنهاء،
  * الموارد والكوادر الهندسية المخصصة. يوقّعه رئيس الفرع وحده؛ القسم المختص حقل في بياناته ويصير قسماً مشاركاً في المشروع.
+ * الفرع الجغرافي: يصدره التنسيق والارتباط، قسمه المختص قسم التكليف المتابع، ومديره رئيس التنسيق، والمهندسون اختياريون.
  */
 @Component({
   selector: 'app-study-start-order-form-dialog',
@@ -48,6 +55,7 @@ export class StudyStartOrderFormDialog implements OnInit {
   private studyLookups = inject(StudyLookupsService);
   private lookups = inject(LookupsService);
   private fb = inject(FormBuilder);
+  private orgWide = inject(AuthService, { optional: true })?.hasPermission(AppPermission.ViewOrganizationDashboard) ?? false;
 
   parent = input.required<StartOrderParent>();
   /** null = أمر جديد */
@@ -61,6 +69,9 @@ export class StudyStartOrderFormDialog implements OnInit {
   departments = signal<Department[]>([]);
   employees = signal<StudyEmployee[]>([]);
   disciplines = signal<StudyLookup[]>([]);
+  /** مدير المشروع: موظفو الفرع، أو رؤساء التنسيق والارتباط للفرع الجغرافي */
+  managers = signal<Pick<StudyEmployee, 'id' | 'fullName' | 'departmentName'>[]>([]);
+  regional = computed(() => this.parent().track === StudyTrack.Coordination);
 
   form = this.fb.nonNullable.group({
     competentDepartmentId: [0, Validators.min(1)],
@@ -94,12 +105,26 @@ export class StudyStartOrderFormDialog implements OnInit {
     }
 
     const branchId = this.parent().branchId;
+    const following = this.parent().followingDepartmentId;
+    if (this.regional() && following) {
+      // الخادم يرفض غير قسم التكليف المتابع
+      this.form.controls.competentDepartmentId.setValue(following);
+      this.form.controls.competentDepartmentId.disable();
+    }
     this.lookups.departments().pipe(
       map(list => list.filter(d => d.branchId === branchId)),
       orEmpty(() => this.addMissing('الأقسام (تحتاج «عرض الأقسام»)'))
     ).subscribe(list => this.departments.set(list));
     this.studyLookups.employees({ branchId }).pipe(orEmpty(() => this.addMissing('موظفو الفرع')))
-      .subscribe(list => this.employees.set(list));
+      .subscribe(list => { this.employees.set(list); if (!this.regional()) this.managers.set(list); });
+    if (this.regional()) {
+      this.studyLookups.coordinationHeads(this.orgWide ? branchId : null).pipe(orEmpty(() => this.addMissing('رؤساء التنسيق والارتباط')))
+        .subscribe(list => {
+          this.managers.set(list);
+          const manager = this.form.controls.projectManagerUserId;
+          if (!list.some(h => h.id === manager.value)) manager.setValue(list.length === 1 ? list[0].id : 0);
+        });
+    }
     this.studyLookups.lookup('disciplines', true).pipe(orEmpty(() => this.addMissing('الاختصاصات الهندسية (تحتاج «عرض قوائم الدراسات»)')))
       .subscribe(list => {
         const kept = (o?.engineers ?? []).filter(e => !list.some(d => d.id === e.disciplineId))

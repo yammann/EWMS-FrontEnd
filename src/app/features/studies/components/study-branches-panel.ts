@@ -38,7 +38,7 @@ import { STUDY_TRACKS, StudyBranch, StudyBranchInput, StudyTrack } from '../data
       <div class="panel-heading">
         <div>
           <h2>أفرع الدراسات <span class="count">({{ crud.items().length }})</span></h2>
-          <p>يُختار منها فرع الدراسة في الطلب. رمز الفرع يبدأ به كود المشروع، والمسار الجغرافي: طلب ثم إحالة إلى الفرع بلا تكليف ولا رد ولا ديوان ولا أمر بدء.</p>
+          <p>يُختار منها فرع الدراسة في الطلب. رمز الفرع يبدأ به كود المشروع، والفرع الجغرافي يسير بالسلسلة كاملة كالمركزية (طلب، تكليف، رد، ديوان، أمر بدء، مشروع) ويعبّئها التنسيق والارتباط.</p>
         </div>
         @if (can().createLookup) { <button class="btn" type="button" (click)="crud.openCreate()">+ فرع دراسة</button> }
       </div>

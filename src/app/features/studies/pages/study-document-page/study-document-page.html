@@ -282,13 +282,7 @@
     }
     @case ('next') {
       @switch (kind()) {
-        @case ('requests') {
-          @if (request()?.canCreateRegionalProject) {
-            @defer (on immediate) { <app-study-regional-project-form-dialog [request]="request()!" (closed)="dialog.set(null)" (saved)="projectCreated($event.id)" /> }
-          } @else {
-            @defer (on immediate) { <app-study-assignment-form-dialog [parent]="assignmentParent()!" (closed)="dialog.set(null)" (saved)="created('assignments', $event.id)" /> }
-          }
-        }
+        @case ('requests') { @defer (on immediate) { <app-study-assignment-form-dialog [parent]="assignmentParent()!" (closed)="dialog.set(null)" (saved)="created('assignments', $event.id)" /> } }
         @case ('assignments') { @defer (on immediate) { <app-study-response-form-dialog [parent]="responseParent()!" (closed)="dialog.set(null)" (saved)="created('responses', $event.id)" /> } }
         @case ('responses') { @defer (on immediate) { <app-study-diwan-form-dialog [response]="response()" (closed)="dialog.set(null)" (saved)="diwanCreated($event.id)" /> } }
         @case ('startOrders') { @defer (on immediate) { <app-study-project-form-dialog [startOrder]="startOrder()" (closed)="dialog.set(null)" (saved)="projectCreated($event.id)" /> } }

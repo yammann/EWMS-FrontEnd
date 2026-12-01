@@ -10,14 +10,19 @@ import { Alert } from '@shared/ui/alert';
 import { FormActions } from '@shared/ui/form-actions';
 import { Modal } from '@shared/ui/modal';
 import { trackRequest } from '@shared/ui/track-request';
+import { AppPermission } from '@core/constants/access';
+import { AuthService } from '@core/services/auth.service';
 import { StudyDocumentsService } from '../data-access/study-documents.service';
-import { PRIORITIES, StudyAssignment, StudyAssignmentInput } from '../data-access/studies.models';
+import { StudyLookupsService } from '../data-access/study-lookups.service';
+import { PRIORITIES, StudyAssignment, StudyAssignmentInput, StudyTrack } from '../data-access/studies.models';
 import { dateOnly } from '../utils/document-meta';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
 /** الطلب الذي يُصدر له التكليف (من صفحة الطلب، أو من التكليف نفسه عند التعديل) */
 export interface AssignmentParent {
   requestId: number; requestNumber: string; mainBeneficiary: string; branchId: number; adminArchiveNumber: string | null;
+  /** 2 = فرع جغرافي: القسم المتابع قسم التنسيق والارتباط */
+  track?: number;
 }
 
 const deadlineAfterReferral = (g: AbstractControl): ValidationErrors | null => {
@@ -28,6 +33,7 @@ const deadlineAfterReferral = (g: AbstractControl): ValidationErrors | null => {
 /**
  * التكليف الداخلي (IPA) لطلب معتمد — حقول النموذج الورقي: القسم المتابع، الكود، الميزانية، ملخص النطاق،
  * المخرجات المطلوبة، تاريخ الإحالة والحد الأقصى للرد، ودرجة الأهمية. يوقّعه رئيس الفرع بعد الإرسال.
+ * طلب الفرع الجغرافي: يصدره التنسيق والارتباط وهو قسمه المتابع (يرفض الخادم غيره).
  */
 @Component({
   selector: 'app-study-assignment-form-dialog',
@@ -38,6 +44,8 @@ const deadlineAfterReferral = (g: AbstractControl): ValidationErrors | null => {
 export class StudyAssignmentFormDialog implements OnInit {
   private service = inject(StudyDocumentsService);
   private lookups = inject(LookupsService);
+  private studyLookups = inject(StudyLookupsService);
+  private orgWide = inject(AuthService, { optional: true })?.hasPermission(AppPermission.ViewOrganizationDashboard) ?? false;
   private destroyRef = inject(DestroyRef);
   private previewRetry = new Subject<void>();
 
@@ -55,6 +63,8 @@ export class StudyAssignmentFormDialog implements OnInit {
   projectCode = signal('');
   previewError = signal('');
   previewLoading = signal(false);
+  /** طلب فرع جغرافي: القسم المتابع قسم التنسيق والارتباط */
+  regional = computed(() => this.parent().track === StudyTrack.Coordination);
   needsArchiveNumber = computed(() => !this.assignment() && !this.parent().adminArchiveNumber?.trim());
 
   form = inject(FormBuilder).nonNullable.group({
@@ -91,7 +101,22 @@ export class StudyAssignmentFormDialog implements OnInit {
     this.lookups.departments().pipe(
       map(list => list.filter(d => d.branchId === branchId)),
       orEmpty(() => this.missing.set('تعذّر تحميل الأقسام — تحتاج صلاحية «عرض الأقسام».'))
-    ).subscribe(list => this.departments.set(list));
+    ).subscribe(list => {
+      this.departments.set(list);
+      if (this.regional()) this.limitToCoordination(list, branchId);
+    });
+  }
+
+  /** الفرع الجغرافي: أقسام رؤساء التنسيق والارتباط فقط، ويُختار القسم إن كان وحيداً (تعذّر التحميل = كل الأقسام، والخادم يتحقق) */
+  private limitToCoordination(all: Department[], branchId: number) {
+    this.studyLookups.coordinationHeads(this.orgWide ? branchId : null).pipe(orEmpty(() => undefined)).subscribe(heads => {
+      const names = new Set(heads.map(h => h.departmentName?.trim()).filter(Boolean));
+      const coordination = all.filter(d => names.has(d.name.trim()));
+      if (!coordination.length) return;
+      this.departments.set(coordination);
+      const following = this.form.controls.followingDepartmentId;
+      if (coordination.length === 1 && !following.value) following.setValue(coordination[0].id);
+    });
   }
 
   retryProjectCode() { this.previewRetry.next(); }

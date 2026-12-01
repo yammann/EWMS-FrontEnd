@@ -132,7 +132,7 @@ export class StudyChainView {
       { key: 'startOrders', label: 'أمر البدء', number: c.startOrderNumber, status: c.startOrderStatus, statusName: docStatusName(c.startOrderStatus), link: c.startOrderId ? `/studies/start-orders/${c.startOrderId}` : null },
       { key: 'project', label: 'المشروع', number: c.projectCode, status: c.projectStatus ? PROJECT_TONE[c.projectStatus] : null, statusName: c.projectStatus ? PROJECT_STATUS_NAMES[c.projectStatus] : '', link: c.projectId ? `/studies/projects/${c.projectId}` : null }
     ];
-    // مسار التنسيق (فرع جغرافي): الطلب ثم المشروع
-    return c.track === 2 ? all.filter(s => s.key === 'requests' || s.key === 'project') : all;
+    // الفرع الجغرافي بالسلسلة كاملة (2026-11-29)؛ مشروع إحالة مباشرة قديم بلا تكليف: الطلب ثم المشروع
+    return c.track === 2 && c.projectId && !c.assignmentId ? all.filter(s => s.key === 'requests' || s.key === 'project') : all;
   });
 }

@@ -103,7 +103,7 @@ export class StudyProjectFormDialog implements OnInit {
       if (this.needsCode()) this.form.controls.code.addValidators(Validators.required);
     }
     const branchId = p?.branchId ?? o?.branchId;
-    if (branchId && p?.track === StudyTrack.Coordination) {
+    if (branchId && (p?.track ?? o?.chain?.track) === StudyTrack.Coordination) {
       // مدير مشروع الفرع الجغرافي رئيس قسم التنسيق والارتباط فقط
       this.lookups.coordinationHeads(this.orgWide ? branchId : null)
         .pipe(orEmpty(() => this.missing.set('تعذّر تحميل رؤساء التنسيق — يبقى المدير كما هو.')))
@@ -120,7 +120,7 @@ export class StudyProjectFormDialog implements OnInit {
     const v = this.form.getRawValue();
     const p = this.project();
     const body: StudyProjectInput = {
-      // مشروع الفرع الجغرافي بلا أمر بدء: لا يُرسل الحقل
+      // مشروع إحالة جغرافية قديم بلا أمر بدء: لا يُرسل الحقل
       ...(p ? (p.startOrderId ? { startOrderId: p.startOrderId } : {}) : { startOrderId: this.startOrder()!.id }),
       name: v.name.trim(), plannedStartDate: v.plannedStartDate, plannedEndDate: v.plannedEndDate,
       managerUserId: v.managerUserId || null,
