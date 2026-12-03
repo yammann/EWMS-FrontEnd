@@ -186,13 +186,12 @@ export class StudyDocumentPage {
     const id = this.id();
     const action = kind === 'requests' ? 'save' : 'send';
     const message = kind === 'requests'
-      ? `تسجيل الطلب نهائياً؟ يصبح معتمداً ولا يُعدَّل بعدها، ويمكن إصدار التكليف له${this.request()?.track === 2 ? ' (يصدره التنسيق والارتباط)' : ''}.`
+      ? `تسجيل الطلب نهائياً؟ يصبح معتمداً ولا يُعدَّل بعدها، ويمكن إصدار التكليف له${this.request()?.track === 2 ? ' (قسمه المتابع التنسيق والارتباط)' : ''}.`
       : 'إرسال المستند للاعتماد؟ لا يُعدَّل أثناء التوقيع، ويُعاد إليك إن رُفض.';
     if (!await this.confirm.ask(message, this.submitLabel(), undefined, action) || this.kind() !== kind || this.id() !== id) return;
     this.run('submit', this.service.submit(kind, id) as Observable<AnyStudyDocument>, d => {
       this.doc.set(d);
-      const nextStep = (d as StudyRequest).track === 2 ? 'إصدار التكليف الداخلي من التنسيق والارتباط' : 'إصدار التكليف الداخلي';
-      this.toast.success(kind === 'requests' ? `سُجّل الطلب نهائياً — الخطوة التالية: ${nextStep}` : 'أُرسل المستند للاعتماد — انظر «أين وصل» أعلى الصفحة', action);
+      this.toast.success(kind === 'requests' ? 'سُجّل الطلب نهائياً — الخطوة التالية: إصدار التكليف الداخلي' :'أُرسل المستند للاعتماد — انظر «أين وصل» أعلى الصفحة', action);
     });
   }
 
@@ -223,7 +222,7 @@ export class StudyDocumentPage {
   /** أُنشئ المشروع من أمر البدء: إلى صفحته */
   projectCreated(id: number) {
     this.dialog.set(null);
-    this.toast.success('أُنشئ المشروع بمراحله من أنواع المراحل الفعّالة');
+    this.toast.success('أُنشئ المشروع بمراحل مستنداته — أضف مراحل العمل من صفحة المشروع');
     this.router.navigate(['/studies/projects', id]);
   }
 

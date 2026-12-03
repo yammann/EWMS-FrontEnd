@@ -9,7 +9,7 @@ const TODAY = toDay('2026-11-10')!;
 const d = (iso: string) => toDay(iso)!;
 
 const stage = (id: number, over: Partial<ProjectStage> = {}): ProjectStage => ({
-  id, projectId: 1, stageTypeId: id, stageTypeName: 'مرحلة ' + id, linkedDocument: 0, sortOrder: id, weight: 10,
+  id, projectId: 1, name: 'مرحلة ' + id, linkedDocument: 0, linkedDocumentName: '', isQualityControl: false, sortOrder: id, weight: 10,
   plannedStartDate: '2026-11-01', plannedEndDate: '2026-11-30', actualStartDate: null, actualEndDate: null, status: 2, statusName: 'قيد التنفيذ', progress: 40,
   responsibleDepartmentId: 1, responsibleDepartmentName: 'قسم أ', closedByName: null, closedAt: null, tasksTotal: 0, tasksDone: 0, rowVersion: 'x', canAddTask: false, ...over
 } as ProjectStage);

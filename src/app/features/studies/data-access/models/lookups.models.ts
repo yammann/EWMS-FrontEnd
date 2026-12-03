@@ -1,5 +1,4 @@
 /** فرع الدراسات المركزية — القوائم (من studies.models.ts؛ التعليق الشارح للنسخة هناك) */
-import { StudyLinkedDocument } from './enums.models';
 
 /** نوع مرفق أو اختصاص هندسي أو جهة مستفيدة */
 export interface StudyLookup { id: number; name: string; isActive: boolean; code?: string | null; }
@@ -17,15 +16,8 @@ export interface StudyBranchInput {
   code: number; name: string; track: number; isActive: boolean;
 }
 
-/** رئيس قسم التنسيق والارتباط: مدير مشروع الفرع الجغرافي */
-export interface CoordinationHead { id: number; fullName: string; departmentName: string | null; jobTitle: string | null; }
-
-export interface StudyStageType {
-  /** 1 مشاريع المركزية، 2 مشاريع الأفرع الجغرافية */
-  track?: number;
-  id: number; name: string; defaultOrder: number; defaultWeight: number;
-  linkedDocument: StudyLinkedDocument; linkedDocumentName: string; isActive: boolean;
-}
-export interface StudyStageTypeInput {
-  name: string; defaultOrder: number; defaultWeight: number; linkedDocument: StudyLinkedDocument; isActive: boolean; track: number;
-}
+/**
+ * رئيس قسم التنسيق والارتباط: مدير مشروع الفرع الجغرافي.
+ * departmentId = قسم التنسيق والارتباط، به تُصفّى قائمة «القسم المتابع» في تكليف الفرع الجغرافي (لا بالاسم).
+ */
+export interface CoordinationHead { id: number; fullName: string; departmentId: number | null; departmentName: string | null; jobTitle: string | null; }

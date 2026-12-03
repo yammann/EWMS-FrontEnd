@@ -28,7 +28,7 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
     { key: 'maint-lookups', title: 'جداول الصيانة (أنواع الأجهزة والشركات والأعطال والحالات)', names: ['ViewMaintenanceLookups', 'CreateMaintenanceLookup', 'EditMaintenanceLookup', 'DeleteMaintenanceLookup'] }
   ] },
   { key: 'studies', title: 'فرع الدراسات المركزية', groups: [
-    { key: 'study-lookups', title: 'القوائم (أنواع المراحل والمرفقات والاختصاصات)', names: ['ViewStudyLookups', 'CreateStudyLookup', 'EditStudyLookup', 'DeleteStudyLookup'] },
+    { key: 'study-lookups', title: 'القوائم (أفرع الدراسات والمرفقات والاختصاصات والجهات المستفيدة)', names: ['ViewStudyLookups', 'CreateStudyLookup', 'EditStudyLookup', 'DeleteStudyLookup'] },
     { key: 'study-requests', title: 'طلبات تجهيز الدراسة', names: ['ViewStudyRequests', 'CreateStudyRequest', 'EditStudyRequest', 'DeleteStudyRequest'] },
     { key: 'study-assignments', title: 'التكليفات الداخلية IPA', names: ['ViewStudyAssignments', 'CreateStudyAssignment', 'EditStudyAssignment', 'DeleteStudyAssignment'] },
     { key: 'study-responses', title: 'إشعارات الرد', names: ['ViewStudyResponses', 'CreateStudyResponse', 'EditStudyResponse', 'EditStudyResponsePlanning', 'DeleteStudyResponse'] },

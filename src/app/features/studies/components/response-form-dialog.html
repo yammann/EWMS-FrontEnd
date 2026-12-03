@@ -89,18 +89,23 @@
                   <input type="number" formControlName="unitPrice" min="0" step="any" required>
                   @if (row.controls.unitPrice.touched && row.controls.unitPrice.invalid) { <small class="form-error">أدخل سعرًا غير سالب.</small> }
                 </label>
-                <div class="priced-building-total">
-                  <div class="form-field">
-                    <span class="form-label">التكلفة مع التكرار</span>
-                    <div class="cost-line-total">
-                      <strong>{{ costMoney(buildingCost(row)) }}</strong>
-                      @if (row.controls.unitPrice.value != null && equivalent(buildingCost(row)); as amount) {
-                        <small class="hint currency-equivalent">{{ amount }}</small>
-                      }
-                    </div>
+                <div class="form-field">
+                  <span class="form-label">التكلفة مع التكرار</span>
+                  <div class="cost-line-total">
+                    <strong>{{ costMoney(buildingCost(row)) }}</strong>
+                    @if (row.controls.unitPrice.value != null && equivalent(buildingCost(row)); as amount) {
+                      <small class="hint currency-equivalent">{{ amount }}</small>
+                    }
                   </div>
-                  <button type="button" class="icon-btn row-remove" [attr.aria-label]="'حذف المبنى ' + (i + 1)"
-                          (click)="remove(form.controls.pricedBuildings, i)"><app-icon name="trash" [size]="16" /></button>
+                </div>
+                <div class="form-field">
+                  <span class="form-label">المساحة مع التكرار</span>
+                  <div class="cost-line-total"><strong>{{ qty(buildingArea(row)) }} م²</strong></div>
+                </div>
+                <div class="priced-building-actions">
+                  <button type="button" class="icon-btn danger row-remove" appAction="delete" [iconSize]="16"
+                          [title]="'حذف المبنى ' + (i + 1)" [attr.aria-label]="'حذف المبنى ' + (i + 1)"
+                          (click)="remove(form.controls.pricedBuildings, i)"></button>
                 </div>
                 <label class="form-field building-note"><span class="form-label">ملاحظة <small class="hint">(اختياري)</small></span>
                   <input formControlName="note" maxlength="500"></label>

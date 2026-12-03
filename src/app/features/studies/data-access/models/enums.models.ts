@@ -62,12 +62,21 @@ export const DECISIONS: readonly (EnumOption<StudyDecision> & { needsNote: boole
   { value: 4, label: 'مرفوض', needsNote: true }
 ];
 
-/** المستند الذي تمثّله مرحلة المشروع (0 = مرحلة عمل عادية؛ غيره = مرحلة تُنشأ مغلقة بتواريخ مستندها) */
-export const StudyLinkedDocument = { None: 0, Request: 1, Assignment: 2, Response: 3, StartOrder: 4 } as const;
+/**
+ * المستند الذي تمثّله مرحلة المشروع (0 = مرحلة عمل يضيفها القسم؛ غيره = مرحلة مستند يُنشئها النظام مع المشروع
+ * مغلقة بتواريخه، بترتيب السلسلة: الطلب ← التكليف ← الرد ← معاملة الديوان ← أمر البدء، ووزنها 0)
+ */
+export const StudyLinkedDocument = { None: 0, Request: 1, Assignment: 2, Response: 3, StartOrder: 4, Diwan: 5 } as const;
 export type StudyLinkedDocument = (typeof StudyLinkedDocument)[keyof typeof StudyLinkedDocument];
-export const LINKED_DOCUMENTS: readonly EnumOption<StudyLinkedDocument>[] = [
-  { value: 0, label: 'لا شيء' }, { value: 1, label: 'طلب تجهيز الدراسة' }, { value: 2, label: 'التكليف الداخلي' },
-  { value: 3, label: 'إشعار الرد' }, { value: 4, label: 'أمر البدء' }
+
+/**
+ * خطوة ضبط الجودة الإلزامية في المشروع (المساران): 1 عمل الأقسام ← إحالة ← 2 عند ضبط الجودة (قسمه وحده يدير مراحله
+ * ومهامها، ومراحل العمل مقفلة) ← اعتماد بتوقيع ← 3 اعتمده ضبط الجودة (يُطلب الإنجاز). الإعادة أو رفض الإنجاز يعيدان إلى 1.
+ */
+export const StudyQualityPhase = { Execution: 1, QualityControl: 2, QualityApproved: 3 } as const;
+export type StudyQualityPhase = (typeof StudyQualityPhase)[keyof typeof StudyQualityPhase];
+export const QUALITY_PHASES: readonly EnumOption<StudyQualityPhase>[] = [
+  { value: 1, label: 'عمل الأقسام' }, { value: 2, label: 'عند ضبط الجودة' }, { value: 3, label: 'اعتمده ضبط الجودة' }
 ];
 
 /** مسار الدراسة: 1 دورة كاملة (المركزية)، 2 تنسيق ومتابعة (الأفرع الجغرافية) */

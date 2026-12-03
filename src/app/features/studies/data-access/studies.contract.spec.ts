@@ -26,18 +26,9 @@ describe('Central studies API contract', () => {
     expect(query({})).toBe('');
   });
 
-  it('reads and manages the three lookups on their own routes', () => {
+  it('reads and manages the lookups on their own routes (stage types are gone)', () => {
     const service = TestBed.inject(StudyLookupsService);
-    service.stageTypes(true).subscribe();
-    http.expectOne('/api/StudyLookups/StageTypes/GetAll?activeOnly=true').flush([]);
-    service.stageTypes().subscribe();
-    http.expectOne('/api/StudyLookups/StageTypes/GetAll').flush([]);
-
-    service.updateStageType(3, { name: 'معماري', defaultOrder: 50, defaultWeight: 30, linkedDocument: 0, isActive: true, track: 1 }).subscribe();
-    const put = http.expectOne('/api/StudyLookups/StageTypes/Update/3');
-    expect(put.request.method).toBe('PUT');
-    expect(put.request.body).toEqual({ name: 'معماري', defaultOrder: 50, defaultWeight: 30, linkedDocument: 0, isActive: true, track: 1 });
-    put.flush({});
+    expect('stageTypes' in service).toBe(false);
 
     service.employees({ departmentId: 6 }).subscribe();
     http.expectOne('/api/StudyLookups/Employees?departmentId=6').flush([]);
@@ -112,6 +103,18 @@ describe('Central studies API contract', () => {
     expect(http.expectOne('/api/StudyStages/Reorder/2').request.body).toEqual({ stageIds: [5, 3, 4] });
     service.closeStage(5).subscribe();
     expect(http.expectOne('/api/StudyStages/Close/5').request.method).toBe('PUT');
+    // خطوة ضبط الجودة: الإحالة والاعتماد والإعادة بسبب، وقائمة عمل قسم الجودة
+    service.referToQuality(2).subscribe();
+    expect(http.expectOne('/api/StudyProjects/ReferToQuality/2').request.method).toBe('PUT');
+    service.approveQuality(2).subscribe();
+    expect(http.expectOne('/api/StudyProjects/QualityApprove/2').request.method).toBe('PUT');
+    service.returnFromQuality(2, '  نقص في الكميات ').subscribe();
+    expect(http.expectOne('/api/StudyProjects/QualityReturn/2').request.body).toEqual({ reason: 'نقص في الكميات' });
+    service.list({ qualityPhase: 2 }).subscribe();
+    http.expectOne('/api/StudyProjects/GetAll?qualityPhase=2').flush({ items: [], totalCount: 0, page: 1, pageSize: 20 });
+    // مرحلة العمل باسم يكتبه القسم (لا stageTypeId)
+    service.createStage({ projectId: 2, name: 'التصميم المعماري', weight: 20 }).subscribe();
+    expect(http.expectOne('/api/StudyStages/Create').request.body).toEqual({ projectId: 2, name: 'التصميم المعماري', weight: 20 });
 
     let result: { total: number; truncated: boolean; tasks: unknown[] } | undefined;
     service.projectTasks(2).subscribe(r => result = r);

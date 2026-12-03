@@ -9,7 +9,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
 
 /**
  * بطاقة مشروع دراسة في قائمة المشاريع: الكود والحالة (أو «متأخر»)، الاسم وأمر البدء، حلقة نسبة الإنجاز،
- * المدير والفترة المخططة والأيام الباقية، وشريط مراحل العمل ملوّناً بحالاتها مع المرحلة الحالية.
+ * المدير والفترة المخططة والأيام الباقية، وخطوة ضبط الجودة إن بلغها، وشريط مراحل العمل ملوّناً بحالاتها مع المرحلة الحالية.
  * البطاقة كلها رابط لصفحة المشروع. من لا يرى المشروع كاملاً يرى مراحله المتاحة له فقط (يقولها سطر تحت الشريط).
  */
 @Component({
@@ -40,6 +40,9 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
           <div><dt>المدير</dt><dd>{{ p.managerName }}</dd></div>
           <div><dt>التخطيط</dt><dd class="nowrap">{{ fmt(p.plannedStartDate) }} ← {{ fmt(p.plannedEndDate) }}</dd></div>
           @if (remaining()) { <div><dt>المدة</dt><dd [class.warn]="late()">{{ remaining() }}</dd></div> }
+          @if (p.qualityPhase > 1 && p.status !== 4) {
+            <div><dt>الجودة</dt><dd><app-study-status-chip kind="quality" [status]="p.qualityPhase" [name]="p.qualityPhaseName" /></dd></div>
+          }
         </dl>
       </div>
 

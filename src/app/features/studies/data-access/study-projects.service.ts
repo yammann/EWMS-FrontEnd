@@ -29,8 +29,18 @@ export class StudyProjectsService {
   remove(id: number) { return this.api.delete<{ message: string }>(`/StudyProjects/Delete/${id}`); }
   cancel(id: number, reason: string) { return this.api.put<StudyProject>(`/StudyProjects/Cancel/${id}`, { reason: reason.trim() }); }
   reactivate(id: number) { return this.api.put<StudyProject>(`/StudyProjects/Reactivate/${id}`, {}); }
-  /** كل المراحل مغلقة: يُرسل الإنجاز لتوقيع إدارة المشاريع ثم رئيس الفرع */
+  /** بعد اعتماد ضبط الجودة: يُرسل الإنجاز للتوقيع (المركزية: إدارة المشاريع ثم رئيس الفرع؛ الجغرافي: التنسيق ثم رئيس الفرع) */
   requestCompletion(id: number) { return this.api.put<StudyProject>(`/StudyProjects/RequestCompletion/${id}`, {}); }
+
+  // ─────────── خطوة ضبط الجودة الإلزامية ───────────
+  /** بعد إغلاق كل مراحل العمل: يحيله من يديرها إلى ضبط الجودة (EditStudyProject) */
+  referToQuality(id: number) { return this.api.put<StudyProject>(`/StudyProjects/ReferToQuality/${id}`, {}); }
+  /** قسم ضبط الجودة يعتمد خطوته بتوقيعه بعد إغلاق مراحله (SignStudyAsQualityControl) */
+  approveQuality(id: number) { return this.api.put<StudyProject>(`/StudyProjects/QualityApprove/${id}`, {}); }
+  /** قسم ضبط الجودة يعيد المشروع إلى الأقسام بسبب إلزامي (حتى 1000 حرف) */
+  returnFromQuality(id: number, reason: string) {
+    return this.api.put<StudyProject>(`/StudyProjects/QualityReturn/${id}`, { reason: reason.trim() });
+  }
   /** السجل مُرقَّم في الخادم (100 للصفحة): تُجمع صفحاته لتبقى التصفية في الواجهة كما كانت */
   activityLog(id: number) {
     return allPages(page => this.api.get<PagedResult<StudyActivityLog>>(`/StudyProjects/ActivityLog/${id}?page=${page}&pageSize=100`));

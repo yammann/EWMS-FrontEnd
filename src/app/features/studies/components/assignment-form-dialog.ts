@@ -33,7 +33,7 @@ const deadlineAfterReferral = (g: AbstractControl): ValidationErrors | null => {
 /**
  * التكليف الداخلي (IPA) لطلب معتمد — حقول النموذج الورقي: القسم المتابع، الكود، الميزانية، ملخص النطاق،
  * المخرجات المطلوبة، تاريخ الإحالة والحد الأقصى للرد، ودرجة الأهمية. يوقّعه رئيس الفرع بعد الإرسال.
- * طلب الفرع الجغرافي: يصدره التنسيق والارتباط وهو قسمه المتابع (يرفض الخادم غيره).
+ * طلب الفرع الجغرافي: تصدره إدارة المشاريع كالمركزية، وقسمه المتابع قسم التنسيق والارتباط (يرفض الخادم غيره).
  */
 @Component({
   selector: 'app-study-assignment-form-dialog',
@@ -107,11 +107,14 @@ export class StudyAssignmentFormDialog implements OnInit {
     });
   }
 
-  /** الفرع الجغرافي: أقسام رؤساء التنسيق والارتباط فقط، ويُختار القسم إن كان وحيداً (تعذّر التحميل = كل الأقسام، والخادم يتحقق) */
+  /**
+   * الفرع الجغرافي: أقسام رؤساء التنسيق والارتباط فقط (بالرقم departmentId)، ويُختار القسم إن كان وحيداً.
+   * تعذّر التحميل أو لا رئيس = كل الأقسام، والخادم يرفض غير التنسيق والارتباط برسالة تشرح السبب.
+   */
   private limitToCoordination(all: Department[], branchId: number) {
     this.studyLookups.coordinationHeads(this.orgWide ? branchId : null).pipe(orEmpty(() => undefined)).subscribe(heads => {
-      const names = new Set(heads.map(h => h.departmentName?.trim()).filter(Boolean));
-      const coordination = all.filter(d => names.has(d.name.trim()));
+      const ids = new Set(heads.map(h => h.departmentId).filter((id): id is number => id != null));
+      const coordination = all.filter(d => ids.has(d.id));
       if (!coordination.length) return;
       this.departments.set(coordination);
       const following = this.form.controls.followingDepartmentId;

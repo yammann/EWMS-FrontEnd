@@ -1,10 +1,10 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '@shared/ui/icon';
-import { DIWAN_STAGES, DOCUMENT_STATUSES, StudyChain, StudyDiwanStage, StudyDocumentKind } from '../data-access/studies.models';
+import { DIWAN_STAGES, DOCUMENT_STATUSES, StudyChain, StudyDiwanStage, StudyDocumentKind, StudyQualityPhase } from '../data-access/studies.models';
 
 interface ChainStep {
-  key: StudyDocumentKind | 'project' | 'diwan';
+  key: StudyDocumentKind | 'project' | 'diwan' | 'quality';
   label: string;
   number: string | null;
   status: number | null;
@@ -22,7 +22,19 @@ const DIWAN_TONE: Partial<Record<StudyDiwanStage, number>> = { 4: 3, 5: 4, 9: 5 
 const docStatusName = (s: number | null) => DOCUMENT_STATUSES.find(x => x.value === s)?.label ?? '';
 
 /**
- * سلسلة الدراسة من الطلب إلى المشروع كمخطط خطوات: دائرة لكل خطوة على خط متصل،
+ * عقدة ضبط الجودة بعد المشروع (من السلسلة: projectQualityPhase): خطوة واحدة يقسّمها قسم الجودة إلى مراحل ومهام
+ * (الإنجاز تُظهره حالة عقدة المشروع). لم تبدأ = متقطعة، عند الجودة = جارية، معتمدة = منجزة، وأُعيد إلى الأقسام = مرفوضة
+ * حتى يُحال من جديد.
+ */
+function qualityStep(phase: StudyQualityPhase, returned: boolean): ChainStep {
+  const [status, statusName]: [number | null, string] = phase === StudyQualityPhase.QualityApproved ? [3, 'اعتمده ضبط الجودة']
+    : phase === StudyQualityPhase.QualityControl ? [2, 'عند ضبط الجودة']
+    : returned ? [4, 'أُعيد إلى الأقسام'] : [null, 'بعد إغلاق مراحل العمل'];
+  return { key: 'quality', label: 'ضبط الجودة', number: null, status, statusName, link: null };
+}
+
+/**
+ * سلسلة الدراسة من الطلب إلى المشروع ثم خطوة ضبط الجودة كمخطط خطوات: دائرة لكل خطوة على خط متصل،
  * المنجزة ممتلئة بعلامة ✓، والجارية أو المعلّقة بإطار وساعة، والمرفوضة بـ ✕، والملغاة بقفل، والتي لم تصدر متقطعة.
  * المستند الحالي بهالة واسمه أغمق؛ أرقام الخطوات الأخرى روابط. الخطوة التي لم تصدر لا تُنشأ من هنا
  * (زر «إنشاء التالي» في صفحة المستند السابق). في الشاشة الضيقة تصير قائمة عمودية بخط جانبي.
@@ -132,7 +144,9 @@ export class StudyChainView {
       { key: 'startOrders', label: 'أمر البدء', number: c.startOrderNumber, status: c.startOrderStatus, statusName: docStatusName(c.startOrderStatus), link: c.startOrderId ? `/studies/start-orders/${c.startOrderId}` : null },
       { key: 'project', label: 'المشروع', number: c.projectCode, status: c.projectStatus ? PROJECT_TONE[c.projectStatus] : null, statusName: c.projectStatus ? PROJECT_STATUS_NAMES[c.projectStatus] : '', link: c.projectId ? `/studies/projects/${c.projectId}` : null }
     ];
-    // الفرع الجغرافي بالسلسلة كاملة (2026-11-29)؛ مشروع إحالة مباشرة قديم بلا تكليف: الطلب ثم المشروع
-    return c.track === 2 && c.projectId && !c.assignmentId ? all.filter(s => s.key === 'requests' || s.key === 'project') : all;
+    // عقدة ضبط الجودة بعد المشروع متى وُجد (خادم أقدم لا يرسل الخطوة: لا عقدة)
+    if (c.projectId && c.projectQualityPhase) all.push(qualityStep(c.projectQualityPhase, !!c.projectQualityReturned));
+    // الفرع الجغرافي بالسلسلة كاملة (2026-11-29)؛ مشروع إحالة مباشرة قديم بلا تكليف: الطلب ثم المشروع (ثم الجودة)
+    return c.track === 2 && c.projectId && !c.assignmentId ? all.filter(s => s.key === 'requests' || s.key === 'project' || s.key === 'quality') : all;
   });
 }

@@ -16,9 +16,6 @@
     <div class="panel-heading"><div>
       <h2>{{ current().label }} <span class="count">({{ crud.items().length }})</span></h2>
       <p>{{ current().hint }}</p>
-      @if (isStage() && crud.items().length) {
-        <p class="weight-sum">مجموع أوزان الأنواع الفعّالة — المركزية: <strong>{{ activeWeight() }}</strong> · التنسيق: <strong>{{ coordinationWeight() }}</strong></p>
-      }
     </div></div>
 
     @if (crud.loading()) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
@@ -26,24 +23,16 @@
     @else if (crud.items().length) {
       <div class="table-wrap"><table>
         <thead><tr>
-          @if (isStage()) { <th>الترتيب</th> }
           <th>الاسم</th>
           @if (isBeneficiary()) { <th>رمز الجهة</th> }
-          @if (isStage()) { <th>الوزن</th><th>المستند المرتبط</th><th>المسار</th> }
           <th>الحالة</th>
           <th class="actions-th"></th>
         </tr></thead>
         <tbody>
           @for (item of pager.items(); track item.id) {
             <tr>
-              @if (isStage()) { <td class="mono">{{ item.defaultOrder }}</td> }
               <td><span class="cell-strong">{{ item.name }}</span></td>
               @if (isBeneficiary()) { <td dir="auto">{{ item.code || 'يحتاج استكمال الرمز' }}</td> }
-              @if (isStage()) {
-                <td class="mono">{{ item.defaultWeight }}</td>
-                <td>{{ item.linkedDocument ? linkedLabel(item.linkedDocument) : '—' }}</td>
-                <td>{{ trackLabel(item.track) }}</td>
-              }
               <td>
                 @if (item.isActive) { <span class="status-badge status-active"><span class="status-badge-dot"></span>فعّال</span> }
                 @else { <span class="status-badge status-draft">معطّل</span> }
@@ -75,24 +64,6 @@
             }
             <small class="hint">يُملأ هذا الرمز تلقائياً عند اختيار الجهة في الطلب.</small>
           </label>
-        }
-        @if (isStage()) {
-          <div class="form-grid-2">
-            <label class="form-field"><span class="form-label">الترتيب</span>
-              <input type="number" formControlName="defaultOrder" min="0" max="1000" step="1">
-              <small class="hint">من 0 إلى 1000 — الأصغر أولاً</small></label>
-            <label class="form-field"><span class="form-label">الوزن</span>
-              <input type="number" formControlName="defaultWeight" min="0" max="100" step="0.5">
-              <small class="hint">من 0 إلى 100 — حصّتها من إنجاز المشروع</small></label>
-          </div>
-          <label class="form-field"><span class="form-label">المسار</span>
-            <app-select formControlName="track">@for (t of tracks; track t.value) { <option [ngValue]="t.value">{{ t.label }}</option> }</app-select>
-            <small class="hint">تُنسخ الأنواع إلى مشاريع مسارها فقط، ولا يتغيّر لنوع مستخدَم.</small></label>
-          <label class="form-field"><span class="form-label">المستند المرتبط</span>
-            <app-select formControlName="linkedDocument">
-              @for (d of linkedDocuments(); track d.value) { <option [ngValue]="d.value">{{ d.label }}</option> }
-            </app-select>
-            <small class="hint">لا يتغيّر لنوع مستخدَم في مشاريع (أنشئ نوعاً جديداً).</small></label>
         }
         <label class="check"><input type="checkbox" formControlName="isActive">
           <span><strong>فعّال</strong><small class="hint">المعطّل يبقى في السجلات القديمة ولا يظهر في النماذج الجديدة.</small></span></label>

@@ -1,6 +1,6 @@
 /** فرع الدراسات المركزية — المشاريع (من studies.models.ts؛ التعليق الشارح للنسخة هناك) */
 import { StudyApproval, StudyChain } from './chain.models';
-import { StudyLinkedDocument, StudyProjectStatus, StudyStageStatus, StudyTaskStatus, StudyTaskTarget } from './enums.models';
+import { StudyLinkedDocument, StudyProjectStatus, StudyQualityPhase, StudyStageStatus, StudyTaskStatus, StudyTaskTarget } from './enums.models';
 
 export interface ProjectMember { userId: number; fullName: string; roleTitle: string | null; assignedByName: string; assignedAt: string; }
 
@@ -21,9 +21,14 @@ export interface ProjectDepartment {
   canManageMembers: boolean;
 }
 
-/** مرحلة مشروع؛ النسبة يحسبها الخادم (مغلقة = 100) */
+/**
+ * مرحلة مشروع؛ النسبة يحسبها الخادم (مغلقة = 100). لا أنواع مراحل: name يكتبه من يضيف مرحلة العمل (فريد في المشروع).
+ * مرحلة المستند (linkedDocument ≠ 0) يُنشئها النظام مغلقة، ولا تُعدَّل ولا تُحذف، ووزنها 0 فلا تدخل في نسبة المشروع.
+ */
 export interface ProjectStage {
-  id: number; projectId: number; stageTypeId: number; stageTypeName: string; linkedDocument: StudyLinkedDocument;
+  id: number; projectId: number; name: string; linkedDocument: StudyLinkedDocument; linkedDocumentName: string;
+  /** مرحلة من خطوة ضبط الجودة: يديرها قسم ضبط الجودة وحده، وتبقى آخر المراحل */
+  isQualityControl: boolean;
   sortOrder: number; weight: number;
   plannedStartDate: string | null; plannedEndDate: string | null; actualStartDate: string | null; actualEndDate: string | null;
   status: StudyStageStatus; statusName: string; progress: number;
@@ -43,12 +48,28 @@ export interface StudyProject {
   branchId: number; branchName: string; managerUserId: number; managerName: string;
   plannedStartDate: string; plannedEndDate: string; actualStartDate: string | null; actualEndDate: string | null;
   status: StudyProjectStatus; statusName: string; progress: number;
+  /** خطوة ضبط الجودة (1 عمل الأقسام، 2 عند ضبط الجودة، 3 اعتمده ضبط الجودة) */
+  qualityPhase: StudyQualityPhase; qualityPhaseName: string; qualityReferredAt: string | null;
+  /** آخر إعادة من ضبط الجودة إلى الأقسام وسببها */
+  qualityReturnedAt: string | null; qualityReturnReason: string | null;
+  qualityApprovedAt: string | null; qualityApprovedByName: string | null;
   createdByName: string; createdAt: string; updatedAt: string | null; rowVersion: string;
   canEdit: boolean; canDelete: boolean; canCancel: boolean; canReactivate: boolean;
   /** أرى المشروع كاملاً؛ وإلا فمراحلي ومهامي وفريقي بحسب viewLevel (1 كاملة، 2 مهام القسم، 3 مهام المكتب، 4 مهامي) */
   canViewFull: boolean; viewLevel: 1 | 2 | 3 | 4; viewLevelName: string;
-  /** كل المراحل مغلقة ولا طلب إنجاز معلّق */
+  /** اعتمد ضبط الجودة المشروع، وكل المراحل مغلقة وفيها مرحلة عمل واحدة على الأقل، ولا طلب إنجاز معلّق */
   canRequestCompletion: boolean;
+  /** إحالة إلى ضبط الجودة: من يدير مراحل العمل، والخطوة 1، وكل مراحل العمل مغلقة (وواحدة على الأقل) */
+  canReferToQuality: boolean;
+  /** اعتماد خطوة الجودة بتوقيع: قسم ضبط الجودة، وفيها مرحلة جودة واحدة على الأقل وكلها مغلقة */
+  canApproveQuality: boolean;
+  /** إعادة المشروع من ضبط الجودة إلى الأقسام بسبب */
+  canReturnFromQuality: boolean;
+  /**
+   * مراحل الخطوة الحالية: في عمل الأقسام مراحل العمل (الجغرافي للتنسيق وحده، والمركزية لغير التنسيق والجودة)، وعند ضبط
+   * الجودة مراحل الجودة لقسمه وحده، وبعد اعتماده لا شيء. canEditStages يشمل الترتيب، وcanCloseStages إعادة الفتح.
+   */
+  canAddStage: boolean; canEditStages: boolean; canDeleteStages: boolean; canCloseStages: boolean;
   /** في التفاصيل فقط */
   chain: StudyChain | null;
   departments: ProjectDepartment[]; stages: ProjectStage[]; approvals: StudyApproval[];
@@ -63,8 +84,9 @@ export interface StudyProjectInput {
   rowVersion?: string | null;
 }
 
+/** مرحلة عمل: projectId عند الإنشاء فقط؛ responsibleDepartmentId في مشروع الفرع الجغرافي التنسيق والارتباط (يملؤه الخادم إن تُرك) */
 export interface StudyStageInput {
-  projectId: number; stageTypeId: number; weight: number;
+  projectId: number; name: string; weight: number;
   plannedStartDate?: string | null; plannedEndDate?: string | null; actualStartDate?: string | null;
   responsibleDepartmentId?: number | null; status?: StudyStageStatus | null;
   rowVersion?: string | null;

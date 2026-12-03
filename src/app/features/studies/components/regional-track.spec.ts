@@ -13,6 +13,10 @@ import { StudyChain } from '../data-access/studies.models';
 import { StudyDocumentsService } from '../data-access/study-documents.service';
 import { StudyLookupsService } from '../data-access/study-lookups.service';
 import { routeNote } from '../utils/route-note';
+import { StudyAssignmentFormDialog } from './assignment-form-dialog';
+import { StudyProjectsService } from '../data-access/study-projects.service';
+import { StudyStageFormDialog } from './stage-form-dialog';
+import { StudyTaskFormDialog } from './task-form-dialog';
 import { StudyStartOrderFormDialog } from './start-order-form-dialog';
 import { StudyBranchesPanel } from './study-branches-panel';
 import { StudyChainView } from './study-chain';
@@ -34,11 +38,12 @@ describe('regional study track', () => {
     expect(fixture.componentInstance.steps().map(s => s.key)).toEqual(['requests', 'project']);
   });
 
-  it('points an approved request to the assignment issued by coordination', () => {
+  it('points an approved request to the assignment issued by project management, followed by coordination', () => {
     const request = { status: 3, approvals: [], chain: CHAIN };
     const note = routeNote('requests', request)!;
     expect(note.title).toContain('التكليف الداخلي');
-    expect(note.text).toContain('التنسيق والارتباط');
+    expect(note.text).toContain('إدارة المشاريع');
+    expect(note.text).toContain('قسمه المتابع قسم التنسيق والارتباط');
     const legacy = routeNote('requests', { ...request, chain: { ...CHAIN, projectId: 8, projectCode: '1-26-N-12-4' } })!;
     expect(legacy.link).toBe('/studies/projects/8');
   });
@@ -50,7 +55,7 @@ describe('regional study track', () => {
       { provide: LookupsService, useValue: { departments: () => of([{ id: 5, name: 'التنسيق والارتباط', branchId: 7 }]) } },
       { provide: StudyLookupsService, useValue: {
         employees: () => of([{ id: 30, fullName: 'موظف', departmentId: 9, departmentName: 'التخطيط' }]),
-        coordinationHeads: () => of([{ id: 21, fullName: 'رئيس التنسيق', departmentName: 'التنسيق والارتباط', jobTitle: null }]),
+        coordinationHeads: () => of([{ id: 21, fullName: 'رئيس التنسيق', departmentId: 5, departmentName: 'التنسيق والارتباط', jobTitle: null }]),
         lookup: () => of([])
       } },
       { provide: StudyDocumentsService, useValue: { create: vi.fn(() => of({ id: 1 })) } }
@@ -67,6 +72,74 @@ describe('regional study track', () => {
     dialog.save();
     const service = TestBed.inject(StudyDocumentsService) as unknown as { create: ReturnType<typeof vi.fn> };
     expect(service.create).toHaveBeenCalledWith('startOrders', expect.objectContaining({ competentDepartmentId: 5, projectManagerUserId: 21, engineers: [] }));
+  });
+
+  it('limits the regional assignment following department to coordination by id, not by name', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [
+      { provide: AuthService, useValue: { hasPermission: () => false } },
+      // قسمان بالاسم نفسه في الفرع: الرقم وحده يميّز قسم التنسيق والارتباط
+      { provide: LookupsService, useValue: { departments: () => of([
+        { id: 5, name: 'التنسيق والارتباط', branchId: 7 }, { id: 6, name: 'التنسيق والارتباط', branchId: 7 },
+        { id: 9, name: 'التخطيط', branchId: 7 }, { id: 11, name: 'التنسيق والارتباط', branchId: 8 }
+      ]) } },
+      { provide: StudyLookupsService, useValue: {
+        coordinationHeads: () => of([{ id: 21, fullName: 'رئيس التنسيق', departmentId: 5, departmentName: 'التنسيق والارتباط', jobTitle: null }])
+      } },
+      { provide: StudyDocumentsService, useValue: { previewProjectCode: () => of({ projectCode: '3-26-N-12-4' }) } }
+    ] });
+    const fixture = TestBed.createComponent(StudyAssignmentFormDialog);
+    fixture.componentRef.setInput('parent', { requestId: 3, requestNumber: '12', mainBeneficiary: 'جهة', branchId: 7, adminArchiveNumber: '4', track: 2 });
+    fixture.detectChanges();
+    const dialog = fixture.componentInstance;
+    expect(dialog.departments().map(d => d.id)).toEqual([5]);
+    expect(dialog.form.controls.followingDepartmentId.value).toBe(5);
+  });
+
+  it('adds a work stage by typed name, unique in the project, with coordination responsible on a regional project', () => {
+    TestBed.resetTestingModule();
+    const createStage = vi.fn(() => of({ id: 9 }));
+    TestBed.configureTestingModule({ providers: [{ provide: StudyProjectsService, useValue: { createStage } }] });
+    const fixture = TestBed.createComponent(StudyStageFormDialog);
+    const docStage = { id: 1, name: 'معاملة الديوان', linkedDocument: 5 };
+    fixture.componentRef.setInput('project', {
+      id: 2, code: '3-26-N-12-4', track: 2, stages: [docStage],
+      departments: [{ departmentId: 5, departmentName: 'التنسيق والارتباط' }]
+    });
+    fixture.detectChanges();
+    const dialog = fixture.componentInstance;
+    expect(dialog.coordinationName()).toBe('التنسيق والارتباط');
+    expect(fixture.nativeElement.querySelector('app-select[formcontrolname="responsibleDepartmentId"]')).toBeNull();
+
+    dialog.form.controls.name.setValue(' معاملة الديوان ');
+    expect(dialog.form.controls.name.hasError('duplicate')).toBe(true);
+    dialog.form.controls.name.setValue('  التصميم الأولي ');
+    dialog.save();
+    expect(createStage).toHaveBeenCalledWith(expect.objectContaining({ projectId: 2, name: 'التصميم الأولي', responsibleDepartmentId: null }));
+  });
+
+  it('lets quality assign a quality-stage task to any participating department or team member', () => {
+    const departments = [
+      { departmentId: 5, departmentName: 'ضبط الجودة', offices: [], members: [{ userId: 50, fullName: 'مراجع' }] },
+      { departmentId: 9, departmentName: 'التصميم', offices: [{ id: 90, name: 'مكتب الإنشائي' }], members: [{ userId: 91, fullName: 'مهندس' }] }
+    ];
+    const open = (isQualityControl: boolean) => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [{ provide: StudyProjectsService, useValue: { createTask: vi.fn(() => of({ id: 1 })) } }] });
+      const fixture = TestBed.createComponent(StudyTaskFormDialog);
+      fixture.componentRef.setInput('project', { id: 2, departments });
+      fixture.componentRef.setInput('stage', { id: 7, name: 'مراجعة الجودة', responsibleDepartmentId: 5, responsibleDepartmentName: 'ضبط الجودة', isQualityControl });
+      fixture.detectChanges();
+      return fixture.componentInstance;
+    };
+    const quality = open(true);
+    expect(quality.departments().map(d => d.departmentId)).toEqual([5, 9]);
+    expect(quality.members().map(m => m.userId)).toEqual([50, 91]);
+    expect(quality.form.controls.departmentId.value).toBe(0);
+
+    const work = open(false);
+    expect(work.departments().map(d => d.departmentId)).toEqual([5]);
+    expect(work.form.controls.departmentId.value).toBe(5);
   });
 
   it('locks the code and track of a used study branch and still sends them', async () => {

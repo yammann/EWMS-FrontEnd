@@ -18,12 +18,14 @@
   gap: 12px;
 }
 .building-note { grid-column: 1 / -1; }
-.priced-building-total {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+.priced-building-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
   align-self: stretch;
 }
+.icon-btn.danger.row-remove { background: var(--danger-50); color: var(--danger-600); }
+.icon-btn.danger.row-remove:hover:not(:disabled) { background: var(--danger-100); color: var(--danger-700); }
 @media (max-width: 640px) {
   .priced-building-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -167,7 +167,7 @@ export const REPORT_ACCESS: readonly AppPermissionName[] = [
   AppPermission.ExportMaintenanceRequestsReport, AppPermission.ExportTechniciansReport, AppPermission.ExportSparePartMovementsReport,
   AppPermission.ExportSparePartStockReport, AppPermission.ExportInstallationsReport, AppPermission.ExportSitesReport, AppPermission.ExportMapEntriesReport
 ];
-/** إعدادات الدراسات (أنواع المراحل والمرفقات والاختصاصات): لمن يدير القوائم — العرض وحده للنماذج */
+/** إعدادات الدراسات (أفرع الدراسات والمرفقات والاختصاصات والجهات المستفيدة): لمن يدير القوائم — العرض وحده للنماذج */
 export const MANAGE_STUDY_LOOKUPS: readonly AppPermissionName[] = [AppPermission.CreateStudyLookup, AppPermission.EditStudyLookup, AppPermission.DeleteStudyLookup];
 /** التوقيع بأي صفة (نفس سياسة AnyStudySign) — صندوق «بانتظار توقيعي» */
 export const STUDY_SIGN: readonly AppPermissionName[] = [

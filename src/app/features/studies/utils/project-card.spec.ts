@@ -3,7 +3,7 @@ import { currentStage, daysLeft, daysLeftText, isProjectLate, stageStrip } from 
 
 const now = new Date(2026, 10, 16, 15, 30);           // 2026/11/16 بعد الظهر — التواريخ تُقارن باليوم لا بالساعة
 const stage = (id: number, over: Partial<ProjectStage>): ProjectStage => ({
-  id, projectId: 1, stageTypeId: id, stageTypeName: 'مرحلة ' + id, linkedDocument: 0, sortOrder: id, weight: 10,
+  id, projectId: 1, name: 'مرحلة ' + id, linkedDocument: 0, linkedDocumentName: '', isQualityControl: false, sortOrder: id, weight: 10,
   plannedStartDate: null, plannedEndDate: null, actualStartDate: null, actualEndDate: null,
   status: 1, statusName: '', progress: 0, responsibleDepartmentId: null, responsibleDepartmentName: null,
   closedByName: null, closedAt: null, tasksTotal: 0, tasksDone: 0, rowVersion: 'x', canAddTask: false, ...over

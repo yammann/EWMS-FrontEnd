@@ -7,7 +7,7 @@ import { Icon } from '@shared/ui/icon';
 import { ToastService } from '@shared/ui/toast.service';
 import { StudyAccess } from '../data-access/study-access';
 import { StudyProjectsService } from '../data-access/study-projects.service';
-import { ProjectStage, StageTask, StudyProject } from '../data-access/studies.models';
+import { ProjectStage, StageTask, StudyProject, StudyQualityPhase } from '../data-access/studies.models';
 import { StudyProgress } from './progress-bar';
 import { StudyStageFormDialog } from './stage-form-dialog';
 import { StudyStatusChip } from './study-status-chip';
@@ -20,7 +20,8 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
 /**
  * مراحل المشروع بمهامها: كل مرحلة بطاقة فيها نسبتها ووزنها وتواريخها وقسمها المسؤول ومهامها.
  * المراحل متتابعة: تُغلق بالترتيب بعد إنجاز كل مهامها، ولا يُعاد فتح إلا الأخيرة المغلقة. مراحل المستندات يصنعها النظام
- * مغلقة ولا تُعدَّل ولا تُحذف. الأزرار حسب صلاحيات المستخدم وحالة المرحلة، والخادم يرفض ما لا يجوز برسالة عربية.
+ * مغلقة ولا تُعدَّل ولا تُحذف ولا تدخل في النسبة. أزرار المراحل بأعلام المشروع (canAddStage/canEditStages/canDeleteStages/
+ * canCloseStages: الصلاحية + قاعدة المسار — الجغرافي للتنسيق وحده)، والخادم يرفض ما لا يجوز برسالة عربية.
  * عند أي تغيير يُطلق `changed` فتعيد صفحة المشروع تحميل المشروع ومهامه.
  */
 @Component({
@@ -29,42 +30,50 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
   template: `
     <section class="panel">
       <div class="panel-heading">
-        <div><h2>المراحل والمهام</h2><p>تُغلق المراحل بالترتيب بعد إنجاز كل مهامها. نسبة المشروع من أوزان المراحل.</p></div>
-        @if (can().createStage && project().status === 1) { <button type="button" class="btn" (click)="stageDialog.set({ stage: null })">+ مرحلة</button> }
+        <div><h2>المراحل والمهام</h2><p>مراحل المستندات يُنشئها النظام مغلقة مع المشروع، ومراحل العمل يضيفها القسم باسمها، ثم يُحال المشروع إلى ضبط الجودة فيضيف مراحله في آخرها. تُغلق المراحل بالترتيب بعد إنجاز كل مهامها، ونسبة المشروع من أوزان مراحل العمل والجودة.</p></div>
+        @if (project().canAddStage) {
+          <button type="button" class="btn" (click)="stageDialog.set({ stage: null })">{{ qualityStep() ? '+ مرحلة جودة' : '+ مرحلة' }}</button>
+        }
       </div>
       <app-alert [message]="error()" />
 
       @if (!project().stages.length) { <p class="muted">لا مراحل بعد.</p> }
+      @else if (!hasWorkStage() && project().status === 1) {
+        <p class="muted">لا مراحل عمل بعد{{ project().canAddStage ? ' — أضفها بزر «+ مرحلة»' : '' }}. الإحالة إلى ضبط الجودة تحتاج مرحلة عمل واحدة مغلقة على الأقل.</p>
+      }
+      @if (qualityStep() && !hasQualityStage()) {
+        <p class="muted">لا مراحل جودة بعد{{ project().canAddStage ? ' — أضفها بزر «+ مرحلة جودة»' : '' }}. اعتماد ضبط الجودة يحتاج مرحلة جودة واحدة مغلقة على الأقل.</p>
+      }
       <ol class="stages">
-        @for (s of project().stages; track s.id; let first = $first; let last = $last) {
-          <li class="stage" [class.closed]="s.status === 3">
+        @for (s of project().stages; track s.id; let last = $last) {
+          <li class="stage" [class.closed]="s.status === 3" [class.doc]="s.linkedDocument !== 0" [class.quality]="s.isQualityControl">
             <header>
               <span class="order" aria-hidden="true">{{ s.sortOrder }}</span>
               <div class="title">
-                <strong>{{ s.stageTypeName }}</strong>
+                <strong>{{ s.name }}@if (s.isQualityControl) { <span class="tag">ضبط الجودة</span> }</strong>
                 <small class="muted">
-                  وزن {{ s.weight }}@if (s.responsibleDepartmentName) { · {{ s.responsibleDepartmentName }} }
+                  @if (s.linkedDocument) { مرحلة مستند ({{ s.linkedDocumentName }}) · لا تدخل في نسبة المشروع }
+                  @else { وزن {{ s.weight }}@if (s.responsibleDepartmentName) { · {{ s.responsibleDepartmentName }} } }
                   · {{ fmt(s.plannedStartDate) }} ← {{ fmt(s.plannedEndDate) }}
-                  @if (s.linkedDocument) { · مرحلة مستند }
                 </small>
               </div>
               <app-study-status-chip kind="progress" [status]="s.status" [name]="s.statusName" />
-              <app-study-progress [percent]="s.progress" />
+              @if (!s.linkedDocument) { <app-study-progress [percent]="s.progress" /> }
             </header>
 
             <div class="stage-actions">
-              @if (can().closeStage && s.status !== 3 && !busy()) { <button type="button" class="btn btn-sm" (click)="close(s)">إغلاق المرحلة</button> }
-              @if (can().closeStage && s.status === 3 && !s.linkedDocument && last) {
+              @if (project().canCloseStages && s.status !== 3 && !busy()) { <button type="button" class="btn btn-sm" (click)="close(s)">إغلاق المرحلة</button> }
+              @if (project().canCloseStages && s.status === 3 && !s.linkedDocument && last) {
                 @let reopening = pending().has('reopen-' + s.id);
                 <button type="button" class="btn btn-ghost btn-sm" appAction="reactivate" [iconSize]="16" [busy]="reopening" (click)="reopen(s)">إعادة فتح</button>
               }
               @if (s.canAddTask) { <button type="button" class="btn btn-ghost btn-sm" (click)="taskDialog.set({ stage: s, task: null })">+ مهمة</button> }
-              @if (can().editStage && s.status !== 3 && !s.linkedDocument) { <button type="button" class="btn btn-ghost btn-sm" (click)="stageDialog.set({ stage: s })"><app-action-icon kind="edit" [size]="15" /> تعديل</button> }
-              @if (can().editStage && !s.linkedDocument && s.status !== 3) {
-                <button type="button" class="icon-btn" aria-label="تقديم المرحلة" [disabled]="first || busy()" (click)="move(s, -1)"><app-icon name="turnUp" [size]="15" /></button>
-                <button type="button" class="icon-btn down" aria-label="تأخير المرحلة" [disabled]="last || busy()" (click)="move(s, 1)"><app-icon name="turnUp" [size]="15" /></button>
+              @if (project().canEditStages && s.status !== 3 && !s.linkedDocument) { <button type="button" class="btn btn-ghost btn-sm" (click)="stageDialog.set({ stage: s })"><app-action-icon kind="edit" [size]="15" /> تعديل</button> }
+              @if (project().canEditStages && !s.linkedDocument && s.status !== 3) {
+                <button type="button" class="icon-btn" aria-label="تقديم المرحلة" [disabled]="!canMove(s, -1) || busy()" (click)="move(s, -1)"><app-icon name="turnUp" [size]="15" /></button>
+                <button type="button" class="icon-btn down" aria-label="تأخير المرحلة" [disabled]="!canMove(s, 1) || busy()" (click)="move(s, 1)"><app-icon name="turnUp" [size]="15" /></button>
               }
-              @if (can().deleteStage && !s.linkedDocument && s.status !== 3) {
+              @if (project().canDeleteStages && !s.linkedDocument && s.status !== 3) {
                 @let removing = pending().has('delete-stage-' + s.id);
                 <button type="button" class="icon-btn del" aria-label="حذف المرحلة" appAction="delete" [iconSize]="15" [busy]="removing" (click)="removeStage(s)"></button>
               }
@@ -121,6 +130,11 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
     .stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
     .stage { padding: 14px; border-radius: 14px; background: var(--fill); display: grid; gap: 10px; min-width: 0; }
     .stage.closed { background: var(--brand-50); }
+    .stage.doc { padding-block: 10px; }
+    .stage.quality { box-shadow: inset 3px 0 0 var(--accent); }
+    .tag { margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; vertical-align: middle;
+      color: var(--warning-700); background: var(--warning-100); }
+    .stage.doc header { grid-template-columns: 32px minmax(0, 1fr) auto; }
     header { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto minmax(140px, 220px); align-items: center; gap: 12px; }
     .order { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--material, #fff); font-weight: 700; font-size: 13px; }
     .title { display: grid; min-width: 0; }
@@ -158,6 +172,10 @@ export class StudyProjectStagesPanel {
     return map;
   });
   tasksOf(stageId: number) { return this.byStage().get(stageId) ?? []; }
+  hasWorkStage = computed(() => this.project().stages.some(s => !s.linkedDocument && !s.isQualityControl));
+  hasQualityStage = computed(() => this.project().stages.some(s => s.isQualityControl));
+  /** المشروع عند ضبط الجودة: «إضافة مرحلة» تضيف مرحلة جودة */
+  qualityStep = computed(() => this.project().qualityPhase === StudyQualityPhase.QualityControl);
   /** مهام في المرحلة لا تظهر لي (عددها الكلي أكبر مما يصلني) — لا يكون إلا لمن لا يرى المشروع كاملاً */
   hidden(s: ProjectStage) { return !this.project().canViewFull && s.tasksTotal > this.tasksOf(s.id).length; }
 
@@ -178,21 +196,31 @@ export class StudyProjectStagesPanel {
   }
 
   async close(s: ProjectStage) {
-    if (!await this.confirm.ask(`إغلاق المرحلة «${s.stageTypeName}»؟ يجب إنجاز كل مهامها وإغلاق ما قبلها.`, 'إغلاق')) return;
+    if (!await this.confirm.ask(`إغلاق المرحلة «${s.name}»؟ يجب إنجاز كل مهامها وإغلاق ما قبلها.`, 'إغلاق')) return;
     this.run('close-' + s.id, this.service.closeStage(s.id), 'أُغلقت المرحلة');
   }
   async reopen(s: ProjectStage) {
-    if (!await this.confirm.ask(`إعادة فتح المرحلة «${s.stageTypeName}»؟`, 'إعادة فتح', undefined, 'reactivate')) return;
+    if (!await this.confirm.ask(`إعادة فتح المرحلة «${s.name}»؟`, 'إعادة فتح', undefined, 'reactivate')) return;
     this.run('reopen-' + s.id, this.service.reopenStage(s.id), 'أُعيد فتح المرحلة', 'reactivate');
   }
   async removeStage(s: ProjectStage) {
-    if (!await this.confirm.ask(`حذف المرحلة «${s.stageTypeName}»؟ لا يمكن التراجع.`, 'حذف', undefined, 'delete')) return;
+    if (!await this.confirm.ask(`حذف المرحلة «${s.name}»؟ لا يمكن التراجع.`, 'حذف', undefined, 'delete')) return;
     this.run('delete-stage-' + s.id, this.service.removeStage(s.id), 'حُذفت المرحلة', 'delete');
   }
   async removeTask(t: StageTask) {
     if (!await this.confirm.ask(`حذف المهمة «${t.title}»؟ لا يمكن التراجع.`, 'حذف', undefined, 'delete')) return;
     this.run('delete-task-' + t.id, this.service.removeTask(t.id), 'حُذفت المهمة', 'delete');
   }
+  /**
+   * تُبادل المرحلة جارتها فقط إن كانت الجارة من نوعها (عمل مع عمل، جودة مع جودة) وغير مغلقة:
+   * مراحل المستندات والمغلقة ثابتة، ومراحل الجودة تبقى آخر المراحل، ويرتّب كلٌّ مراحل خطوته.
+   */
+  canMove(s: ProjectStage, step: -1 | 1) {
+    const stages = this.project().stages;
+    const other = stages[stages.findIndex(x => x.id === s.id) + step];
+    return !!other && !other.linkedDocument && other.isQualityControl === s.isQualityControl && other.status !== 3;
+  }
+
   /** تقديم/تأخير مرحلة: المراحل المغلقة ومراحل المستندات تبقى في مكانها ويُرسل الترتيب الجديد كاملاً */
   move(s: ProjectStage, step: -1 | 1) {
     const ids = this.project().stages.map(x => x.id);

@@ -1,13 +1,19 @@
 import { Component, computed, input } from '@angular/core';
 
-/** نوع الحالة: مستند (1 مسودة … 5 ملغى)، قرار موقّع (1 بانتظار … 4 مرفوض)، مشروع (1 جارٍ … 4 ملغى)، أو مرحلة/مهمة (1 لم تبدأ، 2 جارية، 3 منجزة) */
-type ChipKind = 'document' | 'decision' | 'project' | 'progress';
+/**
+ * نوع الحالة: مستند (1 مسودة … 5 ملغى)، قرار موقّع (1 بانتظار … 4 مرفوض)، مشروع (1 جارٍ … 4 ملغى)،
+ * مرحلة/مهمة (1 لم تبدأ، 2 جارية، 3 منجزة)، أو خطوة ضبط الجودة (1 عمل الأقسام، 2 عند الجودة، 3 اعتمدها)
+ */
+type ChipKind = 'document' | 'decision' | 'project' | 'progress' | 'quality';
 
 const DOCUMENT_TONES: Record<number, string> = { 1: 'draft', 2: 'pending', 3: 'approved', 4: 'rejected', 5: 'cancelled' };
 const DECISION_TONES: Record<number, string> = { 1: 'pending', 2: 'approved', 3: 'noted', 4: 'rejected' };
 const PROJECT_TONES: Record<number, string> = { 1: 'noted', 2: 'pending', 3: 'approved', 4: 'cancelled' };
 const PROGRESS_TONES: Record<number, string> = { 1: 'draft', 2: 'noted', 3: 'approved' };
-const TONES: Record<ChipKind, Record<number, string>> = { document: DOCUMENT_TONES, decision: DECISION_TONES, project: PROJECT_TONES, progress: PROGRESS_TONES };
+const QUALITY_TONES: Record<number, string> = { 1: 'noted', 2: 'pending', 3: 'approved' };
+const TONES: Record<ChipKind, Record<number, string>> = {
+  document: DOCUMENT_TONES, decision: DECISION_TONES, project: PROJECT_TONES, progress: PROGRESS_TONES, quality: QUALITY_TONES
+};
 
 /** شارة حالة مستند دراسة أو قرار توقيع: لون ونقطة ونص (الاسم العربي من الخادم) — لا تعتمد على اللون وحده */
 @Component({

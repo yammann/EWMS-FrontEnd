@@ -51,7 +51,7 @@ export function stageStrip(stages: readonly ProjectStage[], now = new Date()): S
       const state: StageState = s.status === StudyStageStatus.Closed ? 'closed'
         : end != null && end < today ? 'late'
         : s.status === StudyStageStatus.InProgress ? 'active' : 'todo';
-      return { id: s.id, name: s.stageTypeName, state, title: `${s.stageTypeName}: ${STATE_LABEL[state]} · ${Math.round(s.progress)}%` };
+      return { id: s.id, name: s.name, state, title: `${s.name}: ${STATE_LABEL[state]} · ${Math.round(s.progress)}%` };
     });
 }
 

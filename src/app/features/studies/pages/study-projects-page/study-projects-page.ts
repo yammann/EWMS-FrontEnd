@@ -13,14 +13,15 @@ import { Pager } from '@shared/ui/pager';
 import { latestRequest } from '@shared/ui/track-request';
 import { StudyProjectCard } from '../../components/project-card';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
-import { StudyProject } from '../../data-access/studies.models';
+import { QUALITY_PHASES, StudyProject } from '../../data-access/studies.models';
+import { ActivatedRoute } from '@angular/router';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
 const PAGE_SIZE = 20;
 const STATUSES = [{ value: 1, label: 'جارٍ' }, { value: 2, label: 'معلّق' }, { value: 3, label: 'مكتمل' }, { value: 4, label: 'ملغى' }];
 
 /**
- * مشاريع الدراسات: بحث بالكود أو الاسم، وفلتر بالحالة والفرع (لنظرة المؤسسة)، والمشاريع بطاقات (قرار 2026-11-16):
+ * مشاريع الدراسات: بحث بالكود أو الاسم، وفلتر بالحالة وخطوة ضبط الجودة والفرع (لنظرة المؤسسة)، والمشاريع بطاقات (قرار 2026-11-16):
  * نسبة الإنجاز، المتأخر، الأيام الباقية، وشريط مراحل العمل مع المرحلة الحالية (StudyProjectCard).
  * المشروع يُنشأ من صفحة أمر البدء المعتمد (زر «إنشاء مشروع») كي تبقى السلسلة مربوطة.
  */
@@ -48,11 +49,15 @@ export class StudyProjectsPage {
   pageSize = PAGE_SIZE;
   orgWide = computed(() => inject(AuthService).hasPermission(AppPermission.ViewOrganizationDashboard));
 
+  qualityPhases = QUALITY_PHASES;
+
   search = signal('');
   status = signal(0);
+  /** خطوة ضبط الجودة (2 = قائمة عمل قسم الجودة)؛ من الرابط ?quality= ليُفتح من إشعار أو رابط مباشر */
+  qualityPhase = signal(0);
   branchId = signal(0);
   branches = signal<Branch[]>([]);
-  hasFilter = computed(() => !!(this.search().trim() || this.status() || this.branchId()));
+  hasFilter = computed(() => !!(this.search().trim() || this.status() || this.qualityPhase() || this.branchId()));
 
   rows = signal<StudyProject[]>([]);
   total = signal(0);
@@ -65,15 +70,20 @@ export class StudyProjectsPage {
   constructor() {
     this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => { this.page.set(1); this.load(); });
     if (this.orgWide()) inject(LookupsService).branchOptions().pipe(orEmpty(() => undefined)).subscribe(b => this.branches.set(b));
+    const quality = Number(inject(ActivatedRoute).snapshot.queryParamMap.get('quality'));
+    if (QUALITY_PHASES.some(q => q.value === quality)) this.qualityPhase.set(quality);
     this.load();
   }
 
   changed() { this.search$.next(); }
-  clear() { this.search.set(''); this.status.set(0); this.branchId.set(0); this.page.set(1); this.load(); }
+  clear() { this.search.set(''); this.status.set(0); this.qualityPhase.set(0); this.branchId.set(0); this.page.set(1); this.load(); }
   goTo(page: number) { this.page.set(page); this.load(); }
 
   load() {
-    const filter = { status: this.status() || null, search: this.search().trim() || null, branchId: this.branchId() || null, page: this.page(), pageSize: PAGE_SIZE };
+    const filter = {
+      status: this.status() || null, qualityPhase: this.qualityPhase() || null, search: this.search().trim() || null,
+      branchId: this.branchId() || null, page: this.page(), pageSize: PAGE_SIZE
+    };
     this.latest(this.service.list(filter), this.loading, this.error, r => { this.rows.set(r.items); this.total.set(r.totalCount); });
   }
 }

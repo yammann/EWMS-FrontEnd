@@ -11,6 +11,10 @@
         <option value="0" [selected]="!status()">كل الحالات</option>
         @for (x of statuses; track x.value) { <option [value]="x.value" [selected]="x.value === status()">{{ x.label }}</option> }
       </app-select>
+      <app-select #qp (change)="qualityPhase.set(+qp.value); changed()" aria-label="خطوة ضبط الجودة">
+        <option value="0" [selected]="!qualityPhase()">كل خطوات الجودة</option>
+        @for (x of qualityPhases; track x.value) { <option [value]="x.value" [selected]="x.value === qualityPhase()">{{ x.label }}</option> }
+      </app-select>
       @if (orgWide() && branches().length) {
         <app-select #b (change)="branchId.set(+b.value); changed()" aria-label="الفرع">
           <option value="0" [selected]="!branchId()">كل الفروع</option>

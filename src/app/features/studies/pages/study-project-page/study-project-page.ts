@@ -6,7 +6,7 @@ import { forkJoin, Observable } from 'rxjs';
 import { AppPermission } from '@core/constants/access';
 import { AuthService } from '@core/services/auth.service';
 import { UtcPipe } from '@shared/pipes/format.pipes';
-import { ActionIcon } from '@shared/ui/action-icon';
+import { ActionIcon, ActionKind } from '@shared/ui/action-icon';
 import { Alert } from '@shared/ui/alert';
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { DeleteActionContent } from '@shared/ui/delete-action-content';
@@ -33,7 +33,7 @@ import { StageTask, StudyOwnerType, StudyProject, StudyTrack } from '../../data-
 import { ActionButton } from '@shared/ui/action-button';
 
 type Tab = 'stages' | 'gantt' | 'team' | 'drawings' | 'more';
-type Dialog = 'edit' | 'cancel' | null;
+type Dialog = 'edit' | 'cancel' | 'qualityReturn' | null;
 const TABS: { key: Tab; label: string }[] = [
   { key: 'stages', label: 'المراحل والمهام' }, { key: 'gantt', label: 'المخطط الزمني' }, { key: 'team', label: 'الفريق' }, { key: 'drawings', label: 'المخططات' }, { key: 'more', label: 'التواقيع والمرفقات والسجل' }
 ];
@@ -75,8 +75,11 @@ export class StudyProjectPage {
   tasksTruncated = signal<number | null>(null);
   loading = signal(false);
   error = signal('');
-  pending = { send: signal(false), reactivate: signal(false), delete: signal(false), cancel: signal(false) };
-  busy = computed(() => this.pending.send() || this.pending.reactivate() || this.pending.delete() || this.pending.cancel());
+  pending = {
+    send: signal(false), reactivate: signal(false), delete: signal(false), cancel: signal(false),
+    refer: signal(false), approve: signal(false), qualityReturn: signal(false)
+  };
+  busy = computed(() => Object.values(this.pending).some(p => p()));
   actionError = signal('');
   dialog = signal<Dialog>(null);
   tab = signal<Tab>('stages');
@@ -140,9 +143,32 @@ export class StudyProjectPage {
 
   edited(p: StudyProject) { this.dialog.set(null); this.project.set(p); this.toast.success('تم الحفظ', 'save'); this.logVersion.update(v => v + 1); }
 
+  /** نتيجة إجراء على المشروع: يُعرض المشروع المحدَّث ويُعاد تحميل مهامه وسجله */
+  private updated(p: StudyProject, message: string, action?: ActionKind) {
+    this.dialog.set(null);
+    this.toast.success(message, action);
+    if (this.id() === p.id) { this.project.set(p); this.load(); }
+  }
+
+  async referToQuality(p: StudyProject) {
+    if (!await this.confirm.ask(`إحالة المشروع «${p.code}» إلى ضبط الجودة؟ تُقفل مراحل العمل، ويصبح قسم ضبط الجودة مشاركاً ويضيف مراحله ومهامها.`,
+      'إحالة', undefined, 'send') || this.id() !== p.id) return;
+    this.run('refer', this.service.referToQuality(p.id), u => this.updated(u, 'أُحيل المشروع إلى ضبط الجودة', 'send'));
+  }
+
+  async approveQuality(p: StudyProject) {
+    if (!await this.confirm.ask(`اعتماد خطوة ضبط الجودة للمشروع «${p.code}» بتوقيعك؟ بعدها يُطلب اعتماد الإنجاز، ولا تُعدَّل المراحل.`,
+      'اعتماد', undefined, 'save') || this.id() !== p.id) return;
+    this.run('approve', this.service.approveQuality(p.id), u => this.updated(u, 'اعتُمدت خطوة ضبط الجودة', 'save'));
+  }
+
+  returnFromQuality(reason: string) {
+    this.run('qualityReturn', this.service.returnFromQuality(this.id(), reason), u => this.updated(u, 'أُعيد المشروع إلى الأقسام', 'reactivate'));
+  }
+
   async requestCompletion() {
     const id = this.id();
-    const signers = this.regional() ? 'التنسيق والارتباط ثم ضبط الجودة' : 'إدارة المشاريع ثم رئيس الفرع';
+    const signers = this.regional() ? 'التنسيق والارتباط ثم رئيس الفرع' : 'إدارة المشاريع ثم رئيس الفرع';
     if (!await this.confirm.ask(`إرسال إنجاز المشروع للاعتماد؟ يوقّع عليه ${signers}.`, 'إرسال', undefined, 'send') || this.id() !== id) return;
     this.run('send', this.service.requestCompletion(id), p => { this.project.set(p); this.toast.success('أُرسل الإنجاز للاعتماد', 'send'); this.logVersion.update(v => v + 1); });
   }

@@ -16,16 +16,26 @@ const cancelled: StudyProject = {
   branchId: 1, branchName: 'الدراسات', managerUserId: 2, managerName: 'مدير',
   plannedStartDate: '2026-01-01', plannedEndDate: '2026-12-01', actualStartDate: null, actualEndDate: null,
   status: 4, statusName: 'ملغى', progress: 0, createdByName: '', createdAt: '2026-01-01', updatedAt: null, rowVersion: '',
+  qualityPhase: 1, qualityPhaseName: 'عمل الأقسام', qualityReferredAt: null, qualityReturnedAt: null, qualityReturnReason: null,
+  qualityApprovedAt: null, qualityApprovedByName: null,
   canEdit: false, canDelete: true, canCancel: false, canReactivate: true, canViewFull: true, viewLevel: 1, viewLevelName: '',
-  canRequestCompletion: false, chain: null, departments: [], stages: [], approvals: []
+  canRequestCompletion: false, canReferToQuality: false, canApproveQuality: false, canReturnFromQuality: false, canAddStage: false, canEditStages: false, canDeleteStages: false, canCloseStages: false, chain: null, departments: [], stages: [], approvals: []
 };
 
-async function openProject() {
+/** مشروع جارٍ عند ضبط الجودة، لقسم الجودة: يعتمد أو يعيد */
+const atQuality: StudyProject = {
+  ...cancelled, status: 1, statusName: 'جارٍ', canDelete: false, canReactivate: false,
+  qualityPhase: 2, qualityPhaseName: 'عند ضبط الجودة', qualityReferredAt: '2026-11-20T08:00:00',
+  canApproveQuality: true, canReturnFromQuality: true
+};
+
+async function openProject(project: StudyProject = cancelled) {
   const reactivation = new Subject<StudyProject>();
   const deletion = new Subject<{ message: string }>();
   const service = {
-    get: vi.fn(() => of(cancelled)), projectTasks: () => of({ tasks: [], total: 0, truncated: false }),
-    reactivate: vi.fn(() => reactivation), remove: vi.fn(() => deletion)
+    get: vi.fn(() => of(project)), projectTasks: () => of({ tasks: [], total: 0, truncated: false }),
+    reactivate: vi.fn(() => reactivation), remove: vi.fn(() => deletion),
+    referToQuality: vi.fn(() => of(project)), approveQuality: vi.fn(() => of(project)), returnFromQuality: vi.fn(() => of(project))
   };
   TestBed.configureTestingModule({ providers: [
     provideRouter([{ path: 'studies/projects/:id', component: StudyProjectPage }]),
@@ -102,5 +112,41 @@ describe('StudyProjectPage action feedback', () => {
     expect(page.busy()).toBe(false);
     expect(navigate).toHaveBeenCalledWith(['/studies/projects']);
     expect(toasts()).toMatchObject([{ type: 'success', action: 'delete' }]);
+  });
+});
+
+describe('StudyProjectPage quality step', () => {
+  it('shows the quality step and lets the quality department approve after confirming', async () => {
+    const { harness, page, service, confirm, toasts } = await openProject(atQuality);
+    const text = harness.routeNativeElement!.textContent!;
+    expect(text).toContain('المشروع عند ضبط الجودة');
+    expect(text).toContain('اعتماد ضبط الجودة');
+    expect(text).toContain('إعادة إلى الأقسام');
+    expect(text).not.toContain('إحالة إلى ضبط الجودة');
+
+    const decision = page.approveQuality(atQuality);
+    confirm.answer(true);
+    await decision;
+    expect(service.approveQuality).toHaveBeenCalledWith(atQuality.id);
+    expect(toasts()).toMatchObject([{ type: 'success', action: 'save' }]);
+  });
+
+  it('returns the project to the departments with the typed reason', async () => {
+    const { page, service } = await openProject(atQuality);
+    page.dialog.set('qualityReturn');
+    page.returnFromQuality('مراجعة الكميات');
+    expect(service.returnFromQuality).toHaveBeenCalledWith(atQuality.id, 'مراجعة الكميات');
+    expect(page.dialog()).toBeNull();
+  });
+
+  it('shows the last return reason while the departments fix their stages', async () => {
+    const returned: StudyProject = {
+      ...atQuality, qualityPhase: 1, qualityPhaseName: 'عمل الأقسام', canApproveQuality: false, canReturnFromQuality: false,
+      canReferToQuality: true, qualityReturnedAt: '2026-11-25T08:00:00', qualityReturnReason: 'نقص في جدول الكميات'
+    };
+    const { harness } = await openProject(returned);
+    const text = harness.routeNativeElement!.textContent!;
+    expect(text).toContain('«نقص في جدول الكميات»');
+    expect(text).toContain('إحالة إلى ضبط الجودة');
   });
 });

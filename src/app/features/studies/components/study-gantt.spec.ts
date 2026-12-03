@@ -7,7 +7,7 @@ import { StudyGantt } from './study-gantt';
 const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 
 const stage = (id: number, over: Partial<ProjectStage> = {}): ProjectStage => ({
-  id, projectId: 1, stageTypeId: id, stageTypeName: 'مرحلة ' + id, linkedDocument: 0, sortOrder: id, weight: 10,
+  id, projectId: 1, name: 'مرحلة ' + id, linkedDocument: 0, linkedDocumentName: '', isQualityControl: false, sortOrder: id, weight: 10,
   plannedStartDate: day(-20), plannedEndDate: day(10), actualStartDate: null, actualEndDate: null, status: 2, statusName: 'قيد التنفيذ', progress: 40,
   responsibleDepartmentId: 1, responsibleDepartmentName: 'قسم أ', closedByName: null, closedAt: null, tasksTotal: 0, tasksDone: 0, rowVersion: 'x', canAddTask: false, ...over
 } as ProjectStage);

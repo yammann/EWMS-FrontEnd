@@ -19,7 +19,8 @@ import { ActionIcon, ActionKind } from './action-icon';
     <app-action-icon [kind]="appAction()" [busy]="busy()" [size]="iconSize()" />
     <span class="action-label" [class.hidden]="swapLabel()"><ng-content /></span>
     @if (swapLabel()) { <span class="action-label">{{ busyLabel() }}</span> }`,
-  styles: [`.hidden { display: none; }`],
+  // زر أيقونة فقط (.icon-btn بلا نص): الوسم الفارغ لا يأخذ مكانًا كي تبقى الأيقونة في المركز
+  styles: [`.hidden, .action-label:empty { display: none; }`],
   host: { '[disabled]': 'busy() || disabled()', '[attr.aria-busy]': 'busy()' }
 })
 export class ActionButton {

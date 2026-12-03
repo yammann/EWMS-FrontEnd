@@ -56,7 +56,7 @@ export function buildRows(stages: readonly ProjectStage[], tasks: readonly Stage
     const dept = s.responsibleDepartmentName ?? '';
     if (s.linkedDocument) {
       rows.push({
-        key: 's' + s.id, kind: 'milestone', stageId: s.id, label: s.stageTypeName, sub: '', dept, statusName: s.statusName,
+        key: 's' + s.id, kind: 'milestone', stageId: s.id, label: s.name, sub: '', dept, statusName: s.statusName,
         start: toDay(s.plannedStartDate) ?? toDay(s.actualStartDate) ?? toDay(s.plannedEndDate), end: null, progress: 100, state: 'closed', lateDays: 0, hasTasks: false, taskCount: 0
       });
       continue;
@@ -64,7 +64,7 @@ export function buildRows(stages: readonly ProjectStage[], tasks: readonly Stage
     const end = toDay(s.plannedEndDate);
     const late = s.status !== 3 && end != null && end < today && s.progress < 100;
     rows.push({
-      key: 's' + s.id, kind: 'stage', stageId: s.id, label: s.stageTypeName, sub: dept, dept, statusName: s.statusName,
+      key: 's' + s.id, kind: 'stage', stageId: s.id, label: s.name, sub: dept, dept, statusName: s.statusName,
       start: toDay(s.plannedStartDate), end, progress: s.progress,
       state: s.status === 3 ? 'closed' : late ? 'late' : s.progress > 0 || s.status === 2 ? 'active' : 'todo',
       lateDays: late && end != null ? today - end : 0, hasTasks: stageTasks.length > 0, taskCount: stageTasks.length

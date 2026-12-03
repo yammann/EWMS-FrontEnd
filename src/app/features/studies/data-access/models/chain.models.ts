@@ -1,5 +1,5 @@
 /** فرع الدراسات المركزية — السلسلة والتواقيع (من studies.models.ts؛ التعليق الشارح للنسخة هناك) */
-import { StudyDecision, StudyDocumentStatus, StudyOwnerType, StudyProjectStatus } from './enums.models';
+import { StudyDecision, StudyDocumentStatus, StudyOwnerType, StudyProjectStatus, StudyQualityPhase } from './enums.models';
 import { StudyDiwanDecision, StudyDiwanStage } from './diwan.models';
 
 /** سلسلة الدراسة من الطلب إلى المشروع (في التفاصيل فقط) */
@@ -14,6 +14,10 @@ export interface StudyChain {
   diwanStage?: StudyDiwanStage | null; centralDecision?: StudyDiwanDecision | null;
   startOrderId: number | null; startOrderNumber: string | null; startOrderStatus: StudyDocumentStatus | null;
   projectId: number | null; projectCode: string | null; projectStatus: StudyProjectStatus | null;
+  /** خطوة ضبط الجودة في المشروع (1 عمل الأقسام، 2 عند الجودة، 3 اعتمده؛ فارغة بلا مشروع) — لعقدتها بعد المشروع */
+  projectQualityPhase?: StudyQualityPhase | null;
+  /** أعاده ضبط الجودة إلى الأقسام ولم يُحَل بعد */
+  projectQualityReturned?: boolean;
 }
 
 /** سطر توقيع؛ canDecide = يستطيع المستخدم التوقيع عليه الآن (الصفة والحد والترتيب) */

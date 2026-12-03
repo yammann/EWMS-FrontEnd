@@ -1,44 +1,49 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { orEmpty } from '@core/http/or-empty';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Alert } from '@shared/ui/alert';
 import { FormActions } from '@shared/ui/form-actions';
 import { Modal } from '@shared/ui/modal';
 import { trackRequest } from '@shared/ui/track-request';
-import { StudyLookupsService } from '../data-access/study-lookups.service';
 import { StudyProjectsService } from '../data-access/study-projects.service';
-import { ProjectStage, StudyLinkedDocument, StudyProject, StudyStageInput, StudyStageType } from '../data-access/studies.models';
+import { ProjectStage, StudyProject, StudyQualityPhase, StudyStageInput, StudyTrack } from '../data-access/studies.models';
 import { dateOnly } from '../utils/document-meta';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
+const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase('ar') === b.trim().toLocaleLowerCase('ar');
+
 /**
- * مرحلة عمل في المشروع: نوعها من أنواع المراحل الفعّالة، ووزنها في نسبة المشروع، وتواريخها المخططة، والقسم المسؤول عنها
- * (من الأقسام المشاركة). مراحل المستندات (مرتبطة بمستند) تُنشأ مغلقة من النظام ولا تُعدَّل هنا.
- * التحرير: لا يتغيّر نوع المرحلة، والحالة «لم تبدأ/قيد التنفيذ» فقط (الإغلاق بإجرائه).
+ * مرحلة عمل في المشروع: اسمها يكتبه من يضيفها (لا أنواع مراحل ثابتة، فريد في المشروع)، ووزنها في نسبة المشروع،
+ * وتواريخها المخططة، والقسم المسؤول عنها. مراحل المستندات يُنشئها النظام مع المشروع ولا تُعدَّل هنا.
+ * القسم المسؤول: مرحلة الجودة (المشروع عند ضبط الجودة) لقسم ضبط الجودة، ومرحلة عمل الفرع الجغرافي للتنسيق والارتباط
+ * (يملؤهما الخادم)، ومرحلة عمل المركزية من الأقسام المشاركة.
+ * التحرير: الاسم قابل للتعديل، والحالة «لم تبدأ/قيد التنفيذ» فقط (الإغلاق بإجرائه).
  */
 @Component({
   selector: 'app-study-stage-form-dialog',
   imports: [SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
   styleUrls: ['../../../shared/styles/data-tools.scss', './study-form.scss'],
   template: `
-    <app-modal [heading]="stage() ? 'تعديل المرحلة' : 'إضافة مرحلة'" [subheading]="project().code" [busy]="saving()" (closed)="closed.emit()">
+    <app-modal [heading]="(stage() ? 'تعديل المرحلة' : 'إضافة مرحلة') + (qualityStage() ? ' جودة' : '')" [subheading]="project().code" [busy]="saving()" (closed)="closed.emit()">
       <form [formGroup]="form" (ngSubmit)="save()">
         <div class="modal-body form-stack">
           <app-alert [message]="error()" />
-          @if (missing()) { <p class="alert alert-warning" role="status">{{ missing() }}</p> }
           <div class="form-grid-2">
-            <label class="form-field full"><span class="form-label">نوع المرحلة</span>
-              <app-select formControlName="stageTypeId">
-                <option [ngValue]="0" disabled>اختر…</option>
-                @for (t of types(); track t.id) { <option [ngValue]="t.id">{{ t.name }}</option> }
-              </app-select>
-              @if (form.controls.stageTypeId.touched && form.controls.stageTypeId.invalid) { <small class="form-error">اختر نوع المرحلة</small> }</label>
-            <label class="form-field"><span class="form-label">الوزن في نسبة المشروع</span><input type="number" formControlName="weight" min="0" step="any"></label>
+            <label class="form-field full"><span class="form-label">اسم المرحلة</span>
+              <input formControlName="name" maxlength="200" placeholder="مثال: التصميم المعماري الأولي">
+              @if (form.controls.name.touched && form.controls.name.hasError('required')) { <small class="form-error">اكتب اسم المرحلة</small> }
+              @if (form.controls.name.hasError('duplicate')) { <small class="form-error">في المشروع مرحلة بهذا الاسم</small> }</label>
+            <label class="form-field"><span class="form-label">الوزن في نسبة المشروع</span><input type="number" formControlName="weight" min="0" step="any">
+              <small class="hint">حصّتها من إنجاز المشروع بين مراحل العمل</small></label>
             <label class="form-field"><span class="form-label">القسم المسؤول</span>
-              <app-select formControlName="responsibleDepartmentId">
-                <option [ngValue]="0">— بلا —</option>
-                @for (d of project().departments; track d.departmentId) { <option [ngValue]="d.departmentId">{{ d.departmentName }}</option> }
-              </app-select></label>
+              @if (fixedDepartment(); as fixed) {
+                <input [value]="fixed.name" disabled>
+                <small class="hint">{{ fixed.hint }}</small>
+              } @else {
+                <app-select formControlName="responsibleDepartmentId">
+                  <option [ngValue]="0">— بلا —</option>
+                  @for (d of project().departments; track d.departmentId) { <option [ngValue]="d.departmentId">{{ d.departmentName }}</option> }
+                </app-select>
+              }</label>
             <label class="form-field"><span class="form-label">بدء مخطط</span><input type="date" formControlName="plannedStartDate"></label>
             <label class="form-field"><span class="form-label">نهاية مخططة</span><input type="date" formControlName="plannedEndDate">
               @if (form.hasError('range')) { <small class="form-error">النهاية قبل البداية</small> }</label>
@@ -56,7 +61,6 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 })
 export class StudyStageFormDialog implements OnInit {
   private service = inject(StudyProjectsService);
-  private lookups = inject(StudyLookupsService);
   private fb = inject(FormBuilder);
 
   project = input.required<StudyProject>();
@@ -67,18 +71,30 @@ export class StudyStageFormDialog implements OnInit {
 
   saving = signal(false);
   error = signal('');
-  missing = signal('');
-  stageTypes = signal<StudyStageType[]>([]);
-  /** الأنواع الفعّالة غير المرتبطة بمستند (مراحل المستندات يُنشئها النظام) + نوع المرحلة الحالية عند التعديل */
-  types = computed(() => {
-    const current = this.stage();
-    const track = this.project().track ?? 1;
-    return this.stageTypes().filter(t => t.id === current?.stageTypeId
-      || (t.isActive && t.linkedDocument === StudyLinkedDocument.None && (t.track ?? 1) === track));
-  });
+  regional = computed(() => this.project().track === StudyTrack.Coordination);
+  /** مرحلة جودة: المرحلة المعدّلة منها، أو المشروع عند ضبط الجودة (فالإضافة تضيف مرحلة جودة) */
+  qualityStage = computed(() => this.stage()?.isQualityControl ?? this.project().qualityPhase === StudyQualityPhase.QualityControl);
+  /** اسم قسم التنسيق في مشروع جغرافي: قسم المرحلة المعدّلة، أو قسمه المشارك الوحيد إن كان وحيداً */
+  coordinationName = computed(() => this.stage()?.responsibleDepartmentName
+    ?? (this.project().departments.length === 1 ? this.project().departments[0].departmentName : 'التنسيق والارتباط'));
+  /**
+   * القسم المسؤول الثابت (يملؤه الخادم إن تُرك فارغاً): مرحلة الجودة لقسم ضبط الجودة، ومرحلة عمل المشروع الجغرافي
+   * للتنسيق والارتباط؛ null = يُختار من الأقسام المشاركة (مرحلة عمل في المركزية)
+   */
+  fixedDepartment = computed<{ name: string; hint: string } | null>(() => this.qualityStage()
+    ? { name: this.stage()?.responsibleDepartmentName ?? 'ضبط الجودة', hint: 'مراحل خطوة ضبط الجودة يتولاها قسم ضبط الجودة، وتبقى آخر المراحل' }
+    : this.regional() ? { name: this.coordinationName(), hint: 'مراحل مشروع الفرع الجغرافي يتولاها التنسيق والارتباط' } : null);
+
+  /** الاسم فريد في المشروع (يتحقق الخادم أيضاً) */
+  private uniqueName = (c: AbstractControl): ValidationErrors | null => {
+    const name = (c.value as string) ?? '';
+    if (!name.trim()) return null;
+    const self = this.stage()?.id;
+    return this.project().stages.some(s => s.id !== self && sameName(s.name, name)) ? { duplicate: true } : null;
+  };
 
   form = this.fb.nonNullable.group({
-    stageTypeId: [0, Validators.min(1)],
+    name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200), this.uniqueName]],
     weight: [10, [Validators.required, Validators.min(0)]],
     responsibleDepartmentId: [0],
     plannedStartDate: [''],
@@ -94,14 +110,11 @@ export class StudyStageFormDialog implements OnInit {
     const s = this.stage();
     if (s) {
       this.form.patchValue({
-        stageTypeId: s.stageTypeId, weight: s.weight, responsibleDepartmentId: s.responsibleDepartmentId ?? 0,
+        name: s.name, weight: s.weight, responsibleDepartmentId: s.responsibleDepartmentId ?? 0,
         plannedStartDate: dateOnly(s.plannedStartDate), plannedEndDate: dateOnly(s.plannedEndDate),
         actualStartDate: dateOnly(s.actualStartDate), status: s.status === 2 ? 2 : 1
       });
-      this.form.controls.stageTypeId.disable();
     }
-    this.lookups.stageTypes().pipe(orEmpty(() => this.missing.set('تعذّر تحميل أنواع المراحل (تحتاج «عرض قوائم الدراسات»).')))
-      .subscribe(list => this.stageTypes.set(list));
   }
 
   save() {
@@ -110,8 +123,9 @@ export class StudyStageFormDialog implements OnInit {
     const v = this.form.getRawValue();
     const s = this.stage();
     const body: StudyStageInput = {
-      projectId: this.project().id, stageTypeId: v.stageTypeId, weight: v.weight,
+      projectId: this.project().id, name: v.name.trim(), weight: v.weight,
       plannedStartDate: v.plannedStartDate || null, plannedEndDate: v.plannedEndDate || null,
+      // مرحلة جودة أو عمل جغرافي: فارغ = يملؤه الخادم (قسم ضبط الجودة أو التنسيق والارتباط)؛ التعديل يعيد القسم المحفوظ
       responsibleDepartmentId: v.responsibleDepartmentId || null,
       ...(s ? { actualStartDate: v.actualStartDate || null, status: v.status, rowVersion: s.rowVersion } : {})
     };

@@ -26,9 +26,8 @@ const SIGNERS: Partial<Record<StudyDocumentKind, string>> = {
 
 /** المرحلة التالية بعد كل مستند وصلاحية من يصدرها (الخادم لا يرسل إشعاراً لهم، فتُذكر هنا) */
 const NEXT: Record<StudyDocumentKind, { name: string; who: (d: RouteDoc) => string }> = {
-  requests: { name: 'التكليف الداخلي', who: d => regional(d)
-    ? 'يُصدره موظفو قسم التنسيق والارتباط (وهو القسم المتابع لدراسة الفرع الجغرافي)'
-    : 'يُصدره من يملك صلاحية «إصدار تكليف داخلي» في الفرع' },
+  requests: { name: 'التكليف الداخلي', who: d => 'يُصدره من يملك صلاحية «إصدار تكليف داخلي» في الفرع (إدارة المشاريع)'
+    + (regional(d) ? '، وقسمه المتابع قسم التنسيق والارتباط' : '') },
   assignments: { name: 'إشعار الرد', who: d => `يكتبه القسم المتابع${d.followingDepartmentName ? ' (' + d.followingDepartmentName + ')' : ''}` },
   responses: { name: 'معاملة الديوان', who: () => 'يسجّلها ديوان فرع الدراسات' },
   startOrders: { name: 'مشروع الدراسة', who: d => regional(d)

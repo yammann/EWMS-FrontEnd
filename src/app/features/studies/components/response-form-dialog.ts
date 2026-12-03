@@ -5,7 +5,7 @@ import { orEmpty } from '@core/http/or-empty';
 import { localDateInput, qty } from '@core/utils/format';
 import { Alert } from '@shared/ui/alert';
 import { FormActions } from '@shared/ui/form-actions';
-import { Icon } from '@shared/ui/icon';
+import { ActionButton } from '@shared/ui/action-button';
 import { Modal } from '@shared/ui/modal';
 import { trackRequest } from '@shared/ui/track-request';
 import { StudyDocumentsService } from '../data-access/study-documents.service';
@@ -50,7 +50,7 @@ type PricedBuildingGroup = FormGroup<{
  */
 @Component({
   selector: 'app-study-response-form-dialog',
-  imports: [FormActions, SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, Icon],
+  imports: [FormActions, SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, ActionButton],
   styleUrls: ['../../../shared/styles/data-tools.scss', './study-form.scss', './response-form-dialog.scss'],
   templateUrl: './response-form-dialog.html'
 })
@@ -157,6 +157,11 @@ export class StudyResponseFormDialog implements OnInit {
     const count = rows.reduce((sum, row) => sum + (row.repetitions ?? 0), 0);
     const area = rows.reduce((sum, row) => sum + Math.round((row.area ?? 0) * 100) * (row.repetitions ?? 0), 0) / 100;
     return { rows: rows.length, count, area };
+  }
+
+  buildingArea(row: PricedBuildingGroup) {
+    const { area, repetitions } = row.getRawValue();
+    return (area ?? 0) * (repetitions ?? 0);
   }
 
   buildingCost(row: PricedBuildingGroup) {

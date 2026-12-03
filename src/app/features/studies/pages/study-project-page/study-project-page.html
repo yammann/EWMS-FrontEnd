@@ -12,6 +12,15 @@
       <a class="btn btn-ghost" routerLink="/studies/projects">كل المشاريع</a>
       @if (project(); as p) {
         @if (p.canEdit) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="dialog.set('edit')"><app-action-icon kind="edit" /> تعديل</button> }
+        @if (p.canReferToQuality) {
+          <button class="btn" type="button" appAction="send" [busy]="pending.refer()" [disabled]="busy()" (click)="referToQuality(p)">إحالة إلى ضبط الجودة</button>
+        }
+        @if (p.canReturnFromQuality) {
+          <button class="btn btn-ghost" type="button" appAction="reactivate" [disabled]="busy()" (click)="actionError.set(''); dialog.set('qualityReturn')">إعادة إلى الأقسام</button>
+        }
+        @if (p.canApproveQuality) {
+          <button class="btn" type="button" appAction="save" [busy]="pending.approve()" [disabled]="busy()" (click)="approveQuality(p)">اعتماد ضبط الجودة</button>
+        }
         @if (p.canRequestCompletion) {
           <button class="btn" type="button" appAction="send" [busy]="pending.send()" [disabled]="busy()" (click)="requestCompletion()">طلب اعتماد الإنجاز</button>
         }
@@ -34,6 +43,28 @@
       <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" /> المشروع معلّق: لا تُضاف مراحل ومهام جديدة حتى يُستأنف.</p>
     }
 
+    @if (p.status === 1 || p.status === 2) {
+      @switch (p.qualityPhase) {
+        @case (2) {
+          <p class="alert state-note" role="status"><app-icon name="checklist" [size]="16" />
+            <span><strong>المشروع عند ضبط الجودة</strong>@if (p.qualityReferredAt) { منذ {{ p.qualityReferredAt | utc | date:'yyyy/MM/dd' }} }:
+            قسم ضبط الجودة يضيف مراحله ومهامها ويغلقها، ثم يعتمد الخطوة بتوقيعه أو يعيد المشروع إلى الأقسام بسبب. مراحل العمل مقفلة الآن.</span></p>
+        }
+        @case (3) {
+          <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
+            <span><strong>اعتمد ضبط الجودة المشروع</strong>@if (p.qualityApprovedByName) { — {{ p.qualityApprovedByName }} }@if (p.qualityApprovedAt) { · {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }} }.
+            الخطوة التالية: طلب اعتماد الإنجاز.</span></p>
+        }
+        @default {
+          @if (p.qualityReturnReason) {
+            <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
+              <span><strong>أعاد ضبط الجودة المشروع إلى الأقسام</strong>@if (p.qualityReturnedAt) { في {{ p.qualityReturnedAt | utc | date:'yyyy/MM/dd' }} }:
+              «{{ p.qualityReturnReason }}». صحّحوا مراحل العمل ثم أحيلوه إلى ضبط الجودة من جديد.</span></p>
+          }
+        }
+      }
+    }
+
     @if (!p.canViewFull) {
       <p class="alert state-note" role="status"><app-icon name="lock" [size]="16" /> {{ viewNote() }}</p>
     }
@@ -44,6 +75,7 @@
       <div class="overall"><span class="muted">نسبة إنجاز المشروع</span><app-study-progress [percent]="p.progress" label="نسبة إنجاز المشروع" /></div>
       <dl class="facts">
         <div><dt>مدير المشروع</dt><dd>{{ p.managerName }}</dd></div>
+        <div><dt>ضبط الجودة</dt><dd><app-study-status-chip kind="quality" [status]="p.qualityPhase" [name]="p.qualityPhaseName" /></dd></div>
         @if (regional()) { <div><dt>فرع الدراسة</dt><dd>{{ p.studyBranchName }}</dd></div> }
         @if (regional() && !p.startOrderId) {
           <div><dt>طلب الدراسة</dt><dd><a class="mono" [routerLink]="['/studies/requests', p.requestId]">{{ p.requestNumber }}</a></dd></div>
@@ -113,6 +145,11 @@
       @defer (on immediate) { <app-study-reason-dialog heading="إلغاء المشروع" [subheading]="p.code" label="سبب الإلغاء" confirmLabel="إلغاء المشروع"
         hint="يبقى المشروع للأرشيف ويُسجَّل السبب في سجل الدراسة."
         [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="cancelProject($event)" /> }
+    }
+    @case ('qualityReturn') {
+      @defer (on immediate) { <app-study-reason-dialog heading="إعادة المشروع إلى الأقسام" [subheading]="p.code" label="سبب الإعادة" confirmLabel="إعادة إلى الأقسام"
+        hint="يعود المشروع إلى عمل الأقسام ليصحّحوا مراحل العمل ثم يحيلوه من جديد. تبقى مراحل الجودة كما هي، ويُحفظ السبب في المشروع وسجل الدراسة."
+        [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="returnFromQuality($event)" /> }
     }
   }
 }

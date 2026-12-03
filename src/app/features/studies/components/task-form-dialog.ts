@@ -14,7 +14,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 /**
  * مهمة في مرحلة: توجَّه إلى قسم مشارك، أو مكتب من قسم مشارك، أو عضو في الفريق (جهة واحدة فقط).
  * الاختيارات من تفاصيل المشروع نفسها (الأقسام ومكاتبها وأعضاؤها) فلا تحتاج قوائم الهيكل، وتقتصر على القسم المسؤول عن المرحلة
- * (قسمه ومكاتبه وأعضاؤه) إن كان لها قسم مسؤول؛ الباكاند يسمح بأي قسم مشارك.
+ * (قسمه ومكاتبه وأعضاؤه) إن كان لها قسم مسؤول — كما يشترط الخادم؛ ومرحلة ضبط الجودة تُسند إلى أي قسم مشارك أو عضو في الفريق.
  * تحديث نسبة الإنجاز للمكلَّف وحده من نافذته (TaskProgressDialog).
  */
 @Component({
@@ -22,11 +22,14 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
   imports: [SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
   styleUrls: ['../../../shared/styles/data-tools.scss', './study-form.scss'],
   template: `
-    <app-modal [heading]="task() ? 'تعديل المهمة' : 'مهمة جديدة'" [subheading]="stage().stageTypeName" [busy]="saving()" (closed)="closed.emit()">
+    <app-modal [heading]="task() ? 'تعديل المهمة' : 'مهمة جديدة'" [subheading]="stage().name" [busy]="saving()" (closed)="closed.emit()">
       <form [formGroup]="form" (ngSubmit)="save()">
         <div class="modal-body form-stack">
           <app-alert [message]="error()" />
           @if (!project().departments.length) { <p class="alert alert-warning" role="status">أضف قسماً مشاركاً للمشروع أولاً ثم أسند المهام.</p> }
+          @else if (stage().isQualityControl) {
+            <p class="alert" role="status">مرحلة ضبط الجودة: أسند المهمة إلى أي قسم مشارك أو مكتب منه أو عضو في الفريق لطلب التصحيح منه.</p>
+          }
           @else if (!departments().length) { <p class="alert alert-warning" role="status">القسم المسؤول عن المرحلة ({{ stage().responsibleDepartmentName }}) ليس مشاركاً في المشروع: أضفه أولاً ثم أسند المهام.</p> }
           <div class="form-grid-2">
             <label class="form-field full"><span class="form-label">عنوان المهمة</span><input formControlName="title" maxlength="200">
@@ -113,8 +116,11 @@ export class StudyTaskFormDialog implements OnInit {
 
   private values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
   target = computed(() => this.values().targetType ?? StudyTaskTarget.Department);
-  /** القسم المسؤول عن المرحلة يقسّم مرحلته إلى مهام لقسمه ومكاتبه وموظفيه، فلا تُعرض غيره إلا إن كانت المرحلة بلا قسم مسؤول */
-  scoped = computed(() => !!this.stage().responsibleDepartmentId);
+  /**
+   * القسم المسؤول عن المرحلة يقسّم مرحلته إلى مهام لقسمه ومكاتبه وموظفيه، فلا تُعرض غيره إلا إن كانت المرحلة بلا قسم مسؤول.
+   * مرحلة ضبط الجودة مستثناة: يُسند قسم الجودة مهامها إلى أي قسم مشارك أو مكتب منه أو عضو في الفريق (لطلب التصحيح منهم).
+   */
+  scoped = computed(() => !!this.stage().responsibleDepartmentId && !this.stage().isQualityControl);
   /** الأقسام المعروضة: القسم المسؤول وحده (إن كان مشاركاً)، وعند تعديل مهمة مسندة لقسم آخر يبقى ذلك القسم كي لا تضيع قيمتها */
   departments = computed(() => {
     const all = this.project().departments;
@@ -141,9 +147,9 @@ export class StudyTaskFormDialog implements OnInit {
   ngOnInit() {
     const t = this.task();
     if (!t) {
-      // مهمة جديدة: القسم المسؤول عن المرحلة معبّأ مسبقاً (وحده إن كان الخيار الوحيد)
+      // مهمة جديدة: القسم المسؤول عن المرحلة معبّأ مسبقاً (وحده إن كان الخيار الوحيد)؛ مرحلة الجودة تُترك ليختار القسم المقصود
       const resp = this.stage().responsibleDepartmentId;
-      if (resp && this.departments().some(d => d.departmentId === resp)) this.form.patchValue({ departmentId: resp, officeDepartmentId: resp });
+      if (resp && this.scoped() && this.departments().some(d => d.departmentId === resp)) this.form.patchValue({ departmentId: resp, officeDepartmentId: resp });
       return;
     }
     const officeDepartment = t.officeId ? this.project().departments.find(d => d.offices.some(o => o.id === t.officeId))?.departmentId ?? 0 : 0;

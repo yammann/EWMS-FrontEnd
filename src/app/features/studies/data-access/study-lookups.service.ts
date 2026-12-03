@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '@core/services/api.service';
 import { query } from '@core/http/query';
-import { CoordinationHead, StudyEmployee, StudyLookup, StudyLookupInput, StudyBranch, StudyBranchInput, StudyStageType, StudyStageTypeInput } from './studies.models';
+import { CoordinationHead, StudyEmployee, StudyLookup, StudyLookupInput, StudyBranch, StudyBranchInput } from './studies.models';
 
 /** قوائم الدراسات البسيطة (اسم + فعّال) */
 export type StudySimpleLookupKind = 'attachmentTypes' | 'disciplines' | 'beneficiaries';
@@ -12,21 +12,15 @@ const SIMPLE_ROUTES: Record<StudySimpleLookupKind, string> = {
 };
 
 /**
- * قوائم فرع الدراسات: أنواع المراحل، أنواع المرفقات، الاختصاصات الهندسية، والجهات المستفيدة.
- * القراءة: أنواع المراحل والاختصاصات بـ ViewStudyLookups، وأنواع المرفقات لمن يرى أي مستند (AnyStudyView).
+ * قوائم فرع الدراسات: أنواع المرفقات، الاختصاصات الهندسية، الجهات المستفيدة، وأفرع الدراسات.
+ * (أنواع المراحل حُذفت 2026-12-01: مراحل العمل تُضاف إلى المشروع باسم يكتبه القسم.)
+ * القراءة: الاختصاصات بـ ViewStudyLookups، وأنواع المرفقات لمن يرى أي مستند (AnyStudyView).
  * الجهات المستفيدة متاحة أيضاً لمن ينشئ أو يعدّل طلب دراسة.
  * المعطّل يبقى في السجلات القديمة ولا يظهر في النماذج الجديدة (activeOnly).
  */
 @Injectable({ providedIn: 'root' })
 export class StudyLookupsService {
   private api = inject(ApiService);
-
-  stageTypes(activeOnly = false): Observable<StudyStageType[]> {
-    return this.api.get<StudyStageType[]>('/StudyLookups/StageTypes/GetAll' + query({ activeOnly: activeOnly || null }));
-  }
-  createStageType(body: StudyStageTypeInput) { return this.api.post<StudyStageType>('/StudyLookups/StageTypes/Create', body); }
-  updateStageType(id: number, body: StudyStageTypeInput) { return this.api.put<StudyStageType>(`/StudyLookups/StageTypes/Update/${id}`, body); }
-  deleteStageType(id: number) { return this.api.delete<{ message: string }>(`/StudyLookups/StageTypes/Delete/${id}`); }
 
   /**
    * موظفو فرع الدراسة النشطون لقوائم الاختيار (مدير المشروع، المهندسون، أعضاء القسم المشارك مع departmentId).

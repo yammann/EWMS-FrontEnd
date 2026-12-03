@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { StudyChain, StudyDiwanStage } from '../data-access/studies.models';
+import { StudyChain, StudyDiwanStage, StudyQualityPhase } from '../data-access/studies.models';
 import { StudyChainView } from './study-chain';
 
 const chain = (over: Partial<StudyChain> = {}): StudyChain => ({
@@ -57,5 +57,36 @@ describe('StudyChainView', () => {
     expect(steps[4].querySelector('a')).toBeNull();
     expect(steps[4].textContent).toContain('مكتمل');
     expect(open(chain({ projectId: 5, projectCode: 'ST-26-001', projectStatus: 4 })).view.tone({ number: 'x', status: 5 } as never)).toBe('off');
+  });
+
+  it('adds one quality-control node after the project from the chain, on any document page', () => {
+    const running = chain({ diwanId: 6, diwanNumber: 'DWN-26-0001', diwanStage: StudyDiwanStage.CentralApproved,
+      startOrderId: 4, startOrderNumber: 'PIO-26-0001', startOrderStatus: 3, projectId: 5, projectCode: 'ST-26-001', projectStatus: 1 });
+    // خادم أقدم بلا الخطوة، أو لا مشروع بعد: لا عقدة
+    expect(open(running, 'project').view.steps().some(s => s.key === 'quality')).toBe(false);
+    expect(open(chain({ projectQualityPhase: 1 })).view.steps().some(s => s.key === 'quality')).toBe(false);
+    // صفحة مستند غير المشروع (الطلب) تعرضها أيضاً
+    expect(open({ ...running, projectQualityPhase: 2 }, 'requests').view.steps().at(-1)?.key).toBe('quality');
+
+    const states = [
+      { phase: StudyQualityPhase.Execution, returned: false, tone: 'missing', text: 'بعد إغلاق مراحل العمل' },
+      { phase: StudyQualityPhase.QualityControl, returned: false, tone: 'wait', text: 'عند ضبط الجودة' },
+      { phase: StudyQualityPhase.QualityApproved, returned: false, tone: 'done', text: 'اعتمده ضبط الجودة' },
+      { phase: StudyQualityPhase.Execution, returned: true, tone: 'bad', text: 'أُعيد إلى الأقسام' }
+    ] as const;
+    for (const q of states) {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideRouter([])] });
+      const fixture = TestBed.createComponent(StudyChainView);
+      fixture.componentRef.setInput('chain', { ...running, projectQualityPhase: q.phase, projectQualityReturned: q.returned });
+      fixture.componentRef.setInput('current', 'project');
+      fixture.detectChanges();
+      const view = fixture.componentInstance;
+      const last = view.steps().at(-1)!;
+      expect(view.steps().filter(s => s.key === 'quality')).toHaveLength(1);
+      expect(last.label).toBe('ضبط الجودة');
+      expect(view.tone(last)).toBe(q.tone);
+      expect((fixture.nativeElement as HTMLElement).querySelector('li:last-child')!.textContent).toContain(q.text);
+    }
   });
 });

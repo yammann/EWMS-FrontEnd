@@ -19,11 +19,14 @@ export interface StudyDocumentFilter {
 export interface StudyProjectFilter {
   status?: number | null; search?: string | null; branchId?: number | null;
   /** مشاريع موقع واحد من سجل المواقع (لنافذة «دراسات الموقع» على الخريطة) */
-  siteId?: number | null; page?: number; pageSize?: number;
+  siteId?: number | null;
+  /** خطوة ضبط الجودة (2 = بانتظار ضبط الجودة: قائمة عمل قسم الجودة) */
+  qualityPhase?: number | null;
+  page?: number; pageSize?: number;
 }
 
 /** موظف في «من يوقّع أو يصدر التالي»: الاسم والقسم والمسمّى فقط (المدير العام لا يظهر أبداً) */
-export interface StudyPerson { id: number; fullName: string; departmentName: string | null; jobTitle: string | null; }
+export interface StudyPerson { id: number; fullName: string; departmentId?: number | null; departmentName: string | null; jobTitle: string | null; }
 
 /** الحقول والأعلام المشتركة لكل مستند */
 export interface StudyDocumentBase {
