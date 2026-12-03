@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { NotificationService, notificationRoute } from '@core/services/notification.service';
+import { NotificationService, WELCOME_TOAST_TYPE, notificationRoute } from '@core/services/notification.service';
 import { AuthService } from '@core/services/auth.service';
 import { AppNotification } from '@core/models/notification.models';
 import { Icon } from '@shared/ui/icon';
@@ -15,7 +15,7 @@ import { Icon } from '@shared/ui/icon';
       @for (t of service.toasts(); track t.notification.id) {
         <article class="toast" role="status">
           <button type="button" class="toast-body" (click)="open(t.notification)">
-            <span class="toast-icon" aria-hidden="true"><app-icon name="bell" /></span>
+            <span class="toast-icon" aria-hidden="true"><app-icon [name]="isWelcome(t.notification) ? 'sparkles' : 'bell'" /></span>
             <span class="toast-text">
               <strong>{{ t.notification.title }}</strong>
               <span>{{ t.notification.message }}</span>
@@ -23,7 +23,7 @@ import { Icon } from '@shared/ui/icon';
             </span>
           </button>
           <button type="button" class="toast-close" aria-label="إغلاق" (click)="service.dismissToast(t.notification.id)">×</button>
-          <span class="toast-progress" aria-hidden="true"></span>
+          <span class="toast-progress" aria-hidden="true" [style.animation-duration.ms]="t.ms"></span>
         </article>
       }
     </section>`,
@@ -39,8 +39,12 @@ export class NotificationToasts {
     this.service.desktopClick$.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe(n => this.open(n));
   }
 
+  /** نافذة محلية (الرسالة الترحيبية): لا سجل لها في الخادم */
+  isWelcome(n: AppNotification) { return n.type === WELCOME_TOAST_TYPE; }
+
   open(n: AppNotification) {
     this.service.dismissToast(n.id);
+    if (n.id < 0) return;
     this.service.markAsRead(n.id).subscribe({ error: () => {} });
     this.router.navigateByUrl(notificationRoute(n, this.auth.canReviewVacations(), p => this.auth.hasPermission(p)));
   }

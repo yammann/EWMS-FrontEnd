@@ -10,6 +10,10 @@ import { PagedResult } from '@core/models/paged-result.model';
 const HUB_URL = '/hubs/notifications';
 const FALLBACK_POLL_MS = 60_000;
 const TOAST_MS = 7_000;
+/** الرسالة الترحيبية تبقى أطول (قد تبلغ 500 حرف) */
+const WELCOME_TOAST_MS = 12_000;
+/** نوع محلي (لا يأتي من الخادم): نافذة الرسالة الترحيبية عند الدخول */
+export const WELCOME_TOAST_TYPE = 'Welcome';
 const MAX_TOASTS = 4;
 /** هدوء بعد آخر إشعار قبل أن تعيد الصفحات تحميل بياناتها كلها (changes$) */
 export const RELOAD_QUIET_MS = 1_000;
@@ -17,6 +21,8 @@ export const RELOAD_QUIET_MS = 1_000;
 export interface NotificationToast {
   notification: AppNotification;
   timer: ReturnType<typeof setTimeout>;
+  /** مدة الظهور (لشريط التقدّم) */
+  ms: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -29,6 +35,8 @@ export class NotificationService {
 
   unreadCount = signal(0);
   toasts = signal<NotificationToast[]>([]);
+  /** أرقام النوافذ المحلية (الرسالة الترحيبية) سالبة كي لا تتعارض مع أرقام الإشعارات */
+  private localToastId = -1;
   connected = signal(false);
   /** كل إشعار يصل لحظياً — تشترك به الصفحات لتحديث قوائمها بدون إعادة تحميل */
   incoming$ = new Subject<AppNotification>();
@@ -127,15 +135,25 @@ export class NotificationService {
   /* =====================================================
    * النوافذ المنبثقة داخل التطبيق
    * ===================================================== */
-  private showToast(n: AppNotification) {
-    const timer = setTimeout(() => this.dismissToast(n.id), TOAST_MS);
+  private showToast(n: AppNotification, ms = TOAST_MS) {
+    const timer = setTimeout(() => this.dismissToast(n.id), ms);
     this.toasts.update(list => {
-      const next = [{ notification: n, timer }, ...list];
+      const next = [{ notification: n, timer, ms }, ...list];
       next.slice(MAX_TOASTS).forEach(t => clearTimeout(t.timer));
       return next.slice(0, MAX_TOASTS);
     });
   }
 
+  /**
+   * نافذة محلية للرسالة الترحيبية (عند الدخول أو معاينتها في إعدادات النظام): بشكل الإشعارات نفسه،
+   * ورقمها سالب فلا تُعلَّم مقروءة ولا تُفتح صفحة عند النقر، ولا تدخل قائمة الإشعارات ولا عدّادها.
+   */
+  showWelcome(title: string, message: string) {
+    this.showToast({
+      id: this.localToastId--, title, message, type: WELCOME_TOAST_TYPE, relatedEntityType: null, relatedEntityId: null,
+      isRead: true, createdAt: new Date().toISOString(), readAt: null
+    }, WELCOME_TOAST_MS);
+  }
   dismissToast(id: number) {
     this.toasts.update(list => {
       list.filter(t => t.notification.id === id).forEach(t => clearTimeout(t.timer));

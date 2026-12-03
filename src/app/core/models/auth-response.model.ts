@@ -9,6 +9,13 @@ export interface AuthResponse {
   departmentId: number | null;
   officeId: number | null;
   permissions: string[];
+  /** رسالة ترحيبية عشوائية من إعدادات النظام (null إن لم توجد رسالة مفعّلة) — تُعرض كإشعار منبثق مرة واحدة */
+  welcome?: LoginWelcome | null;
+}
+
+export interface LoginWelcome {
+  title: string;
+  message: string;
 }
 
 export interface AuthUser {

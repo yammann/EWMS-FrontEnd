@@ -9,6 +9,9 @@ export const AppPermission = {
   ViewDepartments: 'ViewDepartments', CreateDepartment: 'CreateDepartment', EditDepartment: 'EditDepartment', DeleteDepartment: 'DeleteDepartment',
   ViewOffices: 'ViewOffices', CreateOffice: 'CreateOffice', EditOffice: 'EditOffice', DeleteOffice: 'DeleteOffice',
   ViewRoles: 'ViewRoles', CreateRole: 'CreateRole', EditRole: 'EditRole', DeleteRole: 'DeleteRole',
+  // إعدادات النظام: الرسائل الترحيبية (للمؤسسة كلها) — رسالة عشوائية من المفعّلة عند كل تسجيل دخول
+  ViewWelcomeMessages: 'ViewWelcomeMessages', CreateWelcomeMessage: 'CreateWelcomeMessage',
+  EditWelcomeMessage: 'EditWelcomeMessage', DeleteWelcomeMessage: 'DeleteWelcomeMessage',
   // كل صلاحية تحمل حدّها: ViewVacations = إجازاتي، وقسمي/فرعي بصلاحيتين منفصلتين، والموافقة مرحلتان لإجازات فرعه
   ViewVacations: 'ViewVacations', ViewDepartmentVacations: 'ViewDepartmentVacations', ViewBranchVacations: 'ViewBranchVacations',
   CreateVacation: 'CreateVacation', CancelVacation: 'CancelVacation',

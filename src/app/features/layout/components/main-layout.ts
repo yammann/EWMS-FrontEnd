@@ -25,7 +25,7 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 
 interface NavItem { path: string; label: string; icon: IconName; exact?: boolean; }
 /** icon: أيقونة القسم في السايدبار المطوي (تنسدل تحتها أيقونات صفحاته) */
-interface NavSection { id: 'main' | 'tasks' | 'vacations' | 'studies' | 'maintenance' | 'sites' | 'devices' | 'reports' | 'admin'; title: string; icon: IconName; items: NavItem[]; }
+interface NavSection { id: 'main' | 'tasks' | 'vacations' | 'studies' | 'maintenance' | 'sites' | 'devices' | 'reports' | 'admin' | 'settings'; title: string; icon: IconName; items: NavItem[]; }
 
 @Component({
   selector: 'app-main-layout',
@@ -51,6 +51,11 @@ export class MainLayout {
     // اتصال لحظي (SignalR) لاستقبال الإشعارات فور حدوثها
     // (لمن يملك ViewNotifications فقط — الباكاند يرفض الاتصال لغيره)
     effect(() => { if (this.canNotify()) untracked(() => this.notifications.start(() => this.auth.getToken() ?? '')); });
+    // الرسالة الترحيبية لهذا الدخول (إعدادات النظام): تظهر كإشعار منبثق لكل مستخدم، مرة واحدة ثم تُفرَّغ
+    effect(() => {
+      const welcome = this.auth.welcome();
+      if (welcome) untracked(() => { this.auth.welcome.set(null); this.notifications.showWelcome(welcome.title, welcome.message); });
+    });
     this.loadSidebar();
     this.watchCompact();
     // اختيار رابط يغلق القائمة على الشاشات الصغيرة
@@ -124,6 +129,9 @@ export class MainLayout {
         can(AppPermission.ViewOffices) && { path: '/offices', label: 'المكاتب', icon: 'door' },
         can(AppPermission.ViewUsers) && { path: '/users', label: 'الموظفون', icon: 'users' },
         can(AppPermission.ViewRoles) && { path: '/roles', label: 'الأدوار', icon: 'shield' },
+      ].filter(Boolean) as NavItem[] },
+      { id: 'settings', title: 'إعدادات النظام', icon: 'gear', items: [
+        can(AppPermission.ViewWelcomeMessages) && { path: '/settings/welcome-messages', label: 'الرسائل الترحيبية', icon: 'sparkles' }
       ].filter(Boolean) as NavItem[] }
     ];
     return all.filter(section => section.items.length);

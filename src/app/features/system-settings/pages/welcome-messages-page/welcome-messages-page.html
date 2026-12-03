@@ -1,0 +1,131 @@
+<section class="welcome-page" dir="rtl">
+
+  <app-admin-header eyebrow="إعدادات النظام" heading="الرسائل الترحيبية"
+    subtitle="مع كل تسجيل دخول تظهر للمستخدم رسالة عشوائية من الرسائل المفعّلة كإشعار منبثق." [loading]="crud.busy()"
+    [createLabel]="canCreate() ? 'رسالة جديدة' : ''" (refresh)="crud.refresh()" (create)="crud.openCreate()" />
+
+  <!-- خطأ التحميل (صلاحية أو اتصال) يظهر بدل صفحة فارغة توحي بأن لا بيانات -->
+  <app-alert [message]="crud.loadError()" retryLabel="إعادة المحاولة" (retry)="crud.refresh()" />
+
+  <section class="stats-grid">
+    <app-stat-tile tone="green" icon="sparkles" label="إجمالي الرسائل" [value]="stats().total" hint="كل الرسائل المحفوظة" />
+    <app-stat-tile tone="blue" icon="check" label="مفعّلة" [value]="stats().active" hint="يُختار منها عند الدخول" [live]="stats().active > 0" />
+    <app-stat-tile tone="orange" icon="eyeSlash" label="معطّلة" [value]="stats().inactive" hint="محفوظة ولا تظهر" />
+    <app-stat-tile tone="purple" icon="user" label="باسم المستخدم" [value]="stats().personal" [hint]="'تحتوي ' + nameToken" />
+  </section>
+
+  @if (!crud.loading() && !crud.loadError() && messages().length && !stats().active) {
+    <p class="notice warning" role="status">
+      <span class="alert-icon"><app-icon name="warning" /></span>
+      <span>لا توجد رسالة مفعّلة، فلن تظهر رسالة ترحيبية عند الدخول. فعّل رسالة واحدة على الأقل.</span>
+    </p>
+  }
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="panel-kicker">السجل</span>
+        <h2>قائمة الرسائل</h2>
+        <p>اضغط «معاينة» لترى الرسالة كما ستظهر عند الدخول، أو التعديل لتغييرها أو تعطيلها.</p>
+      </div>
+      <span class="pill">{{ messages().length }} رسالة</span>
+    </div>
+
+    @if (crud.loading()) {
+      <div class="skeleton-list">
+        @for (item of [1,2,3,4]; track item) {
+          <div class="skeleton-row welcome-skeleton"><span></span><span></span><span></span></div>
+        }
+      </div>
+    } @else if (messages().length) {
+      <div class="table-wrap">
+        <table class="welcome-table">
+          <thead>
+            <tr>
+              <th>الرسالة</th>
+              <th>الحالة</th>
+              <th>آخر تعديل</th>
+              <th class="actions-th">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of pager.items(); track m.id) {
+              <tr [class.selected]="crud.dialog()?.item?.id === m.id" [class.inactive]="!m.isActive">
+                <td>
+                  <div class="entity-cell">
+                    <div class="entity-avatar"><app-icon name="sparkles" [size]="16" /></div>
+                    <div class="entity-details">
+                      <strong>{{ m.title || defaultTitle }}@if (!m.title) { <span class="muted-text"> (افتراضي)</span> }</strong>
+                      <span class="message-text">{{ m.message }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  @if (m.isActive) {
+                    <span class="status-badge status-active"><span class="status-badge-dot"></span>مفعّلة</span>
+                  } @else {
+                    <span class="status-badge status-archived"><span class="status-badge-dot"></span>معطّلة</span>
+                  }
+                </td>
+                <td class="nowrap">{{ utc(m.updatedAt ?? m.createdAt) | date:'yyyy/MM/dd' }}</td>
+                <td>
+                  <app-row-actions [canEdit]="canEdit()" [canDelete]="canDelete()" [deleting]="crud.deletingId() === m.id" (edit)="crud.openEdit(m)" (remove)="crud.remove(m)">
+                    <button type="button" class="icon-btn" title="معاينة" aria-label="معاينة الرسالة" (click)="preview(m)">
+                      <app-icon name="eye" [size]="16" />
+                    </button>
+                  </app-row-actions>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pager [sizes]="pager.sizes" [page]="pager.page()" [pageSize]="pager.size()" [total]="pager.total()" (pageChange)="pager.go($event)" (sizeChange)="pager.setSize($event)" />
+    } @else if (!crud.loadError()) {
+      <div class="empty-state">
+        <div class="empty-icon"><app-icon name="sparkles" /></div>
+        <h3>لا توجد رسائل ترحيبية</h3>
+        <p>@if (canCreate()) { أضف عدة رسائل بزر «رسالة جديدة»، فتظهر واحدة منها عشوائياً عند كل دخول. } @else { لم تُضف أي رسالة بعد. }</p>
+      </div>
+    }
+  </section>
+
+  @if (crud.dialog(); as dlg) {
+    <app-modal kicker="إعدادات النظام" [heading]="title(dlg.mode)" [busy]="crud.saving()" (closed)="crud.close()">
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="modal-body form-stack">
+          <app-alert [message]="crud.formError()" />
+
+          <label class="form-field">
+            <span class="form-label">العنوان <small class="hint">(اختياري — الفارغ يظهر «{{ defaultTitle }}»)</small></span>
+            <input formControlName="title" [maxlength]="titleMax" placeholder="مثال: صباح الخير {{ nameToken }}">
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">نص الرسالة</span>
+            <textarea #box formControlName="message" rows="4" [maxlength]="messageMax" placeholder="مثال: أهلاً {{ nameToken }}، نتمنى لك يوماً موفقاً"></textarea>
+            <span class="field-foot">
+              <button type="button" class="link-btn" (click)="insertName(box)">+ إدراج اسم المستخدم</button>
+              <small class="hint">{{ form.controls.message.value.length }} / {{ messageMax }}</small>
+            </span>
+          </label>
+          <p class="hint">«{{ nameToken }}» في العنوان أو النص يُستبدل باسم المستخدم عند دخوله.</p>
+
+          <label class="toggle-row">
+            <input type="checkbox" formControlName="isActive" />
+            <span class="toggle-text">
+              <strong>رسالة مفعّلة</strong>
+              <small>المعطّلة تبقى محفوظة ولا تُختار عند الدخول</small>
+            </span>
+          </label>
+
+          <button type="button" class="btn btn-ghost preview-btn" [disabled]="!form.controls.message.value.trim()" (click)="previewForm()">
+            <app-icon name="eye" [size]="15" /> معاينة كما ستظهر
+          </button>
+        </div>
+        <app-form-actions [busy]="crud.saving()" [disabled]="form.invalid" [label]="dlg.mode === 'create' ? 'إضافة الرسالة' : 'حفظ'" (dismissed)="crud.close()" />
+      </form>
+    </app-modal>
+  }
+
+</section>

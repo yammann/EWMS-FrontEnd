@@ -1,0 +1,19 @@
+:host { display: block; width: 100%; min-height: 100%; }
+
+.welcome-table { min-width: 700px; --entity-min: 320px; --entity-name-max: 520px; --entity-bg: var(--brand-50); --entity-fg: var(--brand-700); }
+.welcome-table tr.inactive .entity-details { opacity: .6; }
+.message-text { max-width: 520px; color: var(--ink-600); font-size: 13px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.nowrap { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.welcome-skeleton { grid-template-columns: 3fr 1fr 1fr; }
+
+.field-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.link-btn { padding: 0; border: 0; background: none; color: var(--brand-700); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.link-btn:hover { text-decoration: underline; background: none; box-shadow: none; transform: none; }
+.preview-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+
+.toggle-row { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-alt); cursor: pointer; transition: border-color .15s ease; }
+.toggle-row:hover { border-color: var(--border-strong); }
+.toggle-row input[type="checkbox"] { width: 18px; height: 18px; min-height: auto; accent-color: var(--brand-600); cursor: pointer; }
+.toggle-text { display: flex; flex-direction: column; }
+.toggle-text strong { color: var(--ink-800); font-size: 13px; font-weight: 800; }
+.toggle-text small { margin-top: 2px; color: var(--ink-500); font-size: 11px; }

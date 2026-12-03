@@ -4,7 +4,7 @@ import { tap } from 'rxjs/operators';
 import { ApiService } from '@core/services/api.service';
 import { NotificationService } from '@core/services/notification.service';
 import { LoginRequest } from '@core/models/login-request.model';
-import { AuthResponse, AuthUser } from '@core/models/auth-response.model';
+import { AuthResponse, AuthUser, LoginWelcome } from '@core/models/auth-response.model';
 import { APPROVE_VACATIONS, AppPermissionName, TASK_OVERSIGHT } from '@core/constants/access';
 
 const TOKEN_KEY = 'ewms_token';
@@ -27,6 +27,11 @@ export class AuthService {
   private token = signal<string | null>(storage.get(TOKEN_KEY));
 
   currentUser = signal<AuthUser | null>(this.loadUser());
+  /**
+   * الرسالة الترحيبية لهذا الدخول (اختارها الخادم عشوائياً من إعدادات النظام): يعرضها MainLayout كإشعار منبثق
+   * ثم يفرّغها، فتظهر مرة واحدة لكل تسجيل دخول (لا مع تحديث الصفحة). لا تُحفظ.
+   */
+  welcome = signal<LoginWelcome | null>(null);
 
   role = computed(() => this.currentUser()?.role ?? '');
   /** يسند المهام أو يتولى مهام وحدته (صلاحيات لوحة المهام) */
@@ -52,6 +57,7 @@ export class AuthService {
         storage.set(TOKEN_KEY, response.token);
         storage.set(USER_KEY, JSON.stringify(user));
         this.currentUser.set(user);
+        this.welcome.set(response.welcome ?? null);
       })
     );
   }
@@ -89,6 +95,7 @@ export class AuthService {
     storage.remove(TOKEN_KEY);
     storage.remove(USER_KEY);
     this.currentUser.set(null);
+    this.welcome.set(null);
     this.router.navigate(['/login'], notice ? { queryParams: { notice } } : {});
   }
 
