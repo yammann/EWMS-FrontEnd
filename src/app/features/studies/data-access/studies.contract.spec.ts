@@ -112,6 +112,19 @@ describe('Central studies API contract', () => {
     expect(http.expectOne('/api/StudyProjects/QualityReturn/2').request.body).toEqual({ reason: 'نقص في الكميات' });
     service.list({ qualityPhase: 2 }).subscribe();
     http.expectOne('/api/StudyProjects/GetAll?qualityPhase=2').flush({ items: [], totalCount: 0, page: 1, pageSize: 20 });
+    // مخطط التنفيذ الزمني بعد الجودة: رفع كل ملف بنوعه في الاستعلام (ملف واحد باسم file)، ثم التأكيد والعرض التفاعلي ومعاينة PDF
+    const pdf = new File(['%PDF-1.7'], 'مخطط.pdf', { type: 'application/pdf' });
+    service.uploadSchedule(2, 1, pdf).subscribe();
+    const upload = http.expectOne('/api/StudyProjects/Schedule/2/Upload?kind=1');
+    expect(upload.request.method).toBe('POST');
+    expect(upload.request.reportProgress).toBe(true);
+    expect((upload.request.body as FormData).get('file')).toBeInstanceOf(File);
+    service.submitSchedule(2).subscribe();
+    expect(http.expectOne('/api/StudyProjects/Schedule/2/Submit').request.method).toBe('PUT');
+    service.scheduleTimeline(2).subscribe();
+    expect(http.expectOne('/api/StudyProjects/Schedule/2/Timeline').request.method).toBe('GET');
+    service.schedulePdf(2).subscribe();
+    expect(http.expectOne('/api/StudyProjects/Schedule/2/File?kind=1').request.responseType).toBe('blob');
     // مرحلة العمل باسم يكتبه القسم (لا stageTypeId)
     service.createStage({ projectId: 2, name: 'التصميم المعماري', weight: 20 }).subscribe();
     expect(http.expectOne('/api/StudyStages/Create').request.body).toEqual({ projectId: 2, name: 'التصميم المعماري', weight: 20 });

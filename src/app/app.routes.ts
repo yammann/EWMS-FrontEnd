@@ -55,7 +55,7 @@ export const routes: Routes = [
       ...OFFICES_ROUTES,
       ...USERS_ROUTES,
       ...ROLES_ROUTES,
-      // إعدادات النظام (الرسائل الترحيبية…)
+      // الرسائل الترحيبية (في قسم «الإدارة» من القائمة؛ المسار /settings/… باقٍ)
       ...SYSTEM_SETTINGS_ROUTES
     ]
   },

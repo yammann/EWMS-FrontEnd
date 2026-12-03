@@ -17,7 +17,8 @@ const cancelled: StudyProject = {
   plannedStartDate: '2026-01-01', plannedEndDate: '2026-12-01', actualStartDate: null, actualEndDate: null,
   status: 4, statusName: 'ملغى', progress: 0, createdByName: '', createdAt: '2026-01-01', updatedAt: null, rowVersion: '',
   qualityPhase: 1, qualityPhaseName: 'عمل الأقسام', qualityReferredAt: null, qualityReturnedAt: null, qualityReturnReason: null,
-  qualityApprovedAt: null, qualityApprovedByName: null,
+  qualityApprovedAt: null, qualityApprovedByName: null, scheduleSubmittedAt: null, scheduleSubmittedByName: null,
+  canViewSchedule: false, canUploadSchedule: false, canSubmitSchedule: false, scheduleFiles: [],
   canEdit: false, canDelete: true, canCancel: false, canReactivate: true, canViewFull: true, viewLevel: 1, viewLevelName: '',
   canRequestCompletion: false, canReferToQuality: false, canApproveQuality: false, canReturnFromQuality: false, canAddStage: false, canEditStages: false, canDeleteStages: false, canCloseStages: false, chain: null, departments: [], stages: [], approvals: []
 };
@@ -27,6 +28,12 @@ const atQuality: StudyProject = {
   ...cancelled, status: 1, statusName: 'جارٍ', canDelete: false, canReactivate: false,
   qualityPhase: 2, qualityPhaseName: 'عند ضبط الجودة', qualityReferredAt: '2026-11-20T08:00:00',
   canApproveQuality: true, canReturnFromQuality: true
+};
+
+/** اعتمدته الجودة ولم يُرفع مخطط التنفيذ: التخطيط يرفع ملف PDF (وXML اختياري) */
+const awaitingSchedule: StudyProject = {
+  ...atQuality, qualityPhase: 3, qualityPhaseName: 'بانتظار مخطط التنفيذ الزمني', qualityApprovedAt: '2026-11-25T08:00:00',
+  qualityApprovedByName: 'رئيس الجودة', canApproveQuality: false, canReturnFromQuality: false, canUploadSchedule: true
 };
 
 async function openProject(project: StudyProject = cancelled) {
@@ -148,5 +155,46 @@ describe('StudyProjectPage quality step', () => {
     const text = harness.routeNativeElement!.textContent!;
     expect(text).toContain('«نقص في جدول الكميات»');
     expect(text).toContain('إحالة إلى ضبط الجودة');
+  });
+});
+
+describe('StudyProjectPage execution schedule step', () => {
+  const tabs = (harness: RouterTestingHarness) =>
+    [...harness.routeNativeElement!.querySelectorAll('[role="tab"]')].map(t => t.textContent!.trim());
+
+  it('points to the schedule upload after the quality approval and opens its tab', async () => {
+    const { harness, page, navigate } = await openProject(awaitingSchedule);
+    const text = harness.routeNativeElement!.textContent!;
+    expect(text).toContain('اعتمد ضبط الجودة المشروع');
+    expect(text).toContain('رفع مخطط التنفيذ الزمني');
+    expect(tabs(harness)).toContain('مخطط التنفيذ');
+
+    const open = [...harness.routeNativeElement!.querySelectorAll<HTMLButtonElement>('.state-note button')].find(b => b.textContent!.includes('مخطط التنفيذ'))!;
+    open.click();
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { tab: 'schedule' } }));
+    page.tab.set('schedule');
+    harness.detectChanges();
+    expect(page.activeTab()).toBe('schedule');
+    expect(harness.routeNativeElement!.querySelector('app-study-project-schedule-panel')).not.toBeNull();
+  });
+
+  it('hides the tab from whoever can neither view nor upload the schedule', async () => {
+    const { harness, page } = await openProject({ ...awaitingSchedule, canUploadSchedule: false });
+    expect(tabs(harness)).not.toContain('مخطط التنفيذ');
+    page.tab.set('schedule');
+    harness.detectChanges();
+    expect(page.activeTab()).toBe('stages');
+  });
+
+  it('shows who uploaded the schedule and the next step', async () => {
+    const { harness } = await openProject({
+      ...awaitingSchedule, qualityPhase: 4, qualityPhaseName: 'رُفع مخطط التنفيذ الزمني', canUploadSchedule: false, canViewSchedule: true,
+      scheduleSubmittedAt: '2026-11-28T09:00:00', scheduleSubmittedByName: 'مخطط المشاريع', canRequestCompletion: true
+    });
+    const text = harness.routeNativeElement!.textContent!;
+    expect(text).toContain('رُفع مخطط التنفيذ الزمني');
+    expect(text).toContain('مخطط المشاريع');
+    expect(text).toContain('طلب اعتماد الإنجاز');
+    expect(tabs(harness)).toContain('مخطط التنفيذ');
   });
 });

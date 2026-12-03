@@ -9,7 +9,7 @@ export const AppPermission = {
   ViewDepartments: 'ViewDepartments', CreateDepartment: 'CreateDepartment', EditDepartment: 'EditDepartment', DeleteDepartment: 'DeleteDepartment',
   ViewOffices: 'ViewOffices', CreateOffice: 'CreateOffice', EditOffice: 'EditOffice', DeleteOffice: 'DeleteOffice',
   ViewRoles: 'ViewRoles', CreateRole: 'CreateRole', EditRole: 'EditRole', DeleteRole: 'DeleteRole',
-  // إعدادات النظام: الرسائل الترحيبية (للمؤسسة كلها) — رسالة عشوائية من المفعّلة عند كل تسجيل دخول
+  // الإدارة: الرسائل الترحيبية (للمؤسسة كلها) — رسالة عشوائية من المفعّلة عند كل تسجيل دخول
   ViewWelcomeMessages: 'ViewWelcomeMessages', CreateWelcomeMessage: 'CreateWelcomeMessage',
   EditWelcomeMessage: 'EditWelcomeMessage', DeleteWelcomeMessage: 'DeleteWelcomeMessage',
   // كل صلاحية تحمل حدّها: ViewVacations = إجازاتي، وقسمي/فرعي بصلاحيتين منفصلتين، والموافقة مرحلتان لإجازات فرعه
@@ -104,6 +104,8 @@ export const AppPermission = {
   /** حدّ رؤية تفاصيل المشروع: الكاملة، أو مهام قسمي، أو مهام مكتبي (وبلا شيء منها مهامي فقط) */
   ViewFullStudyProject: 'ViewFullStudyProject', ViewDepartmentStudyTasks: 'ViewDepartmentStudyTasks', ViewOfficeStudyTasks: 'ViewOfficeStudyTasks',
   ViewStudyProjects: 'ViewStudyProjects', CreateStudyProject: 'CreateStudyProject', EditStudyProject: 'EditStudyProject', DeleteStudyProject: 'DeleteStudyProject',
+  /** رفع مخطط التنفيذ الزمني (PDF وXML) وتأكيده بعد اعتماد ضبط الجودة — للتخطيط وإدارة المشاريع، مشاريع فرعي */
+  UploadStudyExecutionSchedule: 'UploadStudyExecutionSchedule',
   AddStudyProjectDepartment: 'AddStudyProjectDepartment', RemoveStudyProjectDepartment: 'RemoveStudyProjectDepartment',
   AddStudyProjectMember: 'AddStudyProjectMember', RemoveStudyProjectMember: 'RemoveStudyProjectMember',
   CreateStudyStage: 'CreateStudyStage', EditStudyStage: 'EditStudyStage', DeleteStudyStage: 'DeleteStudyStage', CloseStudyStage: 'CloseStudyStage',

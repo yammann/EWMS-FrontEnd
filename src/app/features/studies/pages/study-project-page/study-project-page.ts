@@ -20,6 +20,7 @@ import { StudyProjectFormDialog } from '../../components/project-form-dialog';
 import { StudyProjectDrawingsPanel } from '../../components/project-drawings-panel';
 import { StudyProjectStagesPanel } from '../../components/project-stages-panel';
 import { StudyProjectTeamPanel } from '../../components/project-team-panel';
+import { StudyProjectSchedulePanel } from '../../components/project-schedule-panel';
 import { StudyReasonDialog } from '../../components/reason-dialog';
 import { StudyActivity } from '../../components/study-activity';
 import { StudyAttachments } from '../../components/study-attachments';
@@ -32,23 +33,26 @@ import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { StageTask, StudyOwnerType, StudyProject, StudyTrack } from '../../data-access/studies.models';
 import { ActionButton } from '@shared/ui/action-button';
 
-type Tab = 'stages' | 'gantt' | 'team' | 'drawings' | 'more';
+type Tab = 'stages' | 'gantt' | 'schedule' | 'team' | 'drawings' | 'more';
 type Dialog = 'edit' | 'cancel' | 'qualityReturn' | null;
 const TABS: { key: Tab; label: string }[] = [
-  { key: 'stages', label: 'المراحل والمهام' }, { key: 'gantt', label: 'المخطط الزمني' }, { key: 'team', label: 'الفريق' }, { key: 'drawings', label: 'المخططات' }, { key: 'more', label: 'التواقيع والمرفقات والسجل' }
+  { key: 'stages', label: 'المراحل والمهام' }, { key: 'gantt', label: 'المخطط الزمني' }, { key: 'schedule', label: 'مخطط التنفيذ' },
+  { key: 'team', label: 'الفريق' }, { key: 'drawings', label: 'المخططات' }, { key: 'more', label: 'التواقيع والمرفقات والسجل' }
 ];
 const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-', '/') : '—';
 
 /**
  * صفحة مشروع دراسة: ترويسة بنسبة الإنجاز وإجراءات المشروع، ثم تبويبات:
- * المراحل والمهام، المخطط الزمني (Gantt)، الفريق، والتواقيع والمرفقات والسجل. المشروع ومهامه يُحمَّلان معاً
+ * المراحل والمهام، المخطط الزمني (Gantt)، مخطط التنفيذ الزمني (PDF، وXML اختياري من Primavera P6 أو MS Project، بعد اعتماد الجودة)، الفريق،
+ * والتواقيع والمرفقات والسجل. المشروع ومهامه يُحمَّلان معاً
  * ويُعاد تحميلهما بعد أي تغيير في المراحل والمهام؛ وعمليات الفريق تعيد المشروع كاملاً. الأعلام من الخادم.
  */
 @Component({
   selector: 'app-study-project-page',
   imports: [ActionButton, 
     DatePipe, UtcPipe, RouterLink, ActionIcon, Alert, DeleteActionContent, EmptyState, Icon, StudyChainView, StudyStatusChip, StudyProgress, StudyApprovalsPanel,
-    StudyProjectFormDialog, StudyProjectStagesPanel, StudyProjectTeamPanel, StudyProjectDrawingsPanel, StudyGantt, StudyReasonDialog, StudyAttachments, StudyActivity
+    StudyProjectFormDialog, StudyProjectStagesPanel, StudyProjectTeamPanel, StudyProjectDrawingsPanel, StudyProjectSchedulePanel, StudyGantt, StudyReasonDialog,
+    StudyAttachments, StudyActivity
   ],
   templateUrl: './study-project-page.html',
   styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss', './study-project-page.scss']
@@ -88,8 +92,14 @@ export class StudyProjectPage {
   /** مسار التنسيق (فرع جغرافي): بلا أمر بدء ولا مخططات */
   regional = computed(() => this.project()?.track === StudyTrack.Coordination);
   /** المخططات: لمن يملك عرضها، ولا تظهر لمشروع فرع جغرافي */
-  visibleTabs = computed(() => TABS.filter(t => t.key !== 'drawings' || (this.access().viewDrawings && !this.regional())));
-  activeTab = computed<Tab>(() => this.tab() === 'drawings' && this.regional() ? 'stages' : this.tab());
+  private showDrawings = computed(() => this.access().viewDrawings && !this.regional());
+  /** مخطط التنفيذ الزمني: لمن يراه (الرؤية الكاملة) أو يرفعه — الخادم يحسبهما */
+  showSchedule = computed(() => { const p = this.project(); return !!p && (p.canViewSchedule || p.canUploadSchedule); });
+  visibleTabs = computed(() => TABS.filter(t => (t.key !== 'drawings' || this.showDrawings()) && (t.key !== 'schedule' || this.showSchedule())));
+  activeTab = computed<Tab>(() => {
+    const t = this.tab();
+    return (t === 'drawings' && !this.showDrawings()) || (t === 'schedule' && this.project() && !this.showSchedule()) ? 'stages' : t;
+  });
 
   /** يشرح لمن لا يرى المشروع كاملاً ما يُعرض له (مستوى الرؤية من الخادم، وتُمنح صلاحياته من صفحة الأدوار) */
   viewNote = computed(() => {
@@ -139,6 +149,8 @@ export class StudyProjectPage {
   reload() { this.load(); }
 
   teamUpdated(p: StudyProject) { this.project.set(p); this.logVersion.update(v => v + 1); }
+  /** رفع ملف المخطط أو تأكيده: تفاصيل المشروع المحدَّثة (أعلام طلب الإنجاز تتغيّر) */
+  scheduleUpdated(p: StudyProject) { if (this.id() === p.id) { this.project.set(p); this.logVersion.update(v => v + 1); } }
   decided() { this.toast.success('حُفظ القرار', 'save'); this.load(); }
 
   edited(p: StudyProject) { this.dialog.set(null); this.project.set(p); this.toast.success('تم الحفظ', 'save'); this.logVersion.update(v => v + 1); }

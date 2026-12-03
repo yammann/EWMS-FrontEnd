@@ -53,6 +53,12 @@
         @case (3) {
           <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
             <span><strong>اعتمد ضبط الجودة المشروع</strong>@if (p.qualityApprovedByName) { — {{ p.qualityApprovedByName }} }@if (p.qualityApprovedAt) { · {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }} }.
+            الخطوة التالية الإلزامية: رفع مخطط التنفيذ الزمني (ملف PDF، وXML اختياري للعرض التفاعلي) من التخطيط وإدارة المشاريع وتأكيده، ثم طلب اعتماد الإنجاز.</span>
+            @if (showSchedule() && activeTab() !== 'schedule') { <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('schedule')">مخطط التنفيذ</button> }</p>
+        }
+        @case (4) {
+          <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
+            <span><strong>رُفع مخطط التنفيذ الزمني</strong>@if (p.scheduleSubmittedByName) { — {{ p.scheduleSubmittedByName }} }@if (p.scheduleSubmittedAt) { · {{ p.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }} }.
             الخطوة التالية: طلب اعتماد الإنجاز.</span></p>
         }
         @default {
@@ -75,7 +81,7 @@
       <div class="overall"><span class="muted">نسبة إنجاز المشروع</span><app-study-progress [percent]="p.progress" label="نسبة إنجاز المشروع" /></div>
       <dl class="facts">
         <div><dt>مدير المشروع</dt><dd>{{ p.managerName }}</dd></div>
-        <div><dt>ضبط الجودة</dt><dd><app-study-status-chip kind="quality" [status]="p.qualityPhase" [name]="p.qualityPhaseName" /></dd></div>
+        <div><dt>الخطوة</dt><dd><app-study-status-chip kind="quality" [status]="p.qualityPhase" [name]="p.qualityPhaseName" /></dd></div>
         @if (regional()) { <div><dt>فرع الدراسة</dt><dd>{{ p.studyBranchName }}</dd></div> }
         @if (regional() && !p.startOrderId) {
           <div><dt>طلب الدراسة</dt><dd><a class="mono" [routerLink]="['/studies/requests', p.requestId]">{{ p.requestNumber }}</a></dd></div>
@@ -108,6 +114,7 @@
           <app-study-gantt [projectId]="p.id" [stages]="p.stages" [tasks]="tasks()" [projectStart]="p.plannedStartDate" [projectEnd]="p.plannedEndDate" />
         </section>
       }
+      @case ('schedule') { <app-study-project-schedule-panel [project]="p" (updated)="scheduleUpdated($event)" /> }
       @case ('team') { <app-study-project-team-panel [project]="p" (updated)="teamUpdated($event)" /> }
       @case ('drawings') { <app-study-project-drawings-panel [project]="p" /> }
       @case ('more') {

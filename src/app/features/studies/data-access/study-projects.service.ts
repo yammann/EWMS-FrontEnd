@@ -1,12 +1,16 @@
+import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
+import { environment } from '@env/environment';
 import { ApiService } from '@core/services/api.service';
+import { AuthService } from '@core/services/auth.service';
+import { StreamDownloadResult, streamDownload } from '@core/utils/stream-download';
 import { PagedResult } from '@core/models/paged-result.model';
 import { allPages } from '../utils/all-pages';
 import { query } from '@core/http/query';
 import {
   ProjectStage, StageTask, StageTaskInput, StageTaskProgressInput, StudyActivityLog,
-  StudyProject, StudyProjectFilter, StudyProjectInput, StudyStageInput
+  StudyProject, StudyProjectFilter, StudyProjectInput, StudyScheduleFile, StudyScheduleFileKind, StudyScheduleTimeline, StudyStageInput
 } from './studies.models';
 
 /** مهام المشروع كلها (حد الخادم 2000): total العدد الكلي، وtruncated = قُطع الرد فالمعروض بعضها */
@@ -20,6 +24,8 @@ export interface ProjectTasks { tasks: StageTask[]; total: number; truncated: bo
 @Injectable({ providedIn: 'root' })
 export class StudyProjectsService {
   private api = inject(ApiService);
+  private http = inject(HttpClient);
+  private auth = inject(AuthService);
 
   // ─────────── المشروع ───────────
   list(filter: StudyProjectFilter = {}) { return this.api.get<PagedResult<StudyProject>>('/StudyProjects/GetAll' + query(filter)); }
@@ -41,6 +47,30 @@ export class StudyProjectsService {
   returnFromQuality(id: number, reason: string) {
     return this.api.put<StudyProject>(`/StudyProjects/QualityReturn/${id}`, { reason: reason.trim() });
   }
+  // ─────────── مخطط التنفيذ الزمني (خطوة إلزامية بعد اعتماد ضبط الجودة) ───────────
+  /**
+   * يرفع ملف PDF (kind 1) أو XML من Primavera P6 أو MS Project (kind 2) ويستبدل السابق من نوعه؛ أحداث HTTP لشريط التقدّم، وآخرها تفاصيل المشروع.
+   * النوع في العنوان كي يفحص الخادم الصلاحية والحالة قبل استقبال الملف.
+   */
+  uploadSchedule(id: number, kind: StudyScheduleFileKind, file: File): Observable<HttpEvent<StudyProject>> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http.post<StudyProject>(`${environment.apiUrl}/StudyProjects/Schedule/${id}/Upload` + query({ kind }), form,
+      { reportProgress: true, observe: 'events' });
+  }
+  /** تأكيد رفع المخطط بعد رفع ملف PDF (XML اختياري): ينتقل المشروع إلى الخطوة 4 فيُطلب الإنجاز */
+  submitSchedule(id: number) { return this.api.put<StudyProject>(`/StudyProjects/Schedule/${id}/Submit`, {}); }
+  /** مهام المخطط مقروءة من ملف XML للعرض التفاعلي */
+  scheduleTimeline(id: number) { return this.api.get<StudyScheduleTimeline>(`/StudyProjects/Schedule/${id}/Timeline`); }
+  /** ملف PDF للمعاينة داخل الصفحة (Blob عبر معترض رمز الدخول) */
+  schedulePdf(id: number) { return this.api.getBlob(`/StudyProjects/Schedule/${id}/File?kind=1`); }
+  /** تنزيل أحد الملفين تدفقاً */
+  downloadScheduleFile(projectId: number, file: StudyScheduleFile, onProgress?: (received: number, total: number | null) => void): Promise<StreamDownloadResult> {
+    return streamDownload(`${environment.apiUrl}/StudyProjects/Schedule/${projectId}/File?kind=${file.kind}&download=true`, {
+      fileName: file.fileName, token: this.auth.getToken(), onProgress
+    });
+  }
+
   /** السجل مُرقَّم في الخادم (100 للصفحة): تُجمع صفحاته لتبقى التصفية في الواجهة كما كانت */
   activityLog(id: number) {
     return allPages(page => this.api.get<PagedResult<StudyActivityLog>>(`/StudyProjects/ActivityLog/${id}?page=${page}&pageSize=100`));

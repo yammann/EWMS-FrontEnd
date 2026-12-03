@@ -4,7 +4,7 @@ import { Icon } from '@shared/ui/icon';
 import { DIWAN_STAGES, DOCUMENT_STATUSES, StudyChain, StudyDiwanStage, StudyDocumentKind, StudyQualityPhase } from '../data-access/studies.models';
 
 interface ChainStep {
-  key: StudyDocumentKind | 'project' | 'diwan' | 'quality';
+  key: StudyDocumentKind | 'project' | 'diwan' | 'quality' | 'schedule';
   label: string;
   number: string | null;
   status: number | null;
@@ -27,14 +27,24 @@ const docStatusName = (s: number | null) => DOCUMENT_STATUSES.find(x => x.value 
  * حتى يُحال من جديد.
  */
 function qualityStep(phase: StudyQualityPhase, returned: boolean): ChainStep {
-  const [status, statusName]: [number | null, string] = phase === StudyQualityPhase.QualityApproved ? [3, 'اعتمده ضبط الجودة']
+  const [status, statusName]: [number | null, string] = phase >= StudyQualityPhase.QualityApproved ? [3, 'اعتمده ضبط الجودة']
     : phase === StudyQualityPhase.QualityControl ? [2, 'عند ضبط الجودة']
     : returned ? [4, 'أُعيد إلى الأقسام'] : [null, 'بعد إغلاق مراحل العمل'];
   return { key: 'quality', label: 'ضبط الجودة', number: null, status, statusName, link: null };
 }
 
 /**
- * سلسلة الدراسة من الطلب إلى المشروع ثم خطوة ضبط الجودة كمخطط خطوات: دائرة لكل خطوة على خط متصل،
+ * عقدة مخطط التنفيذ الزمني بعد ضبط الجودة (خطوة إلزامية للتخطيط وإدارة المشاريع): لم يحن وقتها = متقطعة،
+ * اعتمدت الجودة = بانتظار الرفع، رُفع وأُكّد = منجزة. الإعادة من الجودة أو رفض الإنجاز يعيدانها متقطعة.
+ */
+function scheduleStep(phase: StudyQualityPhase): ChainStep {
+  const [status, statusName]: [number | null, string] = phase === StudyQualityPhase.ScheduleUploaded ? [3, 'رُفع المخطط']
+    : phase === StudyQualityPhase.QualityApproved ? [2, 'بانتظار الرفع'] : [null, 'بعد اعتماد ضبط الجودة'];
+  return { key: 'schedule', label: 'مخطط التنفيذ الزمني', number: null, status, statusName, link: null };
+}
+
+/**
+ * سلسلة الدراسة من الطلب إلى المشروع ثم خطوتا ضبط الجودة ومخطط التنفيذ الزمني كمخطط خطوات: دائرة لكل خطوة على خط متصل،
  * المنجزة ممتلئة بعلامة ✓، والجارية أو المعلّقة بإطار وساعة، والمرفوضة بـ ✕، والملغاة بقفل، والتي لم تصدر متقطعة.
  * المستند الحالي بهالة واسمه أغمق؛ أرقام الخطوات الأخرى روابط. الخطوة التي لم تصدر لا تُنشأ من هنا
  * (زر «إنشاء التالي» في صفحة المستند السابق). في الشاشة الضيقة تصير قائمة عمودية بخط جانبي.
@@ -144,9 +154,10 @@ export class StudyChainView {
       { key: 'startOrders', label: 'أمر البدء', number: c.startOrderNumber, status: c.startOrderStatus, statusName: docStatusName(c.startOrderStatus), link: c.startOrderId ? `/studies/start-orders/${c.startOrderId}` : null },
       { key: 'project', label: 'المشروع', number: c.projectCode, status: c.projectStatus ? PROJECT_TONE[c.projectStatus] : null, statusName: c.projectStatus ? PROJECT_STATUS_NAMES[c.projectStatus] : '', link: c.projectId ? `/studies/projects/${c.projectId}` : null }
     ];
-    // عقدة ضبط الجودة بعد المشروع متى وُجد (خادم أقدم لا يرسل الخطوة: لا عقدة)
-    if (c.projectId && c.projectQualityPhase) all.push(qualityStep(c.projectQualityPhase, !!c.projectQualityReturned));
-    // الفرع الجغرافي بالسلسلة كاملة (2026-11-29)؛ مشروع إحالة مباشرة قديم بلا تكليف: الطلب ثم المشروع (ثم الجودة)
-    return c.track === 2 && c.projectId && !c.assignmentId ? all.filter(s => s.key === 'requests' || s.key === 'project' || s.key === 'quality') : all;
+    // عقدتا ضبط الجودة ثم مخطط التنفيذ الزمني بعد المشروع متى وُجد (خادم أقدم لا يرسل الخطوة: لا عقدة)
+    if (c.projectId && c.projectQualityPhase) all.push(qualityStep(c.projectQualityPhase, !!c.projectQualityReturned), scheduleStep(c.projectQualityPhase));
+    // الفرع الجغرافي بالسلسلة كاملة (2026-11-29)؛ مشروع إحالة مباشرة قديم بلا تكليف: الطلب ثم المشروع (ثم الجودة والمخطط)
+    return c.track === 2 && c.projectId && !c.assignmentId
+      ? all.filter(s => s.key === 'requests' || s.key === 'project' || s.key === 'quality' || s.key === 'schedule') : all;
   });
 }

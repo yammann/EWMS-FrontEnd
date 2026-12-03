@@ -70,14 +70,20 @@ export const StudyLinkedDocument = { None: 0, Request: 1, Assignment: 2, Respons
 export type StudyLinkedDocument = (typeof StudyLinkedDocument)[keyof typeof StudyLinkedDocument];
 
 /**
- * خطوة ضبط الجودة الإلزامية في المشروع (المساران): 1 عمل الأقسام ← إحالة ← 2 عند ضبط الجودة (قسمه وحده يدير مراحله
- * ومهامها، ومراحل العمل مقفلة) ← اعتماد بتوقيع ← 3 اعتمده ضبط الجودة (يُطلب الإنجاز). الإعادة أو رفض الإنجاز يعيدان إلى 1.
+ * خطوات المشروع الإلزامية بعد عمل الأقسام (المساران): 1 عمل الأقسام ← إحالة ← 2 عند ضبط الجودة (قسمه وحده يدير مراحله
+ * ومهامها، ومراحل العمل مقفلة) ← اعتماد بتوقيع ← 3 اعتمده ضبط الجودة (ينتظر مخطط التنفيذ الزمني) ← رفع PDF وXML وتأكيده
+ * ← 4 رُفع مخطط التنفيذ الزمني (يُطلب الإنجاز). الإعادة أو رفض الإنجاز يعيدان إلى 1.
  */
-export const StudyQualityPhase = { Execution: 1, QualityControl: 2, QualityApproved: 3 } as const;
+export const StudyQualityPhase = { Execution: 1, QualityControl: 2, QualityApproved: 3, ScheduleUploaded: 4 } as const;
 export type StudyQualityPhase = (typeof StudyQualityPhase)[keyof typeof StudyQualityPhase];
 export const QUALITY_PHASES: readonly EnumOption<StudyQualityPhase>[] = [
-  { value: 1, label: 'عمل الأقسام' }, { value: 2, label: 'عند ضبط الجودة' }, { value: 3, label: 'اعتمده ضبط الجودة' }
+  { value: 1, label: 'عمل الأقسام' }, { value: 2, label: 'عند ضبط الجودة' }, { value: 3, label: 'بانتظار مخطط التنفيذ الزمني' },
+  { value: 4, label: 'رُفع مخطط التنفيذ الزمني' }
 ];
+
+/** ملفا مخطط التنفيذ الزمني: 1 PDF للعرض والطباعة (مطلوب)، 2 XML من Primavera P6 أو MS Project يُعرض تفاعلياً (اختياري) */
+export const StudyScheduleFileKind = { Pdf: 1, Xml: 2 } as const;
+export type StudyScheduleFileKind = (typeof StudyScheduleFileKind)[keyof typeof StudyScheduleFileKind];
 
 /** مسار الدراسة: 1 دورة كاملة (المركزية)، 2 تنسيق ومتابعة (الأفرع الجغرافية) */
 export const StudyTrack = { Full: 1, Coordination: 2 } as const;

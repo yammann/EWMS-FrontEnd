@@ -1,0 +1,190 @@
+<div class="toolbar">
+  <input class="search" type="search" [value]="query()" (input)="query.set($any($event.target).value)" placeholder="بحث في المهام أو WBS أو الموارد" aria-label="بحث في مهام المخطط" />
+  @if (!compact()) {
+    <div class="seg" role="group" aria-label="مستوى التكبير">
+      @for (z of zooms; track z.key) { <button type="button" [class.on]="zoom() === z.key" [attr.aria-pressed]="zoom() === z.key" (click)="setZoom(z.key)">{{ z.label }}</button> }
+    </div>
+  }
+  @if (anySummary()) {
+    <app-select #lv class="level" [value]="'' + level()" (change)="setLevel(+lv.value)" aria-label="إظهار المخطط حتى المستوى">
+      <option value="0">كل المستويات</option>
+      @for (l of levels(); track l) { <option [value]="'' + l">حتى المستوى {{ l }}</option> }
+    </app-select>
+  }
+  @if (hasCritical()) { <button type="button" class="btn btn-ghost btn-sm" [class.on]="criticalOnly()" [attr.aria-pressed]="criticalOnly()" (click)="criticalOnly.set(!criticalOnly())">المسار الحرج</button> }
+  <button type="button" class="btn btn-ghost btn-sm" [class.on]="lateOnly()" [attr.aria-pressed]="lateOnly()" (click)="lateOnly.set(!lateOnly())">المتأخرة فقط</button>
+  @if (!compact()) {
+    @if (hasLinks()) { <button type="button" class="btn btn-ghost btn-sm" [class.on]="showLinks()" [attr.aria-pressed]="showLinks()" (click)="showLinks.set(!showLinks())">الارتباطات</button> }
+    @if (hasBaseline()) { <button type="button" class="btn btn-ghost btn-sm" [class.on]="showBaseline()" [attr.aria-pressed]="showBaseline()" (click)="showBaseline.set(!showBaseline())">خط الأساس</button> }
+    @if (todayX() != null) { <button type="button" class="btn btn-ghost btn-sm" (click)="scrollToToday(true)">اليوم</button> }
+  }
+  @if (anySummary() && collapsed().size) { <button type="button" class="btn btn-ghost btn-sm" (click)="expandAll()">فتح الكل</button> }
+  @if (filtersActive()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clearFilters()">مسح الفلاتر</button> }
+</div>
+<p class="meta">
+  @if (timeline().format) { <span class="source">{{ timeline().format }}</span> · }
+  @if (filtersActive()) { {{ rows().length }} من } {{ timeline().taskCount }} مهمة
+  @if (toDayOf(timeline().startDate); as from) { · {{ fmtDay(from) }}@if (toDayOf(timeline().finishDate); as to) { ← {{ fmtDay(to) }} } }
+  @if (timeline().truncated) { <span class="warn"> · تُعرض أول {{ timeline().tasks.length }} مهمة فقط</span> }
+</p>
+
+@if (!rows().length) {
+  <p class="muted none">لا مهام مطابقة للفلاتر الحالية.</p>
+} @else if (compact()) {
+  <ul class="m-list">
+    @for (r of rows(); track r.uid) {
+      <li class="m-item" [class.sum]="r.hasChildren" [class.sel]="selectedUid() === r.uid" [style.margin-inline-start.px]="(r.level - 1) * 14" [attr.data-uid]="r.uid">
+        <div class="m-head">
+          @if (r.hasChildren) {
+            <button type="button" class="fold" [attr.aria-expanded]="!isCollapsed(r.uid)" [attr.aria-label]="(isCollapsed(r.uid) ? 'فتح ' : 'طيّ ') + r.task.name" (click)="toggle(r.uid)">
+              <svg class="chev" [class.closed]="isCollapsed(r.uid)" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          } @else if (r.task.isMilestone) { <span class="diamond" aria-hidden="true"></span> }
+          <button type="button" class="m-name" (click)="select(r.uid)">{{ r.task.name }}</button>
+        </div>
+        <div class="m-meta"><span>{{ dateText(r) }}</span><span [class.late]="r.state === 'late'">{{ r.state === 'late' ? 'متأخرة' : r.task.percentComplete + '%' }}</span></div>
+        @if (!r.task.isMilestone) {
+          <div class="m-bar" aria-hidden="true"><span [class.crit]="r.task.isCritical" [style.width.%]="r.task.percentComplete"></span></div>
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <div #wrap class="wrap" (mouseleave)="hideTip()">
+    <div class="gantt">
+      <div class="labels" [style.height.px]="totalH()" [style.--wbs-w.px]="wbsWidth()">
+        <div class="lab-head" [style.height.px]="headH"><span class="wbs">WBS</span><span>المهمة</span></div>
+        @for (r of placed(); track r.uid) {
+          <div class="lab" [class.sum]="r.hasChildren" [class.hover]="hoverUid() === r.uid" [class.sel]="selectedUid() === r.uid" [class.rel]="related().has(r.uid)"
+               [style.height.px]="rowH" [attr.data-uid]="r.uid" (mouseenter)="hoverUid.set(r.uid)" (mouseleave)="hoverUid.set(null)">
+            <span class="wbs mono">{{ r.task.wbs }}</span>
+            <span class="indent" [style.width.px]="(r.level - 1) * 14"></span>
+            @if (r.hasChildren) {
+              <button type="button" class="fold" [attr.aria-expanded]="!isCollapsed(r.uid)" [attr.aria-label]="(isCollapsed(r.uid) ? 'فتح ' : 'طيّ ') + r.task.name" (click)="toggle(r.uid)">
+                <svg class="chev" [class.closed]="isCollapsed(r.uid)" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            } @else { <span class="fold-gap"></span> }
+            <button type="button" class="name" [title]="r.task.name" (click)="select(r.uid)">{{ r.task.name }}</button>
+          </div>
+        }
+      </div>
+
+      <div #scroller class="scroller" tabindex="0" role="region" aria-label="مخطط التنفيذ الزمني: يُمرَّر أفقياً">
+        <svg [attr.width]="W()" [attr.height]="totalH()" [attr.viewBox]="'0 0 ' + W() + ' ' + totalH()" role="img" aria-label="مخطط التنفيذ الزمني">
+          <defs>
+            <marker id="sched-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L8,4L0,8Z" class="arrow" /></marker>
+            <marker id="sched-arrow-crit" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L8,4L0,8Z" class="arrow crit" /></marker>
+            <marker id="sched-arrow-sel" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L8,4L0,8Z" class="arrow sel" /></marker>
+          </defs>
+
+          <rect class="head-bg" x="0" y="0" [attr.width]="W()" [attr.height]="headH" />
+          @for (m of months(); track $index) {
+            <line class="month-line" [attr.x1]="m.x + m.w" [attr.x2]="m.x + m.w" y1="0" [attr.y2]="bodyBottom()" />
+            @if (m.w >= 56) { <text class="month-text" [attr.x]="m.x + m.w / 2" y="17" text-anchor="middle">{{ m.text }}</text> }
+          }
+          <line class="head-line" x1="0" [attr.x2]="W()" y1="26" y2="26" />
+          @for (t of weeks(); track $index) {
+            <line class="week-line" [attr.x1]="t.x" [attr.x2]="t.x" y1="26" [attr.y2]="bodyBottom()" />
+            @if (dayW() * 7 >= 24) { <text class="week-text" [attr.x]="t.x - 4" y="43" text-anchor="end">{{ t.text }}</text> }
+          }
+          <line class="head-line" x1="0" [attr.x2]="W()" [attr.y1]="headH" [attr.y2]="headH" />
+          @for (f of fridays(); track $index) { <rect class="friday" [attr.x]="f" [attr.y]="headH" [attr.width]="dayW()" [attr.height]="bodyBottom() - headH" /> }
+
+          @for (r of placed(); track r.uid) {
+            <g [class]="'row ' + r.state" [class.hover]="hoverUid() === r.uid" [class.sel]="selectedUid() === r.uid" [class.rel]="related().has(r.uid)" [class.crit]="r.task.isCritical">
+              <rect class="row-bg" x="0" [attr.y]="r.y" [attr.width]="W()" [attr.height]="rowH" />
+              @if (showBaseline() && r.baseW) { <rect class="base" [attr.x]="r.baseRight - r.baseW" [attr.y]="r.cy + 7" [attr.width]="r.baseW" height="3" rx="1.5" /> }
+              @if (r.start != null) {
+                <g class="mark" tabindex="0" role="button" [attr.aria-label]="r.task.name + ': ' + dateText(r) + '، ' + r.task.percentComplete + '%'"
+                   (click)="select(r.uid)" (keydown)="key($event, r.uid)" (mouseenter)="showTip(r, $event)" (mousemove)="moveTip($event)" (mouseleave)="hideTip()">
+                  @if (r.task.isMilestone) {
+                    <rect class="hit" [attr.x]="r.right - 12" [attr.y]="r.y" width="24" [attr.height]="rowH" />
+                    <polygon class="ms" [attr.points]="diamond(r.right, r.cy)" />
+                  } @else if (r.hasChildren) {
+                    <rect class="hit" [attr.x]="r.right - r.w" [attr.y]="r.y" [attr.width]="r.w" [attr.height]="rowH" />
+                    <path class="sum" [attr.d]="bracket(r)" />
+                  } @else {
+                    <rect class="hit" [attr.x]="r.right - r.w" [attr.y]="r.y" [attr.width]="r.w" [attr.height]="rowH" />
+                    <rect class="bar" [attr.x]="r.right - r.w" [attr.y]="r.cy - 6" [attr.width]="r.w" height="12" rx="3" />
+                    @if (r.fillW > 0) { <rect class="fill" [attr.x]="r.right - r.fillW" [attr.y]="r.cy - 6" [attr.width]="r.fillW" height="12" rx="3" /> }
+                  }
+                </g>
+              }
+            </g>
+          }
+
+          @for (l of links(); track l.key) {
+            <path class="link" [class.crit]="l.critical" [class.sel]="selectedUid() === l.from || selectedUid() === l.to" [class.dim]="selectedUid() != null && selectedUid() !== l.from && selectedUid() !== l.to"
+                  [attr.d]="l.d" [attr.marker-end]="'url(#' + (selectedUid() === l.from || selectedUid() === l.to ? 'sched-arrow-sel' : l.critical ? 'sched-arrow-crit' : 'sched-arrow') + ')'" />
+          }
+
+          @if (statusX(); as x) {
+            <line class="status" [attr.x1]="x" [attr.x2]="x" y1="26" [attr.y2]="bodyBottom()" />
+            @if (statusLabel(); as l) { <text class="status-text" [attr.x]="l.x" [attr.y]="bodyBottom() + 18" [attr.text-anchor]="l.anchor">تاريخ الحالة</text> }
+          }
+          @if (todayX(); as x) {
+            <line class="today" [attr.x1]="x" [attr.x2]="x" y1="26" [attr.y2]="bodyBottom()" />
+            <rect class="today-chip" [attr.x]="x - 22" [attr.y]="bodyBottom() + 4" width="44" height="20" rx="10" />
+            <text class="today-text" [attr.x]="x" [attr.y]="bodyBottom() + 18" text-anchor="middle">اليوم</text>
+          }
+        </svg>
+      </div>
+    </div>
+
+    @if (tip(); as t) {
+      <div class="tip" role="tooltip" [style.left.px]="t.x" [style.top.px]="t.y">
+        <strong>{{ t.row.task.name }}</strong>
+        <span>{{ dateText(t.row) }} · {{ durationText(t.row.task.durationDays) }}</span>
+        <span>الإنجاز {{ t.row.task.percentComplete }}%@if (t.row.task.isCritical) { · <b class="crit-text">حرجة</b> }@if (t.row.state === 'late') { · <b class="late">متأخرة</b> }</span>
+        @if (t.row.task.resources) { <span class="muted">{{ t.row.task.resources }}</span> }
+      </div>
+    }
+  </div>
+}
+
+<ul class="legend">
+  <li><span class="sw bar-sw"></span> مهمة (التعبئة = الإنجاز)</li>
+  @if (hasCritical()) { <li><span class="sw crit-sw"></span> على المسار الحرج</li> }
+  <li><span class="sw late-sw"></span> متأخرة@if (timeline().statusDate) { عن تاريخ الحالة }</li>
+  @if (anySummary()) { <li><span class="sw sum-sw"></span> ملخّصة</li> }
+  <li><span class="sw ms-sw"></span> معلم</li>
+  @if (hasBaseline()) { <li><span class="sw base-sw"></span> خط الأساس</li> }
+</ul>
+
+@if (selected(); as s) {
+  <section class="details" aria-live="polite">
+    <header>
+      <div>
+        @if (pathOf(s); as path) { <small class="muted">{{ path }}</small> }
+        <h3>@if (s.task.wbs) { <span class="mono">{{ s.task.wbs }}</span> } {{ s.task.name }}</h3>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="selectedUid.set(null)">إغلاق</button>
+    </header>
+    <dl class="facts">
+      <div><dt>المدة المخططة</dt><dd>{{ dateText(s) }} · {{ durationText(s.task.durationDays) }}</dd></div>
+      <div><dt>الإنجاز</dt><dd [class.late]="s.state === 'late'">{{ s.task.percentComplete }}%@if (s.state === 'late') { — متأخرة }</dd></div>
+      @if (s.task.actualStart) { <div><dt>الفعلي</dt><dd>{{ fmtDay(toDayOf(s.task.actualStart)!) }} ← {{ s.task.actualFinish ? fmtDay(toDayOf(s.task.actualFinish)!) : 'جارية' }}</dd></div> }
+      @if (s.baselineStart != null) { <div><dt>خط الأساس</dt><dd>{{ dateText({ start: s.baselineStart, end: s.baselineEnd }) }}@if (slipText(s.slip); as slip) { <small class="muted"> · {{ slip }}</small> }</dd></div> }
+      @if (s.task.resources) { <div><dt>الموارد</dt><dd>{{ s.task.resources }}</dd></div> }
+      <div><dt>النوع</dt><dd>{{ s.task.isMilestone ? 'معلم' : s.hasChildren ? 'مهمة ملخّصة' : 'مهمة' }}@if (s.task.isCritical) { · على المسار الحرج }</dd></div>
+    </dl>
+    @if (s.task.predecessors.length || successors().length) {
+      <div class="deps">
+        @if (s.task.predecessors.length) {
+          <div><h4>تسبقها</h4>
+            <ul>@for (p of s.task.predecessors; track p.uid) {
+              <li><button type="button" class="link-btn" (click)="select(p.uid, true)">{{ nameOf(p.uid) }}</button>
+                <small class="muted">{{ p.typeName }}@if (p.lagDays) { · {{ p.lagDays > 0 ? 'تأخير' : 'تقديم' }} {{ p.lagDays < 0 ? -p.lagDays : p.lagDays }} يوم }</small></li>
+            }</ul>
+          </div>
+        }
+        @if (successors().length) {
+          <div><h4>تليها</h4>
+            <ul>@for (n of successors(); track n.uid) { <li><button type="button" class="link-btn" (click)="select(n.uid, true)">{{ n.task.name }}</button></li> }</ul>
+          </div>
+        }
+      </div>
+    }
+    @if (s.task.notes) { <p class="notes">{{ s.task.notes }}</p> }
+  </section>
+}

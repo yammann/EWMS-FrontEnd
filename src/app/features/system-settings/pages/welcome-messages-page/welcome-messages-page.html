@@ -1,6 +1,6 @@
 <section class="welcome-page" dir="rtl">
 
-  <app-admin-header eyebrow="إعدادات النظام" heading="الرسائل الترحيبية"
+  <app-admin-header eyebrow="الإدارة" heading="الرسائل الترحيبية"
     subtitle="مع كل تسجيل دخول تظهر للمستخدم رسالة عشوائية من الرسائل المفعّلة كإشعار منبثق." [loading]="crud.busy()"
     [createLabel]="canCreate() ? 'رسالة جديدة' : ''" (refresh)="crud.refresh()" (create)="crud.openCreate()" />
 
@@ -91,7 +91,7 @@
   </section>
 
   @if (crud.dialog(); as dlg) {
-    <app-modal kicker="إعدادات النظام" [heading]="title(dlg.mode)" [busy]="crud.saving()" (closed)="crud.close()">
+    <app-modal kicker="إجراء" [heading]="title(dlg.mode)" [busy]="crud.saving()" (closed)="crud.close()">
       <form [formGroup]="form" (ngSubmit)="save()">
         <div class="modal-body form-stack">
           <app-alert [message]="crud.formError()" />

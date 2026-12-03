@@ -41,7 +41,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
           <div><dt>التخطيط</dt><dd class="nowrap">{{ fmt(p.plannedStartDate) }} ← {{ fmt(p.plannedEndDate) }}</dd></div>
           @if (remaining()) { <div><dt>المدة</dt><dd [class.warn]="late()">{{ remaining() }}</dd></div> }
           @if (p.qualityPhase > 1 && p.status !== 4) {
-            <div><dt>الجودة</dt><dd><app-study-status-chip kind="quality" [status]="p.qualityPhase" [name]="p.qualityPhaseName" /></dd></div>
+            <div><dt>الخطوة</dt><dd><app-study-status-chip kind="quality" [status]="p.qualityPhase" [name]="p.qualityPhaseName" /></dd></div>
           }
         </dl>
       </div>

@@ -1,6 +1,8 @@
 /** فرع الدراسات المركزية — المشاريع (من studies.models.ts؛ التعليق الشارح للنسخة هناك) */
 import { StudyApproval, StudyChain } from './chain.models';
-import { StudyLinkedDocument, StudyProjectStatus, StudyQualityPhase, StudyStageStatus, StudyTaskStatus, StudyTaskTarget } from './enums.models';
+import {
+  StudyLinkedDocument, StudyProjectStatus, StudyQualityPhase, StudyScheduleFileKind, StudyStageStatus, StudyTaskStatus, StudyTaskTarget
+} from './enums.models';
 
 export interface ProjectMember { userId: number; fullName: string; roleTitle: string | null; assignedByName: string; assignedAt: string; }
 
@@ -48,16 +50,18 @@ export interface StudyProject {
   branchId: number; branchName: string; managerUserId: number; managerName: string;
   plannedStartDate: string; plannedEndDate: string; actualStartDate: string | null; actualEndDate: string | null;
   status: StudyProjectStatus; statusName: string; progress: number;
-  /** خطوة ضبط الجودة (1 عمل الأقسام، 2 عند ضبط الجودة، 3 اعتمده ضبط الجودة) */
+  /** خطوة المشروع (1 عمل الأقسام، 2 عند ضبط الجودة، 3 اعتمده ضبط الجودة وينتظر المخطط، 4 رُفع مخطط التنفيذ الزمني) */
   qualityPhase: StudyQualityPhase; qualityPhaseName: string; qualityReferredAt: string | null;
   /** آخر إعادة من ضبط الجودة إلى الأقسام وسببها */
   qualityReturnedAt: string | null; qualityReturnReason: string | null;
   qualityApprovedAt: string | null; qualityApprovedByName: string | null;
+  /** من أكّد رفع مخطط التنفيذ الزمني ومتى (الخطوة 4) */
+  scheduleSubmittedAt: string | null; scheduleSubmittedByName: string | null;
   createdByName: string; createdAt: string; updatedAt: string | null; rowVersion: string;
   canEdit: boolean; canDelete: boolean; canCancel: boolean; canReactivate: boolean;
   /** أرى المشروع كاملاً؛ وإلا فمراحلي ومهامي وفريقي بحسب viewLevel (1 كاملة، 2 مهام القسم، 3 مهام المكتب، 4 مهامي) */
   canViewFull: boolean; viewLevel: 1 | 2 | 3 | 4; viewLevelName: string;
-  /** اعتمد ضبط الجودة المشروع، وكل المراحل مغلقة وفيها مرحلة عمل واحدة على الأقل، ولا طلب إنجاز معلّق */
+  /** رُفع مخطط التنفيذ الزمني وأُكّد (الخطوة 4)، وكل المراحل مغلقة وفيها مرحلة عمل واحدة على الأقل، ولا طلب إنجاز معلّق */
   canRequestCompletion: boolean;
   /** إحالة إلى ضبط الجودة: من يدير مراحل العمل، والخطوة 1، وكل مراحل العمل مغلقة (وواحدة على الأقل) */
   canReferToQuality: boolean;
@@ -65,6 +69,13 @@ export interface StudyProject {
   canApproveQuality: boolean;
   /** إعادة المشروع من ضبط الجودة إلى الأقسام بسبب */
   canReturnFromQuality: boolean;
+  /**
+   * مخطط التنفيذ الزمني (بعد اعتماد الجودة، في التفاصيل فقط): يراه صاحب الرؤية الكاملة ومن يملك رفعه؛ الرفع والاستبدال
+   * للتخطيط وإدارة المشاريع (UploadStudyExecutionSchedule) في الخطوتين 3 و4 ما لم يُطلب الإنجاز، والتأكيد في 3 ومعه ملف PDF
+   * (XML اختياري للعرض التفاعلي).
+   */
+  canViewSchedule: boolean; canUploadSchedule: boolean; canSubmitSchedule: boolean;
+  scheduleFiles: StudyScheduleFile[];
   /**
    * مراحل الخطوة الحالية: في عمل الأقسام مراحل العمل (الجغرافي للتنسيق وحده، والمركزية لغير التنسيق والجودة)، وعند ضبط
    * الجودة مراحل الجودة لقسمه وحده، وبعد اعتماده لا شيء. canEditStages يشمل الترتيب، وcanCloseStages إعادة الفتح.
@@ -74,6 +85,37 @@ export interface StudyProject {
   chain: StudyChain | null;
   departments: ProjectDepartment[]; stages: ProjectStage[]; approvals: StudyApproval[];
 }
+/** ملف من ملفي مخطط التنفيذ الزمني (واحد لكل نوع؛ الاستبدال يحدّثه) */
+export interface StudyScheduleFile {
+  id: number; kind: StudyScheduleFileKind; kindName: string; fileName: string; contentType: string; size: number;
+  uploadedByName: string; uploadedAt: string;
+}
+
+/** ارتباط مهمة بسابقتها: type 0 FF، 1 FS، 2 SF، 3 SS (أرقام MSPDI، وP6 يُحوَّل إليها)؛ lagDays بأيام العمل (سالب = تقديم) */
+export interface StudySchedulePredecessor { uid: number; type: 0 | 1 | 2 | 3; typeName: string; lagDays: number; }
+
+/**
+ * مهمة من ملف XML كما يقرؤها الخادم؛ التواريخ محلية بلا منطقة زمنية. في Primavera P6: عقدة WBS مهمة ملخّصة uid سالب
+ * ورمزها برمز المشروع (M500.1.1)، والنشاط wbs = رمزه (A1000)، والحرج من الفائض، ولا خط أساس.
+ */
+export interface StudyScheduleTask {
+  uid: number; id: number; name: string; wbs: string | null; outlineLevel: number;
+  start: string | null; finish: string | null; actualStart: string | null; actualFinish: string | null;
+  baselineStart: string | null; baselineFinish: string | null;
+  durationDays: number; percentComplete: number;
+  isSummary: boolean; isMilestone: boolean; isCritical: boolean;
+  resources: string | null; notes: string | null; predecessors: StudySchedulePredecessor[];
+}
+
+/**
+ * المخطط مقروءاً من ملف XML للعرض التفاعلي؛ format = «Primavera P6» أو «MS Project»؛ statusDate = تاريخ الحالة (DataDate في P6)؛
+ * truncated = قُطع عند 10000 مهمة (taskCount العدد الكلي)
+ */
+export interface StudyScheduleTimeline {
+  format: string; title: string | null; startDate: string | null; finishDate: string | null; statusDate: string | null;
+  taskCount: number; truncated: boolean; tasks: StudyScheduleTask[];
+}
+
 export interface StudyProjectInput {
   /** لمشاريع المركزية فقط */
   startOrderId?: number;

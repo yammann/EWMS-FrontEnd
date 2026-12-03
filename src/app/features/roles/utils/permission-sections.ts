@@ -41,7 +41,7 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
       'SignStudyAsSendingDepartment', 'SignStudyAsDesignManagement', 'SignStudyAsQualityControl', 'SignStudyAsProjectManagement', 'SignStudyAsCoordination'] },
     { key: 'study-projects', title: 'المشاريع والفريق', names: [
       'ViewStudyProjects', 'ViewFullStudyProject', 'ViewDepartmentStudyTasks', 'ViewOfficeStudyTasks',
-      'CreateStudyProject', 'EditStudyProject', 'DeleteStudyProject',
+      'CreateStudyProject', 'EditStudyProject', 'DeleteStudyProject', 'UploadStudyExecutionSchedule',
       'AddStudyProjectDepartment', 'RemoveStudyProjectDepartment', 'AddStudyProjectMember', 'RemoveStudyProjectMember'] },
     { key: 'study-stages', title: 'المراحل والمهام', names: [
       'CreateStudyStage', 'EditStudyStage', 'DeleteStudyStage', 'CloseStudyStage',
@@ -80,9 +80,7 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
     { key: 'roles', title: 'الأدوار والصلاحيات', names: ['ViewRoles', 'CreateRole', 'EditRole', 'DeleteRole'] },
     { key: 'branches', title: 'الفروع', names: ['ViewBranches', 'CreateBranch', 'EditBranch', 'DeleteBranch'] },
     { key: 'departments', title: 'الأقسام', names: ['ViewDepartments', 'CreateDepartment', 'EditDepartment', 'DeleteDepartment'] },
-    { key: 'offices', title: 'المكاتب', names: ['ViewOffices', 'CreateOffice', 'EditOffice', 'DeleteOffice'] }
-  ] },
-  { key: 'settings', title: 'إعدادات النظام', groups: [
+    { key: 'offices', title: 'المكاتب', names: ['ViewOffices', 'CreateOffice', 'EditOffice', 'DeleteOffice'] },
     { key: 'welcome-messages', title: 'الرسائل الترحيبية عند تسجيل الدخول (للمؤسسة كلها)', names: ['ViewWelcomeMessages', 'CreateWelcomeMessage', 'EditWelcomeMessage', 'DeleteWelcomeMessage'] }
   ] }
 ];
