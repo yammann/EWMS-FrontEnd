@@ -132,6 +132,10 @@ export interface StudyResponse extends StudyDocumentBase {
   canEditFollowingPart: boolean;
   /** جزء التخطيط: وقّع القسم المتابع ولم يوقّع التخطيط (في التفاصيل فقط) */
   canEditPlanningPart: boolean;
+  /** الناقص من جزء القسم المتابع قبل الإرسال للاعتماد وتوقيعه (فارغة = مكتمل؛ دائماً فارغة مع «غير متاح») */
+  followingPartMissing?: string[];
+  /** الناقص من جزء التخطيط قبل توقيعه (فارغة = مكتمل؛ دائماً فارغة مع «غير متاح») */
+  planningPartMissing?: string[];
   /** رد معتمد بلا معاملة ديوان ولا أمر بدء */
   canCreateDiwanTransaction?: boolean;
   diwanStage?: StudyDiwanStage | null; diwanStageName?: string | null;

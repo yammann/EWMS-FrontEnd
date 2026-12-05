@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Alert } from '@shared/ui/alert';
@@ -11,6 +11,7 @@ import { DECISIONS, StudyApproval, StudyDecision } from '../data-access/studies.
 /**
  * قرار الموقّع على سطر توقيع: معتمد، معتمد مع ملاحظات، أو مرفوض (الأخيران يحتاجان ملاحظة).
  * يُحفظ مع القرار اسم الموقّع ونسخة توقيعه الحالية؛ أي رفض يرفض المستند كله.
+ * blocked = مانع الاعتماد من الخادم (جزء الموقّع ناقص): يُعرض، ويُعطَّل خيارا الاعتماد ويبقى الرفض.
  */
 @Component({
   selector: 'app-study-decision-dialog',
@@ -21,11 +22,12 @@ import { DECISIONS, StudyApproval, StudyDecision } from '../data-access/studies.
       <form [formGroup]="form" (ngSubmit)="save()">
         <div class="modal-body form-stack">
           <app-alert [message]="error()" />
+          @if (blocked()) { <p class="alert alert-warning" role="status">{{ blocked() }}</p> }
           <fieldset class="choices">
             <legend class="form-label">القرار</legend>
             @for (d of decisions; track d.value) {
               <label class="choice" [class.on]="decision() === d.value" [class.reject]="d.value === 4">
-                <input type="radio" formControlName="decision" [value]="d.value"> {{ d.label }}
+                <input type="radio" formControlName="decision" [value]="d.value" [attr.disabled]="blocked() && d.value !== 4 ? true : null"> {{ d.label }}
               </label>
             }
           </fieldset>
@@ -49,12 +51,14 @@ import { DECISIONS, StudyApproval, StudyDecision } from '../data-access/studies.
     .hint-line { margin: 0; font-size: 12px; color: var(--ink-500); }
   `]
 })
-export class StudyDecisionDialog {
+export class StudyDecisionDialog implements OnInit {
   private service = inject(StudyApprovalsService);
 
   approval = input.required<Pick<StudyApproval, 'id' | 'signerRoleName'>>();
   /** رقم المستند أو عنوانه (يظهر تحت عنوان النافذة) */
   documentLabel = input('');
+  /** سبب منع الاعتماد (null = لا مانع) */
+  blocked = input<string | null>(null);
   decided = output<StudyApproval>();
   closed = output<void>();
 
@@ -71,7 +75,10 @@ export class StudyDecisionDialog {
 
   needsNote = computed(() => DECISIONS.find(d => d.value === this.decision())?.needsNote ?? false);
   noteLabel = computed(() => this.decision() === 4 ? 'سبب الرفض' : 'الملاحظات');
-  valid = computed(() => !this.needsNote() || !!this.note().trim());
+  valid = computed(() => (!this.blocked() || this.decision() === 4) && (!this.needsNote() || !!this.note().trim()));
+
+  /** مع المانع يبقى الرفض وحده، فيُختار مسبقاً */
+  ngOnInit() { if (this.blocked()) this.form.controls.decision.setValue(4); }
   subheading = computed(() => [this.approval().signerRoleName, this.documentLabel()].filter(Boolean).join(' — '));
 
   save() {

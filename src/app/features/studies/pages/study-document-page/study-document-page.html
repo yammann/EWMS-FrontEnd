@@ -18,7 +18,7 @@
         } @else if (d.canEdit) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="dialog.set('edit')"><app-action-icon kind="edit" /> تعديل</button> }
         @if (request()?.canSetOfficialNumber) { <button class="btn" type="button" [disabled]="busy()" (click)="dialog.set('officialNumber')">تسجيل الرقم الرسمي</button> }
         @if (d.canSubmit) {
-          <button class="btn" type="button" [appAction]="kind() === 'requests' ? 'save' : 'send'" [busy]="pending.submit()" [disabled]="busy()" (click)="submit()">{{ submitLabel() }}</button>
+          <button class="btn" type="button" [appAction]="kind() === 'requests' ? 'save' : 'send'" [busy]="pending.submit()" [disabled]="busy() || submitBlocked()" (click)="submit()">{{ submitLabel() }}</button>
         }
         @if (next(); as n) { <button class="btn" type="button" [disabled]="busy()" (click)="dialog.set('next')">+ {{ n.label }}</button> }
       }
@@ -50,6 +50,17 @@
         <app-icon [name]="r.tone === 'done' ? 'checkmark' : r.tone === 'wait' ? 'clock' : 'info'" [size]="16" />
         <span class="route-text"><strong>{{ r.title }}</strong><br>{{ r.text }}@if (r.link) { <a class="mono" [routerLink]="r.link"> {{ r.linkLabel }}</a> }</span>
       </p>
+    }
+
+    @if (response(); as s) {
+      @if (s.canEditFollowingPart && s.followingPartMissing?.length) {
+        <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
+          <span>قبل الإرسال للاعتماد أكمل جزء القسم المتابع: {{ s.followingPartMissing!.join('، ') }}.</span></p>
+      }
+      @if (s.canEditPlanningPart && s.planningPartMissing?.length) {
+        <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
+          <span>قبل توقيعك أكمل جزء التخطيط: {{ s.planningPartMissing!.join('، ') }} — من زر «جزء التخطيط».</span></p>
+      }
     }
 
     @if (d.chain) { <section class="panel"><app-study-chain [chain]="d.chain" [current]="kind()" [responseNumber]="responseNumber()" /></section> }
@@ -183,7 +194,7 @@
         }
       </section>
       <section class="panel">
-        <div class="panel-heading"><div><h2>التخطيط وإدارة المشاريع</h2>@if (s.canEditPlanningPart) { <p>جزؤك الآن: عدّله ثم وقّع من قسم «التواقيع».</p> }</div></div>
+        <div class="panel-heading"><div><h2>التخطيط وإدارة المشاريع</h2>@if (s.canEditPlanningPart) { <p>جزؤك الآن: اكتب المدة والكوادر (والموارد إن لزمت) ثم وقّع من قسم «التواقيع».</p> }</div></div>
         <dl class="facts"><div><dt>تقدير المدة اللازمة لإعداد الدراسة</dt><dd>{{ s.requiredDays ? s.requiredDays + ' يوم تقويمي' : '—' }}</dd></div></dl>
         <div class="two-tables">
           <div>

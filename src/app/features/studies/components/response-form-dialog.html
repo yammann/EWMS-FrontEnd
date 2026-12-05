@@ -31,7 +31,8 @@
           </div>
         }
         <div class="form-grid-3">
-          <label class="form-field"><span class="form-label">مساحة الموقع العام (م²)</span><input type="number" formControlName="siteArea" min="0" step="any"></label>
+          <label class="form-field"><span class="form-label">مساحة الموقع العام (م²)</span><input type="number" formControlName="siteArea" min="0" step="any">
+            @if (form.controls.recommendation.value !== 3 && !form.controls.siteArea.value) { <small class="hint">مطلوبة قبل الإرسال للاعتماد</small> }</label>
           <label class="form-field"><span class="form-label">ملاحظة الموقع العام <small class="hint">(اختياري)</small></span>
             <input formControlName="siteNote" maxlength="1000"></label>
           @if (costsInUsd()) {
@@ -58,7 +59,9 @@
         @if (incomplete()) {
           <p class="alert alert-warning" role="status">مباني هذا الرد أو أسعارها لم تُفصَّل لكل مبنى: أكمل الأسطر الناقصة (الرمز والوظيفة والمساحة وسعر المتر) ثم احفظ.</p>
         }
-        @if (!form.controls.pricedBuildings.length) { <p class="rows-empty">لا مبانٍ مضافة.</p> }
+        @if (!form.controls.pricedBuildings.length) {
+          <p class="rows-empty">لا مبانٍ مضافة.@if (form.controls.recommendation.value !== 3) { مبنى واحد على الأقل بتفاصيله وسعر متره مطلوب قبل الإرسال للاعتماد. }</p>
+        }
         <div class="building-details">
           @for (row of form.controls.pricedBuildings.controls; track row; let i = $index) {
             <fieldset class="building-detail" [formGroupName]="i">

@@ -26,6 +26,8 @@ export interface StudyApproval {
   decision: StudyDecision; decisionName: string;
   signerUserId: number | null; signerName: string | null; jobTitle: string | null; hasSignature: boolean;
   decidedAt: string | null; note: string | null; canDecide: boolean;
+  /** ما يمنع الاعتماد على سطر يستطيع المستخدم توقيعه (الرفض متاح)؛ اليوم: جزء الموقّع من إشعار الرد ناقص */
+  blockedReason?: string | null;
 }
 
 /** سطر في «بانتظار توقيعي» */

@@ -90,6 +90,8 @@ export class StudyDocumentPage {
   request = computed(() => this.kind() === 'requests' ? this.doc() as StudyRequest | null : null);
   assignment = computed(() => this.kind() === 'assignments' ? this.doc() as StudyAssignment | null : null);
   response = computed(() => this.kind() === 'responses' ? this.doc() as StudyResponse | null : null);
+  /** إشعار الرد لا يُرسل للاعتماد وجزء القسم المتابع ناقص (الخادم يرفضه أيضاً) */
+  submitBlocked = computed(() => !!this.response()?.followingPartMissing?.length);
   startOrder = computed(() => this.kind() === 'startOrders' ? this.doc() as StudyStartOrder | null : null);
 
   /** الطلب الجذر للدراسة: سجلها واحد لكل السلسلة */

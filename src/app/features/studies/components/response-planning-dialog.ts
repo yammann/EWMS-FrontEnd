@@ -20,7 +20,8 @@ type StaffRow = FormGroup<{ disciplineId: FormControl<number>; staffCount: FormC
 /**
  * جزء «التخطيط وإدارة المشاريع» من إشعار الرد: تقدير المدة، الكوادر الهندسية المقترحة، والموارد اللوجستية.
  * يحفظه من يملك EditStudyResponsePlanning بعد توقيع القسم المتابع وقبل توقيع التخطيط (علم canEditPlanningPart)،
- * ولا يمسّ جزء القسم المتابع. الجداول تُرسل كاملة وتُستبدل. حقوله اختيارية دائماً (حتى مع التوصية «غير متاح»).
+ * ولا يمسّ جزء القسم المتابع. الجداول تُرسل كاملة وتُستبدل. الحفظ يقبل جزءاً ناقصاً، أما التوقيع فيشترط المدة واختصاصاً
+ * واحداً على الأقل في الكوادر (الخادم StudyResponseParts)، إلا مع التوصية «غير متاح». الموارد اللوجستية اختيارية.
  */
 @Component({
   selector: 'app-study-response-planning-dialog',
@@ -32,12 +33,13 @@ type StaffRow = FormGroup<{ disciplineId: FormControl<number>; staffCount: FormC
         <div class="modal-body form-stack">
           <app-alert [message]="error()" />
           @if (missing()) { <p class="alert alert-warning" role="status">{{ missing() }}</p> }
-          <p class="context">جزء القسم المتابع مقفل لصاحبه، وهذا الجزء لك وحدك حتى توقّع.</p>
+          <p class="context">جزء القسم المتابع مقفل لصاحبه، وهذا الجزء لك وحدك حتى توقّع.
+            @if (required()) { قبل التوقيع: المدة واختصاص واحد على الأقل في الكوادر، والموارد اللوجستية اختيارية. }</p>
 
           <section class="form-section">
             <h3>تقدير المدة اللازمة لإعداد الدراسة</h3>
             <div class="form-grid-3">
-              <label class="form-field"><span class="form-label">المدة (يوم تقويمي)</span>
+              <label class="form-field"><span class="form-label">المدة (يوم تقويمي)@if (required()) { <small class="hint">مطلوبة قبل التوقيع</small> }</span>
                 <input type="number" formControlName="requiredDays" min="1" max="3650" step="1">
                 @if (form.controls.requiredDays.invalid) { <small class="form-error">بين 1 و3650 يوماً</small> }</label>
             </div>
@@ -45,7 +47,7 @@ type StaffRow = FormGroup<{ disciplineId: FormControl<number>; staffCount: FormC
 
           <section class="form-section" formArrayName="staffEstimates">
             <h3>الكوادر الهندسية المقترحة لإعداد الدراسة</h3>
-            @if (!form.controls.staffEstimates.length) { <p class="rows-empty">لا كوادر بعد.</p> }
+            @if (!form.controls.staffEstimates.length) { <p class="rows-empty">لا كوادر بعد.@if (required()) { اختصاص واحد على الأقل مطلوب قبل التوقيع. }</p> }
             <div class="rows">
               @for (s of form.controls.staffEstimates.controls; track s; let i = $index) {
                 <div class="row staff-row" [formGroupName]="i">
@@ -97,6 +99,8 @@ export class StudyResponsePlanningDialog implements OnInit {
   error = signal('');
   missing = signal('');
   disciplines = signal<StudyLookup[]>([]);
+  /** المدة والكوادر مطلوبة قبل التوقيع، إلا مع التوصية «غير متاح» (3) */
+  required = computed(() => this.response().recommendation !== 3);
 
   form = this.fb.nonNullable.group({
     requiredDays: [null as number | null, [Validators.min(1), Validators.max(3650), integer]],

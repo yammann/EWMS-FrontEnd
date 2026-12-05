@@ -10,7 +10,8 @@ import { StudyStatusChip } from './study-status-chip';
 
 /**
  * تواقيع المستند بالترتيب: صفة الموقّع، القرار، من وقّع ومسمّاه ووقته، الملاحظة، وهل حُفظ توقيعه.
- * زر «توقيع» يظهر للسطر الذي يستطيع المستخدم التوقيع عليه الآن (canDecide من الخادم).
+ * زر «توقيع» يظهر للسطر الذي يستطيع المستخدم التوقيع عليه الآن (canDecide من الخادم). إن كان للاعتماد مانع (blockedReason:
+ * جزء الموقّع من إشعار الرد ناقص) يُذكر تحت السطر، ولا تتيح نافذة القرار إلا الرفض.
  */
 @Component({
   selector: 'app-study-approvals-panel',
@@ -37,6 +38,7 @@ import { StudyStatusChip } from './study-status-chip';
                 }
                 @if (a.note) { <p class="note">{{ a.note }}</p> }
                 @if (a.id === nextId() && !a.canDecide) { <small class="why">{{ whyNot(a) }}</small> }
+                @if (a.canDecide && a.blockedReason) { <small class="why">{{ a.blockedReason }}</small> }
               </div>
               <div class="state">
                 <app-study-status-chip kind="decision" [status]="a.decision" [name]="a.decisionName" />
@@ -49,7 +51,7 @@ import { StudyStatusChip } from './study-status-chip';
     </section>
 
     @if (deciding(); as a) {
-      <app-study-decision-dialog [approval]="a" [documentLabel]="documentLabel()" (closed)="deciding.set(null)"
+      <app-study-decision-dialog [approval]="a" [documentLabel]="documentLabel()" [blocked]="a.blockedReason ?? null" (closed)="deciding.set(null)"
                                  (decided)="deciding.set(null); decided.emit($event)" />
     }
   `,

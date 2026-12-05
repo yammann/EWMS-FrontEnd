@@ -36,4 +36,11 @@ describe('StudyApprovalsPanel', () => {
     expect(setup([row(1, 1, StudyDecision.Rejected), row(2, 4, StudyDecision.Pending)]).nativeElement.querySelector('.why')).toBeNull();
     expect(setup([row(1, 1, StudyDecision.Approved)]).nativeElement.querySelector('.why')).toBeNull();
   });
+
+  it('shows why approving is blocked on a row the user can sign (its part of the response is incomplete)', () => {
+    const blocked = { ...row(1, 2, StudyDecision.Pending, true), blockedReason: 'أكمل جزء التخطيط وإدارة المشاريع قبل التوقيع: المدة' };
+    const f = setup([blocked]);
+    expect(f.nativeElement.querySelector('.why').textContent).toContain('أكمل جزء التخطيط');
+    expect(f.nativeElement.querySelector('.state button')).not.toBeNull();   // الرفض يبقى متاحاً من نافذة القرار
+  });
 });
