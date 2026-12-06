@@ -1,0 +1,150 @@
+<section class="page" dir="rtl">
+
+  <app-admin-header eyebrow="الإدارة" heading="الدوام ومواقيت الصلاة"
+    subtitle="أوقات الدوام وموقع حساب المواقيت ومدة الإقامة، ومنها يعرض رفيق الدوام رسائله وتنبيهات الصلاة لكل الموظفين."
+    [loading]="loading()" (refresh)="load()" />
+
+  <app-alert [message]="loadError()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+  @if (!canEdit()) {
+    <p class="notice info" role="status"><span class="alert-icon"><app-icon name="lock" /></span><span>عرض فقط: تعديل هذه الإعدادات يحتاج صلاحية «تعديل إعدادات الدوام ومواقيت الصلاة».</span></p>
+  }
+
+  @if (!loading() && !loadError()) {
+  <form [formGroup]="form" (ngSubmit)="save()" class="settings">
+
+    <!-- الدوام -->
+    <section class="panel card">
+      <header class="card-head"><span class="card-icon"><app-icon name="briefcase" /></span><div><h2>الدوام</h2><p>تُحسب منه فترات اليوم: أول ساعة بداية الدوام، وآخر نصف ساعة قبيل النهاية.</p></div></header>
+      <div class="grid-2">
+        <label class="form-field"><span class="form-label">بداية الدوام</span><input type="time" formControlName="workStart"></label>
+        <label class="form-field"><span class="form-label">نهاية الدوام</span><input type="time" formControlName="workEnd"></label>
+      </div>
+      <div class="form-field">
+        <span class="form-label">أيام الدوام</span>
+        <div class="days">
+          @for (d of weekDays; track d.bit) {
+            <button type="button" class="day" [class.selected]="hasDay(d.bit)" [attr.aria-pressed]="hasDay(d.bit)" [disabled]="!canEdit()" (click)="toggleDay(d.bit)">{{ d.label }}</button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- رمضان -->
+    <section class="panel card">
+      <header class="card-head"><span class="card-icon gold"><app-icon name="moon" /></span><div><h2>رمضان</h2><p>يُدخل تاريخه كل سنة (الحساب الهجري قد يخالف الرؤية بيوم). في أيامه يُعتمد دوامه، ويظهر عدّاد الإفطار.</p></div></header>
+      <label class="toggle-row"><input type="checkbox" formControlName="ramadanEnabled"><span class="toggle-text"><strong>تفعيل دوام رمضان ورسائله</strong><small>بلا تاريخ لا يُعتبر أي يوم من رمضان</small></span></label>
+      @if (form.controls.ramadanEnabled.value) {
+        <div class="grid-4">
+          <label class="form-field"><span class="form-label">أول رمضان</span><input type="date" formControlName="ramadanStart"></label>
+          <label class="form-field"><span class="form-label">آخر رمضان</span><input type="date" formControlName="ramadanEnd"></label>
+          <label class="form-field"><span class="form-label">بداية دوام رمضان</span><input type="time" formControlName="ramadanWorkStart"></label>
+          <label class="form-field"><span class="form-label">نهاية دوام رمضان</span><input type="time" formControlName="ramadanWorkEnd"></label>
+        </div>
+      }
+    </section>
+
+    <!-- الموقع والطريقة -->
+    <section class="panel card">
+      <header class="card-head"><span class="card-icon"><app-icon name="mappin" /></span><div><h2>الموقع وطريقة الحساب</h2><p>المواقيت تُحسب في متصفح كل موظف من هذه القيم، دون الحاجة إلى الإنترنت.</p></div></header>
+      <div class="cities">
+        @for (c of cities; track c.name) {
+          <button type="button" class="city" [class.selected]="form.controls.city.value === c.name" [disabled]="!canEdit()" (click)="pickCity(c.name)">{{ c.name }}</button>
+        }
+      </div>
+      <div class="grid-4">
+        <label class="form-field"><span class="form-label">اسم المدينة</span><input formControlName="city" maxlength="100"></label>
+        <label class="form-field"><span class="form-label">خط العرض</span><input type="number" step="0.0001" formControlName="latitude" dir="ltr"></label>
+        <label class="form-field"><span class="form-label">خط الطول</span><input type="number" step="0.0001" formControlName="longitude" dir="ltr"></label>
+        <label class="form-field"><span class="form-label">التوقيت</span>
+          <select formControlName="utcOffsetMinutes">
+            <option [ngValue]="120">UTC+2</option>
+            <option [ngValue]="180">UTC+3 (سوريا)</option>
+            <option [ngValue]="240">UTC+4</option>
+          </select>
+        </label>
+      </div>
+      <div class="methods" role="radiogroup" aria-label="طريقة الحساب">
+        @for (m of methods; track m.id) {
+          <label class="method" [class.selected]="form.controls.calcMethod.value === m.id">
+            <input type="radio" formControlName="calcMethod" [value]="m.id">
+            <span><strong>{{ m.label }}</strong><small>{{ m.hint }}</small></span>
+          </label>
+        }
+      </div>
+      <label class="form-field narrow"><span class="form-label">وقت العصر</span>
+        <select formControlName="asrMethod">
+          <option [ngValue]="AsrJuristicMethod.Standard">الجمهور (ظل المِثل)</option>
+          <option [ngValue]="AsrJuristicMethod.Hanafi">الحنفي (ظل المِثلين)</option>
+        </select>
+      </label>
+    </section>
+
+    <!-- جدول الصلوات: التعديل والإقامة مع معاينة فورية -->
+    <section class="panel card">
+      <header class="card-head"><span class="card-icon"><app-icon name="mosque" /></span><div><h2>مواقيت اليوم والإقامة</h2><p>عدّل كل وقت بالدقائق ليطابق تقويم الأوقاف المعتمد، وحدد المدة بين الأذان والإقامة. المعاينة تتغير فوراً.</p></div></header>
+      <div class="table-wrap">
+        <table class="prayers">
+          <thead><tr><th>الصلاة</th><th>المحسوب</th><th>تعديل (دقيقة)</th><th>الأذان</th><th>الإقامة بعد (دقيقة)</th><th>الإقامة</th></tr></thead>
+          <tbody>
+            @for (r of preview(); track r.key) {
+              <tr [class.in-work]="r.inWork" [class.sunrise]="r.key === 'sunrise'">
+                <td><strong>{{ r.label }}</strong>@if (r.inWork && r.key !== 'sunrise') { <span class="in-work-tag">خلال الدوام</span> }</td>
+                <td class="num muted">{{ clock(r.computed) }}</td>
+                <td>
+                  <div class="stepper">
+                    <button type="button" (click)="step(r.adjust, -1, -30, 30)" [disabled]="!canEdit()" aria-label="أنقص دقيقة">−</button>
+                    <input type="number" [formControlName]="r.adjust" min="-30" max="30" dir="ltr" [attr.aria-label]="'تعديل ' + r.label">
+                    <button type="button" (click)="step(r.adjust, 1, -30, 30)" [disabled]="!canEdit()" aria-label="أضف دقيقة">+</button>
+                  </div>
+                </td>
+                <td class="num"><strong>{{ clock(r.adhan) }}</strong></td>
+                <td>
+                  @if (r.iqama) {
+                    <div class="stepper">
+                      <button type="button" (click)="step(r.iqama, -1, 0, 60)" [disabled]="!canEdit()" aria-label="أنقص دقيقة">−</button>
+                      <input type="number" [formControlName]="r.iqama" min="0" max="60" dir="ltr" [attr.aria-label]="'الإقامة بعد أذان ' + r.label">
+                      <button type="button" (click)="step(r.iqama, 1, 0, 60)" [disabled]="!canEdit()" aria-label="أضف دقيقة">+</button>
+                    </div>
+                  } @else { <span class="muted">—</span> }
+                </td>
+                <td class="num">{{ r.iqamaAt != null ? clock(r.iqamaAt) : '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- تنبيهات رفيق الدوام -->
+    <section class="panel card">
+      <header class="card-head"><span class="card-icon"><app-icon name="bell" /></span><div><h2>تنبيهات رفيق الدوام</h2><p>ما يظهر في وسط الشريط العلوي لكل الموظفين (ويستطيع كل موظف كتم ما لا يريده من لوحته).</p></div></header>
+      <div class="toggles">
+        <div class="toggle-line">
+          <label class="toggle-row"><input type="checkbox" formControlName="prayerRemindersEnabled"><span class="toggle-text"><strong>تنبيهات الصلاة</strong><small>اقتراب الأذان، الأذان، عدّاد الإقامة، الإقامة</small></span></label>
+          <label class="form-field inline"><span class="form-label">التذكير قبل الأذان (دقيقة)</span><input type="number" formControlName="prayerReminderMinutes" min="0" max="60" dir="ltr"></label>
+        </div>
+        <div class="toggle-line">
+          <label class="toggle-row"><input type="checkbox" formControlName="healthRemindersEnabled"><span class="toggle-text"><strong>التذكيرات الصحية</strong><small>ماء، استراحة للعين، حركة خفيفة أثناء الدوام</small></span></label>
+          <label class="form-field inline"><span class="form-label">كل (دقيقة)</span><input type="number" formControlName="healthReminderEveryMinutes" min="30" max="480" dir="ltr"></label>
+        </div>
+        <label class="toggle-row"><input type="checkbox" formControlName="endOfDaySummaryEnabled"><span class="toggle-text"><strong>ملخص نهاية الدوام</strong><small>ما أنجزه الموظف اليوم وما يستحق في يوم العمل القادم</small></span></label>
+      </div>
+    </section>
+
+    @if (current()?.updatedAt; as at) {
+      <p class="updated">آخر تعديل {{ at | utc | date:'yyyy/MM/dd HH:mm' }}@if (current()?.updatedByName) { — {{ current()?.updatedByName }} }</p>
+    }
+
+    @if (canEdit()) {
+      <div class="save-bar" [class.visible]="dirty()">
+        @for (p of problems(); track p) { <span class="problem"><app-icon name="warning" [size]="14" />{{ p }}</span> }
+        <app-alert [message]="saveError()" />
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" (click)="reset()" [disabled]="saving() || !dirty()">تراجع</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving() || form.invalid || problems().length > 0">{{ saving() ? 'جارٍ الحفظ…' : 'حفظ الإعدادات' }}</button>
+      </div>
+    }
+  </form>
+  }
+</section>

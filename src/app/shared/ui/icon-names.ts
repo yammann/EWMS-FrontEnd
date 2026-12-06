@@ -1,6 +1,6 @@
 // مُولَّد بـ npm run icons من scripts/icons/icon-paths.mjs — لا تعدّله يدوياً
 /** رابط ملف الأيقونات مع بصمة محتواه (يتجدّد في المتصفح عند تغيّر أي أيقونة) */
-export const ICON_SPRITE = 'icons.svg?v=13da90b88a';
+export const ICON_SPRITE = 'icons.svg?v=19acb265dd';
 
 export const ICON_NAMES = [
   'home',
@@ -106,7 +106,10 @@ export const ICON_NAMES = [
   'timer',
   'external',
   'turnUp',
-  'chevronUp'
+  'chevronUp',
+  'mosque',
+  'droplet',
+  'sunset'
 ] as const;
 
 export type IconName = typeof ICON_NAMES[number];

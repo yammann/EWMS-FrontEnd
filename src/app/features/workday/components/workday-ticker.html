@@ -1,0 +1,77 @@
+@if (item(); as current) {
+  <button type="button" class="phrase" [attr.data-kind]="current.kind" [class.open]="open()" (click)="toggle()"
+          (mouseenter)="hover(true)" (mouseleave)="hover(false)"
+          aria-haspopup="dialog" [attr.aria-expanded]="open()" aria-live="polite" [attr.aria-label]="current.title + '. ' + current.text">
+    <span class="stage">
+      @for (i of shown(); track i.key) {
+        <span class="slide" [attr.data-kind]="i.kind" [animate.enter]="enterClass(i)" animate.leave="slide-leave">
+          <span class="glyph" aria-hidden="true"><app-icon [name]="i.icon" [size]="17" /></span>
+          <span class="text-box" #box [class.marquee]="marquee()">
+            <span class="track">
+              <span class="line" #first><strong class="title">{{ i.title }}</strong><span class="text">{{ i.text }}</span>@if (i.source) { <small class="source">— {{ i.source }}</small> }</span>
+              @if (marquee()) {
+                <span class="line" aria-hidden="true"><strong class="title">{{ i.title }}</strong><span class="text">{{ i.text }}</span>@if (i.source) { <small class="source">— {{ i.source }}</small> }</span>
+              }
+            </span>
+          </span>
+        </span>
+      }
+    </span>
+
+    @if (countdown(); as chars) {
+      <span class="countdown" aria-hidden="true">
+        @for (ch of chars; track $index) {
+          <span class="digit" [class.sep]="ch === ':'">
+            @for (v of [ch]; track v) { <span class="digit-val" animate.enter="digit-in" animate.leave="digit-out">{{ v }}</span> }
+          </span>
+        }
+      </span>
+    }
+
+    @if (progress(); as p) {
+      <span class="progress" aria-hidden="true"><span class="bar" [style.transform]="'scaleX(' + p + ')'"></span></span>
+    }
+  </button>
+}
+
+@if (open()) {
+  <div class="panel" role="dialog" aria-label="رسالة الدوام">
+    @if (item(); as current) {
+      <section class="now" [attr.data-kind]="current.kind">
+        <span class="glyph"><app-icon [name]="current.icon" [size]="18" /></span>
+        <div class="now-copy">
+          <strong>{{ current.title }}</strong>
+          <p>{{ current.text }}</p>
+          @if (current.source) { <small>{{ current.source }}</small> }
+        </div>
+      </section>
+      @if (position(); as pos) {
+        <div class="nav">
+          <button type="button" class="nav-btn" (click)="prev($event)" aria-label="الرسالة السابقة"><app-icon name="chevron" [size]="14" class="flip-prev" /></button>
+          <span>{{ pos.index }} / {{ pos.total }}</span>
+          <button type="button" class="nav-btn" (click)="next($event)" aria-label="الرسالة التالية"><app-icon name="chevron" [size]="14" class="flip-next" /></button>
+        </div>
+      }
+    }
+
+    @if (myDay(); as day) {
+      <p class="panel-title">يومك — {{ date().greg }}</p>
+      <div class="day-chips">
+        <span class="day-chip done"><app-icon name="checkmark" [size]="13" />أنجزت اليوم {{ day.tasks.doneToday }}</span>
+        <span class="day-chip"><app-icon name="checklist" [size]="13" />مفتوحة {{ day.tasks.open }}</span>
+        @if (day.tasks.inReview) { <span class="day-chip"><app-icon name="eye" [size]="13" />بانتظار المراجعة {{ day.tasks.inReview }}</span> }
+        @if (day.tasks.dueTomorrow) { <span class="day-chip warn"><app-icon name="calendar" [size]="13" />مستحقة غداً {{ day.tasks.dueTomorrow }}</span> }
+        @if (day.tasks.overdue) { <span class="day-chip danger"><app-icon name="alarm" [size]="13" />متأخرة {{ day.tasks.overdue }}</span> }
+        @if (day.isRamadan) { <span class="day-chip gold"><app-icon name="moon" [size]="13" />رمضان كريم</span> }
+        @if (day.nextHoliday; as h) { <span class="day-chip"><app-icon name="beach" [size]="13" />{{ h.name }} بعد {{ h.daysLeft }} {{ h.daysLeft > 2 && h.daysLeft < 11 ? 'أيام' : 'يوم' }}</span> }
+      </div>
+    }
+
+    <p class="panel-title">ما يظهر لي</p>
+    <div class="prefs">
+      @for (m of mutable; track m.id) {
+        <label class="pref"><input type="checkbox" [checked]="!isMuted(m.id)" (change)="toggleMuted(m.id)" /><span>{{ m.label }}</span></label>
+      }
+    </div>
+  </div>
+}

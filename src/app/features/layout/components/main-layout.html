@@ -68,8 +68,12 @@
           <app-icon name="sidebar" />
         </button>
         <app-back-button />
-        <span class="greeting">مرحباً، <strong>{{ firstName() }}</strong></span>
+        <!-- زر مواقيت الصلاة مكان «مرحباً» (طلب المستخدم 2026-12-06) -->
+        <app-workday-prayer-chip />
       </div>
+      <!-- رفيق الدوام (2026-12-06): رسائل الفترة ومواقيت الصلاة في وسط الشريط -->
+      <app-workday-ticker />
+
       <div class="topbar-actions">
         <!-- قائمة المظهر تُحمَّل بعد أن تهدأ الصفحة (خارج الحزمة الأولى)؛ حتى ذلك زر بنفس الشكل -->
         @defer (on idle) { <app-appearance-menu /> } @placeholder { <button type="button" class="top-btn" aria-label="المظهر" disabled><app-icon name="palette" /></button> }

@@ -1,0 +1,36 @@
+@if (chip(); as next) {
+  <button type="button" class="chip" [attr.data-kind]="next.kind" [class.live]="next.live" [class.near]="!next.live && next.remaining != null && next.remaining <= 30"
+          [class.active]="open()" (click)="open.set(!open())" aria-haspopup="dialog" [attr.aria-expanded]="open()"
+          [attr.aria-label]="'مواقيت الصلاة — ' + next.label + (next.remaining != null ? '، بعد ' + after(next.remaining) : '')">
+    <span class="chip-icon"><app-icon [name]="next.kind === 'iftar' ? 'moon' : 'mosque'" [size]="16" /></span>
+    <span class="chip-text">
+      <strong>{{ next.label }}@if (next.tomorrow) { <small> غداً</small> }</strong>
+      @if (next.remaining != null) { <small>بعد {{ after(next.remaining) }}</small> }
+    </span>
+  </button>
+} @else {
+  <button type="button" class="chip" disabled aria-label="مواقيت الصلاة"><span class="chip-icon"><app-icon name="mosque" [size]="16" /></span></button>
+}
+
+@if (open()) {
+  <div class="panel start" role="dialog" aria-label="مواقيت الصلاة">
+    <header class="panel-head">
+      <div>
+        <strong>{{ date().greg }}</strong>
+        @if (date().hijri) { <small>{{ date().hijri }}</small> }
+      </div>
+      @if (settings(); as s) { <span class="city"><app-icon name="mappin" [size]="13" />{{ s.city }}</span> }
+    </header>
+    <div class="times">
+      @for (t of schedule(); track t.key) {
+        <div class="time" [class.passed]="t.passed" [class.next]="t.next" [class.sunrise]="t.key === 'sunrise'">
+          <span class="time-name">{{ t.label }}</span>
+          <strong>{{ clock(t.adhan) }}</strong>
+          <small>{{ t.iqama != null ? 'الإقامة ' + clock(t.iqama) : 'شروق الشمس' }}</small>
+        </div>
+      }
+    </div>
+    <label class="pref single"><input type="checkbox" [checked]="c.prefs().prayers" (change)="c.setPrefs({ prayers: !c.prefs().prayers })" /><span>تنبيهات الصلاة في الشريط</span></label>
+    <label class="pref single"><input type="checkbox" [checked]="c.prefs().sound" (change)="c.setPrefs({ sound: !c.prefs().sound })" /><span>نغمة هادئة عند الأذان والإقامة</span></label>
+  </div>
+}

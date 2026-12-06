@@ -1,0 +1,122 @@
+/* رفيق الدوام: العبارة في وسط الشريط العلوي بلا إطار. لون كل نوع في --tone، وحركته في صنف الدخول (in-*) */
+:host { position: relative; flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; }
+
+.phrase {
+  --tone: var(--brand-600);
+  position: relative; display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; max-width: 620px;
+  height: 46px; min-height: 0; padding: 0 4px; border: 0; border-radius: 0; background: transparent; color: var(--ink-900);
+  box-shadow: none; overflow: hidden; cursor: pointer;
+  &:hover:not(:disabled) { filter: none; background: transparent; }
+  &:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+}
+[data-kind='dhikr'], [data-kind='hadith'] { --tone: var(--accent); }
+[data-kind='health'] { --tone: var(--info-500); }
+[data-kind='farewell'], [data-kind='summary'] { --tone: var(--purple-500); }
+[data-kind='holiday'], [data-kind='prayer-soon'] { --tone: var(--warning-500); }
+[data-kind='adhan'] { --tone: var(--accent); }
+[data-kind='iqama'] { --tone: var(--success-500); }
+
+/* الشرائح متراكبة في خلية واحدة: الخارجة والداخلة تتحركان معاً */
+.stage { display: grid; flex: 1 1 auto; min-width: 0; height: 100%; }
+.slide { position: relative; grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
+.glyph {
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone);
+}
+
+/* النص: سطر واحد؛ الطويل يتكرر وينزلق باستمرار مع تلاشٍ خفيف على الطرفين */
+.text-box { min-width: 0; overflow: hidden; white-space: nowrap; line-height: 2.1; padding-block: 3px; }  /* خط قمرة: نقاط الحروف وعلاماتها أعلى من السطر العادي */
+.text-box.marquee { flex: 1 1 auto;
+  mask-image: linear-gradient(to left, transparent, #000 7%, #000 93%, transparent); /* raw-color-ok: قناع شفافية */
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 7%, #000 93%, transparent); } /* raw-color-ok: قناع شفافية */
+.track { display: inline-flex; align-items: center; gap: var(--gap, 64px); }
+.text-box.marquee .track { animation: loop var(--loop-time, 20s) linear infinite; will-change: transform; }
+.phrase:hover .text-box.marquee .track, .phrase.open .text-box.marquee .track { animation-play-state: paused; }
+@keyframes loop { from { transform: none; } to { transform: translateX(var(--loop)); } }
+.line { display: inline-flex; align-items: baseline; gap: 8px; flex: none; }
+.title { font-size: 13.5px; font-weight: 700; color: var(--ink-900); }
+.text { font-size: 13.5px; color: var(--ink-600); }
+.source { font-size: 11.5px; color: var(--ink-400); }
+
+/* العدّاد: كل رقم يُقلب وحده حين يتغير */
+.countdown { flex: none; display: flex; direction: ltr; padding: 3px 10px; border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone);
+  font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+.digit { position: relative; display: inline-grid; overflow: hidden; height: 1.3em; line-height: 1.3em; min-width: .62em; text-align: center; }
+.digit.sep { min-width: .3em; animation: blink 1s steps(2) infinite; }
+.digit-val { grid-area: 1 / 1; }
+.digit-in { animation: digitIn .38s var(--ease-spring); }
+.digit-out { animation: digitOut .3s var(--ease) forwards; }
+@keyframes digitIn { from { transform: translateY(-100%); opacity: 0; } }
+@keyframes digitOut { to { transform: translateY(100%); opacity: 0; } }
+@keyframes blink { 50% { opacity: .35; } }
+
+/* تقدّم مرحلة الصلاة: خط رفيع متلاشي الطرفين تحت العبارة */
+.progress { position: absolute; inset: auto 10% 2px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--tone) 12%, transparent); overflow: hidden; }
+.bar { display: block; height: 100%; background: var(--tone); transform-origin: right center; transition: transform 1s linear; }
+
+/* ---------------- حركات الدخول لكل نوع ---------------- */
+.slide-leave { animation: leave .42s var(--ease) forwards; pointer-events: none; }
+@keyframes leave { to { opacity: 0; transform: translateY(-70%); filter: blur(3px); } }
+
+/* ترحيب: صعود ناعم */
+.in-rise { animation: rise .6s var(--ease-spring) both; .glyph { animation: pop .7s .15s var(--ease-spring) both; } }
+@keyframes rise { from { opacity: 0; transform: translateY(80%); filter: blur(4px); } }
+@keyframes pop { from { transform: scale(.3) rotate(-30deg); opacity: 0; } }
+
+/* ذكر وحديث: ظهور هادئ من الضباب مع وهج ذهبي يعبر الحبة */
+.in-glow { animation: glowIn 1s var(--ease) both; .glyph { animation: halo 2.6s 1s var(--ease) infinite; } }
+.in-glow::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--accent) 28%, transparent) 50%, transparent 65%);
+  animation: sweep 1.6s .3s var(--ease) both; }
+@keyframes glowIn { from { opacity: 0; filter: blur(8px); letter-spacing: .08em; } }
+@keyframes sweep { from { transform: translateX(110%); } to { transform: translateX(-110%); } }
+@keyframes halo { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); } 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); } }
+
+/* نصيحة وتحفيز، واقتراب الصلاة: انزلاق من البداية */
+.in-slide { animation: slideIn .55s var(--ease-spring) both; .glyph { animation: flicker 1.2s .4s ease both; } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(40%); } }
+@keyframes flicker { 0% { opacity: .2; } 20% { opacity: 1; } 30% { opacity: .4; } 45%, 100% { opacity: 1; } }
+
+/* صحة: قطرة تسقط وترتد */
+.in-drop { animation: dropIn .8s cubic-bezier(.3, 1.6, .5, 1) both; .glyph { animation: wobble 2.8s 1s ease-in-out infinite; } }
+@keyframes dropIn { from { opacity: 0; transform: translateY(-110%); } }
+@keyframes wobble { 0%, 100% { transform: none; } 30% { transform: translateY(-2px) scale(1.06, .94); } 60% { transform: translateY(1px) scale(.96, 1.04); } }
+
+/* ختام وملخص: غروب */
+.in-sunset { animation: rise .8s var(--ease) both; .glyph { animation: setSun 3s 0.6s var(--ease) infinite; } }
+@keyframes setSun { 0%, 100% { transform: none; } 50% { transform: translateY(2px); opacity: .75; } }
+
+/* عطلة: تأرجح */
+.in-swing { animation: swing .9s var(--ease-spring) both; transform-origin: top center; }
+@keyframes swing { 0% { opacity: 0; transform: rotateX(-80deg); } 60% { transform: rotateX(12deg); } 100% { opacity: 1; transform: none; } }
+
+/* الأذان: تكبير مع موجات ذهبية تتسع من الأيقونة */
+.in-adhan { animation: adhanIn .7s var(--ease-spring) both; .glyph { position: relative; animation: pop .6s var(--ease-spring) both; } }
+.in-adhan .glyph::before, .in-adhan .glyph::after { content: ''; position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid var(--accent); animation: ripple 2.2s var(--ease) infinite; }
+.in-adhan .glyph::after { animation-delay: 1.1s; }
+@keyframes adhanIn { from { opacity: 0; transform: scale(.85); } }
+@keyframes ripple { from { transform: scale(1); opacity: .7; } to { transform: scale(2.4); opacity: 0; } }
+.phrase[data-kind='adhan'] .title { animation: breathe 2.4s var(--ease) infinite; }
+@keyframes breathe { 50% { color: var(--accent); text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); } }
+
+/* عدّاد الإقامة: قلب عمودي، والساعة الرملية تنقلب */
+.in-flip { animation: flipIn .7s var(--ease-spring) both; transform-origin: center; .glyph { animation: turn 4s 1s var(--ease) infinite; } }
+@keyframes flipIn { from { opacity: 0; transform: perspective(400px) rotateX(90deg); } }
+@keyframes turn { 0%, 80% { transform: none; } 95%, 100% { transform: rotate(180deg); } }
+
+/* أُقيمت الصلاة: سكون مع اتساع هادئ */
+.in-calm { animation: calm 1.2s var(--ease) both; }
+@keyframes calm { from { opacity: 0; transform: scale(1.06); filter: blur(2px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide *, .slide::after, .track, .digit-val, .digit, .title, .glyph, .glyph::before, .glyph::after {
+    animation: none !important; transition: none !important;
+  }
+  .slide-leave { display: none; }
+}
+
+/* المساحة الضيقة: يختفي العنوان ثم العبارة كلها (يبقى زر الصلاة في بداية الشريط) */
+@media (max-width: 1100px) { .line .title { display: none; } }
+@media (max-width: 860px) { :host { display: none; } }

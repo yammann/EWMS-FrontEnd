@@ -7,5 +7,9 @@ export const SYSTEM_SETTINGS_ROUTES: Routes = [
   {
     path: 'settings/welcome-messages', canActivate: [permissionGuard], data: { permission: AppPermission.ViewWelcomeMessages },
     loadComponent: () => import('./pages/welcome-messages-page/welcome-messages-page').then(m => m.WelcomeMessagesPage)
+  },
+  {
+    path: 'settings/workday', canActivate: [permissionGuard], data: { permission: AppPermission.ViewWorkdaySettings },
+    loadComponent: () => import('./pages/workday-settings-page/workday-settings-page').then(m => m.WorkdaySettingsPage)
   }
 ];

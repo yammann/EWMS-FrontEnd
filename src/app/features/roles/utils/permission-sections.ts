@@ -81,6 +81,7 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
     { key: 'branches', title: 'الفروع', names: ['ViewBranches', 'CreateBranch', 'EditBranch', 'DeleteBranch'] },
     { key: 'departments', title: 'الأقسام', names: ['ViewDepartments', 'CreateDepartment', 'EditDepartment', 'DeleteDepartment'] },
     { key: 'offices', title: 'المكاتب', names: ['ViewOffices', 'CreateOffice', 'EditOffice', 'DeleteOffice'] },
-    { key: 'welcome-messages', title: 'الرسائل الترحيبية عند تسجيل الدخول (للمؤسسة كلها)', names: ['ViewWelcomeMessages', 'CreateWelcomeMessage', 'EditWelcomeMessage', 'DeleteWelcomeMessage'] }
+    { key: 'welcome-messages', title: 'رسائل الدوام والترحيب (للمؤسسة كلها)', names: ['ViewWelcomeMessages', 'CreateWelcomeMessage', 'EditWelcomeMessage', 'DeleteWelcomeMessage'] },
+    { key: 'workday-settings', title: 'إعدادات الدوام ومواقيت الصلاة (للمؤسسة كلها)', names: ['ViewWorkdaySettings', 'EditWorkdaySettings'] }
   ] }
 ];

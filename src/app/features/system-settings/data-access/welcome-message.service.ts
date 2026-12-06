@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ApiService } from '@core/services/api.service';
 import { WelcomeMessage, WelcomeMessageBody } from './welcome-message.models';
 
-/** الرسائل الترحيبية: الباكاند يختار واحدة عشوائياً من المفعّلة مع كل تسجيل دخول (ردّ Auth/login) */
+/** رسائل الدوام (كانت «الرسائل الترحيبية»): رسالة الدخول العشوائية + مكتبة الفترات التي يعرضها رفيق الدوام */
 @Injectable({ providedIn: 'root' })
 export class WelcomeMessageService {
   private api = inject(ApiService);

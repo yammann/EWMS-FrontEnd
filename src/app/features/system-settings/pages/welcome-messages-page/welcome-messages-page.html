@@ -1,34 +1,59 @@
-<section class="welcome-page" dir="rtl">
+<section class="page" dir="rtl">
 
-  <app-admin-header eyebrow="الإدارة" heading="الرسائل الترحيبية"
-    subtitle="مع كل تسجيل دخول تظهر للمستخدم رسالة عشوائية من الرسائل المفعّلة كإشعار منبثق." [loading]="crud.busy()"
+  <app-admin-header eyebrow="الإدارة" heading="رسائل الدوام"
+    subtitle="تظهر في وسط الشريط العلوي حسب فترة اليوم، ورسائل «عند تسجيل الدخول» يُختار منها واحدة مع كل دخول." [loading]="crud.busy()"
     [createLabel]="canCreate() ? 'رسالة جديدة' : ''" (refresh)="crud.refresh()" (create)="crud.openCreate()" />
 
   <!-- خطأ التحميل (صلاحية أو اتصال) يظهر بدل صفحة فارغة توحي بأن لا بيانات -->
   <app-alert [message]="crud.loadError()" retryLabel="إعادة المحاولة" (retry)="crud.refresh()" />
 
   <section class="stats-grid">
-    <app-stat-tile tone="green" icon="sparkles" label="إجمالي الرسائل" [value]="stats().total" hint="كل الرسائل المحفوظة" />
-    <app-stat-tile tone="blue" icon="check" label="مفعّلة" [value]="stats().active" hint="يُختار منها عند الدخول" [live]="stats().active > 0" />
+    <app-stat-tile tone="green" icon="sparkles" label="إجمالي الرسائل" [value]="stats().total" [hint]="stats().library + ' من مكتبة النظام'" />
+    <app-stat-tile tone="blue" icon="check" label="مفعّلة" [value]="stats().active" hint="تظهر في أوقاتها" [live]="stats().active > 0" />
     <app-stat-tile tone="orange" icon="eyeSlash" label="معطّلة" [value]="stats().inactive" hint="محفوظة ولا تظهر" />
-    <app-stat-tile tone="purple" icon="user" label="باسم المستخدم" [value]="stats().personal" [hint]="'تحتوي ' + nameToken" />
+    <app-stat-tile tone="purple" icon="door" label="عند تسجيل الدخول" [value]="stats().login" hint="مفعّلة يُختار منها عند الدخول" />
   </section>
 
-  @if (!crud.loading() && !crud.loadError() && messages().length && !stats().active) {
+  @if (!crud.loading() && !crud.loadError() && messages().length && !stats().login) {
     <p class="notice warning" role="status">
       <span class="alert-icon"><app-icon name="warning" /></span>
-      <span>لا توجد رسالة مفعّلة، فلن تظهر رسالة ترحيبية عند الدخول. فعّل رسالة واحدة على الأقل.</span>
+      <span>لا توجد رسالة مفعّلة لفترة «عند تسجيل الدخول»، فلن تظهر رسالة خاصة عند الدخول (يظهر رفيق الدوام برسائل الفترة الحالية).</span>
     </p>
   }
 
   <section class="panel">
     <div class="panel-heading">
       <div>
-        <span class="panel-kicker">السجل</span>
-        <h2>قائمة الرسائل</h2>
-        <p>اضغط «معاينة» لترى الرسالة كما ستظهر عند الدخول، أو التعديل لتغييرها أو تعطيلها.</p>
+        <span class="panel-kicker">المكتبة</span>
+        <h2>الرسائل حسب فترات اليوم</h2>
+        <p>اختر فترة لعرض رسائلها. «معاينة» تعرض الرسالة في وسط الشريط العلوي بحركتها الفعلية.</p>
       </div>
-      <span class="pill">{{ messages().length }} رسالة</span>
+      <span class="pill">{{ filtered().length }} من {{ messages().length }}</span>
+    </div>
+
+    <!-- شريط الفترات: كل فترة بعدد رسائلها المفعّلة -->
+    <div class="period-strip" role="tablist" aria-label="فترات اليوم">
+      <button type="button" role="tab" class="period-tab" [class.selected]="filterPeriod() === null" (click)="filterPeriod.set(null)">
+        الكل <span class="count">{{ stats().active }}</span>
+      </button>
+      @for (p of periodCounts(); track p.id) {
+        <button type="button" role="tab" class="period-tab" [class.selected]="filterPeriod() === p.id" [class.empty]="!p.count" (click)="filterPeriod.set(p.id)">
+          {{ p.label }} <span class="count">{{ p.count }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="filters">
+      <app-list-search [value]="query()" (valueChange)="query.set($event)" label="بحث في الرسائل" placeholder="ابحث في العنوان أو النص أو المصدر" />
+      <select aria-label="التصنيف" (change)="filterCategory.set(num($any($event.target).value))">
+        <option value="" [selected]="filterCategory() === null">كل التصنيفات</option>
+        @for (c of categories; track c.id) { <option [value]="c.id" [selected]="filterCategory() === c.id">{{ c.label }}</option> }
+      </select>
+      <select aria-label="الحالة" (change)="filterStatus.set($any($event.target).value)">
+        <option value="all" [selected]="filterStatus() === 'all'">كل الحالات</option>
+        <option value="active" [selected]="filterStatus() === 'active'">مفعّلة</option>
+        <option value="inactive" [selected]="filterStatus() === 'inactive'">معطّلة</option>
+      </select>
     </div>
 
     @if (crud.loading()) {
@@ -37,12 +62,13 @@
           <div class="skeleton-row welcome-skeleton"><span></span><span></span><span></span></div>
         }
       </div>
-    } @else if (messages().length) {
+    } @else if (filtered().length) {
       <div class="table-wrap">
         <table class="welcome-table">
           <thead>
             <tr>
               <th>الرسالة</th>
+              <th>الفترة والأيام</th>
               <th>الحالة</th>
               <th>آخر تعديل</th>
               <th class="actions-th">الإجراءات</th>
@@ -53,24 +79,35 @@
               <tr [class.selected]="crud.dialog()?.item?.id === m.id" [class.inactive]="!m.isActive">
                 <td>
                   <div class="entity-cell">
-                    <div class="entity-avatar"><app-icon name="sparkles" [size]="16" /></div>
+                    <div class="entity-avatar cat-{{ m.category }}"><app-icon [name]="categoryIcon[m.category] ?? 'sparkles'" [size]="16" /></div>
                     <div class="entity-details">
                       <strong>{{ m.title || defaultTitle }}@if (!m.title) { <span class="muted-text"> (افتراضي)</span> }</strong>
                       <span class="message-text">{{ m.message }}</span>
+                      <span class="meta">
+                        <span class="tag">{{ categoryLabel[m.category] ?? m.categoryName }}</span>
+                        @if (m.source) { <span class="source">{{ m.source }}</span> }
+                        @if (m.isSystem) { <span class="tag system" title="من مكتبة النظام: تُعدَّل وتُعطَّل ولا تُحذف"><app-icon name="lock" [size]="11" />مكتبة النظام</span> }
+                      </span>
                     </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="when">
+                    <strong>{{ periodLabel[m.period] ?? m.periodName }}</strong>
+                    <small>{{ daysLabel(m.daysOfWeek) }}@if (m.season) { · {{ m.seasonName }} }</small>
                   </div>
                 </td>
                 <td>
                   @if (m.isActive) {
                     <span class="status-badge status-active"><span class="status-badge-dot"></span>مفعّلة</span>
                   } @else {
-                    <span class="status-badge status-archived"><span class="status-badge-dot"></span>معطّلة</span>
+                    <span class="status-badge status-draft"><span class="status-badge-dot"></span>معطّلة</span>
                   }
                 </td>
-                <td class="nowrap">{{ utc(m.updatedAt ?? m.createdAt) | date:'yyyy/MM/dd' }}</td>
+                <td class="nowrap">{{ (m.updatedAt ?? m.createdAt) | utc | date:'yyyy/MM/dd' }}</td>
                 <td>
-                  <app-row-actions [canEdit]="canEdit()" [canDelete]="canDelete()" [deleting]="crud.deletingId() === m.id" (edit)="crud.openEdit(m)" (remove)="crud.remove(m)">
-                    <button type="button" class="icon-btn" title="معاينة" aria-label="معاينة الرسالة" (click)="preview(m)">
+                  <app-row-actions [canEdit]="canEdit()" [canDelete]="canDelete() && !m.isSystem" [deleting]="crud.deletingId() === m.id" (edit)="crud.openEdit(m)" (remove)="crud.remove(m)">
+                    <button type="button" class="icon-btn" title="معاينة في الشريط العلوي" aria-label="معاينة الرسالة" (click)="preview(m)">
                       <app-icon name="eye" [size]="16" />
                     </button>
                   </app-row-actions>
@@ -84,8 +121,8 @@
     } @else if (!crud.loadError()) {
       <div class="empty-state">
         <div class="empty-icon"><app-icon name="sparkles" /></div>
-        <h3>لا توجد رسائل ترحيبية</h3>
-        <p>@if (canCreate()) { أضف عدة رسائل بزر «رسالة جديدة»، فتظهر واحدة منها عشوائياً عند كل دخول. } @else { لم تُضف أي رسالة بعد. }</p>
+        <h3>{{ messages().length ? 'لا توجد رسائل مطابقة' : 'لا توجد رسائل' }}</h3>
+        <p>@if (messages().length) { غيّر الفترة أو التصنيف أو نص البحث. } @else if (canCreate()) { أضف رسائل بزر «رسالة جديدة». } @else { لم تُضف أي رسالة بعد. }</p>
       </div>
     }
   </section>
@@ -95,6 +132,24 @@
       <form [formGroup]="form" (ngSubmit)="save()">
         <div class="modal-body form-stack">
           <app-alert [message]="crud.formError()" />
+          @if (dlg.item?.isSystem) {
+            <p class="hint system-note"><app-icon name="lock" [size]="13" /> رسالة من مكتبة النظام: يمكن تعديلها وتعطيلها، ولا يمكن حذفها.</p>
+          }
+
+          <div class="form-grid">
+            <label class="form-field">
+              <span class="form-label">الفترة</span>
+              <select formControlName="period">
+                @for (p of periods; track p.id) { <option [ngValue]="p.id">{{ p.label }}</option> }
+              </select>
+            </label>
+            <label class="form-field">
+              <span class="form-label">التصنيف</span>
+              <select formControlName="category">
+                @for (c of categories; track c.id) { <option [ngValue]="c.id">{{ c.label }}</option> }
+              </select>
+            </label>
+          </div>
 
           <label class="form-field">
             <span class="form-label">العنوان <small class="hint">(اختياري — الفارغ يظهر «{{ defaultTitle }}»)</small></span>
@@ -109,18 +164,39 @@
               <small class="hint">{{ form.controls.message.value.length }} / {{ messageMax }}</small>
             </span>
           </label>
-          <p class="hint">«{{ nameToken }}» في العنوان أو النص يُستبدل باسم المستخدم عند دخوله.</p>
+
+          <label class="form-field">
+            <span class="form-label">المصدر <small class="hint">(اختياري — مثل «رواه مسلم» أو «البقرة: 286»)</small></span>
+            <input formControlName="source" [maxlength]="sourceMax">
+          </label>
+
+          <div class="form-field">
+            <span class="form-label">أيام الظهور</span>
+            <div class="days">
+              <button type="button" class="day" [class.selected]="form.controls.daysOfWeek.value === 0" (click)="allDays()">كل الأيام</button>
+              @for (d of weekDays; track d.bit) {
+                <button type="button" class="day" [class.selected]="hasDay(d.bit)" [attr.aria-pressed]="hasDay(d.bit)" (click)="toggleDay(d.bit)">{{ d.label }}</button>
+              }
+            </div>
+          </div>
+
+          <label class="form-field">
+            <span class="form-label">الموسم</span>
+            <select formControlName="season">
+              @for (s of seasons; track s.id) { <option [ngValue]="s.id">{{ s.label }}</option> }
+            </select>
+          </label>
 
           <label class="toggle-row">
             <input type="checkbox" formControlName="isActive" />
             <span class="toggle-text">
               <strong>رسالة مفعّلة</strong>
-              <small>المعطّلة تبقى محفوظة ولا تُختار عند الدخول</small>
+              <small>المعطّلة تبقى محفوظة ولا تظهر</small>
             </span>
           </label>
 
           <button type="button" class="btn btn-ghost preview-btn" [disabled]="!form.controls.message.value.trim()" (click)="previewForm()">
-            <app-icon name="eye" [size]="15" /> معاينة كما ستظهر
+            <app-icon name="eye" [size]="15" /> معاينة في الشريط العلوي
           </button>
         </div>
         <app-form-actions [busy]="crud.saving()" [disabled]="form.invalid" [label]="dlg.mode === 'create' ? 'إضافة الرسالة' : 'حفظ'" (dismissed)="crud.close()" />

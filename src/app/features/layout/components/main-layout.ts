@@ -13,6 +13,7 @@ import { Icon, IconName } from '@shared/ui/icon';
 import { AppearanceMenu } from './appearance-menu';
 import { SidebarClock } from './sidebar-clock';
 import { BackButton } from '@shared/ui/back-button';
+import { WorkdayCompanion, WorkdayPrayerChip, WorkdayTicker } from '@features/workday';
 import { hasOpenModal } from '@shared/ui/modal';
 import { roleLabel } from '@core/utils/roles';
 import { AppPermission, AppPermissionName, MANAGE_DEPARTMENTS, MANAGE_MAINTENANCE_LOOKUPS, MANAGE_VACATION_TYPES, VACATION_STATS, DEVICE_ACCESS, SITE_ACCESS, MAP_LAYER_ACCESS, DASHBOARD_ACCESS, TASK_ASSIGN, REPORT_ACCESS, MY_VACATIONS_ACCESS, MANAGE_STUDY_LOOKUPS, STUDY_DOCUMENTS_VIEW, STUDY_SIGN } from '@core/constants/access';
@@ -29,7 +30,7 @@ interface NavSection { id: 'main' | 'tasks' | 'vacations' | 'studies' | 'mainten
 
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificationToasts, Toasts, ConfirmHost, Logo, Icon, AppearanceMenu, BackButton, SidebarClock],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificationToasts, Toasts, ConfirmHost, Logo, Icon, AppearanceMenu, BackButton, SidebarClock, WorkdayTicker, WorkdayPrayerChip],
   templateUrl: './main-layout.html',
   styleUrls: ['./main-layout.scss', './main-layout-head.scss', './main-layout-rail.scss', './main-layout-motion.scss', './main-layout-compact.scss'],
   host: { '(document:keydown.escape)': 'closeMenu()', '(window:resize)': 'placeIndicator(false)' }
@@ -41,9 +42,8 @@ export class MainLayout {
   unreadCount = this.notifications.unreadCount;
   canNotify = computed(() => this.auth.hasPermission(AppPermission.ViewNotifications));
   roleLabel = roleLabel;
-  /** للنافبار: الاسم الأول والحرف الأول للصورة الرمزية */
+  /** للنافبار: الحرف الأول للصورة الرمزية */
   private displayName = computed(() => (this.user()?.fullName || this.user()?.email || '').trim());
-  firstName = computed(() => this.displayName().split(/\s+/)[0] ?? '');
   initial = computed(() => this.displayName().charAt(0).toUpperCase() || '؟');
 
   constructor() {
@@ -51,10 +51,11 @@ export class MainLayout {
     // اتصال لحظي (SignalR) لكل مستخدم مسجّل: التحديث الفوري للصفحات للجميع (قرار المستخدم 2026-12-06)،
     // والإشعارات والعدّاد لمن يملك ViewNotifications فقط (الخادم لا يرسلها لغيره)
     void this.notifications.start(() => this.auth.getToken() ?? '', () => this.canNotify());
-    // الرسالة الترحيبية لهذا الدخول (إعدادات النظام): تظهر كإشعار منبثق لكل مستخدم، مرة واحدة ثم تُفرَّغ
+    // الرسالة الترحيبية لهذا الدخول: تظهر أولاً في رفيق الدوام وسط الشريط (2026-12-06، كانت إشعاراً منبثقاً)، مرة واحدة ثم تُفرَّغ
+    const companion = inject(WorkdayCompanion);
     effect(() => {
       const welcome = this.auth.welcome();
-      if (welcome) untracked(() => { this.auth.welcome.set(null); this.notifications.showWelcome(welcome.title, welcome.message); });
+      if (welcome) untracked(() => { this.auth.welcome.set(null); companion.announce(welcome.title, welcome.message, 'greeting'); });
     });
     this.loadSidebar();
     this.watchCompact();
@@ -130,7 +131,8 @@ export class MainLayout {
         can(AppPermission.ViewUsers) && { path: '/users', label: 'الموظفون', icon: 'users' },
         can(AppPermission.ViewRoles) && { path: '/roles', label: 'الأدوار', icon: 'shield' },
         // كانت في قسم «إعدادات النظام» وحدها، ونُقلت إلى «الإدارة» (طلب المستخدم 2026-12-03)
-        can(AppPermission.ViewWelcomeMessages) && { path: '/settings/welcome-messages', label: 'الرسائل الترحيبية', icon: 'sparkles' }
+        can(AppPermission.ViewWelcomeMessages) && { path: '/settings/welcome-messages', label: 'رسائل الدوام', icon: 'sparkles' },
+        can(AppPermission.ViewWorkdaySettings) && { path: '/settings/workday', label: 'الدوام ومواقيت الصلاة', icon: 'mosque' }
       ].filter(Boolean) as NavItem[] }
     ];
     return all.filter(section => section.items.length);

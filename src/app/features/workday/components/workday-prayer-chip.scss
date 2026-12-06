@@ -1,0 +1,31 @@
+/* زر مواقيت الصلاة في بداية الشريط (مكان «مرحباً») */
+:host { position: relative; display: inline-flex; min-width: 0; }
+
+.chip {
+  --tone: var(--brand-600);
+  display: inline-flex; align-items: center; gap: 9px; min-height: 0; height: 42px; padding: 0 6px 0 14px;
+  border-radius: var(--radius-full); background: transparent; color: var(--ink-800);
+  transition: background .25s var(--ease);
+  &:hover:not(:disabled), &.active { filter: none; background: var(--fill); }
+}
+.chip[data-kind='iftar'], .chip[data-kind='adhan'] { --tone: var(--accent); }
+.chip[data-kind='soon'] { --tone: var(--warning-500); }
+.chip[data-kind='iqama'] { --tone: var(--success-500); }
+
+.chip-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone); transition: background .4s var(--ease), color .4s var(--ease); }
+.chip-text { display: grid; line-height: 1.55; text-align: start;
+  strong { font-size: 13.5px; font-weight: 700; color: var(--ink-900); white-space: nowrap; }
+  small { font-size: 11.5px; color: var(--ink-500); white-space: nowrap; font-variant-numeric: tabular-nums; } }
+
+/* اقتراب الصلاة: إيماءة خفيفة للأيقونة؛ المرحلة الجارية: نبض */
+.chip.near .chip-icon { animation: nod 2.4s var(--ease) infinite; }
+.chip.live .chip-icon { animation: pulse 1.8s var(--ease) infinite; }
+.chip.live .chip-text small { color: var(--tone); font-weight: 700; }
+@keyframes nod { 0%, 70%, 100% { transform: none; } 80% { transform: rotate(-12deg) scale(1.1); } 90% { transform: rotate(8deg); } }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tone) 40%, transparent); } 60% { box-shadow: 0 0 0 7px transparent; } }
+
+.pref.single { margin-top: 6px; }
+
+@media (prefers-reduced-motion: reduce) { .chip-icon { animation: none !important; } }
+@media (max-width: 560px) { .chip-text { display: none; } }

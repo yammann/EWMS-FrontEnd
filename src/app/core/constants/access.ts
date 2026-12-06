@@ -12,6 +12,8 @@ export const AppPermission = {
   // الإدارة: الرسائل الترحيبية (للمؤسسة كلها) — رسالة عشوائية من المفعّلة عند كل تسجيل دخول
   ViewWelcomeMessages: 'ViewWelcomeMessages', CreateWelcomeMessage: 'CreateWelcomeMessage',
   EditWelcomeMessage: 'EditWelcomeMessage', DeleteWelcomeMessage: 'DeleteWelcomeMessage',
+  // إعدادات الدوام ومواقيت الصلاة (2026-12-06): القراءة نفسها لكل مستخدم مسجّل؛ View يفتح صفحة الإعدادات وEdit يحفظها
+  ViewWorkdaySettings: 'ViewWorkdaySettings', EditWorkdaySettings: 'EditWorkdaySettings',
   // كل صلاحية تحمل حدّها: ViewVacations = إجازاتي، وقسمي/فرعي بصلاحيتين منفصلتين، والموافقة مرحلتان لإجازات فرعه
   ViewVacations: 'ViewVacations', ViewDepartmentVacations: 'ViewDepartmentVacations', ViewBranchVacations: 'ViewBranchVacations',
   CreateVacation: 'CreateVacation', CancelVacation: 'CancelVacation',
