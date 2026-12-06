@@ -3,6 +3,7 @@ import { Subject, Subscription, debounceTime, interval, tap, catchError, EMPTY }
 import type { HubConnection } from '@microsoft/signalr';
 import { AppPermission, AppPermissionName } from '@core/constants/access';
 import { ApiService } from '@core/services/api.service';
+import { CLIENT_ID } from '@core/services/client-id';
 import { AppNotification } from '@core/models/notification.models';
 import { PagedResult } from '@core/models/paged-result.model';
 
@@ -17,6 +18,16 @@ export const WELCOME_TOAST_TYPE = 'Welcome';
 const MAX_TOASTS = 4;
 /** هدوء بعد آخر إشعار قبل أن تعيد الصفحات تحميل بياناتها كلها (changes$) */
 export const RELOAD_QUIET_MS = 1_000;
+
+/**
+ * بث «تغيّرت البيانات» (API/Hubs/SignalRDataChangePublisher): المجالات، ومفاتيح «Type:Id» للسجلات المتغيّرة وأسلافها
+ * في مجالها (null = غير معروفة: كل صفحة في المجال تعيد التحميل)، ومعرّف التبويب الذي أحدثه.
+ */
+export interface DataChange { topics: string[]; keys: string[] | null; origin: string | null; }
+/** مهلة تجميع تغييرات الاشتراك قبل إرسالها للخادم (فتح صفحة يسجّل عدة مكوّنات في اللحظة نفسها) */
+const WATCH_DEBOUNCE_MS = 50;
+/** مجال يعني «كل شيء» (بعد إعادة الاتصال) */
+export const ALL_TOPICS = '*';
 
 export interface NotificationToast {
   notification: AppNotification;
@@ -48,6 +59,46 @@ export class NotificationService {
   changes$ = this.incoming$.pipe(debounceTime(RELOAD_QUIET_MS));
   /** نقر على إشعار سطح المكتب — الواجهة تقرر أين تنتقل */
   desktopClick$ = new Subject<AppNotification>();
+  /**
+   * «تغيّرت البيانات» من الخادم بعد أي حفظ (من أي مستخدم): مجالات فقط. الصفحات تشترك عبر liveReload.
+   * التغيير الذي أحدثه هذا التبويب لا يصل (صفحته أعادت التحميل بعد الحفظ)، وبعد انقطاع الاتصال يصل «*» = كل المجالات.
+   */
+  dataChanged$ = new Subject<DataChange>();
+  /** المجالات التي تعرضها المكوّنات المفتوحة الآن (عدد المشتركين بكل مجال) — الخادم يرسل لهذا التبويب تغييراتها فقط */
+  private watched = new Map<string, number>();
+  private watchTimer?: ReturnType<typeof setTimeout>;
+  /** هل للمستخدم إشعارات (ViewNotifications)؟ القناة لكل مسجّل، والعدّاد لمن يملكها فقط */
+  private notifies: () => boolean = () => true;
+  private everConnected = false;
+
+  /**
+   * اشتراك مكوّن بمجالات «تغيّرت البيانات» (liveReload يستدعيه)؛ يعيد دالة الإلغاء.
+   * الخادم يضم التبويب إلى مجموعات هذه المجالات فقط، فلا يصله بث عن مجالات لا يعرضها.
+   */
+  watch(topics: readonly string[]): () => void {
+    for (const t of topics) this.watched.set(t, (this.watched.get(t) ?? 0) + 1);
+    this.sendWatch();
+    let done = false;
+    return () => {
+      if (done) return;
+      done = true;
+      for (const t of topics) {
+        const n = (this.watched.get(t) ?? 1) - 1;
+        if (n > 0) this.watched.set(t, n); else this.watched.delete(t);
+      }
+      this.sendWatch();
+    };
+  }
+
+  /** يرسل للخادم القائمة الكاملة (تستبدل السابقة) بعد هدوء قصير؛ وعند كل اتصال جديد تُرسل من جديد (المجموعات لا تبقى بعد الانقطاع) */
+  private sendWatch(now = false) {
+    clearTimeout(this.watchTimer);
+    const send = () => {
+      if (!this.connected() || !this.hub) return;
+      this.hub.invoke('Watch', [...this.watched.keys()].sort()).catch(() => undefined);
+    };
+    if (now) send(); else this.watchTimer = setTimeout(send, WATCH_DEBOUNCE_MS);
+  }
 
   my(unreadOnly = false) {
     return this.api.get<AppNotification[]>(`/Notifications/My?unreadOnly=${unreadOnly}`);
@@ -74,7 +125,12 @@ export class NotificationService {
   /* =====================================================
    * الاتصال اللحظي
    * ===================================================== */
-  async start(accessToken: () => string) {
+  /**
+   * القناة لكل مستخدم مسجّل (التحديث الفوري للجميع)؛ notifies = هل يملك ViewNotifications: بدونها لا عدّاد ولا إشعارات
+   * (والخادم لا يضمّه إلى مجموعة إشعاراته أصلاً).
+   */
+  async start(accessToken: () => string, notifies: () => boolean = () => true) {
+    this.notifies = notifies;
     if (this.hub || this.starting) return;
     this.starting = true;
     const { HubConnectionBuilder, HubConnectionState, LogLevel } = await import('@microsoft/signalr');
@@ -89,8 +145,11 @@ export class NotificationService {
       .build();
 
     this.hub.on('notification', (n: AppNotification) => this.receive(n));
-    // بعد انقطاع قد تكون فاتتنا إشعارات — نزامن العدد من الخادم
-    this.hub.onreconnected(() => { this.connected.set(true); this.syncCount(); });
+    this.hub.on('changed', (c: DataChange) => {
+      if (c?.origin === CLIENT_ID || !Array.isArray(c?.topics)) return;
+      this.dataChanged$.next({ topics: c.topics, keys: Array.isArray(c.keys) ? c.keys : null, origin: c.origin ?? null });
+    });
+    this.hub.onreconnected(() => this.connectedAgain());
     this.hub.onreconnecting(() => this.connected.set(false));
     this.hub.onclose(() => this.connected.set(false));
 
@@ -109,6 +168,8 @@ export class NotificationService {
     this.polling = undefined;
     this.hub?.stop();
     this.hub = undefined;
+    this.everConnected = false;
+    clearTimeout(this.watchTimer);
     this.connected.set(false);
     this.unreadCount.set(0);
     this.toasts().forEach(t => clearTimeout(t.timer));
@@ -117,11 +178,28 @@ export class NotificationService {
 
   private connect() {
     this.hub?.start()
-      .then(() => this.connected.set(true))
+      .then(() => {
+        if (this.everConnected) { this.connectedAgain(); return; }
+        this.everConnected = true;
+        this.connected.set(true);
+        this.sendWatch(true);
+      })
       .catch(() => this.connected.set(false));
   }
 
+  /**
+   * بعد انقطاع (إعادة اتصال تلقائية، أو اتصال جديد بعد إغلاق نهائي): المجموعات ضاعت فتُرسل من جديد،
+   * وقد فاتتنا إشعارات وتغييرات — نزامن العدد، والصفحات المفتوحة تعيد التحميل («*» = كل المجالات).
+   */
+  private connectedAgain() {
+    this.connected.set(true);
+    this.sendWatch(true);
+    this.syncCount();
+    this.dataChanged$.next({ topics: [ALL_TOPICS], keys: null, origin: null });
+  }
+
   private syncCount() {
+    if (!this.notifies()) return;
     this.refreshCount().pipe(catchError(() => EMPTY)).subscribe();
   }
 

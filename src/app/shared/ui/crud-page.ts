@@ -1,6 +1,7 @@
 import { DestroyRef, Signal, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Observable, Subject, catchError, finalize, switchMap } from 'rxjs';
+import { LiveTopic, liveReload } from '@core/services/live-reload';
 import { ConfirmService } from './confirm.service';
 import { errorMessage } from './error-message';
 import { ToastService } from './toast.service';
@@ -21,6 +22,8 @@ export interface CrudPageConfig<T extends { id: number }, B, R = unknown> {
   immediate?: boolean;
   /** «تحديث» يدوي: إبطال أي تخزين قبل إعادة القراءة (مثل LookupsService.invalidate) */
   onRefresh?: () => void;
+  /** التحديث اللحظي: إعادة قراءة صامتة كلما حفظ أي مستخدم شيئاً في هذه المجالات (liveReload) */
+  live?: LiveTopic | readonly LiveTopic[];
   messages: {
     /** رسالة نجاح الحفظ؛ دالة لرسائل تعتمد على النتيجة (مثل عدد الأيام المضافة) */
     saved: string | ((result: R, mode: CrudMode) => string);
@@ -79,6 +82,8 @@ export class CrudPage<T extends { id: number }, B, R = unknown> {
       this.loadingNow.set(true);
       queueMicrotask(() => this.trigger.next());
     }
+    // ما لم يُحمَّل بعد (immediate: false وصفحته لم تطلب) لا يُحمَّل لحظياً؛ الإبطال كالتحديث اليدوي (تخزين القوائم المساعدة)
+    if (cfg.live) liveReload(cfg.live, () => { if (this.loaded()) { cfg.onRefresh?.(); this.trigger.next(); } });
   }
 
   /** «تحديث» يدوي */

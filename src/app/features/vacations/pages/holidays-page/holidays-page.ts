@@ -52,6 +52,7 @@ export class HolidaysPage {
   }, { validators: vacationDateRange });
 
   crud = new CrudPage<PublicHoliday, HolidayBody, PublicHoliday>({
+    live: 'vacations',
     load: () => this.service.holidays(this.year()),
     create: b => this.service.createHoliday(b),
     update: (id, b) => this.service.updateHoliday(id, b),

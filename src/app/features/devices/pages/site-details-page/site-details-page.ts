@@ -22,6 +22,7 @@ import { MapLayersService, SiteEntriesPanel } from '@features/map-layers';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { Icon } from '@shared/ui/icon';
+import { liveReload } from '@core/services/live-reload';
 
 /**
  * صفحة تفاصيل موقع (تُفتح بالنقر على نقطة الموقع في خريطة لوحة المتابعة أو من صفحة المواقع).
@@ -94,6 +95,8 @@ export class SiteDetailsPage {
   duplicateCount = computed(() => this.installations().filter(i => i.duplicateIp).length);
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload(['devices', 'map', 'studies'], () => { const id = this.site()?.id; if (id) this.load(id); }, { keys: () => (this.site() ? [`Site:${this.site()!.id}`] : []) });
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(params => this.load(Number(params.get('id'))));
   }
 

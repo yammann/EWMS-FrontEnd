@@ -17,6 +17,7 @@ import { PageHeader } from '@shared/ui/page-header';
 import { latestRequest, trackRequest } from '@shared/ui/track-request';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { ActionButton } from '@shared/ui/action-button';
+import { liveReload } from '@core/services/live-reload';
 
 @Component({
   selector: 'app-vacation-review', imports: [ActionButton, SearchSelect, SelectOption, PageHeader, EmptyState, Alert, CommonModule, ReactiveFormsModule, RouterLink, VacationContextPanel, VacationAttachments, Pager],
@@ -45,7 +46,11 @@ export class VacationReviewPage {
     const f = this.statusFilter();
     return f ? this.team().filter(v => v.status.startsWith(f)) : this.team();
   });
-  constructor() { this.load(); }
+  constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('vacations', () => this.refresh());
+    this.load();
+  }
   refresh() { this.load(); if (this.teamLoaded) this.loadTeam(); }
   showTeam() { this.tab.set('team'); if (!this.teamLoaded) this.loadTeam(); }
   loadTeam() {

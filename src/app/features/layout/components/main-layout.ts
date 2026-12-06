@@ -48,9 +48,9 @@ export class MainLayout {
 
   constructor() {
     inject(TruncationTipService).start();      // تعليق النص الكامل للمقصوص في كل الصفحات
-    // اتصال لحظي (SignalR) لاستقبال الإشعارات فور حدوثها
-    // (لمن يملك ViewNotifications فقط — الباكاند يرفض الاتصال لغيره)
-    effect(() => { if (this.canNotify()) untracked(() => this.notifications.start(() => this.auth.getToken() ?? '')); });
+    // اتصال لحظي (SignalR) لكل مستخدم مسجّل: التحديث الفوري للصفحات للجميع (قرار المستخدم 2026-12-06)،
+    // والإشعارات والعدّاد لمن يملك ViewNotifications فقط (الخادم لا يرسلها لغيره)
+    void this.notifications.start(() => this.auth.getToken() ?? '', () => this.canNotify());
     // الرسالة الترحيبية لهذا الدخول (إعدادات النظام): تظهر كإشعار منبثق لكل مستخدم، مرة واحدة ثم تُفرَّغ
     effect(() => {
       const welcome = this.auth.welcome();

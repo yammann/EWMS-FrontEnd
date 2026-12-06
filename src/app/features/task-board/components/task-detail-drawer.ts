@@ -18,6 +18,7 @@ import { trackRequest } from '@shared/ui/track-request';
 import { Icon, IconName } from '@shared/ui/icon';
 import { ActionIcon } from '@shared/ui/action-icon';
 import { ActionButton } from '@shared/ui/action-button';
+import { liveReload } from '@core/services/live-reload';
 
 /** لوحة جانبية بتفاصيل المهمة: الحالة، الوصف، قائمة التحقق، المرفقات، المهام الفرعية، السجل والتعليقات */
 @Component({
@@ -56,6 +57,8 @@ export class TaskDetailDrawer {
   statusLabel = TASK_STATUS_LABEL;
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('tasks', () => this.load(), { keys: () => [`AssignedTask:${this.taskId()}`] });
     effect(() => { const id = this.taskId(); this.load(id); });
   }
 

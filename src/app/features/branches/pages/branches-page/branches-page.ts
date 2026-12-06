@@ -39,6 +39,7 @@ export class BranchesPage {
   });
 
   crud = new CrudPage<Branch, FormData>({
+    live: 'org',
     load: () => this.branchService.getAll(),
     create: body => this.branchService.create(body),
     update: (id, body) => this.branchService.update(id, body),

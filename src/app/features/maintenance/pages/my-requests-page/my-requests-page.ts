@@ -13,6 +13,7 @@ import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { PageHeader } from '@shared/ui/page-header';
 import { latestRequest } from '@shared/ui/track-request';
+import { liveReload } from '@core/services/live-reload';
 
 /**
  * «أجهزتي في الصيانة» (ViewMyMaintenanceRequests): طلبات الصيانة التي أنا عميلها — للمتابعة فقط.
@@ -35,6 +36,8 @@ export class MaintenanceMyRequestsPage {
   highlight = signal(0);
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('maintenance', () => this.load());
     inject(ActivatedRoute).queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => this.highlight.set(Number(p.get('request')) || 0));
     inject(NotificationService).incoming$.pipe(takeUntilDestroyed()).subscribe(n => {
       if (n.relatedEntityType === 'MyMaintenanceRequest') { this.highlight.set(n.relatedEntityId ?? 0); this.load(); }

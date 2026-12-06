@@ -13,6 +13,7 @@ import { StatTile } from '@shared/ui/stat-tile';
 import { Alert } from '@shared/ui/alert';
 import { latestRequest } from '@shared/ui/track-request';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+import { liveReload } from '@core/services/live-reload';
 
 /**
  * إحصائيات الإجازات للرؤساء — صفحة مستقلة عن لوحة المتابعة (الإجازات ميزة واحدة من التطبيق).
@@ -40,6 +41,8 @@ export class VacationStatsPage {
   canReview = computed(() => this.auth.canReviewVacations());
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload(['vacations', 'org'], () => this.load());
     this.load();
     if (this.isAdmin()) this.lookups.branchOptions().subscribe({ next: b => this.branches.set(b), error: () => {} });
     inject(NotificationService).changes$.pipe(takeUntilDestroyed()).subscribe(() => this.load());

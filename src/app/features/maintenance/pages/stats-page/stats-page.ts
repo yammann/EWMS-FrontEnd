@@ -8,6 +8,7 @@ import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { PageHeader } from '@shared/ui/page-header';
 import { latestRequest } from '@shared/ui/track-request';
+import { liveReload } from '@core/services/live-reload';
 
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
 
@@ -69,6 +70,8 @@ export class MaintenanceStatsPage {
   monthsLabel = computed(() => (this.stats()?.monthly ?? []).map(m => `${this.monthName(m.month)}: ${m.count}`).join('، '));
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('maintenance', () => this.load());
     inject(NotificationService).incoming$.pipe(takeUntilDestroyed()).subscribe(n => {
       if (n.relatedEntityType?.startsWith('Maintenance')) this.load();
     });

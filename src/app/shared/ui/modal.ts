@@ -1,4 +1,5 @@
-import { Component, ElementRef, OnDestroy, afterNextRender, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { UiActivityService } from '@core/services/ui-activity.service';
 import { Icon } from './icon';
 
 /** النوافذ المفتوحة حالياً (الأعلى في آخر المصفوفة) — Esc يغلق الأعلى فقط */
@@ -64,9 +65,12 @@ export class Modal implements OnDestroy {
   protected titleId = `modal-title-${++idSeq}`;
   private panel = viewChild.required<ElementRef<HTMLElement>>('panel');
   private returnFocus = document.activeElement as HTMLElement | null;
+  /** النافذة المفتوحة تؤجّل التحديث اللحظي للصفحة تحتها (liveReload) حتى تُغلق */
+  private activity = inject(UiActivityService);
 
   constructor() {
     openStack.push(this);
+    this.activity.modalOpened();
     document.body.style.overflow = 'hidden';
 
     afterNextRender(() => {
@@ -81,6 +85,7 @@ export class Modal implements OnDestroy {
 
   ngOnDestroy() {
     openStack.splice(openStack.indexOf(this), 1);
+    this.activity.modalClosed();
     if (!openStack.length) document.body.style.overflow = '';
     this.returnFocus?.focus?.();
   }

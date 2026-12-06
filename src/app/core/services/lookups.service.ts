@@ -1,9 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, shareReplay, tap } from 'rxjs';
+import { Observable, filter, map, shareReplay, tap } from 'rxjs';
 import { ApiService } from '@core/services/api.service';
 import { AuthService } from '@core/services/auth.service';
 import { AppPermission } from '@core/constants/access';
 import { Branch, Department, Office, Role } from '@core/models/ewms.models';
+import { ALL_TOPICS, NotificationService } from '@core/services/notification.service';
 
 type Kind = 'branches' | 'departments' | 'offices' | 'roles';
 
@@ -19,6 +20,15 @@ export class LookupsService {
   private api = inject(ApiService);
   private auth = inject(AuthService);
   private cache = new Map<Kind, { at: number; data$: Observable<unknown> }>();
+
+  constructor() {
+    // تعديل على الهيكل أو الأدوار من أي مستخدم (البث اللحظي) يُبطل القوائم فلا تعرض النماذج قائمة قديمة.
+    // خدمة دائمة: اشتراك دائم بمجال الهيكل (لا يُلغى)
+    const live = inject(NotificationService);
+    live.watch(['org']);
+    live.dataChanged$.pipe(filter(c => c.topics.some(t => t === 'org' || t === ALL_TOPICS)))
+      .subscribe(() => this.invalidate());
+  }
 
   branches(force = false) { return this.cached<Branch[]>('branches', '/Branches/GetAll', force); }
   departments(force = false) { return this.cached<Department[]>('departments', '/Department/GetAll', force); }

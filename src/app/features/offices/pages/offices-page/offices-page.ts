@@ -56,6 +56,7 @@ export class OfficesPage {
   });
 
   crud = new CrudPage<Office, FormData>({
+    live: 'org',
     load: () => {
       this.departmentsMissing.set(false);
       return forkJoin({ offices: this.service.getAll(), departments: this.lookups.departments().pipe(orEmpty(() => this.departmentsMissing.set(true))) })

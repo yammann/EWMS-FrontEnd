@@ -18,6 +18,7 @@ import { EmptyState } from '@shared/ui/empty-state';
 import { PageHeader } from '@shared/ui/page-header';
 import { latestRequest } from '@shared/ui/track-request';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+import { liveReload } from '@core/services/live-reload';
 
 const PAGE_SIZE = 25;
 
@@ -78,6 +79,8 @@ export class MaintenanceSparePartsPage {
   private search$ = new Subject<void>();
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('maintenance', () => this.load());
     this.service.partDepartments().subscribe({
       next: d => { this.departments.set(d); this.departmentsLoaded.set(true); },
       error: () => this.departmentsLoaded.set(true)

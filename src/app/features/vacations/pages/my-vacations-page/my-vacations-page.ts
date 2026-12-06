@@ -20,6 +20,7 @@ import { VacationRequestDialog } from '../../components/vacation-request-dialog'
 import { VacationService } from '../../data-access/vacation.service';
 import { VACATION_PAID_DAYS_PER_MONTH, Vacation } from '../../data-access/vacation.models';
 import { ActionButton } from '@shared/ui/action-button';
+import { liveReload } from '@core/services/live-reload';
 
 const day = (iso: string) => iso.slice(0, 10);
 
@@ -78,7 +79,11 @@ export class MyVacationsPage {
     .filter(v => (v.status === 'Approved' || v.status.startsWith('Pending')) && day(v.startVac) > this.today)
     .sort((a, b) => a.startVac.localeCompare(b.startVac))[0] ?? null);
 
-  constructor() { if (this.canView()) this.load(); }
+  constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('vacations', () => { if (this.canView()) this.load(); });
+    if (this.canView()) this.load();
+  }
 
   load() { this.latest(this.service.mine(), this.loading, this.error, value => this.vacations.set(value)); }
 

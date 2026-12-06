@@ -35,6 +35,7 @@ export class DevicesCatalogPage {
   });
 
   crud = new CrudPage<Device, DeviceInput>({
+    live: 'devices',
     load: () => this.service.devices(),
     create: body => this.service.createDevice(body),
     // rowVersion كما وصل: يمنع محو تعديل مستخدم آخر بصمت

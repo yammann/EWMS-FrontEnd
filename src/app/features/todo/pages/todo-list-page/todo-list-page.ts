@@ -20,6 +20,7 @@ import { TodoBulkDialog } from '../../components/todo-bulk-dialog';
 import { Alert } from '@shared/ui/alert';
 import { Icon, iconFor } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+import { liveReload } from '@core/services/live-reload';
 
 type Filter = 'all' | 'today' | 'tomorrow' | 'late' | 'done' | 'important';
 type Sort = 'manual' | 'due';
@@ -116,6 +117,8 @@ export class TodoListPage {
   percent = computed(() => { const l = this.list(); return l?.itemsTotal ? Math.round(100 * l.itemsDone / l.itemsTotal) : 0; });
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('todo', () => { const id = this.list()?.id; if (id && !this.busy()) this.load(id); }, { keys: () => (this.list() ? [`ToDoList:${this.list()!.id}`] : []) });
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(p => this.load(Number(p.get('id'))));
   }
 

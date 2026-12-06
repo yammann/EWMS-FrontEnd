@@ -20,6 +20,7 @@ import { PageHeader } from '@shared/ui/page-header';
 import { latestRequest } from '@shared/ui/track-request';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { FormActions } from '@shared/ui/form-actions';
+import { liveReload } from '@core/services/live-reload';
 
 const PAGE_SIZE = 20;
 
@@ -78,6 +79,8 @@ export class MaintenanceTasksPage {
   });
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('maintenance', () => this.load());
     inject(ActivatedRoute).queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => {
       this.openId = Number(p.get('task')) || 0;
       this.openFromLink();

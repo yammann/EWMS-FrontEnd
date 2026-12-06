@@ -19,6 +19,7 @@ import { UtcPipe } from '@shared/pipes/format.pipes';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { Icon, IconName } from '@shared/ui/icon';
+import { liveReload } from '@core/services/live-reload';
 
 const ACTIVITY_ICON: Record<number, IconName> = { 1: 'plus', 2: 'arrows', 3: 'user', 4: 'pencil', 5: 'forward', 6: 'xmark', 7: 'gear', 8: 'undo' };
 
@@ -66,6 +67,8 @@ export class MaintenanceRequestDetailsPage {
   });
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('maintenance', () => this.load(false), { keys: () => [`MaintenanceRequest:${this.id}`, ...(this.request() ? [`DeviceMaintenance:${this.request()!.deviceMaintenanceId}`] : [])] });
     inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
       this.id = Number(p.get('id'));
       this.request.set(null); this.activities.set([]);

@@ -34,6 +34,7 @@ export class MapLayersPage {
   branchId = signal<number | null>(null);
 
   crud = new CrudPage<MapLayerDefinition, LayerInput>({
+    live: 'map',
     load: () => this.service.layers(this.branchId()),
     create: body => this.service.createLayer(body),
     // rowVersion كما وصل: يمنع محو تعديل مستخدم آخر بصمت

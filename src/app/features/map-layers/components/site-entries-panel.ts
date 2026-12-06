@@ -13,6 +13,7 @@ import { MapLayersService } from '../data-access/map-layers.service';
 import { EntryFiles } from './entry-files';
 import { EntryFormDialog } from './entry-form-dialog';
 import { ActionButton } from '@shared/ui/action-button';
+import { liveReload } from '@core/services/live-reload';
 
 /**
  * «معلومات الفروع» في صفحة الموقع: سجلات الطبقات التي أراها على هذا الموقع (قسمي، أو فرعي كله مع ViewBranchMapEntries،
@@ -71,6 +72,8 @@ export class SiteEntriesPanel {
   });
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('map', () => this.load(), { keys: () => [`Site:${this.siteId()}`] });
     effect(() => { const id = this.siteId(); untracked(() => this.load(id)); });
     const a = this.access();
     if (a.canChooseUnit && a.canListDepartments && (a.canCreate || a.canEdit)) {

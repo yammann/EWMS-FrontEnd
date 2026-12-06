@@ -73,6 +73,7 @@ export class SitesPage {
   }
 
   crud = new CrudPage<Site, SiteInput>({
+    live: 'devices',
     load: () => this.service.sites(),
     create: body => this.service.createSite(body),
     // rowVersion كما وصل: يمنع محو تعديل مستخدم آخر بصمت

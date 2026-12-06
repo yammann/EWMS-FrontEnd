@@ -17,6 +17,7 @@ import { PageHeader } from '@shared/ui/page-header';
 import { FormActions } from '@shared/ui/form-actions';
 import { LineList, cleanLines } from '@shared/ui/line-list';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+import { liveReload } from '@core/services/live-reload';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const TARGET_LABEL: Record<TaskTargetKind, string> = { Department: 'قسم', Office: 'مكتب', User: 'موظف' };
@@ -189,7 +190,11 @@ export class RecurringTasksPage {
   templateOpen = signal(false); editTemplate = signal<TaskTemplate | null>(null);
   recurrenceOpen = signal(false); editRecurrence = signal<TaskRecurrence | null>(null);
 
-  constructor() { this.load(); }
+  constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('tasks', () => this.load());
+    this.load();
+  }
 
   load() {
     this.service.templates().subscribe({ next: t => this.templates.set(t), error: e => this.error.set(e.message) });

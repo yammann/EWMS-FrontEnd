@@ -13,6 +13,7 @@ import { StatTile } from '@shared/ui/stat-tile';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { latestRequest } from '@shared/ui/track-request';
+import { liveReload } from '@core/services/live-reload';
 
 /** لوحة الموظف: ملخصه ثم فريقه (الإشعارات من أيقونة الجرس في الشريط العلوي) */
 @Component({
@@ -40,6 +41,8 @@ export class EmployeeDashboardPage {
   showMap = computed(() => this.auth.hasPermission(AppPermission.ViewBranchMap));
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('org', () => this.load());
     this.load();
     this.notificationService.changes$.pipe(takeUntilDestroyed()).subscribe(() => this.load());
   }

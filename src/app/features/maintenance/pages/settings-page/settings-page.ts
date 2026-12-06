@@ -60,6 +60,7 @@ export class MaintenanceSettingsPage {
   stageHint = computed(() => MAINTENANCE_STAGES.find(s => s.value === this.stageValue())?.hint ?? '');
 
   crud = new CrudPage<MaintenanceLookup, Partial<MaintenanceLookup>>({
+    live: 'maintenance',
     // التبويب من الرابط: التحميل يبدأ عند قراءة ?tab=
     immediate: false,
     load: () => this.service.lookup(this.kind()),

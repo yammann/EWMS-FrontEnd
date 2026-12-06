@@ -7,6 +7,7 @@ import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { PageHeader } from '@shared/ui/page-header';
 import { latestRequest } from '@shared/ui/track-request';
+import { liveReload } from '@core/services/live-reload';
 
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -35,7 +36,11 @@ export class TaskStatsPage {
   monthMax = computed(() => Math.max(1, ...(this.stats()?.byMonth.flatMap(m => [m.created, m.done]) ?? [])));
   monthsLabel = computed(() => (this.stats()?.byMonth ?? []).map(m => `${this.monthName(m.month)}: أُنشئت ${m.created}، أُنجزت ${m.done}`).join('، '));
 
-  constructor() { this.load(); }
+  constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('tasks', () => this.load());
+    this.load();
+  }
 
   rate = (v: number | null) => v === null ? '—' : `${v}%`;
   monthName(month: string) { const [y, m] = month.split('-'); return `${MONTHS[Number(m) - 1]} ${y}`; }

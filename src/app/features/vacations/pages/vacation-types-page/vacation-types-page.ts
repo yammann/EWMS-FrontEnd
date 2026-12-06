@@ -42,6 +42,7 @@ export class VacationTypesPage {
   });
 
   crud = new CrudPage<VacationType, TypeBody>({
+    live: 'vacations',
     load: () => this.service.types(),
     create: body => this.service.createType(body),
     update: (id, body) => this.service.updateType(id, body),

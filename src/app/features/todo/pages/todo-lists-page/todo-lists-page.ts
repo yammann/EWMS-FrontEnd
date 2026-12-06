@@ -16,6 +16,7 @@ import { TodoListDialog } from '../../components/todo-list-dialog';
 import { Alert } from '@shared/ui/alert';
 import { latestRequest } from '@shared/ui/track-request';
 import { Icon, iconFor } from '@shared/ui/icon';
+import { liveReload } from '@core/services/live-reload';
 
 type View = 'lists' | 'today';
 
@@ -79,6 +80,8 @@ export class TodoListsPage {
   });
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('todo', () => this.reload());
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => this.view.set(p.get('view') === 'today' ? 'today' : 'lists'));
     this.reload();
     // تذكيرات المفكرة تصل كإشعارات: حدّث «اليوم» عند وصولها

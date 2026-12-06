@@ -12,6 +12,7 @@ import { StatTile } from '@shared/ui/stat-tile';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { latestRequest } from '@shared/ui/track-request';
+import { liveReload } from '@core/services/live-reload';
 
 /** لوحة مدير النظام: إحصائيات عامة للمؤسسة + الدخول لأي فرع (صفحات الإدارة من السايدبار) */
 @Component({
@@ -33,6 +34,8 @@ export class OverviewDashboardPage {
 
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('org', () => this.load());
     this.load();
     inject(NotificationService).changes$.pipe(takeUntilDestroyed()).subscribe(() => this.load());
   }

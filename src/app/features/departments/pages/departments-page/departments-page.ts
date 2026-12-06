@@ -53,6 +53,7 @@ export class DepartmentsPage {
   });
 
   crud = new CrudPage<Department, FormData>({
+    live: 'org',
     // الأقسام + قائمة الفروع للنموذج (الفروع من التخزين المشترك إن كانت حديثة)
     load: () => {
       this.branchesMissing.set(false);

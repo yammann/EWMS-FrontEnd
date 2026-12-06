@@ -22,6 +22,7 @@ import { ToastService } from '@shared/ui/toast.service';
 import { Icon } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { ActionButton } from '@shared/ui/action-button';
+import { liveReload } from '@core/services/live-reload';
 
 interface Column { status: TaskStatus; label: string; hint: string; }
 
@@ -127,6 +128,8 @@ export class TaskBoardPage {
   });
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('tasks', () => this.load(false));
     // الرابط يحمل العرض (?mode=) والمهمة المفتوحة (?task=) — روابط الإشعارات تفتح المهمة مباشرة
     let loadedMode: TaskBoardMode | null = null;
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => {

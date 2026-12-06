@@ -15,6 +15,7 @@ import { EmptyState } from '@shared/ui/empty-state';
 import { PageHeader } from '@shared/ui/page-header';
 import { latestRequest } from '@shared/ui/track-request';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+import { liveReload } from '@core/services/live-reload';
 
 type SearchField = 'serialNumber' | 'model' | 'name';
 const PAGE_SIZE = 20;
@@ -62,6 +63,8 @@ export class MaintenanceDevicesPage {
   private search$ = new Subject<void>();
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('maintenance', () => this.load());
     forkJoin({
       deviceTypes: this.service.lookup('deviceTypes'),
       companies: this.service.lookup('companies')

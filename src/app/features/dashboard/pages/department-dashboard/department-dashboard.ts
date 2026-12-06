@@ -12,6 +12,7 @@ import { StatTile } from '@shared/ui/stat-tile';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { latestRequest } from '@shared/ui/track-request';
+import { liveReload } from '@core/services/live-reload';
 
 /** لوحة رئيس القسم — ويفتحها رئيس الفرع (أقسام فرعه) و SuperAdmin عبر /dashboard/department/:id */
 @Component({
@@ -43,6 +44,8 @@ export class DepartmentDashboardPage {
   showMap = computed(() => this.isOwn() && this.auth.hasPermission(AppPermission.ViewBranchMap));
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('org', () => this.load());
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
       this.id = p.get('id') ? Number(p.get('id')) : null;
       this.isOwn.set(this.id === null);

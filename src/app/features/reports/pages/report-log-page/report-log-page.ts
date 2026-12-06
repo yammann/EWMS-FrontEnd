@@ -9,6 +9,7 @@ import { latestRequest } from '@shared/ui/track-request';
 import { ReportService } from '../../data-access/report.service';
 import { ReportLogEntry, ReportOption } from '../../data-access/report.models';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+import { liveReload } from '@core/services/live-reload';
 
 /**
  * سجل سحب التقارير (ViewReportLog): من سحب أي تقرير، بأي فلاتر، وكم صفاً، ومتى — Excel والطباعة، ومعها تصدير
@@ -86,6 +87,8 @@ export class ReportLogPage {
   error = signal('');
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('reports', () => this.load());
     this.service.logOptions().subscribe({ next: o => this.reports.set(o), error: () => { } });
     this.load();
   }

@@ -28,6 +28,7 @@ import { FormActions } from '@shared/ui/form-actions';
 import { Icon } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { ActionButton } from '@shared/ui/action-button';
+import { liveReload } from '@core/services/live-reload';
 
 const PAGE_SIZE = 50;
 
@@ -133,6 +134,8 @@ export class InstallationsPage {
   }, { validators: gatewayInSubnet });
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('devices', () => this.load());
     inject(ActivatedRoute).queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => {
       this.governorate.set(p.get('governorate') ?? '');
       this.siteId.set(Number(p.get('siteId')) || 0);

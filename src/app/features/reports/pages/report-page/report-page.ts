@@ -13,6 +13,7 @@ import { ReportDefinition, ReportFilter, ReportPreview, ReportValues } from '../
 import { formatCell, initialValues, isNumeric, missingRequired, setFilterValue, visibleOptions } from '../../utils/report-format';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { ActionButton } from '@shared/ui/action-button';
+import { liveReload } from '@core/services/live-reload';
 
 /**
  * صفحة تقرير: فلاتر يبنيها الخادم (خياراتها ضمن حدود المستخدم) ← معاينة أول الصفوف مع العدد الكلي ← Excel أو طباعة A4.
@@ -53,6 +54,8 @@ export class ReportPage {
   ready = computed(() => !!this.preview() && !this.previewing() && !this.missing().length && this.total() > 0);
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload(['org', 'vacations', 'maintenance', 'devices', 'map', 'tasks', 'studies'], () => { if (this.definition()) this.run(); });
     this.loadDefinition();
   }
 

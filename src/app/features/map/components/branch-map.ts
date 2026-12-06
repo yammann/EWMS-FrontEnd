@@ -12,6 +12,7 @@ import { PinnedMap } from './pinned-map';
 import { latestRequest } from '@shared/ui/track-request';
 import { Icon } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+import { liveReload } from '@core/services/live-reload';
 
 /** تدرّج واحد من لون الثيم لعدد المواقع في المحافظة (متغيرات --map-* في styles/_tokens) — المحافظة بلا مواقع رمادية */
 const RAMP = ['var(--map-1)', 'var(--map-2)', 'var(--map-3)', 'var(--map-4)'];
@@ -169,6 +170,8 @@ export class BranchMapComponent {
   withoutCoordinates = computed(() => this.sites().filter(s => s.latitude == null || s.longitude == null).length);
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload(['devices', 'map', 'studies'], () => this.refresh());
     this.service.mapBranches().subscribe({
       next: list => {
         this.branches.set(list);
@@ -186,6 +189,13 @@ export class BranchMapComponent {
     this.focus.set(focus);
     lastView = { branchId: id, focus };
     this.latest(this.service.branchMap(id), this.loading, this.error, map => { this.data.set(map); });
+  }
+
+  /** إعادة قراءة صامتة للفرع المعروض (التحديث اللحظي): بلا طبقة «جارٍ التحميل» فوق الخريطة، والفشل يُبقي الحالية */
+  private refresh() {
+    const id = this.branchId();
+    if (!id) return;
+    this.service.branchMap(id).subscribe({ next: map => { if (this.branchId() === id) this.data.set(map); }, error: () => undefined });
   }
 
   toggleLayer(key: string) {

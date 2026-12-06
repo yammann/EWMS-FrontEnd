@@ -12,6 +12,7 @@ import { AppPermission } from '@core/constants/access';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { latestRequest } from '@shared/ui/track-request';
+import { liveReload } from '@core/services/live-reload';
 
 /** لوحة رئيس الفرع (إحصائيات عامة للفرع) — ويفتحها SuperAdmin لأي فرع عبر /dashboard/branch/:id */
 @Component({
@@ -38,6 +39,8 @@ export class BranchDashboardPage {
   private id: number | null = null;
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('org', () => this.load());
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
       this.id = p.get('id') ? Number(p.get('id')) : null;
       this.own.set(this.id === null);

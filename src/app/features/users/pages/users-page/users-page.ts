@@ -83,6 +83,7 @@ export class UsersPage {
   canDelete = computed(() => this.auth.hasPermission(AppPermission.DeleteUser));
 
   crud = new CrudPage<User, FormData>({
+    live: 'org',
     // المستخدمون + قوائم النموذج (الفروع/الأقسام/المكاتب/الأدوار من التخزين المشترك إن كانت حديثة)
     load: () => {
       this.missing.set([]);

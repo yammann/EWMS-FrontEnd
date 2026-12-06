@@ -10,6 +10,7 @@ import { utcDate } from '@core/utils/format';
 import { Icon } from '@shared/ui/icon';
 import { SignaturePanel } from '../../components/signature-panel';
 import { PasswordDialog } from '../../components/password-dialog';
+import { liveReload } from '@core/services/live-reload';
 
 /**
  * الملف الشخصي: البيانات الوظيفية والتوقيع الإلكتروني فقط (قرار المستخدم 2026-10-13).
@@ -34,7 +35,11 @@ export class ProfilePage {
   phone = formatPhone;
   utc = utcDate;
 
-  constructor() { this.loadProfile(); }
+  constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('org', () => this.loadProfile());
+    this.loadProfile();
+  }
 
   loadProfile() {
     this.profileError.set('');

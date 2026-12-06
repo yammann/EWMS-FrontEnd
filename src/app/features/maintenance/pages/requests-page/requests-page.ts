@@ -19,6 +19,7 @@ import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { PageHeader } from '@shared/ui/page-header';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+import { liveReload } from '@core/services/live-reload';
 
 type View = 'table' | 'board';
 type SearchField = 'clientName' | 'serialNumber' | 'model';
@@ -81,6 +82,8 @@ export class MaintenanceRequestsPage {
   private reload$ = new Subject<number>();
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('maintenance', () => this.refresh());
     this.reload$.pipe(
       tap(() => { this.loading.set(true); this.error.set(''); }),
       switchMap(delay => timer(delay).pipe(switchMap(() => this.fetch()))),

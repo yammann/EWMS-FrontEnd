@@ -39,3 +39,21 @@ describe('NotificationService.changes$', () => {
     sub.unsubscribe();
   });
 });
+
+describe('NotificationService.watch', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] }));
+
+  it('counts subscribers per topic and drops a topic only when its last page closes', () => {
+    const service = TestBed.inject(NotificationService);
+    const watched = () => [...(service as unknown as { watched: Map<string, number> }).watched.keys()].sort();
+    const projectPage = service.watch(['studies']);
+    const lookups = service.watch(['org', 'studies']);
+    expect(watched()).toEqual(['org', 'studies']);
+
+    projectPage();
+    expect(watched()).toEqual(['org', 'studies']);         // ما زالت صفحة أخرى تعرض الدراسات
+    projectPage();                                         // الإلغاء مرتين لا ينقص العدّ مرتين
+    lookups();
+    expect(watched()).toEqual([]);
+  });
+});

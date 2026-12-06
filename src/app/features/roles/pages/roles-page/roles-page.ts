@@ -97,6 +97,7 @@ export class RolesPage {
   canDelete = computed(() => this.auth.hasPermission(AppPermission.DeleteRole));
 
   crud = new CrudPage<Role, FormData>({
+    live: 'org',
     load: () => {
       this.permissionsMissing.set(false);
       return forkJoin({ roles: this.roleService.getAll(), permissions: this.roleService.getPermissions().pipe(orEmpty(() => this.permissionsMissing.set(true))) })
