@@ -10,14 +10,19 @@ import { Icon } from '@shared/ui/icon';
   selector: 'app-back-button', imports: [Icon],
   template: `
     @if (target(); as t) {
-      <button type="button" class="back-btn" (click)="nav.back(t)" aria-label="رجوع"><app-icon name="back" /><span>رجوع</span></button>
+      <button type="button" class="back-btn" (click)="nav.back(t)" aria-label="رجوع"><span class="back-icon"><app-icon name="back" /></span><span>رجوع</span></button>
     }`,
+  // نفس تصميم زر مواقيت الصلاة وأزرار الشريط العلوي: خلفية شفافة، ودائرة ملوّنة 32px خلف الأيقونة
   styles: [`
     :host { display: contents; }
-    .back-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 12px; border: 0; border-radius: var(--radius-pill, 999px); background: var(--fill); color: var(--ink-900); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .15s ease; }
-    .back-btn:hover { background: var(--fill-strong); }
+    .back-btn { --tone: var(--brand-600); display: inline-flex; align-items: center; gap: 8px; height: 42px; min-height: 0; padding: 0 5px 0 14px; border: 0; border-radius: var(--radius-full, 999px); background: transparent; color: var(--ink-900); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; filter: none; transition: background .25s var(--ease, ease); }
+    .back-btn:hover:not(:disabled) { background: var(--fill); filter: none; }
     .back-btn:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
-    .back-btn app-icon { width: 18px; height: 18px; }
+    .back-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone); transition: background .3s var(--ease, ease), transform .35s var(--ease-spring, ease); }
+    .back-btn:hover .back-icon { background: color-mix(in srgb, var(--tone) 22%, transparent); }
+    .back-btn:active .back-icon { transform: scale(.88); }
+    .back-icon app-icon { width: 16px; height: 16px; }
+    @media (prefers-reduced-motion: reduce) { .back-icon { transition: none; } }
   `]
 })
 export class BackButton {
