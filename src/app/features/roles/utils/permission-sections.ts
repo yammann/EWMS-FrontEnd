@@ -74,6 +74,11 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
     { key: 'reports-staff', title: 'تقارير الموظفين والهيكل', names: ['ExportUsersReport', 'ExportStructureReport'] },
     { key: 'reports-maint', title: 'تقارير الصيانة وقطع الغيار', names: ['ExportMaintenanceRequestsReport', 'ExportTechniciansReport', 'ExportSparePartMovementsReport', 'ExportSparePartStockReport'] },
     { key: 'reports-devices', title: 'تقارير الأجهزة والخريطة', names: ['ExportInstallationsReport', 'ExportSitesReport', 'ExportMapEntriesReport'] },
+    { key: 'reports-studies', title: 'تقارير فرع الدراسات', names: [
+      'ExportStudyRequestsReport', 'ExportStalledStudiesReport', 'ExportStudyAssignmentDeadlinesReport', 'ExportStudyDiwanReport',
+      'ExportStudySignaturesReport', 'ExportStudyCostsReport', 'ExportStudyBuildingsReport', 'ExportStudyResourcesReport',
+      'ExportStudyRecommendationsReport', 'ExportStudyProjectsReport', 'ExportStudyLateStagesReport', 'ExportStudyTaskLoadReport',
+      'ExportStudyQualityReport', 'ExportStudyDrawingsReport', 'ExportStudyDeliveredReport'] },
     { key: 'reports-other', title: 'تصدير لوحة المهام وسجل السحب', names: ['ExportTasksReport', 'ViewReportLog'] }
   ] },
   { key: 'admin', title: 'الإدارة والهيكل', groups: [

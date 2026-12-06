@@ -81,6 +81,15 @@ export const AppPermission = {
   ExportMaintenanceRequestsReport: 'ExportMaintenanceRequestsReport', ExportTechniciansReport: 'ExportTechniciansReport',
   ExportSparePartMovementsReport: 'ExportSparePartMovementsReport', ExportSparePartStockReport: 'ExportSparePartStockReport',
   ExportInstallationsReport: 'ExportInstallationsReport', ExportSitesReport: 'ExportSitesReport', ExportMapEntriesReport: 'ExportMapEntriesReport',
+  // تقارير فرع الدراسات (2026-12-06): حدّها حدّ صفحات الدراسات؛ تقارير المشاريع حدّها رؤية المشروع كاملاً أو المشاريع التي يديرها
+  ExportStudyRequestsReport: 'ExportStudyRequestsReport', ExportStalledStudiesReport: 'ExportStalledStudiesReport',
+  ExportStudyAssignmentDeadlinesReport: 'ExportStudyAssignmentDeadlinesReport', ExportStudyDiwanReport: 'ExportStudyDiwanReport',
+  ExportStudySignaturesReport: 'ExportStudySignaturesReport', ExportStudyCostsReport: 'ExportStudyCostsReport',
+  ExportStudyBuildingsReport: 'ExportStudyBuildingsReport', ExportStudyResourcesReport: 'ExportStudyResourcesReport',
+  ExportStudyRecommendationsReport: 'ExportStudyRecommendationsReport', ExportStudyProjectsReport: 'ExportStudyProjectsReport',
+  ExportStudyLateStagesReport: 'ExportStudyLateStagesReport', ExportStudyTaskLoadReport: 'ExportStudyTaskLoadReport',
+  ExportStudyQualityReport: 'ExportStudyQualityReport', ExportStudyDrawingsReport: 'ExportStudyDrawingsReport',
+  ExportStudyDeliveredReport: 'ExportStudyDeliveredReport',
   // تصدير لوحة المهام (من صفحتها) وسجل السحب
   ExportTasksReport: 'ExportTasksReport', ViewReportLog: 'ViewReportLog',
 
@@ -177,7 +186,12 @@ export const SITE_PICK_ACCESS: readonly AppPermissionName[] = [...SITE_PAGE_ACCE
 export const REPORT_ACCESS: readonly AppPermissionName[] = [
   AppPermission.ExportVacationsReport, AppPermission.ExportVacationUsageReport, AppPermission.ExportUsersReport, AppPermission.ExportStructureReport,
   AppPermission.ExportMaintenanceRequestsReport, AppPermission.ExportTechniciansReport, AppPermission.ExportSparePartMovementsReport,
-  AppPermission.ExportSparePartStockReport, AppPermission.ExportInstallationsReport, AppPermission.ExportSitesReport, AppPermission.ExportMapEntriesReport
+  AppPermission.ExportSparePartStockReport, AppPermission.ExportInstallationsReport, AppPermission.ExportSitesReport, AppPermission.ExportMapEntriesReport,
+  AppPermission.ExportStudyRequestsReport, AppPermission.ExportStalledStudiesReport, AppPermission.ExportStudyAssignmentDeadlinesReport,
+  AppPermission.ExportStudyDiwanReport, AppPermission.ExportStudySignaturesReport, AppPermission.ExportStudyCostsReport,
+  AppPermission.ExportStudyBuildingsReport, AppPermission.ExportStudyResourcesReport, AppPermission.ExportStudyRecommendationsReport,
+  AppPermission.ExportStudyProjectsReport, AppPermission.ExportStudyLateStagesReport, AppPermission.ExportStudyTaskLoadReport,
+  AppPermission.ExportStudyQualityReport, AppPermission.ExportStudyDrawingsReport, AppPermission.ExportStudyDeliveredReport
 ];
 /** إعدادات الدراسات (أفرع الدراسات والمرفقات والاختصاصات والجهات المستفيدة): لمن يدير القوائم — العرض وحده للنماذج */
 export const MANAGE_STUDY_LOOKUPS: readonly AppPermissionName[] = [AppPermission.CreateStudyLookup, AppPermission.EditStudyLookup, AppPermission.DeleteStudyLookup];
