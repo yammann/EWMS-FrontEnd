@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, of } from 'rxjs';
+import { Observable, catchError, map, of, tap } from 'rxjs';
 import { ApiService } from '@core/services/api.service';
 import { PagedResult } from '@core/models/paged-result.model';
 import { allPages } from '../utils/all-pages';
+import { StudyChainMemory } from './study-chain-memory';
 import { query } from '@core/http/query';
 import {
   STUDY_DOCUMENT_ROUTES, StudyActivityLog, StudyChain,
@@ -20,6 +21,7 @@ type Input<K extends StudyDocumentKind> = StudyDocumentKinds[K]['input'];
 @Injectable({ providedIn: 'root' })
 export class StudyDocumentsService {
   private api = inject(ApiService);
+  private chainMemory = inject(StudyChainMemory);
 
   private base(kind: StudyDocumentKind) { return '/' + STUDY_DOCUMENT_ROUTES[kind]; }
 
@@ -67,7 +69,12 @@ export class StudyDocumentsService {
    */
   responseNumberOf(chain: StudyChain | null | undefined): Observable<string | null> {
     if (!chain?.responseId) return of(null);
-    return this.get('responses', chain.responseId).pipe(map(r => r.responseNumber || null), catchError(() => of(null)));
+    const id = chain.responseId, known = this.chainMemory.responseNumber(id);
+    if (known) return of(known);
+    return this.get('responses', id).pipe(
+      map(r => r.responseNumber || null),
+      tap(n => { if (n) this.chainMemory.rememberResponseNumber(id, n); }),
+      catchError(() => of(null)));
   }
 
   /** سجل الدراسة كلها (من الطلب حتى المشروع)، الأحدث أولاً. مُرقَّم في الخادم (100 للصفحة) فتُجمع صفحاته */

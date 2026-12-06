@@ -31,6 +31,7 @@ import { StudyDiwanFormDialog } from '../../components/diwan-form-dialog';
 import { StudyStatusChip } from '../../components/study-status-chip';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
+import { StudyChainMemory } from '../../data-access/study-chain-memory';
 import {
   StudyAssignment, StudyDocumentKind, StudyRecommendation, StudyRequest, StudyResponse, StudyStartOrder
 } from '../../data-access/studies.models';
@@ -38,6 +39,12 @@ import { AnyStudyDocument, DOCUMENT_META, documentNumber } from '../../utils/doc
 import { responseMoney, syrianEquivalent } from '../../utils/response-pricing';
 import { RouteDoc, routeNote } from '../../utils/route-note';
 import { ActionButton } from '@shared/ui/action-button';
+import { liveReload } from '@core/services/live-reload';
+
+/** اسم كيان كل نوع مستند في الخادم — مفتاحه في البث اللحظي «Type:Id» (المستندات التالية في السلسلة تحمله سلفاً لها) */
+const DOCUMENT_ENTITY: Record<StudyDocumentKind, string> = {
+  requests: 'StudyRequest', assignments: 'StudyAssignment', responses: 'StudyAssignmentResponse', startOrders: 'StudyStartOrder'
+};
 
 /** نافذة مفتوحة: تعديل المستند نفسه أو إصدار التالي في السلسلة */
 type Dialog = 'edit' | 'planning' | 'next' | 'cancel' | 'project' | 'officialNumber' | null;
@@ -64,6 +71,7 @@ export class StudyDocumentPage {
   private confirm = inject(ConfirmService);
   private auth = inject(AuthService);
   private latest = latestRequest();
+  private chainMemory = inject(StudyChainMemory);
   /** صلاحية عرض سجل الدراسة */
   access = inject(StudyAccess).can;
 
@@ -72,6 +80,8 @@ export class StudyDocumentPage {
   id = signal(0);
 
   doc = signal<AnyStudyDocument | null>(null);
+  /** السلسلة: من المستند متى حُمِّل، وقبله آخر سلسلة عُرضت إن كانت هذه الصفحة منها (فلا تختفي أثناء الانتقال بين خطواتها) */
+  chain = computed(() => { const d = this.doc(); return d ? d.chain ?? null : this.chainMemory.chainFor(this.kind(), this.id()); });
   loading = signal(false);
   error = signal('');
   pending = { submit: signal(false), delete: signal(false), cancel: signal(false) };
@@ -164,6 +174,8 @@ export class StudyDocumentPage {
   });
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('studies', () => this.load(), { keys: () => [`${DOCUMENT_ENTITY[this.kind()]}:${this.id()}`] });
     effect(() => {
       const d = this.doc();
       untracked(() => {

@@ -26,9 +26,12 @@ export const DOCUMENT_META: Record<StudyDocumentKind, DocumentMeta> = {
 };
 export const DOCUMENT_KINDS = Object.keys(DOCUMENT_META) as StudyDocumentKind[];
 
-/** رابط صفحة صاحب التوقيع: مستند (طلب/تكليف/رد/أمر بدء) أو مشروع أو اعتماد مخططات أولي (CDA) */
+/**
+ * رابط صفحة صاحب التوقيع: مستند (طلب/تكليف/رد/أمر بدء) أو اعتماد مخططات أولي (CDA)، وسطور المشروع (5) هي تسليمه منذ
+ * 2026-12-05 فتفتح صفحة التسليم (وكذلك سطور طلبات الإنجاز القديمة المعلّقة: الصفحة نفسها تعرض تواقيع المشروع)
+ */
 export function ownerLink(ownerType: StudyOwnerType, ownerId: number): string | null {
-  if (ownerType === 5) return `/studies/projects/${ownerId}`;
+  if (ownerType === 5) return `/studies/projects/${ownerId}/handover`;
   if (ownerType === 10) return `/studies/design-approvals/${ownerId}`;
   if (ownerType === 14) return `/studies/diwan/${ownerId}`;
   const kind = DOCUMENT_KINDS.find(k => DOCUMENT_META[k].ownerType === ownerType);

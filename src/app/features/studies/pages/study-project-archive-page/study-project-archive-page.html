@@ -1,0 +1,88 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">فرع الدراسات · الطباعة والأرشفة</span>
+      <h1 class="title">
+        @if (archive(); as a) { <span class="mono">{{ a.code }}</span> <app-study-status-chip kind="quality" [status]="a.qualityPhase" [name]="a.qualityPhaseName" /> }
+        @else { {{ loading() ? 'جارٍ التحميل…' : 'الطباعة والأرشفة' }} }
+      </h1>
+      @if (archive(); as a) { <p class="muted">{{ a.name }} · {{ a.studyBranchName }}</p> }
+    </div>
+    <div class="header-actions">
+      @if (archive(); as a) {
+        @if (access().viewProjects) {
+          <a class="btn btn-ghost" [routerLink]="['/studies/projects', a.projectId]">صفحة المشروع</a>
+          @if (a.qualityPhase === phases.Archived) { <a class="btn btn-ghost" [routerLink]="['/studies/projects', a.projectId, 'handover']">تسليم المشروع</a> }
+        }
+        @if (a.canConfirm) {
+          <button class="btn" type="button" appAction="send" [busy]="confirming()" [disabled]="confirming()" (click)="confirmArchive(a)">تمّت الطباعة والأرشفة</button>
+        }
+      }
+    </div>
+  </header>
+
+  <app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+  <app-alert [message]="actionError()" />
+
+  @if (chain(); as c) { <section class="panel chain-panel"><app-study-chain [chain]="c" current="archive" [responseNumber]="responseNumber()" /></section> }
+
+  @if (archive(); as a) {
+    @if (a.status === statuses.Cancelled) {
+      <p class="alert state-note" role="status"><app-icon name="lock" [size]="16" /> المشروع ملغى: تُعرض مخططاته للقراءة فقط.</p>
+    } @else if (a.qualityPhase === phases.Archived) {
+      <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
+        <span><strong>طُبعت المخططات وأُرشفت</strong>@if (a.archivedByName) {<span> — {{ a.archivedByName }}</span>}@if (a.archivedAt) {<span> · {{ a.archivedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+          @if (a.status === statuses.Completed) { وسُلِّم المشروع. } @else { تسليم المشروع قيد التوقيع، والمخططات مقفلة حتى يُسلَّم أو يُرفض تسليمه. }</span>
+        @if (access().viewProjects) { <a class="btn btn-ghost btn-sm" [routerLink]="['/studies/projects', a.projectId, 'handover']">تسليم المشروع</a> }
+      </p>
+    } @else if (a.qualityPhase === phases.ScheduleUploaded) {
+      <p class="alert state-note" role="status"><app-icon name="printer" [size]="16" />
+        <span><strong>أُكّد مخطط التنفيذ الزمني</strong>@if (a.scheduleSubmittedByName) {<span> — {{ a.scheduleSubmittedByName }}</span>}@if (a.scheduleSubmittedAt) {<span> · {{ a.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+          @if (a.canConfirm) { اطبع المخططات أدناه وأرشفها، ثم أكّد «تمّت الطباعة والأرشفة» فيُرسل تسليم المشروع للتوقيع. }
+          @else { بانتظار مكتب الطباعة والأرشفة ليطبع المخططات ويؤكد، ثم يُرسل تسليم المشروع للتوقيع. }</span>
+      </p>
+    } @else {
+      <p class="alert alert-warning state-note" role="status"><app-icon name="clock" [size]="16" />
+        <span><strong>لم يُؤكَّد مخطط التنفيذ الزمني بعد</strong> ({{ a.qualityPhaseName }}): تُعرض المخططات للقراءة، وتبدأ الطباعة والأرشفة بعد تأكيده.</span></p>
+    }
+
+    <section class="panel summary">
+      <dl class="facts">
+        <div><dt>مدير المشروع</dt><dd>{{ a.managerName }}</dd></div>
+        <div><dt>المسار</dt><dd>{{ a.trackName }}</dd></div>
+        <div><dt>فرع الدراسة</dt><dd>{{ a.studyBranchName }}</dd></div>
+        <div><dt>أكّد مخطط التنفيذ</dt><dd>@if (a.scheduleSubmittedByName) { {{ a.scheduleSubmittedByName }}@if (a.scheduleSubmittedAt) { · {{ a.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }} } } @else { — }</dd></div>
+        <div><dt>المخططات</dt><dd>{{ tally().drawings }}</dd></div>
+        <div><dt>الملفات</dt><dd>{{ tally().files }} <small class="muted">({{ tally().printable }} للطباعة، {{ tally().downloadOnly }} للتنزيل)</small></dd></div>
+      </dl>
+      @if (a.canConfirm) {
+        <ol class="guide" aria-label="خطوات الطباعة والأرشفة">
+          <li><strong>اطبع</strong> ملفات PDF والصور بزر «طباعة»، ونزّل غيرها (DWG وOffice والمضغوط) لتطبعها من برنامجها.</li>
+          <li><strong>أرشف</strong> النسخ الورقية بحسب نظام الأرشيف.</li>
+          <li><strong>أكّد</strong> «تمّت الطباعة والأرشفة»: تُقفل المخططات، ويُرسل تسليم المشروع للتوقيع ({{ signers() }}).</li>
+        </ol>
+      }
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><div>
+        <h2>مخططات المشروع</h2>
+        <p>كل المخططات بملفاتها؛ للمعماري النسخة التي تُطبع: آخر نسخة معتمدة، وإلا آخر نسخة. للقراءة والطباعة والتنزيل فقط.</p>
+      </div></div>
+      <app-study-archive-drawings [drawings]="a.drawings" [printable]="a.status !== statuses.Cancelled"
+                                  emptyText="لا مخططات مرفوعة لهذا المشروع." />
+    </section>
+
+    @if (a.canConfirm) {
+      <section class="panel finish">
+        <div>
+          <h2>انتهت الطباعة؟</h2>
+          <p>بعد التأكيد تُقفل المخططات وملفاتها ومخطط التنفيذ الزمني، ويُرسل تسليم المشروع للتوقيع ({{ signers() }}). رفض التسليم يعيد المشروع إلى الأقسام ويفتحها من جديد.</p>
+        </div>
+        <button class="btn" type="button" appAction="send" [busy]="confirming()" [disabled]="confirming()" (click)="confirmArchive(a)">تمّت الطباعة والأرشفة</button>
+      </section>
+    }
+  } @else if (loading()) {
+    <app-empty-state>جارٍ التحميل…</app-empty-state>
+  }
+</div>

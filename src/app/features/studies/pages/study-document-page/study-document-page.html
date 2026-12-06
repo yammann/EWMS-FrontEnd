@@ -28,6 +28,8 @@
   <app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
   <app-alert [message]="actionError()" />
 
+  @if (chain(); as c) { <section class="panel chain-panel"><app-study-chain [chain]="c" [current]="kind()" [responseNumber]="responseNumber()" /></section> }
+
   @if (doc(); as d) {
     @if (d.status === 4 && response()?.diwanStage === 7) {
       <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
@@ -62,8 +64,6 @@
           <span>قبل توقيعك أكمل جزء التخطيط: {{ s.planningPartMissing!.join('، ') }} — من زر «جزء التخطيط».</span></p>
       }
     }
-
-    @if (d.chain) { <section class="panel"><app-study-chain [chain]="d.chain" [current]="kind()" [responseNumber]="responseNumber()" /></section> }
 
     <!-- ═════════ الطلب ═════════ -->
     @if (request(); as r) {

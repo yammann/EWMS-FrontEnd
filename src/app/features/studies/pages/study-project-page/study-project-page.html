@@ -21,8 +21,13 @@
         @if (p.canApproveQuality) {
           <button class="btn" type="button" appAction="save" [busy]="pending.approve()" [disabled]="busy()" (click)="approveQuality(p)">اعتماد ضبط الجودة</button>
         }
-        @if (p.canRequestCompletion) {
-          <button class="btn" type="button" appAction="send" [busy]="pending.send()" [disabled]="busy()" (click)="requestCompletion()">طلب اعتماد الإنجاز</button>
+        @if (p.canSubmitSchedule) {
+          <button class="btn" type="button" appAction="send" [busy]="pending.schedule()" [disabled]="busy() || scheduleUploading()" (click)="submitSchedule(p)">تأكيد رفع المخطط</button>
+        }
+        @if (p.qualityPhase === phases.Archived && p.status !== 4) {
+          <a class="btn" [class.btn-ghost]="p.status === 3" [routerLink]="['/studies/projects', p.id, 'handover']">{{ p.status === 3 ? 'تسليم المشروع وتواقيعه' : 'تسليم المشروع' }}</a>
+        } @else if (p.qualityPhase === phases.ScheduleUploaded && access().viewArchive) {
+          <a class="btn" [routerLink]="['/studies/projects', p.id, 'archive']">الطباعة والأرشفة</a>
         }
         @if (p.canReactivate) {
           <button class="btn" type="button" appAction="reactivate" [busy]="pending.reactivate()" [disabled]="busy()" (click)="reactivateProject(p)">إعادة تفعيل المشروع</button>
@@ -34,11 +39,14 @@
   <app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
   <app-alert [message]="actionError()" />
 
+  @if (chain(); as c) { <section class="panel chain-panel"><app-study-chain [chain]="c" [current]="chainPage()" [responseNumber]="responseNumber()" /></section> }
+
   @if (project(); as p) {
     @if (p.status === 4) {
       <p class="alert state-note" role="status"><app-icon name="lock" [size]="16" /> المشروع ملغى.</p>
     } @else if (p.status === 3) {
-      <p class="alert state-note" role="status"><app-icon name="checkmark" [size]="16" /> المشروع مكتمل.</p>
+      <p class="alert state-note" role="status"><app-icon name="checkmark" [size]="16" />
+        <span>المشروع مكتمل@if (p.qualityPhase === phases.Archived) {<span> وسُلِّم@if (p.actualEndDate) {<span> في {{ fmt(p.actualEndDate) }}</span>}</span>}.</span></p>
     } @else if (p.status === 2) {
       <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" /> المشروع معلّق: لا تُضاف مراحل ومهام جديدة حتى يُستأنف.</p>
     }
@@ -52,17 +60,26 @@
         }
         @case (3) {
           <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
-            <span><strong>اعتمد ضبط الجودة المشروع</strong>@if (p.qualityApprovedByName) { — {{ p.qualityApprovedByName }} }@if (p.qualityApprovedAt) { · {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }} }.
-            الخطوة التالية الإلزامية: رفع مخطط التنفيذ الزمني (ملف PDF، وXML اختياري للعرض التفاعلي) من التخطيط وإدارة المشاريع وتأكيده، ثم طلب اعتماد الإنجاز.</span>
+            <span><strong>اعتمد ضبط الجودة المشروع</strong>@if (p.qualityApprovedByName) {<span> — {{ p.qualityApprovedByName }}</span>}@if (p.qualityApprovedAt) {<span> · {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+            الخطوة التالية الإلزامية: رفع مخطط التنفيذ الزمني (ملف PDF، وXML اختياري للعرض التفاعلي) من التخطيط وإدارة المشاريع وتأكيده، ثم الطباعة والأرشفة وتسليم المشروع.</span>
             @if (showSchedule() && activeTab() !== 'schedule') { <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('schedule')">مخطط التنفيذ</button> }</p>
         }
         @case (4) {
-          <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
-            <span><strong>رُفع مخطط التنفيذ الزمني</strong>@if (p.scheduleSubmittedByName) { — {{ p.scheduleSubmittedByName }} }@if (p.scheduleSubmittedAt) { · {{ p.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }} }.
-            الخطوة التالية: طلب اعتماد الإنجاز.</span></p>
+          <p class="alert alert-success state-note" role="status"><app-icon name="printer" [size]="16" />
+            <span><strong>أُكّد مخطط التنفيذ الزمني</strong>@if (p.scheduleSubmittedByName) {<span> — {{ p.scheduleSubmittedByName }}</span>}@if (p.scheduleSubmittedAt) {<span> · {{ p.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+            الخطوة التالية: الطباعة والأرشفة — يطبع مكتب الطباعة مخططات المشروع ويؤكد، فيُرسل تسليم المشروع للتوقيع.</span></p>
+        }
+        @case (5) {
+          <p class="alert state-note" role="status"><app-icon name="clock" [size]="16" />
+            <span><strong>طُبعت المخططات وأُرشفت</strong>@if (p.archivedByName) {<span> — {{ p.archivedByName }}</span>}@if (p.archivedAt) {<span> · {{ p.archivedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+            تسليم المشروع قيد التوقيع ({{ signers() }})، والمخططات ومخطط التنفيذ مقفلة حتى يُسلَّم أو يُرفض تسليمه.</span></p>
         }
         @default {
-          @if (p.qualityReturnReason) {
+          @if (handoverRejected(); as r) {
+            <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
+              <span><strong>رُفض تسليم المشروع</strong> — {{ r.signerRoleName }}@if (r.decidedAt) {<span> في {{ r.decidedAt | utc | date:'yyyy/MM/dd' }}</span>}@if (r.note) {<span>: «{{ r.note }}»</span>}.
+              صحّحوا ما يلزم ثم أحيلوه إلى ضبط الجودة من جديد، فيمرّ بمخطط التنفيذ والطباعة والأرشفة قبل تسليمه.</span></p>
+          } @else if (qualityReturned()) {
             <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
               <span><strong>أعاد ضبط الجودة المشروع إلى الأقسام</strong>@if (p.qualityReturnedAt) { في {{ p.qualityReturnedAt | utc | date:'yyyy/MM/dd' }} }:
               «{{ p.qualityReturnReason }}». صحّحوا مراحل العمل ثم أحيلوه إلى ضبط الجودة من جديد.</span></p>
@@ -74,8 +91,6 @@
     @if (!p.canViewFull) {
       <p class="alert state-note" role="status"><app-icon name="lock" [size]="16" /> {{ viewNote() }}</p>
     }
-
-    @if (p.chain) { <section class="panel"><app-study-chain [chain]="p.chain" current="project" [responseNumber]="responseNumber()" /></section> }
 
     <section class="panel summary">
       <div class="overall"><span class="muted">نسبة إنجاز المشروع</span><app-study-progress [percent]="p.progress" label="نسبة إنجاز المشروع" /></div>
@@ -114,11 +129,15 @@
           <app-study-gantt [projectId]="p.id" [stages]="p.stages" [tasks]="tasks()" [projectStart]="p.plannedStartDate" [projectEnd]="p.plannedEndDate" />
         </section>
       }
-      @case ('schedule') { <app-study-project-schedule-panel [project]="p" (updated)="scheduleUpdated($event)" /> }
+      @case ('schedule') { <app-study-project-schedule-panel [project]="p" [submitting]="pending.schedule()" (updated)="scheduleUpdated($event)" /> }
       @case ('team') { <app-study-project-team-panel [project]="p" (updated)="teamUpdated($event)" /> }
       @case ('drawings') { <app-study-project-drawings-panel [project]="p" /> }
       @case ('more') {
-        @if (p.canViewFull || p.approvals.length) { <app-study-approvals-panel [approvals]="p.approvals" [documentLabel]="p.code" (decided)="decided()" /> }
+        @if (p.canViewFull || p.approvals.length) {
+          <app-study-approvals-panel heading="تواقيع تسليم المشروع" [approvals]="p.approvals" [documentLabel]="'تسليم المشروع ' + p.code" (decided)="decided()"
+            [hint]="'تُوقَّع بالترتيب: ' + signers() + '. التوقيع الأخير يكمل المشروع، وأي رفض يعيده إلى عمل الأقسام.'"
+            emptyText="تُنشأ سطور تسليم المشروع عند تأكيد الطباعة والأرشفة، وتظهر لموقّعيها ولمن يملك صلاحية التوقيع على إحداها." />
+        }
         <app-study-attachments [ownerType]="ownerType" [ownerId]="p.id" [canWrite]="canAttach()" (changed)="logVersion.set(logVersion() + 1)" />
         @if (access().viewActivityLog && p.chain) { <app-study-activity [requestId]="p.chain.requestId" [reloadKey]="logKey()" /> }
       }

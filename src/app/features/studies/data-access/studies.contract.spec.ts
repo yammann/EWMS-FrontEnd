@@ -125,6 +125,14 @@ describe('Central studies API contract', () => {
     expect(http.expectOne('/api/StudyProjects/Schedule/2/Timeline').request.method).toBe('GET');
     service.schedulePdf(2).subscribe();
     expect(http.expectOne('/api/StudyProjects/Schedule/2/File?kind=1').request.responseType).toBe('blob');
+    // الطباعة والأرشفة ثم التسليم (2026-12-05): طلب اعتماد الإنجاز حُذف من الخادم
+    expect('requestCompletion' in service).toBe(false);
+    service.archive(2).subscribe();
+    expect(http.expectOne('/api/StudyProjects/Archive/2').request.method).toBe('GET');
+    service.confirmArchive(2).subscribe();
+    const confirm = http.expectOne('/api/StudyProjects/Archive/2/Confirm');
+    expect(confirm.request.method).toBe('PUT');
+    expect(confirm.request.body).toEqual({});
     // مرحلة العمل باسم يكتبه القسم (لا stageTypeId)
     service.createStage({ projectId: 2, name: 'التصميم المعماري', weight: 20 }).subscribe();
     expect(http.expectOne('/api/StudyStages/Create').request.body).toEqual({ projectId: 2, name: 'التصميم المعماري', weight: 20 });

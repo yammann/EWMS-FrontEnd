@@ -1,21 +1,22 @@
 import { HttpEventType } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { Component, OnDestroy, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { fileSize } from '@core/utils/file-size';
 import { UtcPipe } from '@shared/pipes/format.pipes';
 import { ActionButton } from '@shared/ui/action-button';
 import { ActionIcon } from '@shared/ui/action-icon';
 import { Alert } from '@shared/ui/alert';
-import { ConfirmService } from '@shared/ui/confirm.service';
 import { errorMessage } from '@shared/ui/error-message';
 import { FilePreview, PreviewFile } from '@shared/ui/file-preview';
 import { Icon } from '@shared/ui/icon';
 import { ToastService } from '@shared/ui/toast.service';
-import { latestRequest, trackRequest } from '@shared/ui/track-request';
+import { latestRequest } from '@shared/ui/track-request';
+import { StudyAccess } from '../data-access/study-access';
 import { StudyProjectsService } from '../data-access/study-projects.service';
 import {
-  StudyProject, StudyQualityPhase, StudyScheduleFile, StudyScheduleFileKind, StudyScheduleTimeline
+  StudyProject, StudyProjectStatus, StudyQualityPhase, StudyScheduleFile, StudyScheduleFileKind, StudyScheduleTimeline
 } from '../data-access/studies.models';
 import { ExecutionScheduleGantt } from './execution-schedule-gantt';
 
@@ -43,28 +44,27 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
 
 /**
  * خطوة مخطط التنفيذ الزمني الإلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع ملف PDF (مطلوب) وملف XML اختيارياً
- * من Primavera P6 أو MS Project (ويستبدلهما حتى يُطلب الإنجاز)، ثم «تأكيد رفع المخطط» فيُطلب اعتماد الإنجاز.
- * ملف XML يُعرض تفاعلياً (ExecutionScheduleGantt).
+ * من Primavera P6 أو MS Project (ويستبدلهما حتى تُؤكَّد الطباعة والأرشفة)، ثم «تأكيد رفع المخطط» فتبدأ الطباعة والأرشفة.
+ * زر التأكيد في ترويسة صفحة المشروع (طلب المستخدم 2026-12-06)، والصفحة تمرّر حالة التأكيد (submitting) لتعطيل الرفع أثناءه،
+ * وتقرأ uploading لتعطيل التأكيد أثناء الرفع. ملف XML يُعرض تفاعلياً (ExecutionScheduleGantt).
  * الأعلام من الخادم (canUploadSchedule، canSubmitSchedule)، وكل رفع يعيد تفاصيل المشروع كاملة.
  */
 @Component({
   selector: 'app-study-project-schedule-panel',
-  imports: [ActionButton, ActionIcon, Alert, DatePipe, UtcPipe, FilePreview, Icon, ExecutionScheduleGantt],
+  imports: [ActionButton, ActionIcon, Alert, DatePipe, UtcPipe, FilePreview, Icon, RouterLink, ExecutionScheduleGantt],
   template: `
     <section class="panel">
       <div class="panel-heading">
         <div>
           <h2>مخطط التنفيذ الزمني</h2>
-          <p>خطوة إلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع المخطط بصيغة PDF، ومعه اختيارياً ملف XML من Primavera P6 أو MS Project للعرض التفاعلي، ثم يؤكد الرفع فيُطلب اعتماد الإنجاز.</p>
+          <p>خطوة إلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع المخطط بصيغة PDF، ومعه اختيارياً ملف XML من Primavera P6 أو MS Project للعرض التفاعلي، ثم يؤكد الرفع فتبدأ الطباعة والأرشفة ثم تسليم المشروع.</p>
         </div>
-        @if (project().canSubmitSchedule) {
-          <button class="btn" type="button" appAction="send" [busy]="submitting()" [disabled]="submitting() || uploading()" (click)="submit()">تأكيد رفع المخطط</button>
-        }
       </div>
 
-      <p class="alert state" [class.alert-success]="phase() === 4" [class.alert-warning]="phase() === 3 && !project().canSubmitSchedule" role="status">
-        <app-icon [name]="phase() === 4 ? 'checkmark' : phase() === 3 ? 'clock' : 'lock'" [size]="16" />
+      <p class="alert state" [class.alert-success]="phase() >= 4" [class.alert-warning]="phase() === 3 && !project().canSubmitSchedule" role="status">
+        <app-icon [name]="phase() >= 4 ? 'checkmark' : phase() === 3 ? 'clock' : 'lock'" [size]="16" />
         <span>{{ stateText() }}</span>
+        @if (phase() === 4 && canOpenArchive()) { <a class="btn btn-ghost btn-sm" [routerLink]="['/studies/projects', project().id, 'archive']">الطباعة والأرشفة</a> }
       </p>
       <app-alert [message]="error()" />
 
@@ -88,7 +88,7 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
             <div class="slot-actions">
               @if (fileOf(s.kind); as f) {
                 @if (s.kind === 1) { <button type="button" class="btn btn-ghost btn-sm" (click)="preview(f)">معاينة</button> }
-                <button type="button" class="btn btn-ghost btn-sm" [disabled]="downloading() === s.kind" (click)="download(f)">{{ downloading() === s.kind ? 'جارٍ التنزيل…' : 'تنزيل' }}</button>
+                <button type="button" class="btn btn-ghost btn-sm" appAction="download" [iconSize]="15" [busy]="downloading() === s.kind" busyLabel="جارٍ التنزيل…" (click)="download(f)">تنزيل</button>
               }
               @if (project().canUploadSchedule) {
                 @if (progress()[s.kind] !== undefined) {
@@ -124,7 +124,8 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
     /* عنصر الشبكة في الصفحة هو المضيف لا .panel: بلا min-width: 0 يمدّ عرضُ المخطط الصفحةَ بدل أن يُمرَّر داخله */
     :host { display: grid; gap: 22px; min-width: 0; }
     @media (max-width: 760px) { :host { gap: 16px; } }
-    .state { margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .state { margin: 0 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .state span { flex: 1 1 260px; }
     .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
     .slot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; background: var(--fill); }
     .slot.empty { background: transparent; border: 1.5px dashed var(--ink-300); }
@@ -142,8 +143,8 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
 })
 export class StudyProjectSchedulePanel implements OnDestroy {
   private service = inject(StudyProjectsService);
-  private confirm = inject(ConfirmService);
   private toast = inject(ToastService);
+  private access = inject(StudyAccess).can;
   private latest = latestRequest();
 
   project = input.required<StudyProject>();
@@ -157,15 +158,23 @@ export class StudyProjectSchedulePanel implements OnDestroy {
   fileOf = (kind: StudyScheduleFileKind) => this.project().scheduleFiles.find(f => f.kind === kind) ?? null;
   xml = computed(() => this.fileOf(StudyScheduleFileKind.Xml));
 
+  /** صفحة الطباعة والأرشفة: لمن يرى المخططات أو مكتب الطباعة */
+  canOpenArchive = computed(() => this.access().viewArchive);
+
   stateText = computed(() => {
     const p = this.project(), hasXml = !!this.xml();
+    const by = p.scheduleSubmittedByName ? ' — ' + p.scheduleSubmittedByName : '';
+    if (p.qualityPhase === StudyQualityPhase.Archived)
+      return `أُكّد مخطط التنفيذ الزمني${by}، وطُبعت المخططات وأُرشفت. `
+        + (p.status === StudyProjectStatus.Completed ? 'سُلِّم المشروع.' : 'تسليم المشروع قيد التوقيع، فلا تُستبدل الملفات حتى يُسلَّم أو يُرفض تسليمه.');
     if (p.qualityPhase === StudyQualityPhase.ScheduleUploaded)
-      return `أُكّد مخطط التنفيذ الزمني${p.scheduleSubmittedByName ? ' — ' + p.scheduleSubmittedByName : ''}. الخطوة التالية: طلب اعتماد الإنجاز.`
-        + (!p.canUploadSchedule ? '' : hasXml ? ' يمكن استبدال الملفين حتى يُطلب الإنجاز.' : ' يمكن استبدال ملف PDF أو إضافة ملف XML حتى يُطلب الإنجاز.');
+      return `أُكّد مخطط التنفيذ الزمني${by}. الخطوة التالية: الطباعة والأرشفة.`
+        + (!p.canUploadSchedule ? '' : hasXml ? ' يمكن استبدال الملفين حتى تُؤكَّد الطباعة والأرشفة.'
+          : ' يمكن استبدال ملف PDF أو إضافة ملف XML حتى تُؤكَّد الطباعة والأرشفة.');
     if (p.qualityPhase === StudyQualityPhase.QualityApproved)
       return p.canSubmitSchedule
-        ? (hasXml ? 'رُفع الملفان: راجعهما ثم أكّد رفع المخطط ليُطلب اعتماد الإنجاز.'
-          : 'رُفع ملف PDF: أكّد رفع المخطط ليُطلب اعتماد الإنجاز، أو أضف أولاً ملف XML (اختياري) للعرض التفاعلي.')
+        ? (hasXml ? 'رُفع الملفان: راجعهما ثم أكّد رفع المخطط لتبدأ الطباعة والأرشفة.'
+          : 'رُفع ملف PDF: أكّد رفع المخطط لتبدأ الطباعة والأرشفة، أو أضف أولاً ملف XML (اختياري) للعرض التفاعلي.')
         : p.canUploadSchedule ? 'اعتمد ضبط الجودة المشروع: ارفع المخطط بصيغة PDF (وملف XML اختياري من Primavera P6 أو MS Project)، ثم أكّد الرفع.'
         : 'اعتمد ضبط الجودة المشروع، وينتظر رفع مخطط التنفيذ الزمني من التخطيط وإدارة المشاريع.';
     return 'يُرفع مخطط التنفيذ الزمني بعد اعتماد ضبط الجودة المشروع.';
@@ -175,7 +184,8 @@ export class StudyProjectSchedulePanel implements OnDestroy {
   /** رفع جارٍ لكل نوع: نسبة التقدّم */
   progress = signal<Partial<Record<StudyScheduleFileKind, number>>>({});
   uploading = computed(() => Object.keys(this.progress()).length > 0);
-  submitting = signal(false);
+  /** تأكيد رفع المخطط جارٍ من ترويسة الصفحة: يُعطَّل الرفع والاستبدال */
+  submitting = input(false);
   downloading = signal<StudyScheduleFileKind | null>(null);
   private uploads = new Map<StudyScheduleFileKind, Subscription>();
 
@@ -231,16 +241,6 @@ export class StudyProjectSchedulePanel implements OnDestroy {
   private finish(kind: StudyScheduleFileKind) {
     this.uploads.delete(kind);
     this.progress.update(p => { const { [kind]: _done, ...rest } = p; return rest; });
-  }
-
-  async submit() {
-    const p = this.project();
-    if (!await this.confirm.ask(`تأكيد رفع مخطط التنفيذ الزمني للمشروع «${p.code}»؟ بعده يُطلب اعتماد الإنجاز، ويبقى استبدال الملفات وإضافة XML ممكناً حتى يُطلب.`,
-      'تأكيد', undefined, 'send') || this.project().id !== p.id || this.submitting()) return;
-    trackRequest(this.service.submitSchedule(p.id), this.submitting, this.error, u => {
-      this.toast.success('أُكّد رفع مخطط التنفيذ الزمني', 'send');
-      this.updated.emit(u);
-    });
   }
 
   preview(f: StudyScheduleFile) { this.viewing.set({ id: f.id, fileName: f.fileName, contentType: f.contentType }); }

@@ -25,13 +25,13 @@
   <app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
   <app-alert [message]="actionError()" />
 
+  @if (chain(); as c) { <section class="panel chain-panel"><app-study-chain [chain]="c" current="diwan" [responseNumber]="item()?.responseNumber ?? null" /></section> }
+
   @if (item(); as t) {
     <p class="alert state-note" role="status"><app-icon name="info" [size]="16" /> <span><strong>{{ t.stageName }}</strong><br>{{ note() }}</span></p>
     @if (returnReason(); as reason) {
       <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" /> سبب الإعادة: {{ reason }}</p>
     }
-
-    @if (t.chain) { <section class="panel"><app-study-chain [chain]="t.chain" current="diwan" [responseNumber]="t.responseNumber" /></section> }
 
     <section class="panel">
       <div class="panel-heading"><div><h2>بيانات المعاملة</h2></div></div>

@@ -28,4 +28,12 @@ describe('notificationRoute for studies', () => {
     expect(notificationRoute(reactivated, false, () => false)).toBe('/notifications');
     expect(notificationRoute(note('StudyProjectApproval', 7, 'StudyProjectReactivated'), false)).toBe('/studies/approvals');
   });
+
+  it('opens the print-and-archive page and the handover page of the project (2026-12-05)', () => {
+    expect(notificationRoute(note('StudyProjectArchive', 7), false)).toBe('/studies/projects/7/archive');
+    expect(notificationRoute(note('StudyProjectHandover', 7, 'StudyApprovalRequested'), false)).toBe('/studies/projects/7/handover');
+    // قرار التسليم (سُلِّم / رُفض) يبقى على صفحة المشروع
+    expect(notificationRoute(note('StudyProject', 7, 'StudyDocumentDecided'), false)).toBe('/studies/projects/7');
+    expect(notificationRoute(note('StudyProjectArchive', null), false)).toBe('/profile');
+  });
 });

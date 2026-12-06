@@ -17,6 +17,13 @@ export interface StudyDrawing {
   basedOnVersionId: number | null; basedOnVersionLabel: string | null;
   status: DrawingStatus; statusName: string; createdAt: string; updatedAt: string | null; rowVersion: string;
   canEdit: boolean; canReview: boolean;
+  /**
+   * مخطط مشروع فرع جغرافي (2026-12-05): رفعه قسم التنسيق والارتباط كما ورد، فهو معتمد عند رفعه بلا مراجعة ولا CDA،
+   * ويعدّله رافعه أو يحذفه (ونسخه) ما دام المشروع جارياً
+   */
+  isRegional: boolean;
+  /** فرع الدراسة الذي أعدّ المخطط (الشمالية…) — للأفرع الجغرافية فقط، وnull في المركزية */
+  sourceBranchName: string | null;
   /** للمعماري فقط (في التفاصيل) */
   versions: ArchitecturalVersion[];
 }

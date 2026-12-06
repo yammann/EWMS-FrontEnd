@@ -17,7 +17,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
   imports: [RouterLink, StudyStatusChip],
   template: `
     @let p = project();
-    <a class="card" [class.late]="late()" [routerLink]="['/studies/projects', p.id]" [attr.aria-label]="p.code + ' — ' + p.name">
+    <a class="card" [class.late]="late()" [routerLink]="link() ?? ['/studies/projects', p.id]" [attr.aria-label]="p.code + ' — ' + p.name">
       <div class="top">
         <span class="code mono">{{ p.code }}</span>
         @if (late()) { <span class="late-badge">متأخر</span> }
@@ -105,6 +105,8 @@ export class StudyProjectCard {
   project = input.required<StudyProject>();
   /** اسم الفرع لمن يتصفح المؤسسة */
   showBranch = input(false);
+  /** وجهة البطاقة إن لم تكن صفحة المشروع (قائمة الطباعة والأرشفة تفتح صفحة الأرشفة) */
+  link = input<readonly (string | number)[] | null>(null);
 
   fmt = day;
   percent = computed(() => Math.max(0, Math.min(100, Math.round(this.project().progress ?? 0))));

@@ -25,6 +25,7 @@ import {
 import { DOCUMENT_KINDS, DOCUMENT_META, documentDate, documentNumber } from '../../utils/document-meta';
 import { responseMoney } from '../../utils/response-pricing';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+import { liveReload } from '@core/services/live-reload';
 
 const PAGE_SIZE = 20;
 
@@ -141,6 +142,8 @@ export class StudyDocumentsPage {
   private search$ = new Subject<void>();
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('studies', () => { if (!this.diwan()) this.load(); });
     this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => { this.page.set(1); this.load(); });
     if (this.orgWide()) {
       inject(LookupsService).branchOptions().pipe(orEmpty(() => undefined)).subscribe(b => this.branches.set(b));

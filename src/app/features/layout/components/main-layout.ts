@@ -99,6 +99,7 @@ export class MainLayout {
         canAny(STUDY_DOCUMENTS_VIEW) && { path: '/studies/documents', label: 'مستندات الدراسة', icon: 'docText' },
         can(AppPermission.ViewStudyProjects) && { path: '/studies/projects', label: 'مشاريع الدراسات', icon: 'folderChart' },
         can(AppPermission.UpdateStudyTaskProgress) && { path: '/studies/my-tasks', label: 'مهامي في الدراسات', icon: 'checklist' },
+        can(AppPermission.ArchiveStudyProjectDrawings) && { path: '/studies/archive', label: 'الطباعة والأرشفة', icon: 'printer' },
         canAny(STUDY_SIGN) && { path: '/studies/approvals', label: 'بانتظار توقيعي', icon: 'pencil' },
         canAny(MANAGE_STUDY_LOOKUPS) && { path: '/studies/settings', label: 'إعدادات الدراسات', icon: 'gear' }
       ].filter(Boolean) as NavItem[] },

@@ -37,7 +37,7 @@
         <div class="m-head">
           @if (r.hasChildren) {
             <button type="button" class="fold" [attr.aria-expanded]="!isCollapsed(r.uid)" [attr.aria-label]="(isCollapsed(r.uid) ? 'فتح ' : 'طيّ ') + r.task.name" (click)="toggle(r.uid)">
-              <svg class="chev" [class.closed]="isCollapsed(r.uid)" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <app-icon class="chev" [class.closed]="isCollapsed(r.uid)" name="chevron" [size]="14" [weight]="2.6" />
             </button>
           } @else if (r.task.isMilestone) { <span class="diamond" aria-hidden="true"></span> }
           <button type="button" class="m-name" (click)="select(r.uid)">{{ r.task.name }}</button>
@@ -61,7 +61,7 @@
             <span class="indent" [style.width.px]="(r.level - 1) * 14"></span>
             @if (r.hasChildren) {
               <button type="button" class="fold" [attr.aria-expanded]="!isCollapsed(r.uid)" [attr.aria-label]="(isCollapsed(r.uid) ? 'فتح ' : 'طيّ ') + r.task.name" (click)="toggle(r.uid)">
-                <svg class="chev" [class.closed]="isCollapsed(r.uid)" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                <app-icon class="chev" [class.closed]="isCollapsed(r.uid)" name="chevron" [size]="14" [weight]="2.6" />
               </button>
             } @else { <span class="fold-gap"></span> }
             <button type="button" class="name" [title]="r.task.name" (click)="select(r.uid)">{{ r.task.name }}</button>

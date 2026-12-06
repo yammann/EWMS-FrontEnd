@@ -4,6 +4,8 @@
 .muted { color: var(--ink-500); line-height: 1.8; }
 .block { display: block; }
 .panel { padding: 24px; }
+/* لوحة عجلة خطوات الدراسة (app-study-chain): هامش ضيق، فالعجلة بأقل ارتفاع والمؤشّر ملاصق لأعلاها */
+.panel.chain-panel { padding: 6px 16px 2px; }
 .panel-heading { margin-bottom: 20px; }
 .identity { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
 .identity .small-note { flex-basis: 100%; margin: 0; font-size: 12px; }

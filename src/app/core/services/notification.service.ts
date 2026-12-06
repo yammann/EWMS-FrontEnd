@@ -279,6 +279,9 @@ export function notificationRoute(n: AppNotification, canReview: boolean, hasPer
   if (n.relatedEntityType === 'TaskRecurrence') return '/task-board/recurring';
   if (n.relatedEntityType === 'StudyTask') return '/studies/my-tasks';
   if (n.relatedEntityType === 'StudyProjectApproval') return '/studies/approvals';
+  // خطوتا ما بعد مخطط التنفيذ (2026-12-05): مخططات جاهزة للطباعة ← صفحة الأرشفة، وتسليم بانتظار توقيعك ← صفحة التسليم
+  if (n.relatedEntityType === 'StudyProjectArchive' && n.relatedEntityId) return `/studies/projects/${n.relatedEntityId}/archive`;
+  if (n.relatedEntityType === 'StudyProjectHandover' && n.relatedEntityId) return `/studies/projects/${n.relatedEntityId}/handover`;
   if (n.type === 'StudyProjectReactivated' && n.relatedEntityType === 'StudyProject' && hasPermission
       && !hasPermission(AppPermission.ViewStudyProjects)) {
     return hasPermission(AppPermission.UpdateStudyTaskProgress) ? '/studies/my-tasks' : '/notifications';

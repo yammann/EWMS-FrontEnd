@@ -1,0 +1,165 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">فرع الدراسات · تسليم المشروع</span>
+      <h1 class="title">
+        @if (project(); as p) { <span class="mono">{{ p.code }}</span> <app-study-status-chip kind="project" [status]="p.status" [name]="p.statusName" /> }
+        @else { {{ loading() ? 'جارٍ التحميل…' : 'تسليم المشروع' }} }
+      </h1>
+      @if (project(); as p) { <p class="muted">{{ p.name }} · {{ p.branchName }}</p> }
+    </div>
+    <div class="header-actions">
+      @if (project(); as p) {
+        <a class="btn btn-ghost" [routerLink]="['/studies/projects', p.id]">صفحة المشروع</a>
+        @if (access().viewArchive && p.qualityPhase >= phases.ScheduleUploaded) {
+          <a class="btn btn-ghost" [routerLink]="['/studies/projects', p.id, 'archive']">الطباعة والأرشفة</a>
+        }
+      }
+    </div>
+  </header>
+
+  <app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+  @if (chain(); as c) { <section class="panel chain-panel"><app-study-chain [chain]="c" current="handover" [responseNumber]="responseNumber()" /></section> }
+
+  @if (project(); as p) {
+    @switch (state()) {
+      @case ('cancelled') {
+        <p class="alert state-note" role="status"><app-icon name="lock" [size]="16" /> المشروع ملغى.</p>
+      }
+      @case ('delivered') {
+        <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
+          <span><strong>سُلِّم المشروع</strong>@if (p.actualEndDate) {<span> في {{ fmt(p.actualEndDate) }}</span>}.
+            @if (signedBy().length) { وقّعه: {{ signedByText() }}. }</span></p>
+      }
+      @case ('signing') {
+        <p class="alert state-note" role="status"><app-icon name="clock" [size]="16" />
+          <span><strong>تسليم المشروع قيد التوقيع</strong>@if (p.archivedAt) {<span> منذ {{ p.archivedAt | utc | date:'yyyy/MM/dd' }}</span>}:
+            @if (next(); as n) { بانتظار توقيع «{{ n.signerRoleName }}». } @else { يوقّعه {{ signers() }}. }
+            @if (p.status === 2) { المشروع معلّق الآن. }</span></p>
+      }
+      @case ('rejected') {
+        @if (rejection(); as r) {
+          <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
+            <span><strong>رُفض تسليم المشروع</strong> — {{ r.signerRoleName }}@if (r.signerName) {<span> ({{ r.signerName }})</span>}@if (r.decidedAt) {<span> · {{ r.decidedAt | utc | date:'yyyy/MM/dd' }}</span>}@if (r.note) {<span>: «{{ r.note }}»</span>}.
+              عاد المشروع إلى عمل الأقسام: يُصحَّح ثم يمرّ بضبط الجودة ومخطط التنفيذ الزمني والطباعة والأرشفة من جديد.</span></p>
+        }
+      }
+      @default {
+        <p class="alert alert-warning state-note" role="status"><app-icon name="clock" [size]="16" />
+          <span><strong>لم تُؤكَّد الطباعة والأرشفة بعد</strong> ({{ p.qualityPhaseName }}): يُرسل التسليم للتوقيع تلقائياً بعد تأكيدها.</span>
+          @if (access().viewArchive && p.qualityPhase === phases.ScheduleUploaded) {
+            <a class="btn btn-ghost btn-sm" [routerLink]="['/studies/projects', p.id, 'archive']">الطباعة والأرشفة</a>
+          }
+        </p>
+      }
+    }
+
+    <section class="panel summary">
+      <div class="panel-heading"><div><h2>ملف التسليم</h2><p>ما يُسلَّم: المشروع بمراحله وفريقه ومخطط تنفيذه الزمني ومخططاته المطبوعة.</p></div></div>
+      <div class="overall"><span class="muted">نسبة إنجاز المشروع</span><app-study-progress [percent]="p.progress" label="نسبة إنجاز المشروع" /></div>
+      <dl class="facts">
+        <div><dt>مدير المشروع</dt><dd>{{ p.managerName }}</dd></div>
+        <div><dt>المسار</dt><dd>@if (regional()) { فرع جغرافي@if (p.studyBranchName) { — {{ p.studyBranchName }} } } @else { المركزية }</dd></div>
+        <div><dt>التخطيط</dt><dd>{{ fmt(p.plannedStartDate) }} ← {{ fmt(p.plannedEndDate) }}</dd></div>
+        <div><dt>الفعلي</dt><dd>{{ fmt(p.actualStartDate) }} ← {{ fmt(p.actualEndDate) }}</dd></div>
+        <div><dt>مراحل العمل</dt><dd>{{ closedWork() }} مغلقة من {{ workStages().length }}</dd></div>
+        <div><dt>الفريق</dt><dd>{{ p.departments.length }} قسم · {{ members() }} عضو</dd></div>
+      </dl>
+      <ol class="milestones" aria-label="خطوات الإغلاق">
+        <li [class.done]="!!p.qualityApprovedAt && p.qualityPhase >= phases.QualityApproved">
+          <span class="mark" aria-hidden="true"><app-icon name="checkmark" [size]="13" [weight]="2.4" /></span>
+          <span><strong>اعتمده ضبط الجودة</strong>
+            @if (p.qualityPhase >= phases.QualityApproved && p.qualityApprovedByName) { {{ p.qualityApprovedByName }}@if (p.qualityApprovedAt) { · {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }} } }
+            @else { <small>لم يُعتمد بعد</small> }</span>
+        </li>
+        <li [class.done]="p.qualityPhase >= phases.ScheduleUploaded">
+          <span class="mark" aria-hidden="true"><app-icon name="checkmark" [size]="13" [weight]="2.4" /></span>
+          <span><strong>أُكّد مخطط التنفيذ الزمني</strong>
+            @if (p.qualityPhase >= phases.ScheduleUploaded && p.scheduleSubmittedByName) { {{ p.scheduleSubmittedByName }}@if (p.scheduleSubmittedAt) { · {{ p.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }} } }
+            @else { <small>لم يُؤكَّد بعد</small> }</span>
+        </li>
+        <li [class.done]="p.qualityPhase === phases.Archived">
+          <span class="mark" aria-hidden="true"><app-icon name="checkmark" [size]="13" [weight]="2.4" /></span>
+          <span><strong>طُبعت المخططات وأُرشفت</strong>
+            @if (p.qualityPhase === phases.Archived && p.archivedByName) { {{ p.archivedByName }}@if (p.archivedAt) { · {{ p.archivedAt | utc | date:'yyyy/MM/dd' }} } }
+            @else { <small>لم تُؤكَّد بعد</small> }</span>
+        </li>
+      </ol>
+    </section>
+
+    @if (p.canViewFull || p.approvals.length) {
+      <app-study-approvals-panel heading="تواقيع التسليم" [hint]="approvalsHint()" [emptyText]="approvalsEmpty()"
+                                 [approvals]="p.approvals" [documentLabel]="'تسليم المشروع ' + p.code" (decided)="decided()" />
+    }
+
+    <nav class="segmented" role="tablist" aria-label="ملف المشروع">
+      @for (t of visibleTabs(); track t.key) {
+        <button type="button" role="tab" [class.on]="activeTab() === t.key" [attr.aria-selected]="activeTab() === t.key" (click)="setTab(t.key)">{{ t.label }}</button>
+      }
+    </nav>
+
+    @switch (activeTab()) {
+      @case ('stages') {
+        <section class="panel">
+          <div class="panel-heading"><div>
+            <h2>المراحل</h2>
+            <p>مراحل العمل ثم مراحل ضبط الجودة بترتيبها.@if (documentStages()) { ومعها {{ documentStages() }} مراحل مستندات أُغلقت مع إنشاء المشروع. }</p>
+          </div></div>
+          @if (!stages().length) { <p class="muted">لا مراحل {{ p.canViewFull ? 'عمل' : 'لك' }} في هذا المشروع.</p> }
+          @else {
+            <div class="table-wrap"><table>
+              <thead><tr><th>#</th><th>المرحلة</th><th>القسم المسؤول</th><th>الحالة</th><th>الإنجاز</th><th>أُغلقت</th></tr></thead>
+              <tbody>
+                @for (s of stages(); track s.id; let i = $index) {
+                  <tr>
+                    <td class="mono">{{ i + 1 }}</td>
+                    <td><span class="cell-strong">{{ s.name }}</span>@if (s.isQualityControl) { <small class="tag">ضبط الجودة</small> }</td>
+                    <td>{{ s.responsibleDepartmentName || '—' }}</td>
+                    <td><app-study-status-chip kind="progress" [status]="s.status" [name]="s.statusName" /></td>
+                    <td><app-study-progress [percent]="s.progress" [label]="'إنجاز ' + s.name" /></td>
+                    <td>@if (s.closedByName) { {{ s.closedByName }}<small class="when">{{ s.closedAt | utc | date:'yyyy/MM/dd' }}</small> } @else { — }</td>
+                  </tr>
+                }
+              </tbody>
+            </table></div>
+          }
+        </section>
+      }
+      @case ('team') {
+        <section class="panel">
+          <div class="panel-heading"><div><h2>الفريق</h2><p>الأقسام المشاركة وأعضاؤها.</p></div></div>
+          @if (!p.departments.length) { <p class="muted">لا أقسام مشاركة {{ p.canViewFull ? '' : 'تُعرض لك ' }}في هذا المشروع.</p> }
+          @else {
+            <ul class="team">
+              @for (d of p.departments; track d.id) {
+                <li>
+                  <strong>{{ d.departmentName }} <small>{{ d.members.length }} عضو</small></strong>
+                  @if (d.members.length) {
+                    <div class="members">
+                      @for (m of d.members; track m.userId) { <span class="member">{{ m.fullName }}@if (m.roleTitle) { <small>· {{ m.roleTitle }}</small> }</span> }
+                    </div>
+                  } @else { <small class="muted">بلا أعضاء</small> }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+      @case ('schedule') { <app-study-project-schedule-panel [project]="p" (updated)="scheduleUpdated($event)" /> }
+      @case ('drawings') {
+        <section class="panel">
+          <div class="panel-heading"><div>
+            <h2>المخططات</h2>
+            <p>مخططات المشروع بملفاتها كما طُبعت وأُرشفت؛ للمعماري النسخة المطبوعة (آخر نسخة معتمدة، وإلا آخر نسخة).</p>
+          </div></div>
+          <app-alert [message]="archiveError()" retryLabel="إعادة المحاولة" (retry)="loadArchive()" />
+          @if (archive(); as a) { <app-study-archive-drawings [drawings]="a.drawings" [printable]="false" /> }
+          @else if (!archiveError()) { <p class="muted">جارٍ التحميل…</p> }
+        </section>
+      }
+    }
+  } @else if (loading()) {
+    <app-empty-state>جارٍ التحميل…</app-empty-state>
+  }
+</div>

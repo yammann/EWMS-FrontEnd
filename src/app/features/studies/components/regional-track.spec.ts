@@ -9,8 +9,10 @@ import { ToastService } from '@shared/ui/toast.service';
 import { StudyAccess } from '../data-access/study-access';
 import { of } from 'rxjs';
 import { LookupsService } from '@core/services/lookups.service';
-import { StudyChain } from '../data-access/studies.models';
+import { StudyChain, StudyDrawing, StudyProject } from '../data-access/studies.models';
 import { StudyDocumentsService } from '../data-access/study-documents.service';
+import { StudyDrawingsService } from '../data-access/study-drawings.service';
+import { StudyDrawingFormDialog } from './drawing-form-dialog';
 import { StudyLookupsService } from '../data-access/study-lookups.service';
 import { routeNote } from '../utils/route-note';
 import { StudyAssignmentFormDialog } from './assignment-form-dialog';
@@ -94,6 +96,58 @@ describe('regional study track', () => {
     const dialog = fixture.componentInstance;
     expect(dialog.departments().map(d => d.id)).toEqual([5]);
     expect(dialog.form.controls.followingDepartmentId.value).toBe(5);
+  });
+
+  describe('drawings of a regional project (uploaded by coordination, approved on upload — 2026-12-05)', () => {
+    const project = {
+      id: 2, code: '3-26-N-12-4', track: 2, branchId: 7, studyBranchName: 'الشمالية',
+      departments: [{ departmentId: 9, departmentName: 'التخطيط' }, { departmentId: 5, departmentName: 'التنسيق والارتباط' }]
+    } as StudyProject;
+
+    const open = (orgWide: boolean, drawing: StudyDrawing | null = null) => {
+      TestBed.resetTestingModule();
+      const create = vi.fn(() => of({ id: 40 })), update = vi.fn(() => of({ id: 41 }));
+      const coordinationHeads = vi.fn(() => of([{ id: 21, fullName: 'رئيس التنسيق', departmentId: 5, departmentName: 'التنسيق والارتباط', jobTitle: null }]));
+      TestBed.configureTestingModule({ providers: [
+        { provide: AuthService, useValue: { hasPermission: () => orgWide } },
+        { provide: StudyDrawingsService, useValue: { create, update } },
+        { provide: StudyLookupsService, useValue: { coordinationHeads } }
+      ] });
+      const fixture = TestBed.createComponent(StudyDrawingFormDialog);
+      fixture.componentRef.setInput('project', project);
+      fixture.componentRef.setInput('drawing', drawing);
+      fixture.componentRef.setInput('basis', [{ id: 4, label: 'Draft-1' }]);
+      fixture.detectChanges();
+      return { fixture, dialog: fixture.componentInstance, create, update, coordinationHeads };
+    };
+
+    it('lets an organization-wide user issue it only from the coordination department of the project branch', () => {
+      const { fixture, dialog, create, coordinationHeads } = open(true);
+      expect(coordinationHeads).toHaveBeenCalledWith(7);
+      expect(dialog.issuers().map(d => d.departmentId)).toEqual([5]);
+      expect(dialog.coordinationOnly()).toBe(true);
+      expect(dialog.form.controls.departmentId.value).toBe(5);
+      expect(fixture.nativeElement.textContent).toContain('يرفع قسم التنسيق والارتباط المخطط كما ورد من فرع الدراسات الشمالية');
+
+      dialog.form.patchValue({ name: 'المخطط المعماري', drawingNumber: 'A-01' });
+      dialog.save();
+      expect(create).toHaveBeenCalledWith(expect.objectContaining({ projectId: 2, kind: 1, departmentId: 5 }));
+    });
+
+    it('edits an approved regional drawing without a status field and sends no status', () => {
+      const drawing = {
+        id: 41, projectId: 2, kind: 2, name: 'الإنشائي', drawingNumber: 'S-01', drawingDate: '2026-12-05', description: null,
+        basedOnVersionId: 4, status: 3, rowVersion: 'rv', isRegional: true, sourceBranchName: 'الشمالية'
+      } as StudyDrawing;
+      const { fixture, dialog, update, coordinationHeads } = open(false, drawing);
+      expect(coordinationHeads).not.toHaveBeenCalled();
+      expect(fixture.nativeElement.querySelector('app-select[formcontrolname="status"]')).toBeNull();
+
+      dialog.save();
+      const body = (update.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
+      expect(body).toEqual(expect.objectContaining({ basedOnVersionId: 4, rowVersion: 'rv' }));
+      expect('status' in body).toBe(false);
+    });
   });
 
   it('adds a work stage by typed name, unique in the project, with coordination responsible on a regional project', () => {

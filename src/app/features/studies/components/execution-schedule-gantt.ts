@@ -1,5 +1,6 @@
 import { Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { searchMatcher } from '@core/utils/text-search';
+import { Icon } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { StudyScheduleTimeline } from '../data-access/studies.models';
 import { HEAD_H, FOOT_H, Zoom, ZOOM_W, fmtDay, fridayXs, monthBands, rightEdge, toDay, todayDay, weekTicks } from '../utils/gantt-layout';
@@ -22,7 +23,7 @@ const TIP_W = 260;
  */
 @Component({
   selector: 'app-execution-schedule-gantt',
-  imports: [SearchSelect, SelectOption],
+  imports: [Icon, SearchSelect, SelectOption],
   templateUrl: './execution-schedule-gantt.html',
   styleUrl: './execution-schedule-gantt.scss'
 })

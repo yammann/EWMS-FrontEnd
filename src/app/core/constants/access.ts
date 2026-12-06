@@ -108,6 +108,11 @@ export const AppPermission = {
   ViewStudyProjects: 'ViewStudyProjects', CreateStudyProject: 'CreateStudyProject', EditStudyProject: 'EditStudyProject', DeleteStudyProject: 'DeleteStudyProject',
   /** رفع مخطط التنفيذ الزمني (PDF وXML) وتأكيده بعد اعتماد ضبط الجودة — للتخطيط وإدارة المشاريع، مشاريع فرعي */
   UploadStudyExecutionSchedule: 'UploadStudyExecutionSchedule',
+  /**
+   * الطباعة والأرشفة: عرض مخططات المشروع وملفاتها وطباعتها بعد تأكيد مخطط التنفيذ الزمني، وتأكيد الخطوة ليُرسل تسليم المشروع
+   * للتوقيع (مشاريع فرعي — لمكتب الطباعة والأرشفة)
+   */
+  ArchiveStudyProjectDrawings: 'ArchiveStudyProjectDrawings',
   AddStudyProjectDepartment: 'AddStudyProjectDepartment', RemoveStudyProjectDepartment: 'RemoveStudyProjectDepartment',
   AddStudyProjectMember: 'AddStudyProjectMember', RemoveStudyProjectMember: 'RemoveStudyProjectMember',
   CreateStudyStage: 'CreateStudyStage', EditStudyStage: 'EditStudyStage', DeleteStudyStage: 'DeleteStudyStage', CloseStudyStage: 'CloseStudyStage',
@@ -192,6 +197,8 @@ export const DEPARTMENT_DASHBOARD_ACCESS: readonly AppPermissionName[] = [AppPer
 export const OFFICE_DASHBOARD_ACCESS: readonly AppPermissionName[] = [
   AppPermission.ViewBranchDashboard, AppPermission.ViewDepartmentDashboard, AppPermission.ViewOfficeDashboard
 ];
+/** صفحة «الطباعة والأرشفة» لمشروع: من يرى المخططات أو مكتب الطباعة والأرشفة (سياسة AnyStudyArchiveView في الباك) */
+export const STUDY_ARCHIVE_VIEW: readonly AppPermissionName[] = [AppPermission.ViewStudyDrawings, AppPermission.ArchiveStudyProjectDrawings];
 /** صفحة «مستندات الدراسة»: عرض أي نوع من المستندات الأربعة أو معاملات الديوان */
 export const STUDY_DOCUMENTS_VIEW: readonly AppPermissionName[] = [
   AppPermission.ViewStudyRequests, AppPermission.ViewStudyAssignments, AppPermission.ViewStudyResponses, AppPermission.ViewStudyStartOrders,

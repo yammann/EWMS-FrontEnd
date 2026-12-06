@@ -8,6 +8,7 @@ import { StudyProjectsService } from '../data-access/study-projects.service';
 import { StudyProject } from '../data-access/studies.models';
 import { StudyProgress } from './progress-bar';
 import { StudyStatusChip } from './study-status-chip';
+import { liveReload } from '@core/services/live-reload';
 
 const PAGE_SIZE = 8;
 
@@ -79,6 +80,8 @@ export class SiteStudiesPanel {
   error = signal('');
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('studies', () => this.load(), { keys: () => [`Site:${this.siteId()}`] });
     // موقع آخر (النقر على نقطة مجاورة في خريطة الصفحة) يبدأ من الصفحة الأولى
     effect(() => { this.siteId(); untracked(() => { this.page.set(1); this.load(); }); });
   }

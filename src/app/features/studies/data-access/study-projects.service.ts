@@ -10,7 +10,8 @@ import { allPages } from '../utils/all-pages';
 import { query } from '@core/http/query';
 import {
   ProjectStage, StageTask, StageTaskInput, StageTaskProgressInput, StudyActivityLog,
-  StudyProject, StudyProjectFilter, StudyProjectInput, StudyScheduleFile, StudyScheduleFileKind, StudyScheduleTimeline, StudyStageInput
+  StudyProject, StudyProjectArchive, StudyProjectFilter, StudyProjectInput, StudyScheduleFile, StudyScheduleFileKind, StudyScheduleTimeline,
+  StudyStageInput
 } from './studies.models';
 
 /** مهام المشروع كلها (حد الخادم 2000): total العدد الكلي، وtruncated = قُطع الرد فالمعروض بعضها */
@@ -35,8 +36,6 @@ export class StudyProjectsService {
   remove(id: number) { return this.api.delete<{ message: string }>(`/StudyProjects/Delete/${id}`); }
   cancel(id: number, reason: string) { return this.api.put<StudyProject>(`/StudyProjects/Cancel/${id}`, { reason: reason.trim() }); }
   reactivate(id: number) { return this.api.put<StudyProject>(`/StudyProjects/Reactivate/${id}`, {}); }
-  /** بعد اعتماد ضبط الجودة: يُرسل الإنجاز للتوقيع (المركزية: إدارة المشاريع ثم رئيس الفرع؛ الجغرافي: التنسيق ثم رئيس الفرع) */
-  requestCompletion(id: number) { return this.api.put<StudyProject>(`/StudyProjects/RequestCompletion/${id}`, {}); }
 
   // ─────────── خطوة ضبط الجودة الإلزامية ───────────
   /** بعد إغلاق كل مراحل العمل: يحيله من يديرها إلى ضبط الجودة (EditStudyProject) */
@@ -58,7 +57,7 @@ export class StudyProjectsService {
     return this.http.post<StudyProject>(`${environment.apiUrl}/StudyProjects/Schedule/${id}/Upload` + query({ kind }), form,
       { reportProgress: true, observe: 'events' });
   }
-  /** تأكيد رفع المخطط بعد رفع ملف PDF (XML اختياري): ينتقل المشروع إلى الخطوة 4 فيُطلب الإنجاز */
+  /** تأكيد رفع المخطط بعد رفع ملف PDF (XML اختياري): ينتقل المشروع إلى الخطوة 4 فيُشعَر مكتب الطباعة والأرشفة */
   submitSchedule(id: number) { return this.api.put<StudyProject>(`/StudyProjects/Schedule/${id}/Submit`, {}); }
   /** مهام المخطط مقروءة من ملف XML للعرض التفاعلي */
   scheduleTimeline(id: number) { return this.api.get<StudyScheduleTimeline>(`/StudyProjects/Schedule/${id}/Timeline`); }
@@ -70,6 +69,12 @@ export class StudyProjectsService {
       fileName: file.fileName, token: this.auth.getToken(), onProgress
     });
   }
+
+  // ─────────── الطباعة والأرشفة ثم تسليم المشروع (حلّا محلّ طلب اعتماد الإنجاز) ───────────
+  /** مخططات المشروع كلها بملفاتها للطباعة أو التنزيل (لمن يرى المخططات ولمكتب الطباعة والأرشفة، وإلا 403) */
+  archive(id: number) { return this.api.get<StudyProjectArchive>(`/StudyProjects/Archive/${id}`); }
+  /** «تمّت الطباعة والأرشفة» (الخطوة 4 ← 5): تُقفل المخططات ويُرسل تسليم المشروع للتوقيع تلقائياً؛ يعيد الصفحة محدَّثة */
+  confirmArchive(id: number) { return this.api.put<StudyProjectArchive>(`/StudyProjects/Archive/${id}/Confirm`, {}); }
 
   /** السجل مُرقَّم في الخادم (100 للصفحة): تُجمع صفحاته لتبقى التصفية في الواجهة كما كانت */
   activityLog(id: number) {

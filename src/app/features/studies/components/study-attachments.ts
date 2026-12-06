@@ -17,6 +17,7 @@ import { StudyLookupsService } from '../data-access/study-lookups.service';
 import { StudyAttachment, StudyLookup, StudyOwnerType } from '../data-access/studies.models';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { ActionButton } from '@shared/ui/action-button';
+import { liveReload } from '@core/services/live-reload';
 
 /** الحد الأقصى لعدد المرفقات في السجل الواحد (يفرضه الخادم أيضاً) */
 const MAX_FILES = 100;
@@ -29,15 +30,16 @@ const STORAGE_NOT_READY = /FileStorage/i;
 type UploadState = 'wait' | 'up' | 'error';
 interface UploadItem { key: number; file: File; typeId: number; typeName: string; state: UploadState; progress: number; error: string; }
 
-/** أيقونة الملف من نوعه */
-function iconOf(a: StudyAttachment): IconName {
+/** أيقونة الملف من نوعه (تُستعمل أيضاً في قائمة ملفات المخططات للطباعة والأرشفة) */
+export function studyFileIcon(a: Pick<StudyAttachment, 'contentType' | 'fileName'>): IconName {
   const t = a.contentType;
+  // الخادم يرسل DWG/DXF بنوع image/vnd.dwg|dxf، فتُفحص المخططات الهندسية قبل الصور
+  if (/dwg|dxf|acad|cad/i.test(t) || /\.(dwg|dxf)$/i.test(a.fileName)) return 'ruler';
   if (t.startsWith('image/')) return 'photo';
   if (t === 'application/pdf' || t.includes('word') || t.startsWith('text/')) return 'docText';
   if (t.includes('sheet') || t.includes('excel')) return 'table';
   if (t.includes('presentation') || t.includes('powerpoint')) return 'presentation';
   if (t.includes('zip') || t.includes('rar') || t.includes('7z') || t.includes('compressed')) return 'zip';
-  if (/dwg|dxf|acad|cad/i.test(t) || /\.(dwg|dxf)$/i.test(a.fileName)) return 'ruler';
   return 'paperclip';
 }
 
@@ -190,7 +192,7 @@ export class StudyAttachments implements OnDestroy {
   readonly accept = ACCEPT;
   readonly streamable = canStreamToDisk();
   size = fileSize;
-  icon = iconOf;
+  icon = studyFileIcon;
 
   items = signal<StudyAttachment[]>([]);
   loading = signal(false);
@@ -223,6 +225,8 @@ export class StudyAttachments implements OnDestroy {
   private destroyed = false;
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('studies', () => this.load());
     effect(() => {
       this.ownerType(); this.ownerId();
       untracked(() => this.load());

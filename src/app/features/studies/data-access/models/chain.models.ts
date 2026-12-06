@@ -14,7 +14,10 @@ export interface StudyChain {
   diwanStage?: StudyDiwanStage | null; centralDecision?: StudyDiwanDecision | null;
   startOrderId: number | null; startOrderNumber: string | null; startOrderStatus: StudyDocumentStatus | null;
   projectId: number | null; projectCode: string | null; projectStatus: StudyProjectStatus | null;
-  /** خطوة ضبط الجودة في المشروع (1 عمل الأقسام، 2 عند الجودة، 3 اعتمده؛ فارغة بلا مشروع) — لعقدتها بعد المشروع */
+  /**
+   * خطوة المشروع (1 عمل الأقسام، 2 عند الجودة، 3 اعتمده، 4 أُكّد المخطط وينتظر الطباعة، 5 طُبعت وأُرشفت؛ فارغة بلا مشروع) —
+   * لعقد الجودة والمخطط والطباعة والأرشفة وتسليم المشروع بعد المشروع (5 مع projectStatus مكتمل = سُلِّم)
+   */
   projectQualityPhase?: StudyQualityPhase | null;
   /** أعاده ضبط الجودة إلى الأقسام ولم يُحَل بعد */
   projectQualityReturned?: boolean;

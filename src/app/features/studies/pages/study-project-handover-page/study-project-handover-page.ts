@@ -1,0 +1,161 @@
+import { DatePipe } from '@angular/common';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { UtcPipe } from '@shared/pipes/format.pipes';
+import { Alert } from '@shared/ui/alert';
+import { EmptyState } from '@shared/ui/empty-state';
+import { errorMessage } from '@shared/ui/error-message';
+import { Icon } from '@shared/ui/icon';
+import { ToastService } from '@shared/ui/toast.service';
+import { latestRequest } from '@shared/ui/track-request';
+import { StudyApprovalsPanel } from '../../components/approvals-panel';
+import { StudyArchiveDrawings } from '../../components/archive-drawings';
+import { StudyProgress } from '../../components/progress-bar';
+import { StudyProjectSchedulePanel } from '../../components/project-schedule-panel';
+import { StudyChainView } from '../../components/study-chain';
+import { StudyStatusChip } from '../../components/study-status-chip';
+import { StudyAccess } from '../../data-access/study-access';
+import { StudyDocumentsService } from '../../data-access/study-documents.service';
+import { StudyChainMemory } from '../../data-access/study-chain-memory';
+import { StudyProjectsService } from '../../data-access/study-projects.service';
+import {
+  StudyDecision, StudyProject, StudyProjectArchive, StudyProjectStatus, StudyQualityPhase, StudyStageStatus, StudyTrack
+} from '../../data-access/studies.models';
+import { handoverRejection, handoverSigners, nextHandoverSigner } from '../../utils/project-steps';
+import { liveReload } from '@core/services/live-reload';
+
+type Tab = 'stages' | 'team' | 'schedule' | 'drawings';
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'stages', label: 'المراحل' }, { key: 'team', label: 'الفريق' },
+  { key: 'schedule', label: 'مخطط التنفيذ' }, { key: 'drawings', label: 'المخططات' }
+];
+/** حالة التسليم للافتة أعلى الصفحة */
+export type HandoverState = 'cancelled' | 'delivered' | 'signing' | 'rejected' | 'notYet';
+const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-', '/') : '—';
+
+/**
+ * صفحة «تسليم المشروع» (2026-12-05، حلّت محلّ طلب اعتماد الإنجاز): ملف المشروع للقراءة ثم لوحة تواقيع التسليم.
+ * يُرسل التسليم للتوقيع تلقائياً بتأكيد الطباعة والأرشفة — المركزية: إدارة المشاريع ثم رئيس الفرع؛ الجغرافي: التنسيق والارتباط
+ * ثم إدارة المشاريع ثم رئيس الفرع. التوقيع الأخير يكمل المشروع، والرفض (بملاحظة) يعيده إلى عمل الأقسام.
+ * لا نقطة جديدة في الخادم: تفاصيل المشروع (StudyProjects/Get) ومخططاته من صفحة الأرشفة إن أمكن رؤيتها (وإلا يُخفى تبويبها).
+ */
+@Component({
+  selector: 'app-study-project-handover-page',
+  imports: [
+    DatePipe, UtcPipe, RouterLink, Alert, EmptyState, Icon, StudyChainView, StudyStatusChip, StudyProgress, StudyApprovalsPanel,
+    StudyProjectSchedulePanel, StudyArchiveDrawings
+  ],
+  templateUrl: './study-project-handover-page.html',
+  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss', './study-project-handover-page.scss']
+})
+export class StudyProjectHandoverPage {
+  private service = inject(StudyProjectsService);
+  private documents = inject(StudyDocumentsService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private toast = inject(ToastService);
+  private latest = latestRequest();
+  private archiveCall?: Subscription;
+  private chainMemory = inject(StudyChainMemory);
+
+  access = inject(StudyAccess).can;
+  fmt = day;
+  readonly phases = StudyQualityPhase;
+
+  id = signal(0);
+  project = signal<StudyProject | null>(null);
+  /** السلسلة: من المستند متى حُمِّل، وقبله آخر سلسلة عُرضت إن كانت هذه الصفحة منها (فلا تختفي أثناء الانتقال بين خطواتها) */
+  chain = computed(() => { const p = this.project(); return p ? p.chain ?? null : this.chainMemory.chainFor('handover', this.id()); });
+  loading = signal(false);
+  error = signal('');
+  responseNumber = signal<string | null>(null);
+
+  /** مخططات المشروع وملفاتها (Archive/{id})؛ null ما لم تُحمَّل، وتُخفى لمن لا يراها (403) */
+  archive = signal<StudyProjectArchive | null>(null);
+  archiveHidden = signal(false);
+  archiveError = signal('');
+
+  tab = signal<Tab>('stages');
+
+  regional = computed(() => this.project()?.track === StudyTrack.Coordination);
+  signers = computed(() => handoverSigners(this.project()?.track));
+  rejection = computed(() => { const p = this.project(); return p ? handoverRejection(p) : null; });
+  next = computed(() => nextHandoverSigner(this.project()?.approvals ?? []));
+  /** من وقّع التسليم (الموافقات) بالترتيب — للافتة «سُلِّم» */
+  signedBy = computed(() => (this.project()?.approvals ?? [])
+    .filter(a => a.decision === StudyDecision.Approved || a.decision === StudyDecision.ApprovedWithNotes)
+    .sort((a, b) => a.sortOrder - b.sortOrder));
+  signedByText = computed(() => this.signedBy().map(a => a.signerName ? `${a.signerRoleName} (${a.signerName})` : a.signerRoleName).join(' ← '));
+
+  state = computed<HandoverState>(() => {
+    const p = this.project();
+    if (!p) return 'notYet';
+    if (p.status === StudyProjectStatus.Cancelled) return 'cancelled';
+    if (p.status === StudyProjectStatus.Completed) return 'delivered';
+    if (p.qualityPhase === StudyQualityPhase.Archived) return 'signing';
+    return this.rejection() ? 'rejected' : 'notYet';
+  });
+
+  /** مراحل العمل والجودة (مراحل المستندات تُغلق مع إنشاء المشروع فلا تُراجع هنا) */
+  stages = computed(() => [...(this.project()?.stages ?? [])].filter(s => s.linkedDocument === 0).sort((a, b) => a.sortOrder - b.sortOrder));
+  documentStages = computed(() => (this.project()?.stages ?? []).filter(s => s.linkedDocument !== 0).length);
+  workStages = computed(() => this.stages().filter(s => !s.isQualityControl));
+  closedWork = computed(() => this.workStages().filter(s => s.status === StudyStageStatus.Closed).length);
+  members = computed(() => (this.project()?.departments ?? []).reduce((n, d) => n + d.members.length, 0));
+
+  showSchedule = computed(() => { const p = this.project(); return !!p && (p.canViewSchedule || p.canUploadSchedule); });
+  showDrawings = computed(() => this.access().viewArchive && !this.archiveHidden());
+  visibleTabs = computed(() => TABS.filter(t => (t.key !== 'schedule' || this.showSchedule()) && (t.key !== 'drawings' || this.showDrawings())));
+  activeTab = computed<Tab>(() => this.visibleTabs().some(t => t.key === this.tab()) ? this.tab() : 'stages');
+
+  approvalsEmpty = computed(() => this.project()?.qualityPhase === StudyQualityPhase.Archived
+    ? 'سطور التسليم تظهر لموقّعيها ولمن يملك صلاحية التوقيع على إحداها.'
+    : 'تُنشأ سطور تسليم المشروع عند تأكيد الطباعة والأرشفة.');
+  approvalsHint = computed(() => `تُوقَّع بالترتيب: ${this.signers()}. التوقيع الأخير يكمل المشروع، وأي رفض (بملاحظة) يعيده إلى عمل الأقسام.`);
+
+  constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('studies', () => this.load(), { keys: () => [`StudyProject:${this.id()}`] });
+    effect(() => {
+      const chain = this.project()?.chain;
+      untracked(() => this.documents.responseNumberOf(chain).subscribe(n => this.responseNumber.set(n)));
+    });
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
+      this.id.set(Number(p.get('id')));
+      this.project.set(null); this.archive.set(null); this.archiveHidden.set(false); this.archiveError.set('');
+      this.load();
+    });
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => {
+      const wanted = p.get('tab') as Tab | null;
+      this.tab.set(wanted && TABS.some(t => t.key === wanted) ? wanted : 'stages');
+    });
+  }
+
+  setTab(tab: Tab) {
+    this.router.navigate([], { queryParams: { tab: tab === 'stages' ? null : tab }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+
+  load() {
+    this.latest(this.service.get(this.id()), this.loading, this.error, p => { this.project.set(p); this.loadArchive(); });
+  }
+
+  /** المخططات من صفحة الأرشفة: لمن يراها فقط؛ 403 (خارج حدّه) يخفي تبويبها بلا رسالة */
+  loadArchive() {
+    if (!this.access().viewArchive) return;
+    this.archiveCall?.unsubscribe();
+    this.archiveError.set('');
+    const id = this.id();
+    this.archiveCall = this.service.archive(id).subscribe({
+      next: a => { if (this.id() === id) this.archive.set(a); },
+      error: e => {
+        if ((e as { status?: number } | null)?.status === 403) this.archiveHidden.set(true);
+        else this.archiveError.set(errorMessage(e, 'تعذّر تحميل المخططات'));
+      }
+    });
+  }
+
+  decided() { this.toast.success('حُفظ القرار', 'save'); this.load(); }
+  scheduleUpdated(p: StudyProject) { if (this.id() === p.id) this.project.set(p); }
+}

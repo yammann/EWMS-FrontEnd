@@ -23,7 +23,10 @@ import { StudyAccess } from '../../data-access/study-access';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
 import { StudyDrawingsService } from '../../data-access/study-drawings.service';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
-import { ArchitecturalVersion, BasisOption, StudyActivityLog, StudyDrawing, StudyOwnerType, StudyProject } from '../../data-access/studies.models';
+import { liveReload } from '@core/services/live-reload';
+import {
+  ArchitecturalVersion, BasisOption, StudyActivityLog, StudyDrawing, StudyOwnerType, StudyProject, StudyProjectStatus, StudyQualityPhase
+} from '../../data-access/studies.models';
 
 type Dialog = 'edit' | 'version' | 'cda' | 'review' | null;
 const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-', '/') : '—';
@@ -33,6 +36,8 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
  * المعماري: نسخ Draft-N بنسخة واحدة قيد الإعداد في كل وقت، ولكل نسخة اعتماد أولي واحد يعتمدها بثلاثة تواقيع.
  * غير المعماري: يُرسَل للمراجعة (الحالة بانتظار المراجعة) ثم يعتمده من يملك ReviewStudyDrawing أو يرفضه بملاحظة.
  * الأعلام (canEdit، canReview) من الخادم، والتعديل للقسم المُصدِر وحده.
+ * مخطط مشروع فرع جغرافي (isRegional، 2026-12-05): رفعه التنسيق والارتباط كما ورد فهو معتمد ونسخه معتمدة عند رفعها،
+ * بلا مراجعة ولا CDA؛ يعدّله رافعه أو يحذفه ونسخه ما دام المشروع جارياً، وتظهر «ورد من» فرع الدراسات و«رفعه».
  */
 @Component({
   selector: 'app-study-drawing-page',
@@ -81,13 +86,24 @@ export class StudyDrawingPage {
   filesOf = signal<number | null>(null);
 
   isArchitectural = computed(() => this.drawing()?.kind === 1);
+  /** مخطط مشروع فرع جغرافي: معتمد كما ورد، بلا مراجعة ولا CDA */
+  regional = computed(() => !!this.drawing()?.isRegional);
+  /** طُبعت مخططات المشروع وأُرشفت والتسليم قيد التوقيع: الخادم يقفلها (canEdit = false) حتى يُرفض التسليم */
+  archivedLock = computed(() => {
+    const p = this.project();
+    return !!p && p.qualityPhase === StudyQualityPhase.Archived && p.status !== StudyProjectStatus.Completed && p.status !== StudyProjectStatus.Cancelled;
+  });
   /** تعديل المخطط ومرفقاته: القسم المُصدِر (علم الخادم) بصلاحية التعديل */
   canAttach = computed(() => !!this.drawing()?.canEdit && this.auth.hasPermission(AppPermission.EditStudyDrawing));
   canEditVersions = computed(() => !!this.drawing()?.canEdit && this.auth.hasPermission(AppPermission.EditArchitecturalVersion));
   /** النسخة قيد الإعداد الحالية (لا تُنشأ نسخة جديدة معها) */
   hasOpenVersion = computed(() => (this.drawing()?.versions ?? []).some(v => v.status === 1 || v.status === 2));
+  /** تعديل النسخة وحذفها: قيد الإعداد في المركزية، وفي الفرع الجغرافي المعتمدة عند رفعها أيضاً (ما لم يصدر لها CDA) */
+  versionEditable = (v: ArchitecturalVersion) => this.canEditVersions() && (v.status === 1 || (this.regional() && !v.designApprovalId));
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('studies', () => this.load(), { keys: () => [`ProjectDrawing:${this.id()}`, ...(this.drawing() ? [`StudyProject:${this.drawing()!.projectId}`] : [])] });
     inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
       this.id.set(Number(p.get('id')));
       this.drawing.set(null); this.dialog.set(null);
@@ -131,7 +147,7 @@ export class StudyDrawingPage {
 
   async remove() {
     const d = this.drawing()!;
-    if (!await this.confirm.ask(`حذف المخطط «${d.name}»؟ يُحذف قبل اعتماده فقط.`, 'حذف')) return;
+    if (!await this.confirm.ask(`حذف المخطط «${d.name}»؟${d.isRegional ? '' : ' يُحذف قبل اعتماده فقط.'}`, 'حذف')) return;
     this.run(this.service.remove(d.id), () => { this.toast.success('حُذف المخطط'); this.router.navigate(['/studies/projects', d.projectId], { queryParams: { tab: 'drawings' } }); });
   }
 

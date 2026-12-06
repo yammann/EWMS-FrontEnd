@@ -72,6 +72,7 @@ export class StudySettingsPage {
   });
 
   crud = new CrudPage<StudyLookup, StudyLookupInput>({
+    live: 'studies',
     // التبويب من الرابط: التحميل يبدأ عند قراءة ?tab=
     immediate: false,
     load: () => this.isBranches() ? of([]) : this.service.lookup(this.simpleKind()),

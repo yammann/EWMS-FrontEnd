@@ -9,6 +9,7 @@ import { StudyDecisionDialog } from '../../components/decision-dialog';
 import { StudyApprovalsService } from '../../data-access/study-approvals.service';
 import { StudyApprovalQueueItem } from '../../data-access/studies.models';
 import { ownerLink } from '../../utils/document-meta';
+import { liveReload } from '@core/services/live-reload';
 
 /**
  * «بانتظار توقيعي»: سطور التواقيع التي يستطيع المستخدم التوقيع عليها الآن (صفته وحدّها ودوره في الترتيب).
@@ -74,7 +75,11 @@ export class StudyApprovalsPage {
   error = signal('');
   deciding = signal<StudyApprovalQueueItem | null>(null);
 
-  constructor() { this.load(); }
+  constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('studies', () => this.load());
+    this.load();
+  }
 
   load() {
     this.latest(this.service.pending(), this.loading, this.error, list => this.items.set(list));

@@ -1,0 +1,29 @@
+.title { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.title .mono { font-size: inherit; }
+.state-note { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.state-note span { flex: 1 1 260px; }
+.summary { display: grid; gap: 18px; }
+.summary .panel-heading { margin-bottom: 0; }
+.overall { display: grid; gap: 6px; max-width: 420px; }
+.segmented { justify-self: start; flex-wrap: wrap; }
+
+/* خطوات الإغلاق: الجودة ← المخطط ← الطباعة والأرشفة */
+.milestones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.milestones li { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 12px; background: var(--fill); font-size: 13px; line-height: 1.7; color: var(--ink-700); }
+.milestones li strong { display: block; color: var(--ink-900); }
+.milestones li small { color: var(--ink-500); }
+.mark { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 2px dashed var(--ink-300); color: transparent; }
+.milestones li.done { background: var(--brand-50); }
+.milestones li.done .mark { border: 0; background: var(--brand-600); color: var(--on-brand); }
+@media (max-width: 900px) { .milestones { grid-template-columns: minmax(0, 1fr); } }
+
+td small.tag { display: inline-block; margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; background: var(--warning-100); color: var(--warning-700); font-size: 11px; font-weight: 700; }
+td .when { display: block; color: var(--ink-500); font-size: 12px; }
+td app-study-progress { min-width: 130px; }
+
+.team { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.team li { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--fill); }
+.team li > strong small { font-weight: 400; color: var(--ink-500); margin-inline-start: 6px; }
+.members { display: flex; flex-wrap: wrap; gap: 6px; }
+.member { padding: 3px 10px; border-radius: 999px; background: var(--surface); font-size: 13px; color: var(--ink-800); }
+.member small { color: var(--ink-500); }

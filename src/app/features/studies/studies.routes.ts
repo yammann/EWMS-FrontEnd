@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { Route, Router, Routes } from '@angular/router';
 import { permissionGuard } from '@core/guards/permission.guard';
-import { AppPermission, MANAGE_STUDY_LOOKUPS, STUDY_DOCUMENTS_VIEW, STUDY_SIGN } from '@core/constants/access';
+import { AppPermission, MANAGE_STUDY_LOOKUPS, STUDY_ARCHIVE_VIEW, STUDY_DOCUMENTS_VIEW, STUDY_SIGN } from '@core/constants/access';
 import { StudyDocumentKind } from './data-access/studies.models';
 import { DOCUMENT_META } from './utils/document-meta';
 
@@ -56,6 +56,21 @@ export const STUDIES_ROUTES: Routes = [
       {
         path: 'projects/:id', canActivate: [permissionGuard], data: { permission: AppPermission.ViewStudyProjects, back: '/studies/projects' },
         loadComponent: () => import('./pages/study-project-page/study-project-page').then(m => m.StudyProjectPage)
+      },
+      {
+        // الطباعة والأرشفة: لمن يرى المخططات أو مكتب الطباعة (قد لا يملك عرض المشاريع)
+        path: 'projects/:id/archive', canActivate: [permissionGuard], data: { anyPermission: STUDY_ARCHIVE_VIEW, back: '/studies/projects' },
+        loadComponent: () => import('./pages/study-project-archive-page/study-project-archive-page').then(m => m.StudyProjectArchivePage)
+      },
+      {
+        // تسليم المشروع: ملفه للقراءة وتواقيع التسليم (حلّت محلّ طلب اعتماد الإنجاز)
+        path: 'projects/:id/handover', canActivate: [permissionGuard], data: { permission: AppPermission.ViewStudyProjects, back: '/studies/projects' },
+        loadComponent: () => import('./pages/study-project-handover-page/study-project-handover-page').then(m => m.StudyProjectHandoverPage)
+      },
+      {
+        // قائمة عمل مكتب الطباعة والأرشفة (المشاريع في الخطوتين 4 و5)
+        path: 'archive', canActivate: [permissionGuard], data: { permission: AppPermission.ArchiveStudyProjectDrawings },
+        loadComponent: () => import('./pages/study-archive-queue-page/study-archive-queue-page').then(m => m.StudyArchiveQueuePage)
       },
       {
         path: 'drawings/:id', canActivate: [permissionGuard], data: { permission: AppPermission.ViewStudyDrawings, back: '/studies/projects' },

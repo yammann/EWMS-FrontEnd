@@ -18,9 +18,10 @@ const cancelled: StudyProject = {
   status: 4, statusName: 'ملغى', progress: 0, createdByName: '', createdAt: '2026-01-01', updatedAt: null, rowVersion: '',
   qualityPhase: 1, qualityPhaseName: 'عمل الأقسام', qualityReferredAt: null, qualityReturnedAt: null, qualityReturnReason: null,
   qualityApprovedAt: null, qualityApprovedByName: null, scheduleSubmittedAt: null, scheduleSubmittedByName: null,
+  archivedAt: null, archivedByName: null,
   canViewSchedule: false, canUploadSchedule: false, canSubmitSchedule: false, scheduleFiles: [],
   canEdit: false, canDelete: true, canCancel: false, canReactivate: true, canViewFull: true, viewLevel: 1, viewLevelName: '',
-  canRequestCompletion: false, canReferToQuality: false, canApproveQuality: false, canReturnFromQuality: false, canAddStage: false, canEditStages: false, canDeleteStages: false, canCloseStages: false, chain: null, departments: [], stages: [], approvals: []
+  canReferToQuality: false, canApproveQuality: false, canReturnFromQuality: false, canAddStage: false, canEditStages: false, canDeleteStages: false, canCloseStages: false, chain: null, departments: [], stages: [], approvals: []
 };
 
 /** مشروع جارٍ عند ضبط الجودة، لقسم الجودة: يعتمد أو يعيد */
@@ -36,7 +37,7 @@ const awaitingSchedule: StudyProject = {
   qualityApprovedByName: 'رئيس الجودة', canApproveQuality: false, canReturnFromQuality: false, canUploadSchedule: true
 };
 
-async function openProject(project: StudyProject = cancelled) {
+async function openProject(project: StudyProject = cancelled, access: Record<string, boolean> = {}) {
   const reactivation = new Subject<StudyProject>();
   const deletion = new Subject<{ message: string }>();
   const service = {
@@ -46,7 +47,7 @@ async function openProject(project: StudyProject = cancelled) {
   };
   TestBed.configureTestingModule({ providers: [
     provideRouter([{ path: 'studies/projects/:id', component: StudyProjectPage }]),
-    { provide: StudyProjectsService, useValue: service }, { provide: StudyAccess, useValue: { can: () => ({}) } },
+    { provide: StudyProjectsService, useValue: service }, { provide: StudyAccess, useValue: { can: () => access } },
     { provide: StudyDocumentsService, useValue: { responseNumberOf: () => of(null) } },
     { provide: AuthService, useValue: { hasPermission: () => false } }
   ] });
@@ -186,15 +187,96 @@ describe('StudyProjectPage execution schedule step', () => {
     expect(page.activeTab()).toBe('stages');
   });
 
-  it('shows who uploaded the schedule and the next step', async () => {
+  it('shows who confirmed the schedule and points to print-and-archive (no completion request any more)', async () => {
     const { harness } = await openProject({
-      ...awaitingSchedule, qualityPhase: 4, qualityPhaseName: 'رُفع مخطط التنفيذ الزمني', canUploadSchedule: false, canViewSchedule: true,
-      scheduleSubmittedAt: '2026-11-28T09:00:00', scheduleSubmittedByName: 'مخطط المشاريع', canRequestCompletion: true
+      ...awaitingSchedule, qualityPhase: 4, qualityPhaseName: 'بانتظار الطباعة والأرشفة', canUploadSchedule: false, canViewSchedule: true,
+      scheduleSubmittedAt: '2026-11-28T09:00:00', scheduleSubmittedByName: 'مخطط المشاريع'
+    }, { viewArchive: true });
+    const text = harness.routeNativeElement!.textContent!;
+    expect(text).toContain('أُكّد مخطط التنفيذ الزمني');
+    expect(text).toContain('مخطط المشاريع');
+    expect(text).toContain('الخطوة التالية: الطباعة والأرشفة');
+    expect(text).not.toContain('طلب اعتماد الإنجاز');
+    const links = [...harness.routeNativeElement!.querySelectorAll('a')].map(a => a.getAttribute('href'));
+    expect(links).toContain('/studies/projects/7/archive');
+    expect(tabs(harness)).toContain('مخطط التنفيذ');
+  });
+
+  it('hides the archive link from whoever cannot open the print-and-archive page', async () => {
+    const { harness } = await openProject({ ...awaitingSchedule, qualityPhase: 4, qualityPhaseName: 'بانتظار الطباعة والأرشفة' });
+    const links = [...harness.routeNativeElement!.querySelectorAll('a')].map(a => a.getAttribute('href'));
+    expect(links).not.toContain('/studies/projects/7/archive');
+  });
+});
+
+describe('StudyProjectPage print-and-archive and handover steps', () => {
+  const archived: StudyProject = {
+    ...atQuality, qualityPhase: 5, qualityPhaseName: 'طُبعت المخططات وأُرشفت', canApproveQuality: false, canReturnFromQuality: false,
+    archivedAt: '2026-12-05T08:00:00', archivedByName: 'مكتب الطباعة'
+  };
+  const rejectedRow = {
+    id: 31, signerRole: 8, signerRoleName: 'إدارة المشاريع', sortOrder: 1, decision: 4 as const, decisionName: 'مرفوض',
+    signerUserId: 4, signerName: 'رئيس إدارة المشاريع', jobTitle: null, hasSignature: true, decidedAt: '2026-12-06T09:00:00',
+    note: 'نقص في جدول الكميات', canDecide: false
+  };
+
+  it('says the handover is being signed and links its page', async () => {
+    const { harness } = await openProject(archived);
+    const text = harness.routeNativeElement!.textContent!;
+    expect(text).toContain('طُبعت المخططات وأُرشفت');
+    expect(text).toContain('مكتب الطباعة');
+    expect(text).toContain('تسليم المشروع قيد التوقيع (إدارة المشاريع ثم رئيس الفرع)');
+    const links = [...harness.routeNativeElement!.querySelectorAll('a')].map(a => a.getAttribute('href'));
+    expect(links).toContain('/studies/projects/7/handover');
+  });
+
+  it('names the three regional signers', async () => {
+    const { harness } = await openProject({ ...archived, track: 2 });
+    expect(harness.routeNativeElement!.textContent).toContain('التنسيق والارتباط ثم إدارة المشاريع ثم رئيس الفرع');
+  });
+
+  it('shows the rejection note after a rejected handover, not the old quality return', async () => {
+    const { harness } = await openProject({
+      ...archived, qualityPhase: 1, qualityPhaseName: 'عمل الأقسام', archivedAt: '2026-12-05T08:00:00',
+      qualityReferredAt: '2026-11-20T08:00:00', qualityReturnedAt: '2026-11-18T08:00:00', qualityReturnReason: 'سبب قديم',
+      approvals: [rejectedRow]
     });
     const text = harness.routeNativeElement!.textContent!;
-    expect(text).toContain('رُفع مخطط التنفيذ الزمني');
-    expect(text).toContain('مخطط المشاريع');
-    expect(text).toContain('طلب اعتماد الإنجاز');
-    expect(tabs(harness)).toContain('مخطط التنفيذ');
+    expect(text).toContain('رُفض تسليم المشروع');
+    expect(text).toContain('«نقص في جدول الكميات»');
+    expect(text).not.toContain('سبب قديم');
+  });
+
+  it('drops the rejection note once the project is referred to quality again', async () => {
+    const { harness } = await openProject({
+      ...archived, qualityPhase: 1, qualityPhaseName: 'عمل الأقسام', qualityReferredAt: '2026-12-08T08:00:00',
+      qualityReturnedAt: '2026-12-09T08:00:00', qualityReturnReason: 'إعادة جديدة', approvals: [rejectedRow]
+    });
+    const text = harness.routeNativeElement!.textContent!;
+    expect(text).not.toContain('رُفض تسليم المشروع');
+    expect(text).toContain('«إعادة جديدة»');
+  });
+
+  it('links the signed handover from a completed project', async () => {
+    const { harness } = await openProject({ ...archived, status: 3, statusName: 'مكتمل', actualEndDate: '2026-12-10' });
+    const text = harness.routeNativeElement!.textContent!;
+    expect(text).toContain('المشروع مكتمل وسُلِّم في 2026/12/10');
+    expect(text).toContain('تسليم المشروع وتواقيعه');
+  });
+});
+
+describe('StudyProjectPage drawings tab', () => {
+  const tabs = (harness: RouterTestingHarness) =>
+    [...harness.routeNativeElement!.querySelectorAll('[role="tab"]')].map(t => t.textContent!.trim());
+  const regional: StudyProject = { ...atQuality, track: 2, studyBranchName: 'الشمالية' };
+
+  it('shows the drawings tab on a regional project too (coordination uploads them, 2026-12-05)', async () => {
+    const { harness } = await openProject(regional, { viewDrawings: true });
+    expect(tabs(harness)).toContain('المخططات');
+  });
+
+  it('still hides it from whoever cannot view drawings', async () => {
+    const { harness } = await openProject(regional);
+    expect(tabs(harness)).not.toContain('المخططات');
   });
 });

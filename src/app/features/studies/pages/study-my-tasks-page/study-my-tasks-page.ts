@@ -2,6 +2,7 @@ import { CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList, CdkDropListGroup
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin, map, of, switchMap } from 'rxjs';
+import { liveReload } from '@core/services/live-reload';
 import { Alert } from '@shared/ui/alert';
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { EmptyState } from '@shared/ui/empty-state';
@@ -111,7 +112,11 @@ export class StudyMyTasksPage {
     ]
   })));
 
-  constructor() { this.load(); }
+  constructor() {
+    // التحديث اللحظي: أي حفظ في الدراسات من أي مستخدم (مهمة جديدة، تعديل إنجاز، إعادة تنشيط مشروع…) يعيد التحميل
+    liveReload('studies', () => this.load(), { keys: () => ['StageTask', 'ProjectStage', 'StudyProject'] });
+    this.load();
+  }
 
   load() {
     const first$ = this.service.myTasks(false, 1, FETCH_SIZE);

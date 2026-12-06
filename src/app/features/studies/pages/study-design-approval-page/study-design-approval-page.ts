@@ -17,6 +17,7 @@ import { StudyDesignApprovalFormDialog } from '../../components/design-approval-
 import { StudyStatusChip } from '../../components/study-status-chip';
 import { StudyDrawingsService } from '../../data-access/study-drawings.service';
 import { DesignApproval } from '../../data-access/studies.models';
+import { liveReload } from '@core/services/live-reload';
 
 /**
  * اعتماد المخططات الأولي (CDA) لنسخة معمارية: بياناته وتواقيعه الثلاثة بالترتيب (القسم المرسل، إدارة التصميم، ضبط الجودة).
@@ -55,6 +56,8 @@ export class StudyDesignApprovalPage {
   decisionKind = 'decision' as const;
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('studies', () => this.load(), { keys: () => [`DesignApproval:${this.id()}`] });
     inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
       this.id.set(Number(p.get('id')));
       this.cda.set(null); this.editing.set(false);

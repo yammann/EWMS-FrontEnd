@@ -11,6 +11,7 @@ import { latestRequest } from '@shared/ui/track-request';
 import { StudyStatusChip } from './study-status-chip';
 import { StudyDiwanService } from '../data-access/study-diwan.service';
 import { DIWAN_STAGES, StudyDiwanStage, StudyDiwanTransaction } from '../data-access/studies.models';
+import { liveReload } from '@core/services/live-reload';
 
 const PAGE_SIZE = 20;
 
@@ -45,6 +46,8 @@ export class StudyDiwanList {
   private search$ = new Subject<void>();
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('studies', () => this.load());
     this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => { this.page.set(1); this.load(); });
     this.load();
   }

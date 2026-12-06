@@ -122,6 +122,7 @@ export class StudyBranchesPanel {
   });
 
   crud = new CrudPage<StudyBranch, StudyBranchInput>({
+    live: 'studies',
     load: () => this.service.studyBranches(),
     create: body => this.service.createStudyBranch(body),
     update: (id, body) => this.service.updateStudyBranch(id, body),

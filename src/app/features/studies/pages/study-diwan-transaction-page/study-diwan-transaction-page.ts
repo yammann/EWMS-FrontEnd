@@ -23,8 +23,10 @@ import { StudyStatusChip } from '../../components/study-status-chip';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyDiwanService } from '../../data-access/study-diwan.service';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
+import { StudyChainMemory } from '../../data-access/study-chain-memory';
 import { StudyDiwanStage, StudyDiwanTransaction, StudyOwnerType, StudyPerson, StudyRecommendation } from '../../data-access/studies.models';
 import { peopleText } from '../../utils/route-note';
+import { liveReload } from '@core/services/live-reload';
 
 type Dialog = 'edit' | 'return' | 'cancel' | 'startOrder' | DiwanDialogMode | null;
 
@@ -57,6 +59,7 @@ export class StudyDiwanTransactionPage {
   private confirm = inject(ConfirmService);
   private auth = inject(AuthService);
   private latest = latestRequest();
+  private chainMemory = inject(StudyChainMemory);
 
   access = inject(StudyAccess).can;
   ownerType = 14 as StudyOwnerType;
@@ -64,6 +67,8 @@ export class StudyDiwanTransactionPage {
 
   id = signal(0);
   item = signal<StudyDiwanTransaction | null>(null);
+  /** السلسلة: من المستند متى حُمِّل، وقبله آخر سلسلة عُرضت إن كانت هذه الصفحة منها (فلا تختفي أثناء الانتقال بين خطواتها) */
+  chain = computed(() => { const t = this.item(); return t ? t.chain ?? null : this.chainMemory.chainFor('diwan', this.id()); });
   loading = signal(false);
   error = signal('');
   busy = signal(false);
@@ -92,6 +97,8 @@ export class StudyDiwanTransactionPage {
   editLabel = computed(() => this.item()?.stage === StudyDiwanStage.ReadyToResend ? 'تسجيل صادر جديد' : 'الصادر والرد المركزي');
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('studies', () => this.load(), { keys: () => [`StudyDiwanTransaction:${this.id()}`] });
     inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
       this.id.set(Number(p.get('id')));
       this.item.set(null);

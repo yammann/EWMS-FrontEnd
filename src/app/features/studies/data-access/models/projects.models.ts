@@ -1,8 +1,10 @@
 /** فرع الدراسات المركزية — المشاريع (من studies.models.ts؛ التعليق الشارح للنسخة هناك) */
 import { StudyApproval, StudyChain } from './chain.models';
 import {
-  StudyLinkedDocument, StudyProjectStatus, StudyQualityPhase, StudyScheduleFileKind, StudyStageStatus, StudyTaskStatus, StudyTaskTarget
+  DrawingKind, DrawingStatus, StudyLinkedDocument, StudyProjectStatus, StudyQualityPhase, StudyScheduleFileKind, StudyStageStatus,
+  StudyTaskStatus, StudyTaskTarget, StudyTrack
 } from './enums.models';
+import { StudyAttachment } from './records.models';
 
 export interface ProjectMember { userId: number; fullName: string; roleTitle: string | null; assignedByName: string; assignedAt: string; }
 
@@ -50,19 +52,22 @@ export interface StudyProject {
   branchId: number; branchName: string; managerUserId: number; managerName: string;
   plannedStartDate: string; plannedEndDate: string; actualStartDate: string | null; actualEndDate: string | null;
   status: StudyProjectStatus; statusName: string; progress: number;
-  /** خطوة المشروع (1 عمل الأقسام، 2 عند ضبط الجودة، 3 اعتمده ضبط الجودة وينتظر المخطط، 4 رُفع مخطط التنفيذ الزمني) */
+  /**
+   * خطوة المشروع (1 عمل الأقسام، 2 عند ضبط الجودة، 3 اعتمده ضبط الجودة وينتظر المخطط، 4 أُكّد المخطط وينتظر الطباعة والأرشفة،
+   * 5 طُبعت المخططات وأُرشفت: تسليم المشروع قيد التوقيع، أو سُلِّم إن كان المشروع مكتملاً)
+   */
   qualityPhase: StudyQualityPhase; qualityPhaseName: string; qualityReferredAt: string | null;
-  /** آخر إعادة من ضبط الجودة إلى الأقسام وسببها */
+  /** آخر إعادة من ضبط الجودة إلى الأقسام وسببها (لا يُمسح السبب: هو سجلّ، والإعادة القائمة = أُعيد بعد آخر إحالة) */
   qualityReturnedAt: string | null; qualityReturnReason: string | null;
   qualityApprovedAt: string | null; qualityApprovedByName: string | null;
   /** من أكّد رفع مخطط التنفيذ الزمني ومتى (الخطوة 4) */
   scheduleSubmittedAt: string | null; scheduleSubmittedByName: string | null;
+  /** آخر تأكيد لطباعة المخططات وأرشفتها (الخطوة 5)؛ المشاريع التي سبقت الخطوة بلا قيمة */
+  archivedAt: string | null; archivedByName: string | null;
   createdByName: string; createdAt: string; updatedAt: string | null; rowVersion: string;
   canEdit: boolean; canDelete: boolean; canCancel: boolean; canReactivate: boolean;
   /** أرى المشروع كاملاً؛ وإلا فمراحلي ومهامي وفريقي بحسب viewLevel (1 كاملة، 2 مهام القسم، 3 مهام المكتب، 4 مهامي) */
   canViewFull: boolean; viewLevel: 1 | 2 | 3 | 4; viewLevelName: string;
-  /** رُفع مخطط التنفيذ الزمني وأُكّد (الخطوة 4)، وكل المراحل مغلقة وفيها مرحلة عمل واحدة على الأقل، ولا طلب إنجاز معلّق */
-  canRequestCompletion: boolean;
   /** إحالة إلى ضبط الجودة: من يدير مراحل العمل، والخطوة 1، وكل مراحل العمل مغلقة (وواحدة على الأقل) */
   canReferToQuality: boolean;
   /** اعتماد خطوة الجودة بتوقيع: قسم ضبط الجودة، وفيها مرحلة جودة واحدة على الأقل وكلها مغلقة */
@@ -71,8 +76,8 @@ export interface StudyProject {
   canReturnFromQuality: boolean;
   /**
    * مخطط التنفيذ الزمني (بعد اعتماد الجودة، في التفاصيل فقط): يراه صاحب الرؤية الكاملة ومن يملك رفعه؛ الرفع والاستبدال
-   * للتخطيط وإدارة المشاريع (UploadStudyExecutionSchedule) في الخطوتين 3 و4 ما لم يُطلب الإنجاز، والتأكيد في 3 ومعه ملف PDF
-   * (XML اختياري للعرض التفاعلي).
+   * للتخطيط وإدارة المشاريع (UploadStudyExecutionSchedule) في الخطوتين 3 و4 حتى تُؤكَّد الطباعة والأرشفة، والتأكيد في 3 ومعه
+   * ملف PDF (XML اختياري للعرض التفاعلي).
    */
   canViewSchedule: boolean; canUploadSchedule: boolean; canSubmitSchedule: boolean;
   scheduleFiles: StudyScheduleFile[];
@@ -83,7 +88,36 @@ export interface StudyProject {
   canAddStage: boolean; canEditStages: boolean; canDeleteStages: boolean; canCloseStages: boolean;
   /** في التفاصيل فقط */
   chain: StudyChain | null;
+  /**
+   * approvals = سطور تسليم المشروع (2026-12-05، حلّت محلّ طلب اعتماد الإنجاز): تُنشأ عند تأكيد الطباعة والأرشفة — المركزية
+   * إدارة المشاريع ثم رئيس الفرع، والجغرافي التنسيق والارتباط ثم إدارة المشاريع ثم رئيس الفرع. فارغة لمن لا يوقّع منها.
+   */
   departments: ProjectDepartment[]; stages: ProjectStage[]; approvals: StudyApproval[];
+}
+
+/** مخطط في صفحة الطباعة والأرشفة؛ للمعماري النسخة التي تُطبع (آخر معتمدة، وإلا آخر نسخة) وملفاتها مضافة إلى files */
+export interface StudyArchiveDrawing {
+  id: number; kind: DrawingKind; kindName: string; name: string; drawingNumber: string; drawingDate: string;
+  departmentName: string; status: DrawingStatus; statusName: string;
+  versionId: number | null; versionLabel: string | null; versionStatus: number | null; versionStatusName: string | null;
+  /** ملفات المخطط (ownerType 8) وملفات نسخته (9)؛ canDelete دائماً false. previewable = يُطبع من المتصفح (PDF والصور) */
+  files: StudyAttachment[];
+}
+
+/**
+ * صفحة «الطباعة والأرشفة» (StudyProjects/Archive/{id}): لمن يرى المخططات ولمكتب الطباعة والأرشفة. canConfirm = المكتب
+ * والمشروع جارٍ في الخطوة 4؛ التأكيد يقفل المخططات ويرسل تسليم المشروع للتوقيع تلقائياً.
+ */
+export interface StudyProjectArchive {
+  projectId: number; code: string; name: string;
+  status: StudyProjectStatus; statusName: string;
+  qualityPhase: StudyQualityPhase; qualityPhaseName: string;
+  track: StudyTrack; trackName: string; studyBranchName: string; managerName: string;
+  scheduleSubmittedAt: string | null; scheduleSubmittedByName: string | null;
+  archivedAt: string | null; archivedByName: string | null;
+  canConfirm: boolean;
+  chain: StudyChain | null;
+  drawings: StudyArchiveDrawing[];
 }
 /** ملف من ملفي مخطط التنفيذ الزمني (واحد لكل نوع؛ الاستبدال يحدّثه) */
 export interface StudyScheduleFile {

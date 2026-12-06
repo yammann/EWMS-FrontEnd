@@ -1,6 +1,7 @@
 .title { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .title .mono { font-size: inherit; }
 .state-note { margin: 0; display: flex; align-items: center; gap: 8px; }
+.state-note .btn { flex: none; white-space: nowrap; }
 .summary { display: grid; gap: 18px; }
 .overall { display: grid; gap: 6px; max-width: 420px; }
 .segmented { justify-self: start; flex-wrap: wrap; }

@@ -1,6 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { AuthService } from '@core/services/auth.service';
-import { AppPermission, AppPermissionName, MANAGE_STUDY_LOOKUPS, STUDY_SIGN } from '@core/constants/access';
+import { AppPermission, AppPermissionName, MANAGE_STUDY_LOOKUPS, STUDY_ARCHIVE_VIEW, STUDY_SIGN } from '@core/constants/access';
 
 /**
  * ما يفتحه دور المستخدم في فرع الدراسات (لإظهار الصفحات والأزرار العامة).
@@ -53,6 +53,11 @@ export class StudyAccess {
       deleteVersion: has(AppPermission.DeleteArchitecturalVersion),
       createDesignApproval: has(AppPermission.CreateDesignApproval),
       deleteDesignApproval: has(AppPermission.DeleteDesignApproval),
+
+      /** مكتب الطباعة والأرشفة: يؤكد الخطوة فيُرسل تسليم المشروع للتوقيع */
+      archive: has(AppPermission.ArchiveStudyProjectDrawings),
+      /** يفتح صفحة الطباعة والأرشفة لمشروع (المخططات وملفاتها) */
+      viewArchive: this.auth.hasAnyPermission(STUDY_ARCHIVE_VIEW),
 
       viewActivityLog: has(AppPermission.ViewStudyActivityLog)
     };

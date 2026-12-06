@@ -19,8 +19,8 @@ import { StudyStatusChip } from './study-status-chip';
   template: `
     <section class="panel">
       <div class="panel-heading"><div>
-        <h2>التواقيع</h2>
-        <p>تُوقَّع بالترتيب؛ أي رفض يرفض المستند ويعيده لصاحبه ليعدّله ويرسله من جديد.</p>
+        <h2>{{ heading() }}</h2>
+        <p>{{ hint() }}</p>
       </div></div>
       @if (!approvals().length) {
         <p class="muted empty">{{ emptyText() }}</p>
@@ -76,6 +76,9 @@ export class StudyApprovalsPanel {
 
   approvals = input.required<StudyApproval[]>();
   documentLabel = input('');
+  heading = input('التواقيع');
+  /** ما يعنيه التوقيع والرفض لهذا المستند (تسليم المشروع: الرفض يعيده إلى عمل الأقسام) */
+  hint = input('تُوقَّع بالترتيب؛ أي رفض يرفض المستند ويعيده لصاحبه ليعدّله ويرسله من جديد.');
   emptyText = input('تُنشأ سطور التواقيع عند إرسال المستند للاعتماد.');
   decided = output<StudyApproval>();
 

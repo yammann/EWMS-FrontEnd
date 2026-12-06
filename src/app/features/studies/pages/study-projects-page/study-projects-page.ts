@@ -16,6 +16,7 @@ import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { QUALITY_PHASES, StudyProject } from '../../data-access/studies.models';
 import { ActivatedRoute } from '@angular/router';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+import { liveReload } from '@core/services/live-reload';
 
 const PAGE_SIZE = 20;
 const STATUSES = [{ value: 1, label: 'جارٍ' }, { value: 2, label: 'معلّق' }, { value: 3, label: 'مكتمل' }, { value: 4, label: 'ملغى' }];
@@ -43,11 +44,13 @@ const STATUSES = [{ value: 1, label: 'جارٍ' }, { value: 2, label: 'معلّ�
 })
 export class StudyProjectsPage {
   private service = inject(StudyProjectsService);
+  private auth = inject(AuthService);
   private latest = latestRequest();
 
   statuses = STATUSES;
   pageSize = PAGE_SIZE;
-  orgWide = computed(() => inject(AuthService).hasPermission(AppPermission.ViewOrganizationDashboard));
+  // الحقن خارج computed: يُعاد حسابه إن تحدّثت الصلاحيات بعد الإقلاع (خارج سياق الحقن)
+  orgWide = computed(() => this.auth.hasPermission(AppPermission.ViewOrganizationDashboard));
 
   qualityPhases = QUALITY_PHASES;
 
@@ -68,6 +71,8 @@ export class StudyProjectsPage {
   private search$ = new Subject<void>();
 
   constructor() {
+    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
+    liveReload('studies', () => this.load());
     this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => { this.page.set(1); this.load(); });
     if (this.orgWide()) inject(LookupsService).branchOptions().pipe(orEmpty(() => undefined)).subscribe(b => this.branches.set(b));
     const quality = Number(inject(ActivatedRoute).snapshot.queryParamMap.get('quality'));
