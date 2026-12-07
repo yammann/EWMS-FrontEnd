@@ -34,6 +34,11 @@ export const STUDIES_ROUTES: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'documents' },
       {
+        // لوحة مؤشرات الدراسات لرئيس فرع الدراسات: GET api/Dashboard/Studies (حدّها دراسات فرعه)
+        path: 'dashboard', canActivate: [permissionGuard], data: { permission: AppPermission.ViewStudyDashboard },
+        loadComponent: () => import('./pages/study-dashboard-page/study-dashboard-page').then(m => m.StudyDashboardPage)
+      },
+      {
         path: 'documents', canActivate: [permissionGuard], data: { anyPermission: STUDY_DOCUMENTS_VIEW },
         loadComponent: () => import('./pages/study-documents-page/study-documents-page').then(m => m.StudyDocumentsPage)
       },

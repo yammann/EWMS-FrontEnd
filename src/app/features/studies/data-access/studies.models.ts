@@ -15,3 +15,4 @@ export * from './models/projects.models';
 export * from './models/drawings.models';
 export * from './models/records.models';
 export * from './models/print.models';
+export * from './models/dashboard.models';

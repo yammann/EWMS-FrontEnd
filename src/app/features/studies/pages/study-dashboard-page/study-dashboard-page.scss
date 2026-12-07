@@ -1,0 +1,20 @@
+/* سبعة مؤشرات في سطر واحد كاللوحة المعتمدة: 7 ← 4 ← 2 حسب عرض الشاشة */
+.gauges { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; }
+
+/* من اليمين: حالة التكاليف (الأعرض) ثم المشاريع المسلّمة؛ والكشوف التقديرية في صف وحدها تحتهما */
+.charts { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+
+.chart-panel { display: grid; align-content: start; gap: 18px; }
+.chart-panel h2 { margin: 0; text-align: center; font-size: 15px; font-weight: 700; color: var(--ink-700); line-height: 1.6; }
+
+.note { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--warning-50); color: var(--warning-700); font-size: 12px; font-weight: 600; }
+
+@media (max-width: 1400px) {
+  .gauges { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1100px) {
+  .charts { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 800px) {
+  .gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

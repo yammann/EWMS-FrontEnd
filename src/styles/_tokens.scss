@@ -143,6 +143,16 @@
   --purple-700: #d59bf6;
   --success-500: #30d158;
 
+  /* لوحة مؤشرات الدراسات: الألوان نفسها مفتّحة للسطح الداكن */
+  --study-awaiting: #8e8e93;
+  --study-assigned: #5fa396;
+  --study-ordered: #b9a779;
+  --study-responded: #c9c2b2;
+  --study-cancelled: #c2566a;
+  --study-delivered: #3d8a7e;
+  --study-gauge-awaiting: #8a8984;
+  --study-gauge-track: #3a3a3c;
+
   --shadow-sm: none;
   --shadow-md: 0 0 0 1px rgba(255, 255, 255, .04);
   --shadow-lg: 0 0 0 1px rgba(255, 255, 255, .06), 0 16px 40px rgba(0, 0, 0, .5);
@@ -217,6 +227,27 @@
   --map-2: color-mix(in srgb, var(--brand-500) 55%, var(--map-empty));
   --map-3: color-mix(in srgb, var(--brand-500) 80%, var(--map-empty));
   --map-4: var(--brand-500);
+}
+
+/* ---------- لوحة مؤشرات الدراسات ----------
+   ألوان مطابقة للوحة الدراسات المعتمدة (Power BI): لكل مرحلة لونها الثابت في المفتاح والأعمدة،
+   ولكل فرع دراسة لونه في المخطط الدائري (--geo-N برمز الفرع). الداكن في dark-surfaces. */
+:root {
+  --study-awaiting: #707070;
+  --study-assigned: #3f7f76;
+  --study-ordered: #988561;
+  --study-responded: #e3ded3;
+  --study-cancelled: #8b1e2d;
+  --study-delivered: #04392f;
+  --study-gauge-awaiting: #b0afa8;
+  --study-gauge-track: #e6e2da;
+  --study-cost: #d8d0c1;
+  --geo-0: #9fb5ae;
+  --geo-1: #a8a8a8;
+  --geo-2: #b59ba2;
+  --geo-3: #d8d0c1;
+  --geo-4: #9cb0c8;
+  --geo-5: #e9e5dc;
 }
 
 /* توافق مع أسماء قديمة */

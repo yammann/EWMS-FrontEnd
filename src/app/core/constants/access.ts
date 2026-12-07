@@ -130,7 +130,9 @@ export const AppPermission = {
   DeleteStudyDrawing: 'DeleteStudyDrawing', ReviewStudyDrawing: 'ReviewStudyDrawing',
   CreateArchitecturalVersion: 'CreateArchitecturalVersion', EditArchitecturalVersion: 'EditArchitecturalVersion', DeleteArchitecturalVersion: 'DeleteArchitecturalVersion',
   CreateDesignApproval: 'CreateDesignApproval', EditDesignApproval: 'EditDesignApproval', DeleteDesignApproval: 'DeleteDesignApproval',
-  ViewStudyActivityLog: 'ViewStudyActivityLog', PrintStudyDocuments: 'PrintStudyDocuments'
+  ViewStudyActivityLog: 'ViewStudyActivityLog', PrintStudyDocuments: 'PrintStudyDocuments',
+  /** لوحة مؤشرات الدراسات: مراحل الدراسات وتوزعها على أفرع الدراسة والكلفة التقديرية (دراسات فرعي) */
+  ViewStudyDashboard: 'ViewStudyDashboard'
 } as const;
 
 export type AppPermissionName = (typeof AppPermission)[keyof typeof AppPermission];

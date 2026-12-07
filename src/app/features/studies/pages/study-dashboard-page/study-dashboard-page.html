@@ -1,0 +1,41 @@
+<div class="page">
+  <app-page-header eyebrow="الدراسات" heading="لوحة مؤشرات الدراسات" [subtitle]="data()?.branchName || ''">
+    <button class="btn btn-ghost" type="button" appAction="refresh" [busy]="loading()" busyLabel="جارٍ التحديث…" (click)="load()">تحديث</button>
+  </app-page-header>
+
+  <app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+  @if (data(); as d) {
+    <section class="gauges" aria-label="مؤشرات الدراسات">
+      @for (g of gauges(); track g.key) {
+        <app-study-gauge [label]="g.label" [value]="g.value" [max]="d.total" [color]="g.color" />
+      }
+    </section>
+
+    <div class="charts">
+      <section class="panel chart-panel">
+        <h2>حالة التكاليف وفق الأفرع الجغرافية</h2>
+        @if (d.total) {
+          <app-study-stacked-columns [rows]="columns()" />
+        } @else {
+          <app-empty-state>لا توجد دراسات مسجّلة في فرعك بعد</app-empty-state>
+        }
+      </section>
+
+      <section class="panel chart-panel">
+        <h2>المشاريع التي تم تسليمها حسب الأفرع الجغرافية</h2>
+        <app-study-pie [items]="delivered()" emptyText="لم تُسلَّم مشاريع بعد" />
+      </section>
+    </div>
+
+    <section class="panel chart-panel">
+      <h2>توزع قيمة الكشوف التقديرية للدراسات المنتهية وفق الأفرع الجغرافية</h2>
+      <app-study-cost-bars [items]="costs()" [full]="money" emptyText="لا توجد ردود معتمدة بكلفة بعد" />
+      @if (unconverted()) {
+        <p class="note">{{ unconverted() }} رد بالدولار بلا سعر صرف لم يدخل في المجموع.</p>
+      }
+    </section>
+  } @else if (loading()) {
+    <div class="panel skeleton" role="status">جارٍ تحميل لوحة الدراسات…</div>
+  }
+</div>

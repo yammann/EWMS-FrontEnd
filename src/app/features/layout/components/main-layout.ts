@@ -96,6 +96,7 @@ export class MainLayout {
       ].filter(Boolean) as NavItem[] },
       // فرع الدراسات المركزية: تُضاف صفحاته هنا مع كل مرحلة من بناء الواجهة
       { id: 'studies', title: 'الدراسات', icon: 'ruler', items: [
+        can(AppPermission.ViewStudyDashboard) && { path: '/studies/dashboard', label: 'لوحة مؤشرات الدراسات', icon: 'chart' },
         canAny(STUDY_DOCUMENTS_VIEW) && { path: '/studies/documents', label: 'مستندات الدراسة', icon: 'docText' },
         can(AppPermission.ViewStudyProjects) && { path: '/studies/projects', label: 'مشاريع الدراسات', icon: 'folderChart' },
         can(AppPermission.UpdateStudyTaskProgress) && { path: '/studies/my-tasks', label: 'مهامي في الدراسات', icon: 'checklist' },

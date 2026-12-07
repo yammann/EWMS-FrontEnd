@@ -51,7 +51,7 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
       'ViewStudyDrawings', 'CreateStudyDrawing', 'EditStudyDrawing', 'DeleteStudyDrawing', 'ReviewStudyDrawing',
       'CreateArchitecturalVersion', 'EditArchitecturalVersion', 'DeleteArchitecturalVersion',
       'CreateDesignApproval', 'EditDesignApproval', 'DeleteDesignApproval'] },
-    { key: 'study-log', title: 'الإلغاء وسجل الدراسة', names: ['CancelStudyDocuments', 'ViewStudyActivityLog', 'PrintStudyDocuments'] }
+    { key: 'study-log', title: 'الإلغاء وسجل الدراسة', names: ['CancelStudyDocuments', 'ViewStudyActivityLog', 'PrintStudyDocuments', 'ViewStudyDashboard'] }
   ] },
   { key: 'general', title: 'عام', groups: [
     { key: 'notifications', title: 'الإشعارات', names: ['ViewNotifications'] },
