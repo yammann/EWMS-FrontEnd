@@ -33,6 +33,8 @@ svg { display: block; }
 
 /* شريط التمرير الرفيع (macOS) */
 * { scrollbar-width: thin; scrollbar-color: var(--ink-300) transparent; }
+/* صفحات خطوات الدراسة: مكان شريط التمرير محجوز، فلا ينزاح العرض بين التحميل واكتماله */
+html:has(.chain-panel) { scrollbar-gutter: stable; }
 
 /* =========================================================
    تخطيط الصفحة (مشترك بين كل الصفحات)

@@ -9,7 +9,7 @@ import { Alert } from '@shared/ui/alert';
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { ActionIcon } from '@shared/ui/action-icon';
 import { DeleteActionContent } from '@shared/ui/delete-action-content';
-import { EmptyState } from '@shared/ui/empty-state';
+import { StudyPageSkeleton } from '../../components/study-page-skeleton';
 import { Icon } from '@shared/ui/icon';
 import { ToastService } from '@shared/ui/toast.service';
 import { latestRequest, trackRequest } from '@shared/ui/track-request';
@@ -57,7 +57,7 @@ type Dialog = 'edit' | 'planning' | 'next' | 'cancel' | 'project' | 'officialNum
 @Component({
   selector: 'app-study-document-page',
   imports: [ActionButton, 
-    DatePipe, UtcPipe, RouterLink, ActionIcon, Alert, DeleteActionContent, EmptyState, Icon, StudyChainView, StudyStatusChip, StudyApprovalsPanel, StudyReasonDialog,
+    DatePipe, UtcPipe, RouterLink, ActionIcon, Alert, DeleteActionContent, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyApprovalsPanel, StudyReasonDialog,
     StudyRequestFormDialog, StudyAssignmentFormDialog, StudyResponseFormDialog, StudyStartOrderFormDialog,
     StudyAttachments, StudyActivity, StudyResponsePlanningDialog, StudyProjectFormDialog, StudyDiwanFormDialog, StudyOfficialNumberDialog
   ],

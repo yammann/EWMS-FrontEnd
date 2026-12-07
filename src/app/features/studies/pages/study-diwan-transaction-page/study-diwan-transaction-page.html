@@ -6,12 +6,12 @@
         @if (item(); as t) { <span class="mono">{{ t.transactionNumber }}</span> <app-study-status-chip [status]="t.status" [name]="t.stageName" /> }
         @else { {{ loading() ? 'جارٍ التحميل…' : 'معاملة ديوان' }} }
       </h1>
-      @if (item(); as t) { <p class="muted">{{ t.branchName }} · {{ t.mainBeneficiary }} · الجولة {{ t.roundNumber }}</p> }
+      <p class="muted">@if (item(); as t) { {{ t.branchName }} · {{ t.mainBeneficiary }} · الجولة {{ t.roundNumber }} } @else { &nbsp; }</p>
     </div>
     <div class="header-actions">
       <a class="btn btn-ghost" [routerLink]="['/studies/documents']" [queryParams]="{ type: 'diwan' }">كل المعاملات</a>
+      @if (canPrint()) { <a class="btn btn-ghost" [routerLink]="['/studies/print/diwan-transactions', id()]"><app-icon name="printer" [size]="16" /> طباعة</a> }
       @if (item(); as t) {
-        @if (canPrint()) { <a class="btn btn-ghost" [routerLink]="['/studies/print/diwan-transactions', t.id]"><app-icon name="printer" [size]="16" /> طباعة</a> }
         @if (t.canEdit) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="open('edit')">{{ editLabel() }}</button> }
         @if (t.canSubmit) { <button class="btn" type="button" [disabled]="busy()" (click)="submit()">إرسال إلى رئيس الفرع</button> }
         @if (t.canReturn) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="open('return')">إعادة إلى الديوان</button> }
@@ -96,7 +96,7 @@
       </section>
     }
   } @else if (loading()) {
-    <app-empty-state>جارٍ التحميل…</app-empty-state>
+    <app-study-page-skeleton />
   }
 </div>
 

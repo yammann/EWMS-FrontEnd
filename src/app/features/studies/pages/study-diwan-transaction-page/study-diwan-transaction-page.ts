@@ -8,7 +8,7 @@ import { AuthService } from '@core/services/auth.service';
 import { UtcPipe } from '@shared/pipes/format.pipes';
 import { Alert } from '@shared/ui/alert';
 import { ConfirmService } from '@shared/ui/confirm.service';
-import { EmptyState } from '@shared/ui/empty-state';
+import { StudyPageSkeleton } from '../../components/study-page-skeleton';
 import { Icon } from '@shared/ui/icon';
 import { ToastService } from '@shared/ui/toast.service';
 import { latestRequest, trackRequest } from '@shared/ui/track-request';
@@ -46,7 +46,7 @@ const STAGE_NOTES: Record<StudyDiwanStage, string> = {
 /** صفحة معاملة الديوان: كل الأزرار من أعلام الخادم (canEdit/canSubmit/canRefer…) */
 @Component({
   selector: 'app-study-diwan-transaction-page',
-  imports: [DatePipe, UtcPipe, RouterLink, Alert, EmptyState, Icon, StudyStatusChip, StudyChainView, StudyAttachments, StudyActivity,
+  imports: [DatePipe, UtcPipe, RouterLink, Alert, StudyPageSkeleton, Icon, StudyStatusChip, StudyChainView, StudyAttachments, StudyActivity,
     StudyDiwanFormDialog, StudyDiwanActionDialog, StudyReasonDialog, StudyStartOrderFormDialog],
   templateUrl: './study-diwan-transaction-page.html',
   styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss', './study-diwan-transaction-page.scss']

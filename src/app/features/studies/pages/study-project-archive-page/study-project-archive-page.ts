@@ -6,7 +6,7 @@ import { UtcPipe } from '@shared/pipes/format.pipes';
 import { ActionButton } from '@shared/ui/action-button';
 import { Alert } from '@shared/ui/alert';
 import { ConfirmService } from '@shared/ui/confirm.service';
-import { EmptyState } from '@shared/ui/empty-state';
+import { StudyPageSkeleton } from '../../components/study-page-skeleton';
 import { Icon } from '@shared/ui/icon';
 import { ToastService } from '@shared/ui/toast.service';
 import { latestRequest, trackRequest } from '@shared/ui/track-request';
@@ -28,7 +28,7 @@ import { liveReload } from '@core/services/live-reload';
  */
 @Component({
   selector: 'app-study-project-archive-page',
-  imports: [DatePipe, UtcPipe, RouterLink, ActionButton, Alert, EmptyState, Icon, StudyChainView, StudyStatusChip, StudyArchiveDrawings],
+  imports: [DatePipe, UtcPipe, RouterLink, ActionButton, Alert, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyArchiveDrawings],
   templateUrl: './study-project-archive-page.html',
   styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss', './study-project-archive-page.scss']
 })

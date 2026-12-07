@@ -6,12 +6,12 @@
         @if (doc(); as d) { <span class="mono">{{ number() }}</span> <app-study-status-chip [status]="d.status" [name]="d.statusName" /> }
         @else { {{ loading() ? 'جارٍ التحميل…' : meta().single }} }
       </h1>
-      @if (doc(); as d) { <p class="muted">{{ d.branchName }} · أنشأه {{ d.createdByName }} في {{ d.createdAt | utc | date:'yyyy/MM/dd' }}</p> }
+      <p class="muted">@if (doc(); as d) { {{ d.branchName }} · أنشأه {{ d.createdByName }} في {{ d.createdAt | utc | date:'yyyy/MM/dd' }} } @else { &nbsp; }</p>
     </div>
     <div class="header-actions">
       <a class="btn btn-ghost" [routerLink]="['/studies/documents']" [queryParams]="{ type: kind() === 'requests' ? null : kind() }">كل {{ meta().plural }}</a>
+      @if (canPrint()) { <a class="btn btn-ghost" [routerLink]="['/studies/print', meta().segment, id()]"><app-icon name="printer" [size]="16" /> طباعة</a> }
       @if (doc(); as d) {
-        @if (canPrint()) { <a class="btn btn-ghost" [routerLink]="['/studies/print', meta().segment, d.id]"><app-icon name="printer" [size]="16" /> طباعة</a> }
         @if (kind() === 'responses') {
           @if (response()?.canEditFollowingPart) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="dialog.set('edit')"><app-action-icon kind="edit" /> تعديل جزء القسم المتابع</button> }
           @if (response()?.canEditPlanningPart) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="dialog.set('planning')"><app-action-icon kind="edit" /> جزء التخطيط</button> }
@@ -277,7 +277,7 @@
       </section>
     }
   } @else if (loading()) {
-    <app-empty-state>جارٍ التحميل…</app-empty-state>
+    <app-study-page-skeleton />
   }
 </div>
 

@@ -6,7 +6,7 @@
         @if (project(); as p) { <span class="mono">{{ p.code }}</span> <app-study-status-chip kind="project" [status]="p.status" [name]="p.statusName" /> }
         @else { {{ loading() ? 'جارٍ التحميل…' : 'مشروع' }} }
       </h1>
-      @if (project(); as p) { <p class="muted">{{ p.name }} · {{ p.branchName }}</p> }
+      <p class="muted">@if (project(); as p) { {{ p.name }} · {{ p.branchName }} } @else { &nbsp; }</p>
     </div>
     <div class="header-actions">
       <a class="btn btn-ghost" routerLink="/studies/projects">كل المشاريع</a>
@@ -160,7 +160,7 @@
       </section>
     }
   } @else if (loading()) {
-    <app-empty-state>جارٍ التحميل…</app-empty-state>
+    <app-study-page-skeleton />
   }
 </div>
 

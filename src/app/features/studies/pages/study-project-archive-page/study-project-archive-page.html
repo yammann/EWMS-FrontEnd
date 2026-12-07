@@ -6,7 +6,7 @@
         @if (archive(); as a) { <span class="mono">{{ a.code }}</span> <app-study-status-chip kind="quality" [status]="a.qualityPhase" [name]="a.qualityPhaseName" /> }
         @else { {{ loading() ? 'جارٍ التحميل…' : 'الطباعة والأرشفة' }} }
       </h1>
-      @if (archive(); as a) { <p class="muted">{{ a.name }} · {{ a.studyBranchName }}</p> }
+      <p class="muted">@if (archive(); as a) { {{ a.name }} · {{ a.studyBranchName }} } @else { &nbsp; }</p>
     </div>
     <div class="header-actions">
       @if (archive(); as a) {
@@ -83,6 +83,6 @@
       </section>
     }
   } @else if (loading()) {
-    <app-empty-state>جارٍ التحميل…</app-empty-state>
+    <app-study-page-skeleton />
   }
 </div>

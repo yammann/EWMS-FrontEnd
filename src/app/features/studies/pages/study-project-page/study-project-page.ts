@@ -10,7 +10,7 @@ import { ActionIcon, ActionKind } from '@shared/ui/action-icon';
 import { Alert } from '@shared/ui/alert';
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { DeleteActionContent } from '@shared/ui/delete-action-content';
-import { EmptyState } from '@shared/ui/empty-state';
+import { StudyPageSkeleton } from '../../components/study-page-skeleton';
 import { Icon } from '@shared/ui/icon';
 import { ToastService } from '@shared/ui/toast.service';
 import { latestRequest, trackRequest } from '@shared/ui/track-request';
@@ -54,7 +54,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
 @Component({
   selector: 'app-study-project-page',
   imports: [ActionButton, 
-    DatePipe, UtcPipe, RouterLink, ActionIcon, Alert, DeleteActionContent, EmptyState, Icon, StudyChainView, StudyStatusChip, StudyProgress, StudyApprovalsPanel,
+    DatePipe, UtcPipe, RouterLink, ActionIcon, Alert, DeleteActionContent, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyProgress, StudyApprovalsPanel,
     StudyProjectFormDialog, StudyProjectStagesPanel, StudyProjectTeamPanel, StudyProjectDrawingsPanel, StudyProjectSchedulePanel, StudyGantt, StudyReasonDialog,
     StudyAttachments, StudyActivity
   ],

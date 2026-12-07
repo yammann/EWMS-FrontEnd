@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { UtcPipe } from '@shared/pipes/format.pipes';
 import { Alert } from '@shared/ui/alert';
-import { EmptyState } from '@shared/ui/empty-state';
+import { StudyPageSkeleton } from '../../components/study-page-skeleton';
 import { errorMessage } from '@shared/ui/error-message';
 import { Icon } from '@shared/ui/icon';
 import { ToastService } from '@shared/ui/toast.service';
@@ -44,7 +44,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
 @Component({
   selector: 'app-study-project-handover-page',
   imports: [
-    DatePipe, UtcPipe, RouterLink, Alert, EmptyState, Icon, StudyChainView, StudyStatusChip, StudyProgress, StudyApprovalsPanel,
+    DatePipe, UtcPipe, RouterLink, Alert, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyProgress, StudyApprovalsPanel,
     StudyProjectSchedulePanel, StudyArchiveDrawings
   ],
   templateUrl: './study-project-handover-page.html',
