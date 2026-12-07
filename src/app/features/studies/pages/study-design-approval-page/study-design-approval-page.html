@@ -39,7 +39,9 @@
     @if (canDelete()) {
       <section class="panel danger-zone">
         <div><h2>حذف الاعتماد</h2><p>قبل أول توقيع فقط؛ تعود النسخة المعمارية قيد الإعداد.</p></div>
-        <button class="btn btn-danger" type="button" [disabled]="busy()" (click)="remove()">حذف</button>
+        <button class="btn btn-danger" type="button" [disabled]="busy()" [attr.aria-busy]="deleting()" (click)="remove()">
+          <app-delete-action-content [busy]="deleting()" />
+        </button>
       </section>
     }
   } @else if (loading()) {

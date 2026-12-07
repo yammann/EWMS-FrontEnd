@@ -2,12 +2,13 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Observable, catchError, of } from 'rxjs';
+import { Observable, catchError, finalize, of } from 'rxjs';
 import { AppPermission } from '@core/constants/access';
 import { AuthService } from '@core/services/auth.service';
 import { UtcPipe } from '@shared/pipes/format.pipes';
 import { Alert } from '@shared/ui/alert';
 import { ConfirmService } from '@shared/ui/confirm.service';
+import { DeleteActionContent } from '@shared/ui/delete-action-content';
 import { StudyPageSkeleton } from '../../components/study-page-skeleton';
 import { Icon } from '@shared/ui/icon';
 import { ToastService } from '@shared/ui/toast.service';
@@ -46,7 +47,7 @@ const STAGE_NOTES: Record<StudyDiwanStage, string> = {
 /** صفحة معاملة الديوان: كل الأزرار من أعلام الخادم (canEdit/canSubmit/canRefer…) */
 @Component({
   selector: 'app-study-diwan-transaction-page',
-  imports: [DatePipe, UtcPipe, RouterLink, Alert, StudyPageSkeleton, Icon, StudyStatusChip, StudyChainView, StudyAttachments, StudyActivity,
+  imports: [DatePipe, UtcPipe, RouterLink, Alert, DeleteActionContent, StudyPageSkeleton, Icon, StudyStatusChip, StudyChainView, StudyAttachments, StudyActivity,
     StudyDiwanFormDialog, StudyDiwanActionDialog, StudyReasonDialog, StudyStartOrderFormDialog],
   templateUrl: './study-diwan-transaction-page.html',
   styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss', './study-diwan-transaction-page.scss']
@@ -72,6 +73,8 @@ export class StudyDiwanTransactionPage {
   loading = signal(false);
   error = signal('');
   busy = signal(false);
+  /** طلب الحذف وحده (busy يشمل كل العمليات): يحرّك زر الحذف المشترك */
+  deleting = signal(false);
   actionError = signal('');
   dialog = signal<Dialog>(null);
   startOrderParent = signal<StartOrderParent | null>(null);
@@ -138,7 +141,8 @@ export class StudyDiwanTransactionPage {
   async remove() {
     const id = this.id();
     if (!await this.confirm.ask(`حذف المعاملة «${this.item()?.transactionNumber}»؟ لا يمكن التراجع.`, 'حذف', undefined, 'delete') || this.id() !== id) return;
-    this.run(this.service.remove(id), () => { this.toast.success('حُذفت المعاملة', 'delete'); this.router.navigate(['/studies/documents'], { queryParams: { type: 'diwan' } }); });
+    this.deleting.set(true);
+    this.run(this.service.remove(id).pipe(finalize(() => this.deleting.set(false))), () => { this.toast.success('حُذفت المعاملة', 'delete'); this.router.navigate(['/studies/documents'], { queryParams: { type: 'diwan' } }); });
   }
 
   /** أمر البدء من معاملة الموافقة، ويُقترح مدير المشروع المقترح في الرد إن أمكن قراءته */

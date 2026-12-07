@@ -13,6 +13,7 @@ import { MapLayersService } from '../data-access/map-layers.service';
 import { EntryFiles } from './entry-files';
 import { EntryFormDialog } from './entry-form-dialog';
 import { ActionButton } from '@shared/ui/action-button';
+import { DeleteActionContent } from '@shared/ui/delete-action-content';
 import { liveReload } from '@core/services/live-reload';
 
 /**
@@ -21,7 +22,7 @@ import { liveReload } from '@core/services/live-reload';
  */
 @Component({
   selector: 'app-site-entries-panel',
-  imports: [ActionButton, EntryFormDialog, EntryFiles, EmptyState, Alert, RouterLink],
+  imports: [ActionButton, DeleteActionContent, EntryFormDialog, EntryFiles, EmptyState, Alert, RouterLink],
   templateUrl: './site-entries-panel.html',
   styleUrl: './site-entries-panel.scss'
 })

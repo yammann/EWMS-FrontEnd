@@ -111,7 +111,9 @@
           @if (regional()) { <p>يحذفه رافعه ما دام المشروع جارياً؛ تُحذف نسخ المعماري أولاً، ولا يُحذف ما بُني عليه مخطط آخر.</p> }
           @else { <p>يُحذف المخطط قبل اعتماده فقط (والخادم يرفض ما له نسخ معتمدة).</p> }
         </div>
-        <button class="btn btn-danger" type="button" [disabled]="busy()" (click)="remove()">حذف</button>
+        <button class="btn btn-danger" type="button" [disabled]="busy()" [attr.aria-busy]="deleting()" (click)="remove()">
+          <app-delete-action-content [busy]="deleting()" />
+        </button>
       </section>
     }
   } @else if (loading()) {

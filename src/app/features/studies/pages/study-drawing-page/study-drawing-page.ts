@@ -2,12 +2,13 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, finalize } from 'rxjs';
 import { AppPermission } from '@core/constants/access';
 import { AuthService } from '@core/services/auth.service';
 import { UtcPipe } from '@shared/pipes/format.pipes';
 import { Alert } from '@shared/ui/alert';
 import { ConfirmService } from '@shared/ui/confirm.service';
+import { DeleteActionContent } from '@shared/ui/delete-action-content';
 import { EmptyState } from '@shared/ui/empty-state';
 import { Icon } from '@shared/ui/icon';
 import { ToastService } from '@shared/ui/toast.service';
@@ -42,7 +43,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
 @Component({
   selector: 'app-study-drawing-page',
   imports: [
-    DatePipe, UtcPipe, RouterLink, Alert, EmptyState, Icon, StudyStatusChip, StudyAttachments, StudyDrawingFormDialog,
+    DatePipe, UtcPipe, RouterLink, Alert, DeleteActionContent, EmptyState, Icon, StudyStatusChip, StudyAttachments, StudyDrawingFormDialog,
     StudyVersionFormDialog, StudyDesignApprovalFormDialog, StudyDrawingReviewDialog, StudyActivity
   ],
   templateUrl: './study-drawing-page.html',
@@ -70,6 +71,8 @@ export class StudyDrawingPage {
   loading = signal(false);
   error = signal('');
   busy = signal(false);
+  /** طلب الحذف وحده (busy يشمل كل العمليات): يحرّك زر الحذف المشترك */
+  deleting = signal(false);
   actionError = signal('');
   dialog = signal<Dialog>(null);
   editingVersion = signal<ArchitecturalVersion | null>(null);
@@ -148,7 +151,8 @@ export class StudyDrawingPage {
   async remove() {
     const d = this.drawing()!;
     if (!await this.confirm.ask(`حذف المخطط «${d.name}»؟${d.isRegional ? '' : ' يُحذف قبل اعتماده فقط.'}`, 'حذف')) return;
-    this.run(this.service.remove(d.id), () => { this.toast.success('حُذف المخطط'); this.router.navigate(['/studies/projects', d.projectId], { queryParams: { tab: 'drawings' } }); });
+    this.deleting.set(true);
+    this.run(this.service.remove(d.id).pipe(finalize(() => this.deleting.set(false))), () => { this.toast.success('حُذف المخطط'); this.router.navigate(['/studies/projects', d.projectId], { queryParams: { tab: 'drawings' } }); });
   }
 
   async removeVersion(v: ArchitecturalVersion) {

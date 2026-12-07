@@ -6,6 +6,7 @@ import { finalize, Observable } from 'rxjs';
 import { AssignedTaskDetail, TaskAttachment, TaskStatus, TASK_STATUS_LABEL } from '../data-access/assigned-task.models';
 import { hasOpenModal } from '@shared/ui/modal';
 import { ConfirmService } from '@shared/ui/confirm.service';
+import { DeleteActionContent } from '@shared/ui/delete-action-content';
 import { TaskAttachments } from './task-attachments';
 import { TaskLinks } from './task-links';
 import { AuthService } from '@core/services/auth.service';
@@ -22,7 +23,7 @@ import { liveReload } from '@core/services/live-reload';
 
 /** لوحة جانبية بتفاصيل المهمة: الحالة، الوصف، قائمة التحقق، المرفقات، المهام الفرعية، السجل والتعليقات */
 @Component({
-  selector: 'app-task-detail-drawer', imports: [ActionButton, Icon, ActionIcon, Alert, CommonModule, FormsModule, TaskAttachments, TaskNoteDialog, TaskLinks, AddToTodoDialog],
+  selector: 'app-task-detail-drawer', imports: [ActionButton, Icon, ActionIcon, DeleteActionContent, Alert, CommonModule, FormsModule, TaskAttachments, TaskNoteDialog, TaskLinks, AddToTodoDialog],
   templateUrl: './task-detail-drawer.html',
   styleUrl: './task-detail-drawer.scss'
 })

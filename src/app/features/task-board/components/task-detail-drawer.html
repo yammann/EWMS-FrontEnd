@@ -149,7 +149,7 @@
           <button type="button" class="btn btn-ghost btn-sm" (click)="confirmDelete.set(false)">تراجع</button>
         } @else {
           @if (t.canEdit) { <button type="button" class="btn btn-ghost btn-sm" (click)="edit.emit(t)"><app-action-icon kind="edit" [size]="16" /> تعديل</button> }
-          @if (t.canDelete) { <button type="button" class="btn btn-danger btn-sm" (click)="confirmDelete.set(true)"><app-action-icon kind="delete" [size]="16" /> حذف</button> }
+          @if (t.canDelete) { <button type="button" class="btn btn-danger btn-sm" (click)="confirmDelete.set(true)"><app-delete-action-content /></button> }
         }
       </footer>
     }

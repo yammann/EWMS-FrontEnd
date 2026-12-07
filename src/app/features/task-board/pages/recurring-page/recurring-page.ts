@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { AssignedTaskService } from '../../data-access/assigned-task.service';
 import { AuthService } from '@core/services/auth.service';
 import { AppPermission } from '@core/constants/access';
@@ -11,6 +12,7 @@ import {
 } from '../../data-access/assigned-task.models';
 import { Modal } from '@shared/ui/modal';
 import { ConfirmService } from '@shared/ui/confirm.service';
+import { DeleteActionContent } from '@shared/ui/delete-action-content';
 import { ToastService } from '@shared/ui/toast.service';
 import { Alert } from '@shared/ui/alert';
 import { PageHeader } from '@shared/ui/page-header';
@@ -162,7 +164,7 @@ export class RecurrenceDialog implements OnInit {
 
 /** القوالب والمهام الدورية لمن يملك صلاحية إسناد: قوالب خاصة به، وجدولة إنشاء مهام تلقائياً */
 @Component({
-  selector: 'app-recurring-tasks-page', imports: [PageHeader, Alert, DatePipe, TemplateDialog, RecurrenceDialog],
+  selector: 'app-recurring-tasks-page', imports: [PageHeader, Alert, DatePipe, DeleteActionContent, TemplateDialog, RecurrenceDialog],
   styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss'],
   templateUrl: './recurring-tasks.html',
   styles: [`
@@ -189,6 +191,8 @@ export class RecurringTasksPage {
   error = signal('');
   templateOpen = signal(false); editTemplate = signal<TaskTemplate | null>(null);
   recurrenceOpen = signal(false); editRecurrence = signal<TaskRecurrence | null>(null);
+  /** البطاقة قيد الحذف ('r'+id للدورية، 't'+id للقالب): تحرّك زر الحذف المشترك وتمنع حذفاً ثانياً معه */
+  deletingKey = signal<string | null>(null);
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
@@ -221,12 +225,14 @@ export class RecurringTasksPage {
   }
 
   async removeRecurrence(r: TaskRecurrence) {
-    if (!(await this.confirm.ask(`حذف المهمة الدورية «${r.templateName}»؟ لا تُحذف المهام التي أنشأتها.`, 'حذف'))) return;
-    this.service.deleteRecurrence(r.id).subscribe({ next: () => { this.toast.success('تم الحذف'); this.load(); }, error: e => this.toast.error(e.message) });
+    if (this.deletingKey() || !(await this.confirm.ask(`حذف المهمة الدورية «${r.templateName}»؟ لا تُحذف المهام التي أنشأتها.`, 'حذف'))) return;
+    this.deletingKey.set('r' + r.id);
+    this.service.deleteRecurrence(r.id).pipe(finalize(() => this.deletingKey.set(null))).subscribe({ next: () => { this.toast.success('تم الحذف'); this.load(); }, error: e => this.toast.error(e.message) });
   }
 
   async removeTemplate(t: TaskTemplate) {
-    if (!(await this.confirm.ask(`حذف القالب «${t.name}»؟`, 'حذف'))) return;
-    this.service.deleteTemplate(t.id).subscribe({ next: () => { this.toast.success('تم الحذف'); this.load(); }, error: e => this.toast.error(e.message) });
+    if (this.deletingKey() || !(await this.confirm.ask(`حذف القالب «${t.name}»؟`, 'حذف'))) return;
+    this.deletingKey.set('t' + t.id);
+    this.service.deleteTemplate(t.id).pipe(finalize(() => this.deletingKey.set(null))).subscribe({ next: () => { this.toast.success('تم الحذف'); this.load(); }, error: e => this.toast.error(e.message) });
   }
 }

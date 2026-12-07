@@ -91,7 +91,11 @@
         </div>
         <div class="header-actions">
           @if (t.canCancel) { <button class="btn btn-danger" type="button" [disabled]="busy()" (click)="open('cancel')">إلغاء المعاملة</button> }
-          @if (t.canDelete) { <button class="btn btn-danger" type="button" [disabled]="busy()" (click)="remove()">حذف</button> }
+          @if (t.canDelete) {
+            <button class="btn btn-danger" type="button" [disabled]="busy()" [attr.aria-busy]="deleting()" (click)="remove()">
+              <app-delete-action-content [busy]="deleting()" />
+            </button>
+          }
         </div>
       </section>
     }

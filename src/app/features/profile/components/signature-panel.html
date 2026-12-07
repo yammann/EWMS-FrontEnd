@@ -24,7 +24,7 @@
         <button type="button" class="btn btn-ghost" (click)="removing.set(false); password.set('')" [disabled]="saving()">إلغاء</button>
       } @else {
         <button type="button" class="btn" (click)="open()" [disabled]="loading()">{{ current() ? 'تغيير التوقيع' : 'إضافة توقيع' }}</button>
-        @if (current()) { <button type="button" class="btn btn-ghost" (click)="removing.set(true); error.set('')">حذف</button> }
+        @if (current()) { <button type="button" class="btn btn-danger" (click)="removing.set(true); error.set('')"><app-delete-action-content /></button> }
       }
     </div>
   </div>
