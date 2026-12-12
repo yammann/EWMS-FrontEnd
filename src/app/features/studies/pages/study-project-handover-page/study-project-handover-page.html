@@ -75,7 +75,7 @@
         <li [class.done]="!!p.qualityApprovedAt && p.qualityPhase >= phases.QualityApproved">
           <span class="mark" aria-hidden="true"><app-icon name="checkmark" [size]="13" [weight]="2.4" /></span>
           <span><strong>اعتمده ضبط الجودة</strong>
-            @if (p.qualityPhase >= phases.QualityApproved && p.qualityApprovedByName) { {{ p.qualityApprovedByName }}@if (p.qualityApprovedAt) { · {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }} } }
+            @if (p.qualityPhase >= phases.QualityApproved && p.qualityApprovedByName) { {{ p.qualityApprovedByName }}@if (p.qualityApprovedAt) { · {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }} }@if (p.qualityBranchHeadApprovedAt) { · ووقّعه رئيس الفرع } }
             @else { <small>لم يُعتمد بعد</small> }</span>
         </li>
         <li [class.done]="p.qualityPhase >= phases.ScheduleUploaded">

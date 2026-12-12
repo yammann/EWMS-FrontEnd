@@ -110,6 +110,13 @@ describe('Central studies API contract', () => {
     expect(http.expectOne('/api/StudyProjects/QualityApprove/2').request.method).toBe('PUT');
     service.returnFromQuality(2, '  نقص في الكميات ').subscribe();
     expect(http.expectOne('/api/StudyProjects/QualityReturn/2').request.body).toEqual({ reason: 'نقص في الكميات' });
+    // توقيع رئيس الفرع على اعتماد الجودة (2026-12-12): الموافقة بلا جسم، والإعادة بسبب
+    service.approveQualityAsBranchHead(2).subscribe();
+    const branchHeadApprove = http.expectOne('/api/StudyProjects/QualityBranchHead/2/Approve');
+    expect(branchHeadApprove.request.method).toBe('PUT');
+    service.returnQualityAsBranchHead(2, ' التقرير ناقص  ').subscribe();
+    const branchHeadReturn = http.expectOne('/api/StudyProjects/QualityBranchHead/2/Return');
+    expect([branchHeadReturn.request.method, branchHeadReturn.request.body]).toEqual(['PUT', { reason: 'التقرير ناقص' }]);
     service.list({ qualityPhase: 2 }).subscribe();
     http.expectOne('/api/StudyProjects/GetAll?qualityPhase=2').flush({ items: [], totalCount: 0, page: 1, pageSize: 20 });
     // مخطط التنفيذ الزمني بعد الجودة: رفع كل ملف بنوعه في الاستعلام (ملف واحد باسم file)، ثم التأكيد والعرض التفاعلي ومعاينة PDF

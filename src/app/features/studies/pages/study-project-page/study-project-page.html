@@ -21,6 +21,12 @@
         @if (p.canApproveQuality) {
           <button class="btn" type="button" appAction="save" [busy]="pending.approve()" [disabled]="busy()" (click)="approveQuality(p)">اعتماد ضبط الجودة</button>
         }
+        @if (p.canReturnQualityAsBranchHead) {
+          <button class="btn btn-ghost" type="button" appAction="reactivate" [disabled]="busy()" (click)="actionError.set(''); dialog.set('qualityBranchHeadReturn')">إعادة إلى ضبط الجودة</button>
+        }
+        @if (p.canApproveQualityAsBranchHead) {
+          <button class="btn" type="button" appAction="save" [busy]="pending.branchHeadApprove()" [disabled]="busy()" (click)="approveQualityAsBranchHead(p)">توقيع الاعتماد</button>
+        }
         @if (p.canSubmitSchedule) {
           <button class="btn" type="button" appAction="send" [busy]="pending.schedule()" [disabled]="busy() || scheduleUploading()" (click)="submitSchedule(p)">تأكيد رفع المخطط</button>
         }
@@ -60,10 +66,23 @@
     @if (p.status === 1 || p.status === 2) {
       @switch (p.qualityPhase) {
         @case (2) {
-          <p class="alert state-note" role="status"><app-icon name="checklist" [size]="16" />
-            <span><strong>المشروع عند ضبط الجودة</strong>@if (p.qualityReferredAt) { منذ {{ p.qualityReferredAt | utc | date:'yyyy/MM/dd' }} }:
-            قسم ضبط الجودة يرفع تقرير ضبط الجودة (PDF) في المرحلة الإلزامية ويضيف ما شاء من مراحل ومهام ويغلقها، ثم يعتمد الخطوة بتوقيعه أو يعيد المشروع إلى الأقسام بسبب. مراحل العمل مقفلة الآن.
-            @if (qualityReportOpen()) { <strong>لا يظهر زر «اعتماد ضبط الجودة» حتى يُرفع تقرير ضبط الجودة وتُغلق مرحلته.</strong> }</span></p>
+          @if (awaitingBranchHead()) {
+            <p class="alert state-note" role="status"><app-icon name="clock" [size]="16" />
+              <span><strong>اعتمده ضبط الجودة — بانتظار توقيع رئيس الفرع</strong>@if (p.qualityApprovedByName) {<span> — اعتمده {{ p.qualityApprovedByName }}</span>}@if (p.qualityApprovedAt) {<span> · {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+              @if (p.canApproveQualityAsBranchHead) { راجع تقرير ضبط الجودة ومراحله ثم وقّع الاعتماد فينتقل المشروع إلى مخطط التنفيذ الزمني، أو أعده إلى ضبط الجودة بسبب. }
+              @else { توقيع رئيس الفرع ينقل المشروع إلى مخطط التنفيذ الزمني، وإعادته (بسبب) ترجعه إلى ضبط الجودة. }
+              المراحل مقفلة حتى يقرّر.</span></p>
+          } @else {
+            @if (branchHeadReturned(); as r) {
+              <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
+                <span><strong>أعاد رئيس الفرع اعتماد ضبط الجودة</strong><span> · {{ r.at | utc | date:'yyyy/MM/dd' }}</span>: «{{ r.reason }}».
+                يراجع قسم ضبط الجودة مراحله (يفتحها أو يضيف مراحل أو يعيد المشروع إلى الأقسام) ثم يعتمد من جديد فيعود إلى رئيس الفرع.</span></p>
+            }
+            <p class="alert state-note" role="status"><app-icon name="checklist" [size]="16" />
+              <span><strong>المشروع عند ضبط الجودة</strong>@if (p.qualityReferredAt) { منذ {{ p.qualityReferredAt | utc | date:'yyyy/MM/dd' }} }:
+              قسم ضبط الجودة يرفع تقرير ضبط الجودة (PDF) في المرحلة الإلزامية ويضيف ما شاء من مراحل ومهام ويغلقها، ثم يعتمد الخطوة بتوقيعه (ويوقّعها بعده رئيس الفرع) أو يعيد المشروع إلى الأقسام بسبب. مراحل العمل مقفلة الآن.
+              @if (qualityReportOpen()) { <strong>لا يظهر زر «اعتماد ضبط الجودة» حتى يُرفع تقرير ضبط الجودة وتُغلق مرحلته.</strong> }</span></p>
+          }
         }
         @case (3) {
           @if (scheduleReturned(); as r) {
@@ -73,7 +92,7 @@
               @if (showSchedule() && activeTab() !== 'schedule') { <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('schedule')">مخطط التنفيذ</button> }</p>
           } @else {
             <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
-              <span><strong>اعتمد ضبط الجودة المشروع</strong>@if (p.qualityApprovedByName) {<span> — {{ p.qualityApprovedByName }}</span>}@if (p.qualityApprovedAt) {<span> · {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+              <span><strong>اعتمد ضبط الجودة المشروع</strong>@if (p.qualityApprovedByName) {<span> — {{ p.qualityApprovedByName }}</span>}@if (p.qualityApprovedAt) {<span> · {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}@if (p.qualityBranchHeadApprovedAt) {<span>، ووقّعه رئيس الفرع · {{ p.qualityBranchHeadApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}.
               الخطوة التالية الإلزامية: رفع مخطط التنفيذ الزمني (ملف PDF، وXML اختياري للعرض التفاعلي) من التخطيط وإدارة المشاريع وتأكيده، ثم تواقيع اعتماده والطباعة والأرشفة وتأكيد التسليم.</span>
               @if (showSchedule() && activeTab() !== 'schedule') { <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('schedule')">مخطط التنفيذ</button> }</p>
           }
@@ -144,7 +163,15 @@
 
     @switch (activeTab()) {
       @case ('stages') {
+        @if (awaitingBranchHead() && qualityApprovals().length) {
+          <app-study-approvals-panel heading="تواقيع اعتماد ضبط الجودة" [hint]="qualityApprovalsHint" [approvals]="qualityApprovals()"
+                                     [documentLabel]="'اعتماد ضبط الجودة ' + p.code" (decided)="decided()" />
+        }
         <app-study-project-stages-panel [project]="p" [tasks]="tasks()" (changed)="reload()" />
+        @if (!awaitingBranchHead() && qualityApprovals().length) {
+          <app-study-approvals-panel heading="تواقيع اعتماد ضبط الجودة" [hint]="qualityApprovalsHint" [approvals]="qualityApprovals()"
+                                     [documentLabel]="'اعتماد ضبط الجودة ' + p.code" (decided)="decided()" />
+        }
         @if (p.qualityReports?.length) {
           <section class="panel">
             <div class="panel-heading"><div>
@@ -212,6 +239,11 @@
       @defer (on immediate) { <app-study-reason-dialog heading="إعادة المشروع إلى الأقسام" [subheading]="p.code" label="سبب الإعادة" confirmLabel="إعادة إلى الأقسام"
         hint="يعود المشروع إلى عمل الأقسام ليصحّحوا مراحل العمل ثم يحيلوه من جديد. تبقى مراحل الجودة كما هي، ويُحفظ السبب في المشروع وسجل الدراسة."
         [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="returnFromQuality($event)" /> }
+    }
+    @case ('qualityBranchHeadReturn') {
+      @defer (on immediate) { <app-study-reason-dialog heading="إعادة الاعتماد إلى ضبط الجودة" [subheading]="p.code" label="سبب الإعادة" confirmLabel="إعادة إلى ضبط الجودة"
+        hint="يُمسح اعتماد ضبط الجودة ويعود المشروع إليه بسببك، فيراجع مراحله أو يعيده إلى الأقسام ثم يعتمد من جديد فيعود إليك للتوقيع. يُحفظ السبب في المشروع وسجل الدراسة."
+        [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="returnQualityAsBranchHead($event)" /> }
     }
     @case ('scheduleReturn') {
       @defer (on immediate) { <app-study-reason-dialog heading="إعادة مخطط التنفيذ الزمني" [subheading]="p.code" label="سبب الإعادة" confirmLabel="إعادة المخطط"

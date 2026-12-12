@@ -33,12 +33,14 @@ import { StudyDocumentsService } from '../../data-access/study-documents.service
 import { StudyChainMemory } from '../../data-access/study-chain-memory';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { StageTask, StudyOwnerType, StudyProject, StudyQualityPhase, StudyStageStatus, StudyTrack } from '../../data-access/studies.models';
-import { HANDOVER_CONFIRMERS, handoverRejection, qualityReturnPending, scheduleRejection, scheduleSigners } from '../../utils/project-steps';
+import {
+  HANDOVER_CONFIRMERS, handoverRejection, qualityAwaitingBranchHead, qualityBranchHeadReturn, qualityReturnPending, scheduleRejection, scheduleSigners
+} from '../../utils/project-steps';
 import { ActionButton } from '@shared/ui/action-button';
 import { liveReload } from '@core/services/live-reload';
 
 type Tab = 'stages' | 'gantt' | 'schedule' | 'team' | 'drawings' | 'more';
-type Dialog = 'edit' | 'cancel' | 'qualityReturn' | 'scheduleReturn' | null;
+type Dialog = 'edit' | 'cancel' | 'qualityReturn' | 'qualityBranchHeadReturn' | 'scheduleReturn' | null;
 const TABS: { key: Tab; label: string }[] = [
   { key: 'stages', label: 'المراحل والمهام' }, { key: 'gantt', label: 'المخطط الزمني' }, { key: 'schedule', label: 'مخطط التنفيذ' },
   { key: 'team', label: 'الفريق' }, { key: 'drawings', label: 'المخططات' }, { key: 'more', label: 'التواقيع والمرفقات والسجل' }
@@ -91,7 +93,7 @@ export class StudyProjectPage {
   pending = {
     reactivate: signal(false), delete: signal(false), cancel: signal(false),
     refer: signal(false), approve: signal(false), qualityReturn: signal(false), schedule: signal(false),
-    scheduleApprove: signal(false), scheduleReturn: signal(false)
+    scheduleApprove: signal(false), scheduleReturn: signal(false), branchHeadApprove: signal(false), branchHeadReturn: signal(false)
   };
   busy = computed(() => Object.values(this.pending).some(p => p()));
   /** لوحة مخطط التنفيذ (إن كان تبويبها مفتوحاً): لا يُؤكَّد المخطط أثناء رفع ملف */
@@ -124,6 +126,14 @@ export class StudyProjectPage {
 
   /** إعادة الجودة القائمة (أُعيد بعد آخر إحالة) ورفض تسليم قديم أعاده إلى الأقسام: ملاحظتان في عمل الأقسام */
   qualityReturned = computed(() => { const p = this.project(); return !!p && qualityReturnPending(p); });
+  /** اعتمده ضبط الجودة وينتظر توقيع رئيس الفرع (2026-12-12): المراحل مقفلة */
+  awaitingBranchHead = computed(() => { const p = this.project(); return !!p && qualityAwaitingBranchHead(p); });
+  /** أعاد رئيس الفرع الاعتماد بعد آخر إحالة والمشروع عند الجودة بلا اعتماد: السبب ووقته */
+  branchHeadReturned = computed(() => { const p = this.project(); return p ? qualityBranchHeadReturn(p) : null; });
+  /** سطرا توقيع اعتماد الجودة (ضبط الجودة ثم رئيس الفرع) بترتيبهما */
+  qualityApprovals = computed(() => [...(this.project()?.qualityApprovals ?? [])].sort((a, b) => a.sortOrder - b.sortOrder));
+  readonly qualityApprovalsHint = 'يعتمد قسم ضبط الجودة بتوقيعه ثم يوقّع رئيس الفرع: توقيعه ينقل المشروع إلى مخطط التنفيذ الزمني، '
+    + 'وإعادته (بسبب) ترجعه إلى ضبط الجودة ليعتمد من جديد.';
   /** مرحلة «تقرير ضبط الجودة» الإلزامية مفتوحة: لا اعتماد للجودة حتى يُرفع التقرير وتُغلق المرحلة */
   qualityReportOpen = computed(() => (this.project()?.stages ?? []).some(s => s.isQualityReport && s.status !== StudyStageStatus.Closed));
   handoverRejected = computed(() => { const p = this.project(); return p ? handoverRejection(p) : null; });
@@ -197,9 +207,20 @@ export class StudyProjectPage {
   }
 
   async approveQuality(p: StudyProject) {
-    if (!await this.confirm.ask(`اعتماد خطوة ضبط الجودة للمشروع «${p.code}» بتوقيعك؟ بعدها مخطط التنفيذ الزمني ثم الطباعة والأرشفة وتسليم المشروع، ولا تُعدَّل المراحل.`,
+    if (!await this.confirm.ask(`اعتماد خطوة ضبط الجودة للمشروع «${p.code}» بتوقيعك؟ يُرسل بعدها لتوقيع رئيس الفرع، ولا تُعدَّل المراحل حتى يوقّعه أو يعيده.`,
       'اعتماد', undefined, 'save') || this.id() !== p.id) return;
-    this.run('approve', this.service.approveQuality(p.id), u => this.updated(u, 'اعتُمدت خطوة ضبط الجودة', 'save'));
+    this.run('approve', this.service.approveQuality(p.id), u => this.updated(u, 'اعتُمدت خطوة ضبط الجودة وأُرسلت لتوقيع رئيس الفرع', 'save'));
+  }
+
+  /** رئيس الفرع يوقّع اعتماد ضبط الجودة: ينتقل المشروع إلى مخطط التنفيذ الزمني (2026-12-12) */
+  async approveQualityAsBranchHead(p: StudyProject) {
+    if (!await this.confirm.ask(`توقيع اعتماد ضبط الجودة للمشروع «⁦${p.code}⁩» بصفتك رئيس الفرع؟ ينتقل المشروع إلى مخطط التنفيذ الزمني ويُشعَر التخطيط وإدارة المشاريع.`,
+      'توقيع', undefined, 'save') || this.id() !== p.id) return;
+    this.run('branchHeadApprove', this.service.approveQualityAsBranchHead(p.id), u => this.updated(u, 'وُقِّع اعتماد ضبط الجودة', 'save'));
+  }
+
+  returnQualityAsBranchHead(reason: string) {
+    this.run('branchHeadReturn', this.service.returnQualityAsBranchHead(this.id(), reason), u => this.updated(u, 'أُعيد الاعتماد إلى ضبط الجودة', 'reactivate'));
   }
 
   /**

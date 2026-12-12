@@ -29,11 +29,12 @@ export const DOCUMENT_KINDS = Object.keys(DOCUMENT_META) as StudyDocumentKind[];
 /**
  * رابط صفحة صاحب التوقيع: مستند (طلب/تكليف/رد/أمر بدء) أو اعتماد مخططات أولي (CDA)، وسطور المشروع (5) هي تسليمه منذ
  * 2026-12-05 فتفتح صفحة التسليم (وكذلك سطور طلبات الإنجاز القديمة المعلّقة: الصفحة نفسها تعرض تواقيع المشروع)،
- * وتواقيع مخطط التنفيذ الزمني (15، ownerId = رقم المشروع) تفتح صفحة المشروع ومعاملاتها في ownerQuery (تبويب المخطط)
+ * وتواقيع مخطط التنفيذ الزمني (15، ownerId = رقم المشروع) تفتح صفحة المشروع ومعاملاتها في ownerQuery (تبويب المخطط)،
+ * واعتماد ضبط الجودة (16، 2026-12-12) يفتح صفحة المشروع على «المراحل والمهام» حيث تواقيعه وتقرير الجودة
  */
 export function ownerLink(ownerType: StudyOwnerType, ownerId: number): string | null {
   if (ownerType === 5) return `/studies/projects/${ownerId}/handover`;
-  if (ownerType === 15) return `/studies/projects/${ownerId}`;
+  if (ownerType === 15 || ownerType === 16) return `/studies/projects/${ownerId}`;
   if (ownerType === 10) return `/studies/design-approvals/${ownerId}`;
   if (ownerType === 14) return `/studies/diwan/${ownerId}`;
   const kind = DOCUMENT_KINDS.find(k => DOCUMENT_META[k].ownerType === ownerType);

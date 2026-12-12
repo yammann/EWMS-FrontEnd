@@ -46,6 +46,12 @@ export class StudyProjectsService {
   returnFromQuality(id: number, reason: string) {
     return this.api.put<StudyProject>(`/StudyProjects/QualityReturn/${id}`, { reason: reason.trim() });
   }
+  /** رئيس الفرع يوقّع اعتماد ضبط الجودة فينتقل المشروع إلى مخطط التنفيذ الزمني (SignStudyAsBranchHead) — 2026-12-12 */
+  approveQualityAsBranchHead(id: number) { return this.api.put<StudyProject>(`/StudyProjects/QualityBranchHead/${id}/Approve`, {}); }
+  /** رئيس الفرع يعيد الاعتماد إلى ضبط الجودة بسبب إلزامي (حتى 1000 حرف): يُمسح اعتماد الجودة */
+  returnQualityAsBranchHead(id: number, reason: string) {
+    return this.api.put<StudyProject>(`/StudyProjects/QualityBranchHead/${id}/Return`, { reason: reason.trim() });
+  }
   /**
    * تقرير ضبط الجودة (PDF) لمهمة «رفع تقرير ضبط الجودة» الإلزامية: يرفعه المكلَّف أو يستبدله فتكتمل المهمة.
    * أحداث HTTP لشريط التقدّم، وآخرها المهمة بعد الرفع.

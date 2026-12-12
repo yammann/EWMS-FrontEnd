@@ -35,6 +35,24 @@ export function nextSigner(approvals: readonly StudyApproval[]): StudyApproval |
   return null;
 }
 
+/** اعتمده ضبط الجودة وينتظر توقيع رئيس الفرع (2026-12-12): الخطوة 2 ومعها اعتماد الجودة */
+export function qualityAwaitingBranchHead(p: Pick<StudyProject, 'qualityPhase' | 'qualityApprovedAt'>): boolean {
+  return p.qualityPhase === StudyQualityPhase.QualityControl && !!p.qualityApprovedAt;
+}
+
+/**
+ * إعادة رئيس الفرع القائمة: المشروع عند ضبط الجودة بلا اعتماد، وأعاد رئيس الفرع الاعتماد بعد آخر إحالة (السبب لا يُمسح: سجلّ).
+ * يعيد السبب ووقته لملاحظة قسم الجودة.
+ */
+export function qualityBranchHeadReturn(
+  p: Pick<StudyProject, 'qualityPhase' | 'qualityApprovedAt' | 'qualityReferredAt' | 'qualityBranchHeadReturnedAt' | 'qualityBranchHeadReturnReason'>
+): { reason: string; at: string } | null {
+  if (p.qualityPhase !== StudyQualityPhase.QualityControl || p.qualityApprovedAt) return null;
+  if (!p.qualityBranchHeadReturnedAt || !p.qualityBranchHeadReturnReason) return null;
+  if (p.qualityReferredAt && !(time(p.qualityBranchHeadReturnedAt) > time(p.qualityReferredAt))) return null;
+  return { reason: p.qualityBranchHeadReturnReason, at: p.qualityBranchHeadReturnedAt };
+}
+
 /**
  * إعادة الجودة القائمة: المشروع في عمل الأقسام وأعاده ضبط الجودة بعد آخر إحالة. السبب لا يُمسح في الخادم (سجلّ)، فلا يكفي
  * وجوده: بعد جولة أُعيدت ثم اعتُمدت ورُفض تسليمها يعود المشروع إلى الخطوة 1 وليس ذلك إعادةً من الجودة (قاعدة السلسلة نفسها).

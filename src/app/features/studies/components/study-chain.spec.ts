@@ -76,13 +76,15 @@ describe('StudyChainView', () => {
     const states = [
       { phase: StudyQualityPhase.Execution, returned: false, tone: 'missing', text: null },
       { phase: StudyQualityPhase.QualityControl, returned: false, tone: 'wait', text: 'عند ضبط الجودة' },
+      { phase: StudyQualityPhase.QualityControl, returned: false, awaiting: true, tone: 'wait', text: 'بانتظار رئيس الفرع' },
       { phase: StudyQualityPhase.QualityApproved, returned: false, tone: 'done', text: 'اعتمده ضبط الجودة' },
       { phase: StudyQualityPhase.ScheduleUploaded, returned: false, tone: 'done', text: 'اعتمده ضبط الجودة' },
       { phase: StudyQualityPhase.Archived, returned: false, tone: 'done', text: 'اعتمده ضبط الجودة' },
       { phase: StudyQualityPhase.Execution, returned: true, tone: 'bad', text: 'أُعيد إلى الأقسام' }
     ] as const;
     for (const q of states) {
-      const { view, steps } = open({ ...running, projectQualityPhase: q.phase, projectQualityReturned: q.returned }, 'project');
+      const { view, steps } = open({ ...running, projectQualityPhase: q.phase, projectQualityReturned: q.returned,
+        projectQualityAwaitingBranchHead: 'awaiting' in q }, 'project');
       const at = view.steps().findIndex(s => s.key === 'quality');
       expect(view.steps().filter(s => s.key === 'quality')).toHaveLength(1);
       expect(view.steps()[at].label).toBe('ضبط الجودة');

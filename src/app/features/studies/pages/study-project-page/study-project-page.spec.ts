@@ -44,7 +44,8 @@ async function openProject(project: StudyProject = cancelled, access: Record<str
     get: vi.fn(() => of(project)), projectTasks: () => of({ tasks: [], total: 0, truncated: false }),
     reactivate: vi.fn(() => reactivation), remove: vi.fn(() => deletion),
     referToQuality: vi.fn(() => of(project)), approveQuality: vi.fn(() => of(project)), returnFromQuality: vi.fn(() => of(project)),
-    approveSchedule: vi.fn(() => of(project)), returnSchedule: vi.fn(() => of(project))
+    approveSchedule: vi.fn(() => of(project)), returnSchedule: vi.fn(() => of(project)),
+    approveQualityAsBranchHead: vi.fn(() => of(project)), returnQualityAsBranchHead: vi.fn(() => of(project))
   };
   TestBed.configureTestingModule({ providers: [
     provideRouter([{ path: 'studies/projects/:id', component: StudyProjectPage }]),
@@ -157,6 +158,68 @@ describe('StudyProjectPage quality step', () => {
     const text = harness.routeNativeElement!.textContent!;
     expect(text).toContain('«نقص في جدول الكميات»');
     expect(text).toContain('إحالة إلى ضبط الجودة');
+  });
+});
+
+describe('StudyProjectPage quality branch-head signature (2026-12-12)', () => {
+  const signer = (sortOrder: number, signerRole: number, signerRoleName: string, decided: boolean, canDecide = false) => ({
+    id: sortOrder, signerRole, signerRoleName, sortOrder, decision: decided ? 2 : 1, decisionName: decided ? 'موافق' : 'بانتظار',
+    signerUserId: decided ? 3 : null, signerName: decided ? 'رئيس الجودة' : null, jobTitle: null, hasSignature: decided,
+    decidedAt: decided ? '2026-12-12T08:00:00Z' : null, note: null, canDecide
+  }) as StudyProject['approvals'][number];
+  /** اعتمدته الجودة وينتظر رئيس الفرع: لرئيس الفرع زرّا التوقيع والإعادة */
+  const awaiting: StudyProject = {
+    ...atQuality, qualityPhaseName: 'اعتمده ضبط الجودة — بانتظار توقيع رئيس الفرع', qualityApprovedAt: '2026-12-12T08:00:00Z',
+    qualityApprovedByName: 'رئيس الجودة', canApproveQuality: false, canReturnFromQuality: false,
+    canApproveQualityAsBranchHead: true, canReturnQualityAsBranchHead: true,
+    qualityApprovals: [signer(2, 4, 'رئيس الفرع', false, true), signer(1, 7, 'ضبط الجودة', true)]
+  };
+  const labels = (harness: RouterTestingHarness) =>
+    [...harness.routeNativeElement!.querySelectorAll('.header-actions button')].map(b => b.textContent!.trim());
+
+  it('lets the branch head sign the quality approval or return it with a reason', async () => {
+    const { harness, page, service, confirm, toasts } = await openProject(awaiting);
+    const text = harness.routeNativeElement!.textContent!;
+    expect(text).toContain('بانتظار توقيع رئيس الفرع');
+    expect(text).not.toContain('المشروع عند ضبط الجودة');
+    expect(labels(harness)).toEqual(expect.arrayContaining(['توقيع الاعتماد', 'إعادة إلى ضبط الجودة']));
+    expect(labels(harness)).not.toContain('اعتماد ضبط الجودة');
+    // سطرا التوقيع بترتيبهما: ضبط الجودة ثم رئيس الفرع
+    const rows = [...harness.routeNativeElement!.querySelectorAll('.signers li strong')].map(s => s.textContent!.trim());
+    expect(rows).toEqual(['ضبط الجودة', 'رئيس الفرع']);
+
+    const done = page.approveQualityAsBranchHead(awaiting);
+    confirm.answer(true);
+    await done;
+    expect(service.approveQualityAsBranchHead).toHaveBeenCalledWith(7);
+    expect(toasts()).toMatchObject([{ type: 'success', action: 'save' }]);
+    page.dialog.set('qualityBranchHeadReturn');
+    page.returnQualityAsBranchHead('التقرير ناقص');
+    expect(service.returnQualityAsBranchHead).toHaveBeenCalledWith(7, 'التقرير ناقص');
+    expect(page.dialog()).toBeNull();
+  });
+
+  it('tells the quality department it waits for the branch head, with no approval buttons', async () => {
+    const { harness } = await openProject({ ...awaiting, canApproveQualityAsBranchHead: false, canReturnQualityAsBranchHead: false,
+      qualityApprovals: [signer(1, 7, 'ضبط الجودة', true), signer(2, 4, 'رئيس الفرع', false)] });
+    expect(harness.routeNativeElement!.textContent).toContain('بانتظار توقيع رئيس الفرع');
+    expect(labels(harness)).not.toEqual(expect.arrayContaining(['توقيع الاعتماد']));
+    expect(labels(harness)).not.toEqual(expect.arrayContaining(['اعتماد ضبط الجودة']));
+  });
+
+  it('shows the branch head return reason to the quality department until it approves again', async () => {
+    const returned: StudyProject = { ...atQuality, qualityBranchHeadReturnedAt: '2026-12-12T09:00:00Z', qualityBranchHeadReturnReason: 'التقرير ناقص' };
+    const { harness } = await openProject(returned);
+    const text = harness.routeNativeElement!.textContent!;
+    expect(text).toContain('أعاد رئيس الفرع اعتماد ضبط الجودة');
+    expect(text).toContain('«التقرير ناقص»');
+    expect(text).toContain('المشروع عند ضبط الجودة');
+  });
+
+  it('drops an old branch head return after a new referral to quality', async () => {
+    const { harness } = await openProject({ ...atQuality, qualityReferredAt: '2026-12-13T08:00:00Z',
+      qualityBranchHeadReturnedAt: '2026-12-12T09:00:00Z', qualityBranchHeadReturnReason: 'التقرير ناقص' });
+    expect(harness.routeNativeElement!.textContent).not.toContain('أعاد رئيس الفرع');
   });
 });
 

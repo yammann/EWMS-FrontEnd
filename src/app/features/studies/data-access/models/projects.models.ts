@@ -62,6 +62,19 @@ export interface StudyProject {
   /** آخر إعادة من ضبط الجودة إلى الأقسام وسببها (لا يُمسح السبب: هو سجلّ، والإعادة القائمة = أُعيد بعد آخر إحالة) */
   qualityReturnedAt: string | null; qualityReturnReason: string | null;
   qualityApprovedAt: string | null; qualityApprovedByName: string | null;
+  /**
+   * توقيع رئيس الفرع على اعتماد ضبط الجودة (2026-12-12): بعد QualityApprove يبقى المشروع في الخطوة 2 ومعه qualityApprovedAt حتى
+   * يوقّع رئيس الفرع (فينتقل إلى 3) أو يعيده إلى ضبط الجودة بسبب (فيُمسح qualityApprovedAt). approvedAt فارغ للمعتمدة قبل التغيير.
+   */
+  qualityBranchHeadApprovedAt?: string | null;
+  qualityBranchHeadReturnedAt?: string | null; qualityBranchHeadReturnReason?: string | null;
+  /** لرئيس الفرع الذي حان دوره (في التفاصيل فقط): QualityBranchHead/{id}/Approve و Return */
+  canApproveQualityAsBranchHead?: boolean; canReturnQualityAsBranchHead?: boolean;
+  /**
+   * سطرا توقيع اعتماد الجودة (ضبط الجودة ثم رئيس الفرع، ownerType 16)، آخر جولة — في التفاصيل فقط، لصاحب الرؤية الكاملة وقسم
+   * الجودة والموقّعين؛ فارغة قبل أول اعتماد
+   */
+  qualityApprovals?: StudyApproval[];
   /** من أكّد رفع مخطط التنفيذ الزمني ومتى (الخطوة 4) */
   scheduleSubmittedAt: string | null; scheduleSubmittedByName: string | null;
   /** اكتمال تواقيع اعتماد المخطط (الاسم = آخر موقّع، رئيس الفرع) — 2026-12-10 */

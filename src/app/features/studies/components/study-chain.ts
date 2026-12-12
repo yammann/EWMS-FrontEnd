@@ -53,12 +53,13 @@ const docStatusName = (s: number | null) => DOCUMENT_STATUSES.find(x => x.value 
 
 /**
  * عقدة ضبط الجودة بعد المشروع (من السلسلة: projectQualityPhase): خطوة واحدة يقسّمها قسم الجودة إلى مراحل ومهام
- * (الإنجاز تُظهره حالة عقدة المشروع). لم تبدأ = متقطعة، عند الجودة = جارية، معتمدة = منجزة، وأُعيد إلى الأقسام = مرفوضة
+ * (الإنجاز تُظهره حالة عقدة المشروع). لم تبدأ = متقطعة، عند الجودة = جارية (واعتمدته وينتظر توقيع رئيس الفرع = جارية
+ * «بانتظار رئيس الفرع»)، معتمدة = منجزة، وأُعيد إلى الأقسام = مرفوضة
  * حتى يُحال من جديد.
  */
-function qualityStep(projectId: number, phase: StudyQualityPhase, returned: boolean): ChainStep {
+function qualityStep(projectId: number, phase: StudyQualityPhase, returned: boolean, awaitingBranchHead = false): ChainStep {
   const [status, statusName]: [number | null, string] = phase >= StudyQualityPhase.QualityApproved ? [3, 'اعتمده ضبط الجودة']
-    : phase === StudyQualityPhase.QualityControl ? [2, 'عند ضبط الجودة']
+    : phase === StudyQualityPhase.QualityControl ? (awaitingBranchHead ? [2, 'بانتظار رئيس الفرع'] : [2, 'عند ضبط الجودة'])
     : returned ? [4, 'أُعيد إلى الأقسام'] : [null, ''];
   // مراحل الجودة ومهامها في «المراحل والمهام» بصفحة المشروع
   return { key: 'quality', label: 'ضبط الجودة', number: null, status, statusName, link: `/studies/projects/${projectId}`, projectStep: true };
@@ -511,7 +512,7 @@ export class StudyChainView {
     // الجودة ← المخطط (رفعه واعتماده بالتواقيع) ← الطباعة والأرشفة ← تأكيد التسليم
     if (c.projectId && c.projectQualityPhase) {
       const phase = c.projectQualityPhase, approved = !!c.projectScheduleApproved;
-      all.push(qualityStep(c.projectId, phase, !!c.projectQualityReturned), scheduleStep(c.projectId, phase, approved),
+      all.push(qualityStep(c.projectId, phase, !!c.projectQualityReturned, !!c.projectQualityAwaitingBranchHead), scheduleStep(c.projectId, phase, approved),
         archiveStep(c.projectId, phase, approved), handoverStep(c.projectId, phase, c.projectStatus));
     }
     // الفرع الجغرافي بالسلسلة كاملة (2026-11-29)؛ مشروع إحالة مباشرة قديم بلا تكليف: الطلب ثم المشروع ثم خطواته

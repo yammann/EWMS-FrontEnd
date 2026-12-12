@@ -97,6 +97,8 @@ export const STUDY_TRACKS: readonly EnumOption<StudyTrack>[] = [
 export const StudyOwnerType = {
   Request: 1, Assignment: 2, Response: 3, StartOrder: 4, Project: 5, Drawing: 8, Version: 9, DesignApproval: 10, DiwanTransaction: 14,
   /** تواقيع اعتماد مخطط التنفيذ الزمني (ownerId = رقم المشروع) — 2026-12-10 */
-  ExecutionSchedule: 15
+  ExecutionSchedule: 15,
+  /** اعتماد خطوة ضبط الجودة: ضبط الجودة ثم رئيس الفرع (ownerId = رقم المشروع) — 2026-12-12 */
+  QualityApproval: 16
 } as const;
 export type StudyOwnerType = (typeof StudyOwnerType)[keyof typeof StudyOwnerType];
