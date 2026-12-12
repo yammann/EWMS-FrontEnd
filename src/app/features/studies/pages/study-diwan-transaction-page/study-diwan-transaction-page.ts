@@ -97,7 +97,7 @@ export class StudyDiwanTransactionPage {
     const t = this.item();
     return t?.stage === StudyDiwanStage.ReturnedToDiwan ? t.approvals.find(a => a.note)?.note ?? null : null;
   });
-  editLabel = computed(() => this.item()?.stage === StudyDiwanStage.ReadyToResend ? 'تسجيل صادر جديد' : 'الصادر والرد المركزي');
+  editLabel = computed(() => this.item()?.stage === StudyDiwanStage.ReadyToResend ? 'تسجيل صادر جديد' : 'تسجيل الوارد');
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
