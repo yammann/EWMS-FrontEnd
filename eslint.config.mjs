@@ -70,8 +70,9 @@ export default tseslint.config(
     }
   },
   {
-    // صفحة في مجلد خاص بها (pages/<صفحة>/): ../../ يصل إلى مجلدات الميزة نفسها (components / data-access / utils)، وما فوقه بالمسارات المستعارة
-    files: ['src/app/features/*/pages/*/**/*.ts'],
+    // صفحة في مجلد خاص بها (pages/<صفحة>/)، أو مكوّن في مجلد مجاله (components/<مجال>/، مثل الدراسات): ../../ يصل إلى
+    // مجلدات الميزة نفسها (components / data-access / utils / styles)، وما فوقه بالمسارات المستعارة
+    files: ['src/app/features/*/pages/*/**/*.ts', 'src/app/features/*/components/*/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [

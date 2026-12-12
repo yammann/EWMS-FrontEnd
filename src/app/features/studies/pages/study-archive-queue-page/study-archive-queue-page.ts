@@ -9,7 +9,7 @@ import { EmptyState } from '@shared/ui/empty-state';
 import { PageHeader } from '@shared/ui/page-header';
 import { Pager } from '@shared/ui/pager';
 import { latestRequest } from '@shared/ui/track-request';
-import { StudyProjectCard } from '../../components/project-card';
+import { StudyProjectCard } from '../../components/project/project-card';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { StudyProject, StudyQualityPhase } from '../../data-access/studies.models';
 import { liveReload } from '@core/services/live-reload';

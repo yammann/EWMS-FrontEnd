@@ -5,4 +5,4 @@ export { StudyAttachmentsService } from './data-access/study-attachments.service
 export { StudyApprovalsService } from './data-access/study-approvals.service';
 export { StudyProjectsService } from './data-access/study-projects.service';
 export { StudyDrawingsService } from './data-access/study-drawings.service';
-export { SiteStudiesPanel } from './components/site-studies-panel';
+export { SiteStudiesPanel } from './components/common/site-studies-panel';

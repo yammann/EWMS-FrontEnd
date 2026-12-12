@@ -6,7 +6,7 @@ import { PRINT_HEADER } from '@core/constants/print';
 import { BackButton } from '@shared/ui/back-button';
 import { Icon } from '@shared/ui/icon';
 import { Logo } from '@shared/ui/logo';
-import { StudyGantt } from '../../components/study-gantt';
+import { StudyGantt } from '../../components/schedule/study-gantt';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { StageTask, StudyProject } from '../../data-access/studies.models';
 import { Alert } from '@shared/ui/alert';

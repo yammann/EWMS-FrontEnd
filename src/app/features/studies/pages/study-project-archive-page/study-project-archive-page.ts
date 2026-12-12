@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ManagerNamePipe } from '../../components/external-manager.pipe';
+import { ManagerNamePipe } from '../../components/common/external-manager.pipe';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -7,21 +7,21 @@ import { UtcPipe } from '@shared/pipes/format.pipes';
 import { ActionButton } from '@shared/ui/action-button';
 import { Alert } from '@shared/ui/alert';
 import { ConfirmService } from '@shared/ui/confirm.service';
-import { StudyPageSkeleton } from '../../components/study-page-skeleton';
+import { StudyPageSkeleton } from '../../components/common/study-page-skeleton';
 import { Icon } from '@shared/ui/icon';
 import { ToastService } from '@shared/ui/toast.service';
 import { latestRequest, trackRequest } from '@shared/ui/track-request';
-import { StudyArchiveDrawings, archiveTally } from '../../components/archive-drawings';
-import { StudyChainView } from '../../components/study-chain';
-import { StudyStatusChip } from '../../components/study-status-chip';
+import { StudyArchiveDrawings, archiveTally } from '../../components/drawings/archive-drawings';
+import { StudyChainView } from '../../components/chain/study-chain';
+import { StudyStatusChip } from '../../components/common/study-status-chip';
 import { StudyAccess } from '../../data-access/study-access';
 import { responseNumberSignal } from '../../data-access/study-documents.service';
 import { StudyChainMemory } from '../../data-access/study-chain-memory';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { StudyProjectArchive, StudyProjectStatus, StudyQualityPhase } from '../../data-access/studies.models';
 import { HANDOVER_CONFIRMERS, scheduleSigners } from '../../utils/project-steps';
-import { StudyDrawingsZipButton } from '../../components/drawings-zip-button';
-import { StudyQualityReportFile } from '../../components/quality-report-file';
+import { StudyDrawingsZipButton } from '../../components/drawings/drawings-zip-button';
+import { StudyQualityReportFile } from '../../components/project/quality-report-file';
 import { liveReload } from '@core/services/live-reload';
 
 /**

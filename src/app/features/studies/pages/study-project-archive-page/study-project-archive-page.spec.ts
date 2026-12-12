@@ -5,7 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { ToastService } from '@shared/ui/toast.service';
-import { StudyArchiveDrawings } from '../../components/archive-drawings';
+import { StudyArchiveDrawings } from '../../components/drawings/archive-drawings';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyAttachmentsService } from '../../data-access/study-attachments.service';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';

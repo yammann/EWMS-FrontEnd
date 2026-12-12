@@ -14,9 +14,9 @@ import { EmptyState } from '@shared/ui/empty-state';
 import { PageHeader } from '@shared/ui/page-header';
 import { Pager } from '@shared/ui/pager';
 import { latestRequest } from '@shared/ui/track-request';
-import { StudyRequestFormDialog } from '../../components/request-form-dialog';
-import { StudyDiwanList } from '../../components/study-diwan-list';
-import { StudyStatusChip } from '../../components/study-status-chip';
+import { StudyRequestFormDialog } from '../../components/documents/request-form-dialog';
+import { StudyDiwanList } from '../../components/diwan/study-diwan-list';
+import { StudyStatusChip } from '../../components/common/study-status-chip';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
 import {

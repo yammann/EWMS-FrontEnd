@@ -5,7 +5,7 @@ import { EmptyState } from '@shared/ui/empty-state';
 import { PageHeader } from '@shared/ui/page-header';
 import { ToastService } from '@shared/ui/toast.service';
 import { latestRequest } from '@shared/ui/track-request';
-import { StudyDecisionDialog } from '../../components/decision-dialog';
+import { StudyDecisionDialog } from '../../components/common/decision-dialog';
 import { StudyApprovalsService } from '../../data-access/study-approvals.service';
 import { StudyApprovalQueueItem } from '../../data-access/studies.models';
 import { ownerLink, ownerQuery } from '../../utils/document-meta';
