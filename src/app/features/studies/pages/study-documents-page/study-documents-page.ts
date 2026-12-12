@@ -90,8 +90,6 @@ function toRows(kind: StudyDocumentKind, result: PagedResult<unknown>): ListRow[
   styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', '../../../../shared/styles/list-tools.scss'],
   styles: [`
     .segmented { justify-self: start; flex-wrap: wrap; }
-    .filters-row input[type=date] { width: auto; }
-    .inline-field { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-600); }
     .dim { opacity: .55; transition: opacity .15s; }
     td small { display: block; color: var(--ink-500); font-size: 12px; }
   `]

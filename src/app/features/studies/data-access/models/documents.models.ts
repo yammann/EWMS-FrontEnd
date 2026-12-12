@@ -18,6 +18,10 @@ export interface StudyDocumentFilter {
 /** فلاتر قائمة المشاريع (status = حالة المشروع 1 جارٍ … 4 ملغى) */
 export interface StudyProjectFilter {
   status?: number | null; search?: string | null; branchId?: number | null;
+  /** البدء المخطط للمشروع بين from وto (yyyy-MM-dd) */
+  from?: string | null; to?: string | null;
+  /** فرع دراسة واحد: المركزية أو فرع جغرافي (الوسطى، الجنوبية…) */
+  studyBranchId?: number | null;
   /** مشاريع موقع واحد من سجل المواقع (لنافذة «دراسات الموقع» على الخريطة) */
   siteId?: number | null;
   /** خطوة ضبط الجودة (2 = بانتظار ضبط الجودة: قائمة عمل قسم الجودة) */

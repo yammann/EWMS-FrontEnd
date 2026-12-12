@@ -16,11 +16,19 @@
         @for (x of qualityPhases; track x.value) { <option [value]="x.value" [selected]="x.value === qualityPhase()">{{ x.label }}</option> }
       </app-select>
       @if (orgWide() && branches().length) {
-        <app-select #b (change)="branchId.set(+b.value); changed()" aria-label="الفرع">
+        <app-select #b (change)="setBranch(+b.value)" aria-label="الفرع">
           <option value="0" [selected]="!branchId()">كل الفروع</option>
           @for (x of branches(); track x.id) { <option [value]="x.id" [selected]="x.id === branchId()">{{ x.name }}</option> }
         </app-select>
       }
+      @if (studyBranchOptions().length > 1) {
+        <app-select #sb (change)="studyBranchId.set(+sb.value); changed()" aria-label="فرع الدراسة">
+          <option value="0" [selected]="!studyBranchId()">كل أفرع الدراسة</option>
+          @for (x of studyBranchOptions(); track x.id) { <option [value]="x.id" [selected]="x.id === studyBranchId()">{{ x.label }}</option> }
+        </app-select>
+      }
+      <label class="inline-field" title="تاريخ البدء المخطط للمشروع">البدء من <input #f type="date" [value]="from()" [max]="to()" (change)="from.set(f.value); changed()" aria-label="البدء المخطط من تاريخ"></label>
+      <label class="inline-field">إلى <input #t type="date" [value]="to()" [min]="from()" (change)="to.set(t.value); changed()" aria-label="البدء المخطط إلى تاريخ"></label>
       @if (hasFilter()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">مسح الفلاتر</button> }
     </div>
   </div>
