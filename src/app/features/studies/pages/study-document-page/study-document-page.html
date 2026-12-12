@@ -107,10 +107,12 @@
         <div class="panel-heading"><div><h2>بيان أمر التكليف</h2></div></div>
         <dl class="facts">
           <div><dt>الجهة المستفيدة</dt><dd>{{ a.mainBeneficiary }}</dd></div>
+          @if (a.subBeneficiary) { <div><dt>الجهة الفرعية</dt><dd>{{ a.subBeneficiary }}</dd></div> }
           <div><dt>القسم المتابع</dt><dd>{{ a.followingDepartmentName }}</dd></div>
           <div><dt>تاريخ التكليف</dt><dd>{{ a.assignmentDate | date:'yyyy/MM/dd' }}</dd></div>
           <div><dt>كود المشروع</dt><dd class="mono">{{ a.projectCode || '—' }}</dd></div>
-          <div><dt>الميزانية المرصودة</dt><dd>{{ a.allocatedBudget != null ? money(a.allocatedBudget) : '—' }}</dd></div>
+          <div><dt>الميزانية المخصصة</dt><dd>{{ a.allocatedBudget != null ? money(a.allocatedBudget) : '—' }}</dd></div>
+          <div><dt>ميزانية مرصودة للجهة المستفيدة</dt><dd>{{ a.beneficiaryBudget != null ? money(a.beneficiaryBudget) : '—' }}</dd></div>
           <div><dt>درجة الأهمية</dt><dd>{{ a.priorityName }}</dd></div>
           <div class="wide"><dt>ملخص نطاق العمل والمتطلبات</dt><dd>{{ a.scopeSummary }}</dd></div>
           <div class="wide"><dt>نطاق التكليف والمخرجات المطلوبة</dt><dd>
@@ -128,6 +130,9 @@
         <div class="panel-heading"><div><h2>القسم المتابع</h2><p>{{ s.followingDepartmentName }}</p></div></div>
         <dl class="facts">
           <div><dt>رقم الرد</dt><dd class="mono">{{ s.responseNumber }}</dd></div>
+          @if (s.mainBeneficiary) {
+            <div><dt>الجهة المستفيدة</dt><dd>{{ s.mainBeneficiary }}@if (s.subBeneficiary) { — {{ s.subBeneficiary }} }</dd></div>
+          }
           <div><dt>تاريخ الرد</dt><dd>{{ s.responseDate | date:'yyyy/MM/dd' }}</dd></div>
           <div><dt>مدير المشروع المقترح</dt><dd>{{ s.proposedManagerName || '—' }}</dd></div>
           <div><dt>التوصية الفنية النهائية</dt><dd>{{ s.recommendationName }}</dd></div>
@@ -195,7 +200,11 @@
       </section>
       <section class="panel">
         <div class="panel-heading"><div><h2>التخطيط وإدارة المشاريع</h2>@if (s.canEditPlanningPart) { <p>جزؤك الآن: اكتب المدة والكوادر (والموارد إن لزمت) ثم وقّع من قسم «التواقيع».</p> }</div></div>
-        <dl class="facts"><div><dt>تقدير المدة اللازمة لإعداد الدراسة</dt><dd>{{ s.requiredDays ? s.requiredDays + ' يوم تقويمي' : '—' }}</dd></div></dl>
+        <dl class="facts">
+          <div><dt>تقدير المدة اللازمة لإعداد الدراسة</dt><dd>{{ s.requiredDays ? s.requiredDays + ' يوم تقويمي' : '—' }}</dd></div>
+          <div><dt>المدة اللازمة لإعداد الدراسة (تقدير مكتب التخطيط)</dt><dd>{{ s.planningOfficeDays ? s.planningOfficeDays + ' يوم تقويمي' : '—' }}
+            @if (s.canEditPlanningOfficeDays) { <button class="btn btn-ghost btn-sm" type="button" [disabled]="busy()" (click)="dialog.set('officeDays')"><app-action-icon kind="edit" /> {{ s.planningOfficeDays ? 'تعديل' : 'إضافة' }}</button> }</dd></div>
+        </dl>
         <div class="two-tables">
           <div>
             <h3>الكوادر الهندسية المقترحة</h3>
@@ -301,6 +310,9 @@
     }
     @case ('planning') {
       @if (response(); as s) { @defer (on immediate) { <app-study-response-planning-dialog [response]="s" (closed)="dialog.set(null)" (saved)="edited($event)" /> } }
+    }
+    @case ('officeDays') {
+      @if (response(); as s) { @defer (on immediate) { <app-study-response-office-days-dialog [response]="s" (closed)="dialog.set(null)" (saved)="edited($event)" /> } }
     }
     @case ('officialNumber') {
       @if (request(); as r) { @defer (on immediate) { <app-study-official-number-dialog [request]="r" (closed)="dialog.set(null)" (saved)="officialNumberSet($event)" /> } }

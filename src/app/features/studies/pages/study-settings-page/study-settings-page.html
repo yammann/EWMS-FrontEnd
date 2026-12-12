@@ -1,6 +1,6 @@
 <div class="page">
   <app-page-header eyebrow="فرع الدراسات" heading="إعدادات الدراسات" subtitle="القوائم المستخدمة في مستندات الدراسة ومشاريعها">
-    @if (can().createLookup && !isBranches()) { <button class="btn" type="button" (click)="crud.openCreate()">+ {{ current().single }}</button> }
+    @if (can().createLookup && !isPanel()) { <button class="btn" type="button" (click)="crud.openCreate()">+ {{ current().single }}</button> }
   </app-page-header>
 
   <nav class="segmented" role="tablist" aria-label="القائمة">
@@ -9,7 +9,7 @@
     }
   </nav>
 
-  @if (isBranches()) { <app-study-branches-panel /> } @else {
+  @if (isBranches()) { <app-study-branches-panel /> } @else if (kind() === 'subBeneficiaries') { <app-study-sub-beneficiaries-panel /> } @else {
   <app-alert [message]="crud.loadError()" retryLabel="إعادة المحاولة" (retry)="crud.refresh()" />
 
   <section class="panel">

@@ -72,6 +72,7 @@ export class StudyAssignmentFormDialog implements OnInit {
     assignmentDate: [localDateInput(), Validators.required],
     adminArchiveNumber: ['', Validators.maxLength(50)],
     allocatedBudget: [null as number | null, Validators.min(0)],
+    beneficiaryBudget: [null as number | null, Validators.min(0)],
     scopeSummary: ['', [Validators.required, Validators.maxLength(4000)]],
     needsTechnicalEvaluation: [true],
     needsResourceEstimate: [true],
@@ -88,7 +89,7 @@ export class StudyAssignmentFormDialog implements OnInit {
       this.projectCode.set(a.projectCode ?? '');
       this.form.reset({
         followingDepartmentId: a.followingDepartmentId, assignmentDate: dateOnly(a.assignmentDate),
-        allocatedBudget: a.allocatedBudget, scopeSummary: a.scopeSummary,
+        allocatedBudget: a.allocatedBudget, beneficiaryBudget: a.beneficiaryBudget ?? null, scopeSummary: a.scopeSummary,
         needsTechnicalEvaluation: a.needsTechnicalEvaluation, needsResourceEstimate: a.needsResourceEstimate,
         needsPreliminaryBudget: a.needsPreliminaryBudget, needsFinalRecommendation: a.needsFinalRecommendation,
         referralDate: dateOnly(a.referralDate), responseDeadline: dateOnly(a.responseDeadline), priority: a.priority
@@ -162,7 +163,7 @@ export class StudyAssignmentFormDialog implements OnInit {
     const body: StudyAssignmentInput = {
       requestId: this.parent().requestId, followingDepartmentId: v.followingDepartmentId, assignmentDate: v.assignmentDate,
       ...(this.needsArchiveNumber() ? { adminArchiveNumber: v.adminArchiveNumber.trim() } : {}),
-      allocatedBudget: v.allocatedBudget, scopeSummary: v.scopeSummary.trim(),
+      allocatedBudget: v.allocatedBudget, beneficiaryBudget: v.beneficiaryBudget, scopeSummary: v.scopeSummary.trim(),
       needsTechnicalEvaluation: v.needsTechnicalEvaluation, needsResourceEstimate: v.needsResourceEstimate,
       needsPreliminaryBudget: v.needsPreliminaryBudget, needsFinalRecommendation: v.needsFinalRecommendation,
       referralDate: v.referralDate, responseDeadline: v.responseDeadline, priority: v.priority,

@@ -20,7 +20,7 @@ export function peopleText(people: readonly StudyPerson[], total = people.length
 /** من يوقّع كل مستند بالترتيب (يطابق StudyRules.RequiredSigners في الخادم) */
 const SIGNERS: Partial<Record<StudyDocumentKind, string>> = {
   assignments: 'رئيس الفرع',
-  responses: 'القسم المتابع ثم التخطيط وإدارة المشاريع',
+  responses: 'القسم المتابع ثم التخطيط وإدارة المشاريع ثم رئيس الفرع',
   startOrders: 'رئيس الفرع'
 };
 

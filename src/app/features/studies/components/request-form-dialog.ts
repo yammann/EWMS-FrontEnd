@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, catchError, of, switchMap } from 'rxjs';
+import { Subject, catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { SITE_PICK_ACCESS } from '@core/constants/access';
 import { GOVERNORATES } from '@core/constants/governorates';
 import { orEmpty } from '@core/http/or-empty';
@@ -15,10 +15,14 @@ import { trackRequest } from '@shared/ui/track-request';
 import { StudyDocumentsService } from '../data-access/study-documents.service';
 import { StudyLookupsService } from '../data-access/study-lookups.service';
 import { SiteLookupService, SiteOption } from '@core/services/site-lookup.service';
-import { StudyBranch, StudyDocumentStatus, StudyLookup, StudyRequest, StudyRequestInput, URGENCIES, VERBAL_REQUEST_NUMBER, notVerbalPlaceholder, WORK_TYPES } from '../data-access/studies.models';
+import { StudyBranch, StudyDocumentStatus, StudyLookup, StudyRequest, StudyRequestInput, StudySubBeneficiary, URGENCIES, VERBAL_REQUEST_NUMBER, notVerbalPlaceholder, WORK_TYPES } from '../data-access/studies.models';
 import { dateOnly } from '../utils/document-meta';
 import { optional } from '../utils/form-rows';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+
+/** قيمة خيار النص القديم للجهة الفرعية (قبل جدول الجهات الفرعية) */
+const LEGACY_SUB = -1;
+type SubOption = Pick<StudySubBeneficiary, 'id' | 'mainBeneficiaryId' | 'name' | 'isActive'>;
 
 
 /**
@@ -88,6 +92,27 @@ export class StudyRequestFormDialog implements OnInit {
       : [saved, ...options];
   });
 
+  /** الجهات الفرعية الفعّالة للجهة الرئيسية المختارة (2026-12-10: قائمة بدل النص الحر) */
+  private subBeneficiaries = signal<StudySubBeneficiary[]>([]);
+  /** الجهة الرئيسية التي حُمّلت لها القائمة */
+  private subMain = signal(0);
+  private subReload = new Subject<number>();
+  subLoading = signal(false);
+  subError = signal('');
+  readonly legacySub = LEGACY_SUB;
+  /** الجهة الفرعية المحفوظة تبقى قابلة للاختيار بعد تعطيلها، باسمها المحفوظ في الطلب */
+  subOptions = computed<SubOption[]>(() => {
+    const r = this.request(), list: SubOption[] = this.subBeneficiaries();
+    const savedId = r?.subBeneficiaryId;
+    if (!savedId || this.subMain() !== r.mainBeneficiaryId || list.some(s => s.id === savedId)) return list;
+    return [{ id: savedId, mainBeneficiaryId: r.mainBeneficiaryId, name: r.subBeneficiary ?? '', isActive: false }, ...list];
+  });
+  /** نص قديم سبق جدول الجهات الفرعية: يُعرض خياراً ليبقى كما هو ما دامت الجهة الرئيسية نفسها */
+  legacySubName = computed(() => {
+    const r = this.request();
+    return r && !r.subBeneficiaryId && r.subBeneficiary && this.subMain() === r.mainBeneficiaryId ? r.subBeneficiary : null;
+  });
+
   /** حقل الموقع يظهر لمن يقرأ سجل المواقع (AnySiteView: ومنهم كاتب الطلب)؛ بدونها يبقى موقع الطلب كما هو */
   canPickSite = this.auth.hasAnyPermission(SITE_PICK_ACCESS);
   private allSites = signal<SiteOption[]>([]);
@@ -107,7 +132,8 @@ export class StudyRequestFormDialog implements OnInit {
     urgency: [2, Validators.required],
     workType: [1, Validators.required],
     mainBeneficiaryId: [0, [Validators.required, Validators.min(1)]],
-    subBeneficiary: ['', Validators.maxLength(200)],
+    /** 0 = بلا جهة فرعية، LEGACY_SUB = النص القديم كما هو */
+    subBeneficiaryId: [0],
     entityCode: ['', [Validators.required, Validators.maxLength(30)]],
     governorateCode: ['', Validators.required],
     /** 0 = بلا موقع */
@@ -129,6 +155,31 @@ export class StudyRequestFormDialog implements OnInit {
 
   constructor() {
     this.form.controls.mainBeneficiaryId.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.syncEntityCode());
+    // تغيير الجهة الرئيسية يفرّغ جهة فرعية من الجهة السابقة (الخادم يرفضها) ويحمّل جهات الجديدة
+    this.form.controls.mainBeneficiaryId.valueChanges.pipe(distinctUntilChanged(), takeUntilDestroyed()).subscribe(main => {
+      const sub = this.form.controls.subBeneficiaryId;
+      const picked = this.subOptions().find(s => s.id === sub.value);
+      if ((picked && picked.mainBeneficiaryId !== main) || (sub.value === LEGACY_SUB && main !== this.request()?.mainBeneficiaryId)) sub.setValue(0);
+      this.subReload.next(main);
+    });
+    this.subReload.pipe(
+      switchMap(main => {
+        this.subError.set('');
+        if (!main) { this.subLoading.set(false); return of({ main, list: [] as StudySubBeneficiary[] }); }
+        this.subLoading.set(true);
+        return this.studyLookups.subBeneficiaries({ mainBeneficiaryId: main, activeOnly: true }).pipe(
+          map(list => ({ main, list })),
+          catchError(() => {
+            this.subError.set('تعذّر تحميل الجهات الفرعية. أعد المحاولة.');
+            return of({ main, list: [] as StudySubBeneficiary[] });
+          }));
+      }),
+      takeUntilDestroyed()
+    ).subscribe(({ main, list }) => {
+      this.subBeneficiaries.set(list);
+      this.subMain.set(main);
+      this.subLoading.set(false);
+    });
     this.beneficiaryReload.pipe(
       switchMap(() => {
         this.beneficiariesLoading.set(true);
@@ -147,6 +198,8 @@ export class StudyRequestFormDialog implements OnInit {
   }
 
   loadBeneficiaries() { this.beneficiaryReload.next(); }
+
+  loadSubBeneficiaries() { this.subReload.next(this.form.controls.mainBeneficiaryId.value); }
 
   loadStudyBranches() {
     this.studyBranchesLoading.set(true);
@@ -184,7 +237,8 @@ export class StudyRequestFormDialog implements OnInit {
     if (r) {
       this.form.reset({
         studyBranchId: r.studyBranchId, isVerbal: !!r.isVerbal, requestNumber: r.isVerbal ? '' : r.requestNumber, requestDate: dateOnly(r.requestDate), urgency: r.urgency, workType: r.workType,
-        mainBeneficiaryId: r.mainBeneficiaryId ?? 0, subBeneficiary: r.subBeneficiary ?? '', entityCode: r.entityCode ?? '',
+        mainBeneficiaryId: r.mainBeneficiaryId ?? 0, entityCode: r.entityCode ?? '',
+        subBeneficiaryId: r.subBeneficiaryId ?? (r.subBeneficiary ? LEGACY_SUB : 0),
         governorateCode: r.governorateCode, siteId: r.siteId ?? 0, area: r.area ?? '', cityOrVillage: r.cityOrVillage ?? '', propertyNature: r.propertyNature ?? '',
         ministryArchiveNumber: r.ministryArchiveNumber ?? '', ministryArchiveDate: dateOnly(r.ministryArchiveDate),
         adminArchiveNumber: r.adminArchiveNumber ?? '', adminArchiveDate: dateOnly(r.adminArchiveDate),
@@ -221,7 +275,10 @@ export class StudyRequestFormDialog implements OnInit {
     const body: StudyRequestInput = {
       isVerbal: v.isVerbal, requestNumber: v.isVerbal ? VERBAL_REQUEST_NUMBER : v.requestNumber.trim(), requestDate: v.requestDate, urgency: v.urgency, workType: v.workType,
       mainBeneficiaryId: beneficiary.id, mainBeneficiary: beneficiary.name,
-      subBeneficiary: optional(v.subBeneficiary), entityCode: beneficiary.code.trim(),
+      subBeneficiaryId: v.subBeneficiaryId > 0 ? v.subBeneficiaryId : null,
+      // النص القديم يبقى إن أُعيد كما هو؛ اختيار جهة من القائمة أو «بلا جهة» يستبدله
+      subBeneficiary: v.subBeneficiaryId === LEGACY_SUB ? this.legacySubName() : null,
+      entityCode: beneficiary.code.trim(),
       governorateCode: v.governorateCode, area: optional(v.area), cityOrVillage: optional(v.cityOrVillage), propertyNature: optional(v.propertyNature),
       diwanRequestNumber: r?.diwanRequestNumber ?? null, ministryArchiveNumber: optional(v.ministryArchiveNumber), ministryArchiveDate: v.ministryArchiveDate || null,
       adminArchiveNumber: optional(v.adminArchiveNumber), adminArchiveDate: v.adminArchiveDate || null,

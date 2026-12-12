@@ -21,7 +21,7 @@ describe('routeNote', () => {
 
   it('lists the signers of a draft that needs signatures', () => {
     expect(routeNote('startOrders', { status: 1, approvals: [], chain: null })!.text).toContain('بالترتيب: رئيس الفرع.');
-    expect(routeNote('responses', { status: 1, approvals: [], chain: null })!.text).toContain('القسم المتابع ثم التخطيط وإدارة المشاريع');
+    expect(routeNote('responses', { status: 1, approvals: [], chain: null })!.text).toContain('القسم المتابع ثم التخطيط وإدارة المشاريع ثم رئيس الفرع');
   });
 
   it('names the next pending signer and the progress', () => {

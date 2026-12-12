@@ -99,7 +99,7 @@ export const AppPermission = {
   ViewStudyAssignments: 'ViewStudyAssignments', CreateStudyAssignment: 'CreateStudyAssignment',
   EditStudyAssignment: 'EditStudyAssignment', DeleteStudyAssignment: 'DeleteStudyAssignment',
   ViewStudyResponses: 'ViewStudyResponses', CreateStudyResponse: 'CreateStudyResponse', EditStudyResponse: 'EditStudyResponse', DeleteStudyResponse: 'DeleteStudyResponse',
-  EditStudyResponsePlanning: 'EditStudyResponsePlanning',
+  EditStudyResponsePlanning: 'EditStudyResponsePlanning', SetStudyPlanningOfficeDuration: 'SetStudyPlanningOfficeDuration',
   ViewStudyDiwanTransactions: 'ViewStudyDiwanTransactions', CreateStudyDiwanTransaction: 'CreateStudyDiwanTransaction',
   EditStudyDiwanTransaction: 'EditStudyDiwanTransaction', DeleteStudyDiwanTransaction: 'DeleteStudyDiwanTransaction',
   HandleStudyDiwanRejection: 'HandleStudyDiwanRejection',

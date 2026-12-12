@@ -31,7 +31,7 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
     { key: 'study-lookups', title: 'القوائم (أفرع الدراسات والمرفقات والاختصاصات والجهات المستفيدة)', names: ['ViewStudyLookups', 'CreateStudyLookup', 'EditStudyLookup', 'DeleteStudyLookup'] },
     { key: 'study-requests', title: 'طلبات تجهيز الدراسة', names: ['ViewStudyRequests', 'CreateStudyRequest', 'EditStudyRequest', 'DeleteStudyRequest'] },
     { key: 'study-assignments', title: 'التكليفات الداخلية IPA', names: ['ViewStudyAssignments', 'CreateStudyAssignment', 'EditStudyAssignment', 'DeleteStudyAssignment'] },
-    { key: 'study-responses', title: 'إشعارات الرد', names: ['ViewStudyResponses', 'CreateStudyResponse', 'EditStudyResponse', 'EditStudyResponsePlanning', 'DeleteStudyResponse'] },
+    { key: 'study-responses', title: 'إشعارات الرد', names: ['ViewStudyResponses', 'CreateStudyResponse', 'EditStudyResponse', 'EditStudyResponsePlanning', 'SetStudyPlanningOfficeDuration', 'DeleteStudyResponse'] },
     { key: 'study-diwan', title: 'معاملات الديوان', names: [
       'ViewStudyDiwanTransactions', 'CreateStudyDiwanTransaction', 'EditStudyDiwanTransaction', 'DeleteStudyDiwanTransaction',
       'HandleStudyDiwanRejection'] },

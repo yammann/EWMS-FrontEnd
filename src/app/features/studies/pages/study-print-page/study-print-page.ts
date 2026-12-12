@@ -38,7 +38,8 @@ export class StudyPrintPage {
     if (!d) return [];
     const r = d.request, a = d.assignment, s = d.response, o = d.startOrder, c = d.designApproval, w = d.diwanTransaction;
     if (w) return [
-      { label: 'الجهة المستفيدة', value: w.mainBeneficiary }, { label: 'إشعار الرد', value: w.responseNumber },
+      { label: 'الجهة المستفيدة', value: w.mainBeneficiary }, { label: 'الجهة الفرعية', value: text(w.subBeneficiary) },
+      { label: 'إشعار الرد', value: w.responseNumber },
       { label: 'كود المشروع', value: text(w.projectCode) }, { label: 'التوصية الفنية', value: w.recommendationName },
       { label: 'رقم الصادر', value: w.dispatchNumber }, { label: 'تاريخ الصادر', value: day(w.dispatchDate) },
       { label: 'رقم الرد المركزي', value: text(w.replyNumber) }, { label: 'تاريخ الرد المركزي', value: day(w.replyDate) },
@@ -61,10 +62,12 @@ export class StudyPrintPage {
       { label: 'ملاحظات عامة', value: text(r.notes), wide: true }
     ];
     if (a) return [
-      { label: 'الجهة المستفيدة', value: a.mainBeneficiary }, { label: 'القسم المتابع', value: a.followingDepartmentName },
-      { label: 'الطلب المرجعي', value: a.requestNumber }, { label: 'كود المشروع', value: text(a.projectCode) },
+      { label: 'الجهة المستفيدة', value: a.mainBeneficiary }, { label: 'الجهة الفرعية', value: text(a.subBeneficiary) },
+      { label: 'القسم المتابع', value: a.followingDepartmentName }, { label: 'الطلب المرجعي', value: a.requestNumber },
+      { label: 'كود المشروع', value: text(a.projectCode) },
       { label: 'تاريخ التكليف', value: day(a.assignmentDate) }, { label: 'درجة الأهمية', value: a.priorityName },
-      { label: 'الميزانية المرصودة', value: a.allocatedBudget != null ? money(a.allocatedBudget) : '' }, { label: 'تاريخ الإحالة الداخلي', value: day(a.referralDate) },
+      { label: 'الميزانية المخصصة', value: a.allocatedBudget != null ? money(a.allocatedBudget) : '' },
+      { label: 'ميزانية مرصودة للجهة المستفيدة', value: a.beneficiaryBudget != null ? money(a.beneficiaryBudget) : '' }, { label: 'تاريخ الإحالة الداخلي', value: day(a.referralDate) },
       { label: 'الحد الأقصى للرد', value: day(a.responseDeadline), wide: true },
       { label: 'ملخص نطاق العمل والمتطلبات', value: a.scopeSummary, wide: true },
       { label: 'المخرجات المطلوبة', wide: true, value: [
@@ -73,12 +76,14 @@ export class StudyPrintPage {
       ].filter(Boolean).join('، ') }
     ];
     if (s) return [
+      ...(s.mainBeneficiary ? [{ label: 'الجهة المستفيدة', value: s.mainBeneficiary }, { label: 'الجهة الفرعية', value: text(s.subBeneficiary) }] : []),
       { label: 'التكليف المرجعي', value: s.assignmentNumber }, { label: 'كود المشروع', value: text(s.projectCode) },
       { label: 'القسم المتابع', value: s.followingDepartmentName }, { label: 'تاريخ الرد', value: day(s.responseDate) },
       { label: 'مدير المشروع المقترح', value: text(s.proposedManagerName) }, { label: 'التوصية الفنية النهائية', value: s.recommendationName },
       { label: 'مساحة الموقع العام', value: s.siteArea != null ? s.siteArea + ' م²' : '' },
       ...(s.siteNote ? [{ label: 'ملاحظة الموقع العام', value: s.siteNote, wide: true }] : []), { label: 'التكلفة المبدئية', value: s.initialCost != null ? responseMoney(s.initialCost, s.costsInUsd) : '' },
-      { label: 'تقدير المدة اللازمة لإعداد الدراسة', value: s.requiredDays ? s.requiredDays + ' يوم تقويمي' : '', wide: true }
+      { label: 'تقدير المدة اللازمة لإعداد الدراسة', value: s.requiredDays ? s.requiredDays + ' يوم تقويمي' : '' },
+      { label: 'المدة اللازمة لإعداد الدراسة (تقدير مكتب التخطيط)', value: s.planningOfficeDays ? s.planningOfficeDays + ' يوم تقويمي' : '' }
     ];
     if (o) return [
       { label: 'أمر التكليف المرجعي', value: o.assignmentNumber }, { label: 'كود المشروع', value: text(o.projectCode) },

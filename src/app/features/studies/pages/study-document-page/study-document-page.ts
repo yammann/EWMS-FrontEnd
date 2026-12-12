@@ -25,6 +25,7 @@ import { StudyReasonDialog } from '../../components/reason-dialog';
 import { StudyRequestFormDialog } from '../../components/request-form-dialog';
 import { ResponseParent, StudyResponseFormDialog } from '../../components/response-form-dialog';
 import { StudyResponsePlanningDialog } from '../../components/response-planning-dialog';
+import { StudyResponseOfficeDaysDialog } from '../../components/response-office-days-dialog';
 import { StartOrderParent, StudyStartOrderFormDialog } from '../../components/start-order-form-dialog';
 import { StudyChainView } from '../../components/study-chain';
 import { StudyDiwanFormDialog } from '../../components/diwan-form-dialog';
@@ -47,7 +48,7 @@ const DOCUMENT_ENTITY: Record<StudyDocumentKind, string> = {
 };
 
 /** نافذة مفتوحة: تعديل المستند نفسه أو إصدار التالي في السلسلة */
-type Dialog = 'edit' | 'planning' | 'next' | 'cancel' | 'project' | 'officialNumber' | null;
+type Dialog = 'edit' | 'planning' | 'officeDays' | 'next' | 'cancel' | 'project' | 'officialNumber' | null;
 
 /**
  * صفحة مستند دراسة (طلب، تكليف، رد، أمر بدء) — نوعه من بيانات المسار.
@@ -59,7 +60,7 @@ type Dialog = 'edit' | 'planning' | 'next' | 'cancel' | 'project' | 'officialNum
   imports: [ActionButton, 
     DatePipe, UtcPipe, RouterLink, ActionIcon, Alert, DeleteActionContent, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyApprovalsPanel, StudyReasonDialog,
     StudyRequestFormDialog, StudyAssignmentFormDialog, StudyResponseFormDialog, StudyStartOrderFormDialog,
-    StudyAttachments, StudyActivity, StudyResponsePlanningDialog, StudyProjectFormDialog, StudyDiwanFormDialog, StudyOfficialNumberDialog
+    StudyAttachments, StudyActivity, StudyResponsePlanningDialog, StudyResponseOfficeDaysDialog, StudyProjectFormDialog, StudyDiwanFormDialog, StudyOfficialNumberDialog
   ],
   templateUrl: './study-document-page.html',
   styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss', './study-document-page.scss']

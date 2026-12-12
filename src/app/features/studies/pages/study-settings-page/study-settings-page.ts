@@ -13,11 +13,14 @@ import { PageHeader } from '@shared/ui/page-header';
 import { Pager } from '@shared/ui/pager';
 import { RowActions } from '@shared/ui/row-actions';
 import { StudyBranchesPanel } from '../../components/study-branches-panel';
+import { StudySubBeneficiariesPanel } from '../../components/study-sub-beneficiaries-panel';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyLookupsService, StudySimpleLookupKind } from '../../data-access/study-lookups.service';
 import { StudyLookup, StudyLookupInput } from '../../data-access/studies.models';
 
-type SettingsKind = 'studyBranches' | StudySimpleLookupKind;
+type SettingsKind = 'studyBranches' | StudySimpleLookupKind | 'subBeneficiaries';
+/** تبويبات لها مكوّنها (جدول ونموذج مختلفان) */
+const PANEL_KINDS: SettingsKind[] = ['studyBranches', 'subBeneficiaries'];
 
 /**
  * أنواع المراحل حُذفت (2026-12-01): المشروع يُنشأ بمراحل مستنداته فقط، ومراحل العمل يضيفها القسم باسم يكتبه.
@@ -29,8 +32,9 @@ const KINDS: Record<SettingsKind, { label: string; single: string; hint: string 
   disciplines: { label: 'الاختصاصات الهندسية', single: 'اختصاص', hint: 'تُستعمل في تقدير الكادر في الرد، وفي مهندسي أمر البدء.' },
   beneficiaries: {
     label: 'الجهات المستفيدة', single: 'جهة مستفيدة',
-    hint: 'لكل جهة رمز مطلوب وفريد يُملأ تلقائياً في الطلب. أكمل رموز الجهات القديمة لتظهر في قائمة الاختيار. تعطيل جهة أو تعديل اسمها لا يغيّر بيانات الطلبات السابقة.'
-  }
+    hint: 'لكل جهة رمز مطلوب وفريد يُملأ تلقائياً في الطلب. أكمل رموز الجهات القديمة لتظهر في قائمة الاختيار. تعطيل جهة أو تعديل اسمها لا يغيّر بيانات الطلبات السابقة. الجهة التي لها جهات فرعية لا تُحذف.'
+  },
+  subBeneficiaries: { label: 'الجهات الفرعية', single: 'جهة فرعية', hint: '' }
 };
 const KIND_KEYS = Object.keys(KINDS) as SettingsKind[];
 
@@ -40,7 +44,7 @@ const KIND_KEYS = Object.keys(KINDS) as SettingsKind[];
  */
 @Component({
   selector: 'app-study-settings-page',
-  imports: [ReactiveFormsModule, PageHeader, Alert, EmptyState, Modal, FormActions, Pager, RowActions, StudyBranchesPanel],
+  imports: [ReactiveFormsModule, PageHeader, Alert, EmptyState, Modal, FormActions, Pager, RowActions, StudyBranchesPanel, StudySubBeneficiariesPanel],
   templateUrl: './study-settings-page.html',
   styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', '../../../../shared/styles/list-tools.scss'],
   styles: [`
@@ -57,8 +61,9 @@ export class StudySettingsPage {
   can = inject(StudyAccess).can;
   kinds = KIND_KEYS;
   meta = KINDS;
-  /** أفرع الدراسات لها مكوّنها (جدول ونموذج مختلفان) */
+  /** أفرع الدراسات والجهات الفرعية لكلٍّ مكوّنه (جدول ونموذج مختلفان) */
   isBranches = computed(() => this.kind() === 'studyBranches');
+  isPanel = computed(() => PANEL_KINDS.includes(this.kind()));
 
   kind = signal<SettingsKind>('studyBranches');
   current = computed(() => KINDS[this.kind()]);
@@ -75,7 +80,7 @@ export class StudySettingsPage {
     live: 'studies',
     // التبويب من الرابط: التحميل يبدأ عند قراءة ?tab=
     immediate: false,
-    load: () => this.isBranches() ? of([]) : this.service.lookup(this.simpleKind()),
+    load: () => this.isPanel() ? of([]) : this.service.lookup(this.simpleKind()),
     create: body => this.service.createLookup(this.simpleKind(), body),
     update: (id, body) => this.service.updateLookup(this.simpleKind(), id, body),
     remove: item => this.service.deleteLookup(this.simpleKind(), item.id),

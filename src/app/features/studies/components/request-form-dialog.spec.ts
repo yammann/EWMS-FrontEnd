@@ -34,6 +34,12 @@ function open(canSeeSites: boolean, request: Partial<StudyRequest> | null = null
   return { fixture, http, form: fixture.componentInstance.form, c: fixture.componentInstance };
 }
 
+const SUB_URL = '/api/StudyLookups/SubBeneficiaries/GetAll';
+/** اختيار الجهة الرئيسية يحمّل جهاتها الفرعية: يُجاب ما بقي مفتوحاً منها قبل verify */
+function flushSubs(list: object[] = []) {
+  TestBed.inject(HttpTestingController).match(r => r.url.startsWith(SUB_URL)).forEach(r => { if (!r.cancelled) r.flush(list); });
+}
+
 describe('StudyRequestFormDialog site picking', () => {
   it('offers only the sites of the chosen governorate and clears a site that no longer fits', () => {
     const { fixture, http, form, c } = open(true);
@@ -56,7 +62,7 @@ describe('StudyRequestFormDialog site picking', () => {
 });
 
 describe('StudyRequestFormDialog beneficiaries', () => {
-  afterEach(() => TestBed.inject(HttpTestingController).verify());
+  afterEach(() => { flushSubs(); TestBed.inject(HttpTestingController).verify(); });
 
   it('requires a selection and sends its numeric id and name when the user selects an active beneficiary', () => {
     const { fixture, http, form, c } = open(false);
@@ -115,7 +121,7 @@ describe('StudyRequestFormDialog beneficiaries', () => {
 
   it('shows a load error and supports retrying without losing the other form values', () => {
     const { fixture, http, form, c } = open(false, null, null);
-    form.controls.subBeneficiary.setValue('الجهة الفرعية');
+    form.controls.followerName.setValue('المتابع');
     http.expectOne(BENEFICIARY_URL).flush({}, { status: 500, statusText: 'Server error' });
     fixture.detectChanges();
     expect(c.beneficiaryError()).toContain('تعذّر تحميل');
@@ -126,7 +132,7 @@ describe('StudyRequestFormDialog beneficiaries', () => {
     expect(c.beneficiaryError()).toBe('');
     expect(c.beneficiariesLoading()).toBe(false);
     expect(c.beneficiaryOptions()).toHaveLength(2);
-    expect(form.controls.subBeneficiary.value).toBe('الجهة الفرعية');
+    expect(form.controls.followerName.value).toBe('المتابع');
   });
 
   it('updates the code when switching beneficiary and clears it when no beneficiary is selected', () => {
@@ -164,7 +170,7 @@ describe('StudyRequestFormDialog beneficiaries', () => {
 });
 
 describe('StudyRequestFormDialog manual request number', () => {
-  afterEach(() => TestBed.inject(HttpTestingController).verify());
+  afterEach(() => { flushSubs(); TestBed.inject(HttpTestingController).verify(); });
 
   it.each([
     ['', 'أدخل رقم الطلب.'],
@@ -210,7 +216,7 @@ describe('StudyRequestFormDialog manual request number', () => {
 });
 
 describe('StudyRequestFormDialog study branch and follower number', () => {
-  afterEach(() => TestBed.inject(HttpTestingController).verify());
+  afterEach(() => { flushSubs(); TestBed.inject(HttpTestingController).verify(); });
   const TWO = [...BRANCHES, { id: 5, branchId: 1, branchName: 'الدراسات', name: 'الشمالية', isActive: true }];
 
   it('requires a study branch and sends it instead of the old branchId', () => {
@@ -289,5 +295,57 @@ describe('StudyRequestFormDialog study branch and follower number', () => {
     form.controls.requestNumber.setValue('٠٠١/د-2026');
     c.save();
     http.expectOne('/api/StudyRequests/Create').flush({ id: 1 });
+  });
+});
+
+describe('StudyRequestFormDialog sub-beneficiaries', () => {
+  afterEach(() => { flushSubs(); TestBed.inject(HttpTestingController).verify(); });
+  const sub = (main: number) => `${SUB_URL}?mainBeneficiaryId=${main}&activeOnly=true`;
+  const SAVED: Partial<StudyRequest> = {
+    id: 10, status: 1, studyBranchId: 4, requestNumber: '1', requestDate: '2026-11-18', mainBeneficiaryId: 7,
+    mainBeneficiary: 'الجهة الأولى', governorateCode: 'SY02', urgency: 2, workType: 1
+  };
+
+  it('loads the active sub-beneficiaries of the chosen main one, sends the id and clears it when the main one changes', () => {
+    const { http, form, c } = open(false);
+    form.patchValue({ mainBeneficiaryId: 7, governorateCode: 'SY02', requestNumber: '1' });
+    http.expectOne(sub(7)).flush([{ id: 21, mainBeneficiaryId: 7, name: 'اللواء الأول', isActive: true }]);
+    expect(c.subOptions().map(s => s.id)).toEqual([21]);
+    form.controls.subBeneficiaryId.setValue(21);
+    c.save();
+    const create = http.expectOne('/api/StudyRequests/Create');
+    expect(create.request.body).toMatchObject({ subBeneficiaryId: 21, subBeneficiary: null });
+    create.flush({ id: 1 });
+
+    form.controls.mainBeneficiaryId.setValue(8);
+    expect(form.controls.subBeneficiaryId.value).toBe(0);
+    http.expectOne(sub(8)).flush([]);
+  });
+
+  it('keeps a saved inactive sub-beneficiary under its saved name', () => {
+    const { http, form, c } = open(false, { ...SAVED, subBeneficiaryId: 30, subBeneficiary: 'الاسم المحفوظ' });
+    http.expectOne(sub(7)).flush([{ id: 21, mainBeneficiaryId: 7, name: 'اللواء الأول', isActive: true }]);
+    expect(form.controls.subBeneficiaryId.value).toBe(30);
+    expect(c.subOptions()[0]).toMatchObject({ id: 30, name: 'الاسم المحفوظ', isActive: false });
+    c.save();
+    const update = http.expectOne('/api/StudyRequests/Update/10');
+    expect(update.request.body.subBeneficiaryId).toBe(30);
+    update.flush({ id: 10 });
+  });
+
+  it('returns old free text unchanged, and drops it when "no sub-beneficiary" is picked', () => {
+    const { http, form, c } = open(false, { ...SAVED, subBeneficiaryId: null, subBeneficiary: 'نص قديم' });
+    http.expectOne(sub(7)).flush([]);
+    expect(c.legacySubName()).toBe('نص قديم');
+    c.save();
+    const first = http.expectOne('/api/StudyRequests/Update/10');
+    expect(first.request.body).toMatchObject({ subBeneficiaryId: null, subBeneficiary: 'نص قديم' });
+    first.flush({ id: 10 });
+
+    form.controls.subBeneficiaryId.setValue(0);
+    c.save();
+    const second = http.expectOne('/api/StudyRequests/Update/10');
+    expect(second.request.body).toMatchObject({ subBeneficiaryId: null, subBeneficiary: null });
+    second.flush({ id: 10 });
   });
 });

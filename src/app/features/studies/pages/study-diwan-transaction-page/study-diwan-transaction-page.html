@@ -6,7 +6,7 @@
         @if (item(); as t) { <span class="mono">{{ t.transactionNumber }}</span> <app-study-status-chip [status]="t.status" [name]="t.stageName" /> }
         @else { {{ loading() ? 'جارٍ التحميل…' : 'معاملة ديوان' }} }
       </h1>
-      <p class="muted">@if (item(); as t) { {{ t.branchName }} · {{ t.mainBeneficiary }} · الجولة {{ t.roundNumber }} } @else { &nbsp; }</p>
+      <p class="muted">@if (item(); as t) { {{ t.branchName }} · {{ t.mainBeneficiary }}@if (t.subBeneficiary) { — {{ t.subBeneficiary }} } · الجولة {{ t.roundNumber }} } @else { &nbsp; }</p>
     </div>
     <div class="header-actions">
       <a class="btn btn-ghost" [routerLink]="['/studies/documents']" [queryParams]="{ type: 'diwan' }">كل المعاملات</a>

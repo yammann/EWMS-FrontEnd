@@ -76,7 +76,22 @@
           @if (beneficiaryError()) {
             <div class="full"><app-alert [message]="beneficiaryError()" retryLabel="إعادة المحاولة" (retry)="loadBeneficiaries()" /></div>
           }
-          <label class="form-field"><span class="form-label">اسم الجهة الفرعية (اللواء — الإدارة)</span><input formControlName="subBeneficiary" maxlength="200"></label>
+          <label class="form-field"><span class="form-label">الجهة الفرعية (اللواء — الإدارة) <small class="hint">(اختياري)</small></span>
+            <app-select formControlName="subBeneficiaryId">
+              <option [ngValue]="0">{{ subLoading() ? 'جارٍ تحميل الجهات الفرعية…' : 'بلا جهة فرعية' }}</option>
+              @if (legacySubName(); as legacy) { <option [ngValue]="legacySub">{{ legacy }} (مُدخل سابقاً)</option> }
+              @for (s of subOptions(); track s.id) {
+                <option [ngValue]="s.id">{{ s.name }}{{ s.isActive ? '' : ' (الجهة الحالية)' }}</option>
+              }
+            </app-select>
+            @if (!form.controls.mainBeneficiaryId.value) { <small class="hint">اختر الجهة الرئيسية أولاً.</small> }
+            @else if (!subLoading() && !subError() && !subOptions().length && !legacySubName()) {
+              <small class="hint">لا جهات فرعية لهذه الجهة. تُضاف من إعدادات الدراسات.</small>
+            }
+          </label>
+          @if (subError()) {
+            <div class="full"><app-alert [message]="subError()" retryLabel="إعادة المحاولة" (retry)="loadSubBeneficiaries()" /></div>
+          }
           <label class="form-field"><span class="form-label">رمز الجهة</span>
             <input formControlName="entityCode" maxlength="30" dir="auto" readonly required>
             <small class="hint">يُملأ تلقائياً من الجهة المختارة.</small>

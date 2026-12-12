@@ -18,8 +18,12 @@
             @if (form.controls.followingDepartmentId.touched && form.controls.followingDepartmentId.invalid) { <small class="form-error">اختر القسم المتابع</small> }
             @else if (regional()) { <small class="hint">فرع جغرافي: القسم المتابع قسم التنسيق والارتباط</small> }</label>
           <label class="form-field"><span class="form-label">تاريخ التكليف</span><input type="date" formControlName="assignmentDate"></label>
-          <label class="form-field"><span class="form-label">الميزانية المرصودة <small class="hint">(ل.س، اختياري)</small></span>
-            <input type="number" formControlName="allocatedBudget" min="0" step="any"></label>
+          <label class="form-field"><span class="form-label">الميزانية المخصصة <small class="hint">(ل.س، اختياري)</small></span>
+            <input type="number" formControlName="allocatedBudget" min="0" step="any">
+            @if (form.controls.allocatedBudget.invalid) { <small class="form-error">لا تكون سالبة</small> }</label>
+          <label class="form-field"><span class="form-label">ميزانية مرصودة للجهة المستفيدة <small class="hint">(ل.س، اختياري)</small></span>
+            <input type="number" formControlName="beneficiaryBudget" min="0" step="0.01">
+            @if (form.controls.beneficiaryBudget.invalid) { <small class="form-error">لا تكون سالبة</small> }</label>
           @if (needsArchiveNumber()) {
             <label class="form-field full"><span class="form-label">رقم أرشيف ديوان الإدارة <small>(مطلوب)</small></span>
               <input formControlName="adminArchiveNumber" maxlength="50" dir="auto" required>
