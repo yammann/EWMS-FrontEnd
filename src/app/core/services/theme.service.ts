@@ -1,4 +1,5 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
+import { readJson, writeJson } from '@core/utils/storage';
 
 export type Palette = 'forest' | 'wheat' | 'charcoal' | 'umber';
 export type AppearanceMode = 'system' | 'light' | 'dark';
@@ -73,19 +74,14 @@ export class ThemeService {
   }
 
   private read(): { palette: Palette; mode: AppearanceMode } {
-    try {
-      const value = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
-      return {
-        palette: PALETTES.some(p => p.id === value?.palette) ? value.palette : DEFAULT.palette,
-        mode: MODES.some(m => m.id === value?.mode) ? value.mode : DEFAULT.mode
-      };
-    } catch {
-      return DEFAULT;
-    }
+    const value = readJson(STORAGE_KEY) as { palette?: unknown; mode?: unknown } | null;
+    return {
+      palette: PALETTES.find(p => p.id === value?.palette)?.id ?? DEFAULT.palette,
+      mode: MODES.find(m => m.id === value?.mode)?.id ?? DEFAULT.mode
+    };
   }
 
   private save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ palette: this.palette(), mode: this.mode() })); }
-    catch { /* التخزين غير متاح — يبقى الاختيار للجلسة الحالية */ }
+    writeJson(STORAGE_KEY, { palette: this.palette(), mode: this.mode() });
   }
 }

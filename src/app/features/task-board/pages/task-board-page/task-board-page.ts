@@ -24,6 +24,10 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { ActionButton } from '@shared/ui/action-button';
 import { liveReload } from '@core/services/live-reload';
 import { DAY_MS } from '@core/utils/format';
+import { readChoice, writeStored } from '@core/utils/storage';
+
+const VIEW_KEY = 'ewms_task_view';
+const VIEWS = ['board', 'calendar'] as const;
 
 interface Column { status: TaskStatus; label: string; hint: string; }
 
@@ -73,7 +77,7 @@ export class TaskBoardPage {
   dueTo = signal('');
   doneDays = signal(30);
   /** عرض اللوحة أو التقويم (يُحفظ في المتصفح) */
-  view = signal<'board' | 'calendar'>(this.savedView());
+  view = signal<'board' | 'calendar'>(readChoice(VIEW_KEY, VIEWS, 'board'));
   exporting = signal(false);
   canRecurring = computed(() => this.auth.hasAnyPermission(TASK_ASSIGN));
   canStats = computed(() => this.auth.hasPermission(AppPermission.ViewTaskStats));
@@ -158,13 +162,9 @@ export class TaskBoardPage {
     });
   }
 
-  private savedView(): 'board' | 'calendar' {
-    try { return localStorage.getItem('ewms_task_view') === 'calendar' ? 'calendar' : 'board'; } catch { return 'board'; }
-  }
-
   setView(view: 'board' | 'calendar') {
     this.view.set(view);
-    try { localStorage.setItem('ewms_task_view', view); } catch { /* التفضيل اختياري */ }
+    writeStored(VIEW_KEY, view);
   }
 
   setDoneDays(days: number) { this.doneDays.set(days); this.load(false); }

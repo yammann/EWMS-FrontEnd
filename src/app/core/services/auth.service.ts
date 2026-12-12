@@ -6,16 +6,10 @@ import { NotificationService } from '@core/services/notification.service';
 import { LoginRequest } from '@core/models/login-request.model';
 import { AuthResponse, AuthUser, LoginWelcome } from '@core/models/auth-response.model';
 import { APPROVE_VACATIONS, AppPermissionName, TASK_OVERSIGHT } from '@core/constants/access';
+import { readJson, readStored, removeStored, writeJson, writeStored } from '@core/utils/storage';
 
 const TOKEN_KEY = 'ewms_token';
 const USER_KEY = 'ewms_user';
-
-/** localStorage قد يرمي (وضع التصفح الخاص / تخزين محظور) — الجلسة تبقى في الذاكرة عندها */
-const storage = {
-  get: (key: string) => { try { return localStorage.getItem(key); } catch { return null; } },
-  set: (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* تجاهل */ } },
-  remove: (key: string) => { try { localStorage.removeItem(key); } catch { /* تجاهل */ } }
-};
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -24,7 +18,7 @@ export class AuthService {
   private notifications = inject(NotificationService);
 
   /** التوكن في الذاكرة أيضاً — لا نقرأ التخزين مع كل طلب */
-  private token = signal<string | null>(storage.get(TOKEN_KEY));
+  private token = signal<string | null>(readStored(TOKEN_KEY));
 
   currentUser = signal<AuthUser | null>(this.loadUser());
   /**
@@ -54,8 +48,8 @@ export class AuthService {
         };
 
         this.token.set(response.token);
-        storage.set(TOKEN_KEY, response.token);
-        storage.set(USER_KEY, JSON.stringify(user));
+        writeStored(TOKEN_KEY, response.token);
+        writeJson(USER_KEY, user);
         this.currentUser.set(user);
         this.welcome.set(response.welcome ?? null);
       })
@@ -73,7 +67,7 @@ export class AuthService {
         const user = this.currentUser();
         if (!user || JSON.stringify(user.permissions) === JSON.stringify(permissions)) return;
         const updated = { ...user, permissions };
-        storage.set(USER_KEY, JSON.stringify(updated));
+        writeJson(USER_KEY, updated);
         this.currentUser.set(updated);
       },
       error: () => { /* تبقى الصلاحيات المحفوظة */ }
@@ -92,8 +86,8 @@ export class AuthService {
   clearSession(notice?: 'password-changed') {
     this.notifications.stop();
     this.token.set(null);
-    storage.remove(TOKEN_KEY);
-    storage.remove(USER_KEY);
+    removeStored(TOKEN_KEY);
+    removeStored(USER_KEY);
     this.currentUser.set(null);
     this.welcome.set(null);
     this.router.navigate(['/login'], notice ? { queryParams: { notice } } : {});
@@ -117,9 +111,8 @@ export class AuthService {
     return permissions.some(p => this.hasPermission(p));
   }
 
+  /** الجلسة المحفوظة (التخزين قد يكون محظوراً في التصفح الخاص: تبقى الجلسة في الذاكرة عندها) */
   private loadUser(): AuthUser | null {
-    const raw = storage.get(USER_KEY);
-    if (!raw) return null;
-    try { return JSON.parse(raw) as AuthUser; } catch { return null; }
+    return (readJson(USER_KEY) as AuthUser | null) || null;
   }
 }

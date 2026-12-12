@@ -16,6 +16,7 @@ import { StudyTaskProgressDialog } from '../../components/task-progress-dialog';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { StageTask, StudyTaskStatus, TASK_STATUSES } from '../../data-access/studies.models';
 import { DAY_MS, dayText, localDateInput } from '@core/utils/format';
+import { readChoice, writeStored } from '@core/utils/storage';
 
 /** حجم الطلب الواحد وأقصى عدد طلبات (الخادم يقسّم الصفحات ولا يرشّح بالحالة، فتُحمَّل المهام دفعات ثم تُقسَّم على الأعمدة) */
 const FETCH_SIZE = 100;
@@ -23,6 +24,7 @@ const MAX_FETCHES = 5;
 /** عدد البطاقات في صفحة العمود الواحد */
 const PER_COLUMN = 8;
 const VIEW_KEY = 'ewms_study_task_view';
+const VIEWS = ['board', 'calendar'] as const;
 
 const dayKey = localDateInput;
 
@@ -65,7 +67,7 @@ export class StudyMyTasksPage {
 
   search = signal('');
   lateOnly = signal(false);
-  view = signal<'board' | 'calendar'>(this.savedView());
+  view = signal<'board' | 'calendar'>(readChoice(VIEW_KEY, VIEWS, 'board'));
   /** صفحة كل عمود (تبدأ من 1) */
   private pages = signal<Record<number, number>>({});
 
@@ -133,13 +135,9 @@ export class StudyMyTasksPage {
   setSearch(value: string) { this.search.set(value); this.pages.set({}); }
   setLateOnly(value: boolean) { this.lateOnly.set(value); this.pages.set({}); }
 
-  private savedView(): 'board' | 'calendar' {
-    try { return localStorage.getItem(VIEW_KEY) === 'calendar' ? 'calendar' : 'board'; } catch { return 'board'; }
-  }
-
   setView(view: 'board' | 'calendar') {
     this.view.set(view);
-    try { localStorage.setItem(VIEW_KEY, view); } catch { /* التفضيل اختياري */ }
+    writeStored(VIEW_KEY, view);
   }
 
   // ─────────── صفحات الأعمدة ───────────

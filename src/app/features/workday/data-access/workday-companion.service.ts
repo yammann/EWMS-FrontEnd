@@ -8,6 +8,7 @@ import {
 import { WorkdayService } from './workday.service';
 import { PRAYERS, PrayerDay, PrayerKey, computePrayerDay } from '../utils/prayer-times';
 import { PrayerPhase, currentPeriod, nextPrayer, prayerPhase, seededShuffle } from '../utils/workday-timeline';
+import { readJson, writeJson } from '@core/utils/storage';
 
 /** نوع العنصر المعروض في الشريط: يحدد الأيقونة واللون وحركة الظهور */
 export type TickerKind =
@@ -59,17 +60,13 @@ const PRAYER_LABEL: Record<PrayerKey, string> = {
 };
 
 function loadPrefs(): WorkdayPrefs {
-  try {
-    const v = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null');
-    if (v && typeof v === 'object') {
-      return {
-        muted: Array.isArray(v.muted) ? v.muted.filter((n: unknown) => typeof n === 'number') : [],
-        prayers: v.prayers !== false,
-        sound: v.sound === true
-      };
-    }
-  } catch { /* قيمة تالفة: الافتراضي */ }
-  return { ...DEFAULT_PREFS };
+  const v = readJson(PREFS_KEY) as { muted?: unknown; prayers?: unknown; sound?: unknown } | null;
+  if (!v || typeof v !== 'object') return { ...DEFAULT_PREFS };
+  return {
+    muted: Array.isArray(v.muted) ? v.muted.filter((n: unknown) => typeof n === 'number') : [],
+    prayers: v.prayers !== false,
+    sound: v.sound === true
+  };
 }
 
 /**
@@ -247,7 +244,7 @@ export class WorkdayCompanion {
       if (key && key !== lastPhase && p!.kind !== 'iqama-wait' && untracked(() => this.prefs().sound) && lastPhase !== '') chime(p!.kind);
       lastPhase = key || 'none';
     });
-    effect(() => { const p = this.prefs(); try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch { /* التخزين ممتلئ أو ممنوع */ } });
+    effect(() => writeJson(PREFS_KEY, this.prefs()));
     this.destroyRef.onDestroy(() => clearTimeout(this.rotateTimer));
   }
 

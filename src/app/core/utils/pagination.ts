@@ -1,13 +1,12 @@
 import { computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { readStored, writeStored } from '@core/utils/storage';
 
 const SIZE_KEY = 'ewms_page_size';
 
 function savedSize(fallback: number, sizes: number[]): number {
-  try {
-    const n = Number(localStorage.getItem(SIZE_KEY));
-    return sizes.includes(n) ? n : fallback;
-  } catch { return fallback; }
+  const n = Number(readStored(SIZE_KEY));
+  return sizes.includes(n) ? n : fallback;
 }
 
 export interface PaginationOptions {
@@ -62,11 +61,11 @@ export class Pagination<T> {
   go(page: number) { this.requested.set(page); }
   setSize(size: number) {
     this.pageSize.set(size); this.requested.set(1);
-    try { localStorage.setItem(SIZE_KEY, String(size)); } catch { /* التفضيل اختياري */ }
+    storePageSize(size);
   }
   reset() { this.requested.set(1); }
 }
 
 /** حجم الصفحة المحفوظ للقوائم المقسَّمة من الخادم (نفس تفضيل المستخدم) */
 export function storedPageSize(fallback = 10, sizes = [10, 25, 50]): number { return savedSize(fallback, sizes); }
-export function storePageSize(size: number) { try { localStorage.setItem(SIZE_KEY, String(size)); } catch { /* اختياري */ } }
+export function storePageSize(size: number) { writeStored(SIZE_KEY, String(size)); }
