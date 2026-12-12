@@ -13,6 +13,7 @@ import { StudyLookupsService } from '../data-access/study-lookups.service';
 import { BUILDING_TYPES, RECOMMENDATIONS, ResponseBuildingDetail, StudyEmployee, StudyResponse, StudyResponseInput } from '../data-access/studies.models';
 import { dateOnly } from '../utils/document-meta';
 import { optional } from '../utils/form-rows';
+import { OUTSIDE_MANAGER, OUTSIDE_MANAGER_HINT, OUTSIDE_MANAGER_OPTION, managerChoice, managerPayload, outsideManagerNeedsName } from '../utils/external-manager';
 import { responseMoney, syrianEquivalent } from '../utils/response-pricing';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
@@ -82,16 +83,25 @@ export class StudyResponseFormDialog implements OnInit {
    */
   incomplete = signal(false);
 
+  readonly outsideValue = OUTSIDE_MANAGER;
+  readonly outsideOption = OUTSIDE_MANAGER_OPTION;
+  readonly outsideHint = OUTSIDE_MANAGER_HINT;
+
   form = this.fb.nonNullable.group({
     responseDate: [localDateInput(), Validators.required],
+    /** 0 بلا اقتراح، -1 من خارج النظام (اسمه في proposedExternalManagerName) */
     proposedManagerUserId: [0],
+    proposedExternalManagerName: ['', Validators.maxLength(200)],
     recommendation: [1, Validators.required],
     siteArea: [null as number | null, Validators.min(0)],
     siteNote: ['', Validators.maxLength(1000)],
     initialCost: [null as number | null, Validators.min(0)],
     usdToSypRate: [null as number | null, validUsdRate],
     pricedBuildings: this.fb.array<PricedBuildingGroup>([])
-  });
+  }, { validators: outsideManagerNeedsName('proposedManagerUserId', 'proposedExternalManagerName') });
+
+  private proposedManager = toSignal(this.form.controls.proposedManagerUserId.valueChanges, { initialValue: 0 });
+  outside = computed(() => this.proposedManager() === OUTSIDE_MANAGER);
 
   private pricedBuildings = toSignal(this.form.controls.pricedBuildings.valueChanges, { initialValue: [] });
   private usdRate = toSignal(this.form.controls.usdToSypRate.valueChanges, { initialValue: null });
@@ -101,8 +111,9 @@ export class StudyResponseFormDialog implements OnInit {
     const r = this.response();
     if (r) {
       this.costsInUsd.set(r.costsInUsd || (r.initialCost == null && !r.costItems.length));
+      const manager = managerChoice(r.proposedManagerUserId, r.proposedExternalManagerName);
       this.form.patchValue({
-        responseDate: dateOnly(r.responseDate), proposedManagerUserId: r.proposedManagerUserId ?? 0,
+        responseDate: dateOnly(r.responseDate), proposedManagerUserId: manager.userId, proposedExternalManagerName: manager.name,
         recommendation: r.recommendation, siteArea: r.siteArea, siteNote: r.siteNote ?? '', initialCost: r.initialCost,
         usdToSypRate: r.usdToSypRate ?? null
       });
@@ -200,10 +211,11 @@ export class StudyResponseFormDialog implements OnInit {
     const v = this.form.getRawValue();
     const r = this.response();
     const pricedBuildings = BUILDING_TYPES.flatMap(type => v.pricedBuildings.filter(row => row.buildingType === type.value));
+    const manager = managerPayload(v.proposedManagerUserId, v.proposedExternalManagerName);
     const body: StudyResponseInput = {
       assignmentId: this.parent().assignmentId,
       responseDate: v.responseDate,
-      proposedManagerUserId: v.proposedManagerUserId || null,
+      proposedManagerUserId: manager.userId, proposedExternalManagerName: manager.outsideName,
       recommendation: v.recommendation,
       siteArea: v.siteArea, siteNote: optional(v.siteNote), initialCost: v.initialCost,
       costsInUsd: this.costsInUsd(), usdToSypRate: this.costsInUsd() ? v.usdToSypRate : null,

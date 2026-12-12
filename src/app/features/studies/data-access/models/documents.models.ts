@@ -134,6 +134,8 @@ export interface StudyResponse extends StudyDocumentBase {
   id: number; assignmentId: number; assignmentNumber: string; projectCode: string | null; requestId: number;
   branchId: number; branchName: string; followingDepartmentId: number; followingDepartmentName: string;
   responseDate: string; proposedManagerUserId: number | null; proposedManagerName: string | null;
+  /** مدير مقترح من خارج النظام (utils/external-manager): proposedManagerUserId عندها null */
+  proposedExternalManagerName?: string | null;
   recommendation: number; recommendationName: string; requiredDays: number | null;
   /** المدة اللازمة لإعداد الدراسة بتقدير مكتب التخطيط (2026-12-10): حقل منفصل عن requiredDays، اختياري لا يمنع التوقيع */
   planningOfficeDays?: number | null;
@@ -164,6 +166,8 @@ export interface StudyResponse extends StudyDocumentBase {
 /** جزء القسم المتابع: الجدولان يُستبدلان كاملين عند كل حفظ؛ سطر واحد لكل نوع بناء */
 export interface StudyResponseInput {
   assignmentId: number; responseDate: string; proposedManagerUserId?: number | null;
+  /** بديل proposedManagerUserId: اسم مدير من خارج النظام (لا يُرسل الاثنان معاً) */
+  proposedExternalManagerName?: string | null;
   recommendation: number; siteArea?: number | null; siteNote?: string | null; initialCost?: number | null;
   costsInUsd: boolean; usdToSypRate: number | null;
   buildings: Omit<ResponseBuilding, 'buildingTypeName'>[];
@@ -190,16 +194,17 @@ export interface StudyStartOrder extends StudyDocumentBase {
   diwanTransactionId?: number | null; diwanTransactionNumber?: string | null;
   requestId: number; branchId: number; branchName: string;
   competentDepartmentId: number; competentDepartmentName: string;
-  projectManagerUserId: number; projectManagerName: string;
-  /** مدير المشروع من جهة خارجية: عرض وطباعة فقط (utils/external-manager) */
-  externalManagerName?: string | null; externalManagerParty?: string | null;
+  /** null = مدير من خارج النظام، واسمه في externalManagerName (utils/external-manager) */
+  projectManagerUserId: number | null; projectManagerName: string;
+  externalManagerName?: string | null;
   orderNumber: string; orderDate: string; studyStartDate: string; studyDeadline: string;
   engineers: StartOrderEngineer[]; resources: StudyItem[];
   canCreateProject: boolean;
 }
 export interface StudyStartOrderInput {
-  diwanTransactionId?: number; competentDepartmentId: number; projectManagerUserId: number;
-  externalManagerName?: string | null; externalManagerParty?: string | null;
+  /** واحد منهما فقط: موظف، أو اسم مدير من خارج النظام */
+  diwanTransactionId?: number; competentDepartmentId: number; projectManagerUserId: number | null;
+  externalManagerName?: string | null;
   orderDate: string; studyStartDate: string; studyDeadline: string;
   engineers: { engineerUserId: number; disciplineId: number }[];
   resources: StudyItemInput[];

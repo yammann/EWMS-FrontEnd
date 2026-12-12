@@ -54,8 +54,7 @@
 
     <section class="panel summary">
       <dl class="facts">
-        <div><dt>مدير المشروع</dt><dd>{{ a.managerName }}</dd></div>
-        @if (a | externalManager; as external) { <div><dt>مدير المشروع من الجهة الخارجية</dt><dd>{{ external }}</dd></div> }
+        <div><dt>مدير المشروع</dt><dd>{{ a.managerName | managerName: null : a.externalManagerName }}</dd></div>
         <div><dt>المسار</dt><dd>{{ a.trackName }}</dd></div>
         <div><dt>فرع الدراسة</dt><dd>{{ a.studyBranchName }}</dd></div>
         <div><dt>أكّد مخطط التنفيذ</dt><dd>@if (a.scheduleSubmittedByName) { {{ a.scheduleSubmittedByName }}@if (a.scheduleSubmittedAt) { · {{ a.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }} } } @else { — }</dd></div>

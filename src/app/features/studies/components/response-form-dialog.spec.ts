@@ -200,4 +200,38 @@ describe('StudyResponseFormDialog', () => {
     dialog.save();
     http.expectNone('/api/StudyResponses/Update/9');
   });
+  it('offers «من خارج النظام» in the proposed manager list and sends the typed name instead of an employee', () => {
+    const { fixture, http, dialog } = open();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('input[formControlName=proposedExternalManagerName]')).toBeNull();
+
+    // القائمة تُفتح في طبقة CDK خارج النافذة: نفتحها ونختار الخيار كما يفعل المستخدم
+    root.querySelector<HTMLButtonElement>('app-select[formControlName=proposedManagerUserId] .ss-trigger')!.click();
+    fixture.detectChanges();
+    const outsideOption = [...document.querySelectorAll<HTMLElement>('.ss-option')].find(o => o.textContent?.trim() === 'من خارج النظام…');
+    expect(outsideOption).toBeDefined();
+    outsideOption!.click();
+    dialog.form.patchValue({ siteArea: 100 });
+    fixture.detectChanges();
+    expect(dialog.form.controls.proposedManagerUserId.value).toBe(-1);
+    const name = root.querySelector<HTMLInputElement>('input[formControlName=proposedExternalManagerName]');
+    expect(name).not.toBeNull();
+    dialog.save();
+    http.expectNone('/api/StudyResponses/Create');
+    fixture.detectChanges();
+    expect(root.textContent).toContain('اكتب اسم مدير المشروع المقترح');
+
+    name!.value = ' سامر الأحمد ';
+    name!.dispatchEvent(new Event('input'));
+    dialog.save();
+    const request = http.expectOne('/api/StudyResponses/Create');
+    expect(request.request.body).toMatchObject({ proposedManagerUserId: null, proposedExternalManagerName: 'سامر الأحمد' });
+    request.flush({ id: 9 });
+  });
+
+  it('reopens a saved outside proposed manager with its name', () => {
+    const { dialog } = open({ id: 9, responseDate: '2026-11-18', recommendation: 1, proposedManagerUserId: null, proposedExternalManagerName: 'سامر', buildings: [], costItems: [] });
+    expect(dialog.form.getRawValue()).toMatchObject({ proposedManagerUserId: -1, proposedExternalManagerName: 'سامر' });
+    expect(dialog.outside()).toBe(true);
+  });
 });

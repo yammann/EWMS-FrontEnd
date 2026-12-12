@@ -1,35 +1,44 @@
-import { AbstractControl, ValidationErrors } from '@angular/forms';
+import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { optional } from './form-rows';
 
 /**
- * مدير المشروع من جهة خارجية (2026-12-12، الحل المختلط): نص للعرض والطباعة فقط.
- * لا يمنح رؤية ولا صلاحية ولا يتلقى إشعارات؛ المدير المسؤول داخل النظام يبقى managerUserId / projectManagerUserId.
- * أمر البدء يحمله، والمشروع ينسخه عند إنشائه ثم يُعدَّل من نموذج المشروع.
+ * مدير المشروع من خارج النظام (2026-12-12، طلب المستخدم): خيار في قائمة المدير نفسها بدل موظف، ومعه اسم يُكتب.
+ * يبدأ في الرد (المدير المقترح) فيُقترح في أمر البدء، ومنه ينتقل إلى المشروع. لا حساب له: لا رؤية كاملة بصفته مديراً
+ * ولا إشعارات ولا يظهر في «مشاريعي»؛ معرّف المستخدم عندها null والاسم في externalManagerName (أو proposedExternalManagerName).
  */
-export interface ExternalManager {
-  externalManagerName?: string | null;
-  externalManagerParty?: string | null;
+export const OUTSIDE_MANAGER = -1;
+export const OUTSIDE_MANAGER_OPTION = 'من خارج النظام…';
+export const OUTSIDE_MANAGER_TAG = 'من خارج النظام';
+export const OUTSIDE_MANAGER_HINT = 'لا حساب له في النظام: لا تصله الإشعارات ولا يرى المشروع بصفته مديراً.';
+
+/** قيمتا النموذج من المحفوظ: موظف، أو «من خارج النظام» مع اسمه، أو لا شيء (0) */
+export function managerChoice(userId: number | null | undefined, outsideName: string | null | undefined): { userId: number; name: string } {
+  if (userId) return { userId, name: '' };
+  const name = outsideName?.trim();
+  return name ? { userId: OUTSIDE_MANAGER, name } : { userId: 0, name: '' };
 }
 
-export const EXTERNAL_MANAGER_LABEL = 'مدير المشروع من الجهة الخارجية';
-export const EXTERNAL_MANAGER_HINT = 'للعرض والطباعة فقط: لا يدخل النظام ولا تصله الإشعارات، ويبقى «مدير المشروع» المسؤول داخل النظام.';
-
-/** «الاسم — الجهة»، أو فارغ إن لم يُكتب اسم */
-export function externalManagerText(value: ExternalManager | null | undefined): string {
-  const name = value?.externalManagerName?.trim();
-  if (!name) return '';
-  const party = value?.externalManagerParty?.trim();
-  return party ? `${name} — ${party}` : name;
+/** قيمتا الإرسال: الموظف وحده أو الاسم وحده، لا الاثنان */
+export function managerPayload(userId: number, name: string): { userId: number | null; outsideName: string | null } {
+  return userId === OUTSIDE_MANAGER
+    ? { userId: null, outsideName: optional(name) }
+    : { userId: userId > 0 ? userId : null, outsideName: null };
 }
 
-/** قيمة الإرسال: الجهة بلا اسم لا تُحفظ (يمنعها externalPartyNeedsName قبل الإرسال) */
-export function externalManagerValue(v: { externalManagerName: string; externalManagerParty: string }): Required<ExternalManager> {
-  const name = optional(v.externalManagerName);
-  return { externalManagerName: name, externalManagerParty: name ? optional(v.externalManagerParty) : null };
+/** تحقق على مستوى النموذج: «من خارج النظام» يحتاج اسماً */
+export function outsideManagerNeedsName(selectKey: string, nameKey: string): ValidatorFn {
+  return (g: AbstractControl): ValidationErrors | null =>
+    g.get(selectKey)?.value === OUTSIDE_MANAGER && !String(g.get(nameKey)?.value ?? '').trim() ? { outsideName: true } : null;
 }
 
-/** تحقق على مستوى النموذج: الجهة تحتاج اسماً */
-export const externalPartyNeedsName = (g: AbstractControl): ValidationErrors | null => {
-  const { externalManagerName, externalManagerParty } = g.getRawValue() as { externalManagerName?: string; externalManagerParty?: string };
-  return externalManagerParty?.trim() && !externalManagerName?.trim() ? { externalParty: true } : null;
-};
+/** اسم العرض: الموظف، أو «الاسم (من خارج النظام)»، أو فارغ */
+export function managerLabel(name: string | null | undefined, userId: number | null | undefined, outsideName: string | null | undefined): string {
+  const outside = outsideName?.trim();
+  if (!userId && outside) return `${outside} (${OUTSIDE_MANAGER_TAG})`;
+  return name?.trim() ?? '';
+}
+
+/** اسم الطباعة: الاسم وحده، موظفاً كان أو من خارج النظام */
+export function managerPrintName(name: string | null | undefined, outsideName: string | null | undefined): string {
+  return name?.trim() || outsideName?.trim() || '';
+}

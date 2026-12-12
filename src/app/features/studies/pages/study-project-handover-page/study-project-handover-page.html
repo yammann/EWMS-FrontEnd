@@ -64,8 +64,7 @@
       <div class="panel-heading"><div><h2>ملف التسليم</h2><p>ما يُسلَّم: المشروع بمراحله وفريقه ومخطط تنفيذه الزمني ومخططاته المطبوعة.</p></div></div>
       <div class="overall"><span class="muted">نسبة إنجاز المشروع</span><app-study-progress [percent]="p.progress" label="نسبة إنجاز المشروع" /></div>
       <dl class="facts">
-        <div><dt>مدير المشروع</dt><dd>{{ p.managerName }}</dd></div>
-        @if (p | externalManager; as external) { <div><dt>مدير المشروع من الجهة الخارجية</dt><dd>{{ external }}</dd></div> }
+        <div><dt>مدير المشروع</dt><dd>{{ p.managerName | managerName: p.managerUserId : p.externalManagerName }}</dd></div>
         <div><dt>المسار</dt><dd>@if (regional()) { فرع جغرافي@if (p.studyBranchName) { — {{ p.studyBranchName }} } } @else { المركزية }</dd></div>
         <div><dt>التخطيط</dt><dd>{{ fmt(p.plannedStartDate) }} ← {{ fmt(p.plannedEndDate) }}</dd></div>
         <div><dt>الفعلي</dt><dd>{{ fmt(p.actualStartDate) }} ← {{ fmt(p.actualEndDate) }}</dd></div>

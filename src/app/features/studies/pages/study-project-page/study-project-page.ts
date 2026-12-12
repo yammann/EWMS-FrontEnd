@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ExternalManagerPipe } from '../../components/external-manager.pipe';
+import { ManagerNamePipe } from '../../components/external-manager.pipe';
 import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -58,7 +58,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
 @Component({
   selector: 'app-study-project-page',
   imports: [ActionButton, 
-    DatePipe, UtcPipe, ExternalManagerPipe, RouterLink, ActionIcon, Alert, DeleteActionContent, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyProgress, StudyApprovalsPanel,
+    DatePipe, UtcPipe, ManagerNamePipe, RouterLink, ActionIcon, Alert, DeleteActionContent, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyProgress, StudyApprovalsPanel,
     StudyProjectFormDialog, StudyProjectStagesPanel, StudyProjectTeamPanel, StudyProjectDrawingsPanel, StudyProjectSchedulePanel, StudyGantt, StudyReasonDialog,
     StudyAttachments, StudyActivity, StudyQualityReportFile
   ],

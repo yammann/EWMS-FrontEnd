@@ -37,7 +37,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
           <text x="26" y="30" text-anchor="middle">{{ percent() }}%</text>
         </svg>
         <dl class="facts">
-          <div><dt>المدير</dt><dd>{{ p.managerName }}</dd></div>
+          <div><dt>المدير</dt><dd>{{ p.managerName || p.externalManagerName }}</dd></div>
           <div><dt>التخطيط</dt><dd class="nowrap">{{ fmt(p.plannedStartDate) }} ← {{ fmt(p.plannedEndDate) }}</dd></div>
           @if (remaining()) { <div><dt>المدة</dt><dd [class.warn]="late()">{{ remaining() }}</dd></div> }
           @if (p.qualityPhase > 1 && p.status !== 4) {

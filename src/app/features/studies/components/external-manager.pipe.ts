@@ -1,10 +1,10 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { ExternalManager, externalManagerText } from '../utils/external-manager';
+import { managerLabel } from '../utils/external-manager';
 
-/** {{ project | externalManager }} → «الاسم — الجهة» أو فارغ */
-@Pipe({ name: 'externalManager' })
-export class ExternalManagerPipe implements PipeTransform {
-  transform(value: ExternalManager | null | undefined): string {
-    return externalManagerText(value);
+/** {{ p.managerName | managerName: p.managerUserId : p.externalManagerName }} ← الموظف، أو «الاسم (من خارج النظام)»، أو — */
+@Pipe({ name: 'managerName' })
+export class ManagerNamePipe implements PipeTransform {
+  transform(name: string | null | undefined, userId: number | null | undefined, outsideName: string | null | undefined): string {
+    return managerLabel(name, userId, outsideName) || '—';
   }
 }

@@ -72,7 +72,7 @@ function toRows(kind: StudyDocumentKind, result: PagedResult<unknown>): ListRow[
       case 'startOrders': {
         const o = item as StudyStartOrder;
         return { ...row, number, date, title: o.projectCode ? 'كود ' + o.projectCode : 'التكليف ' + o.assignmentNumber, subtitle: o.projectCode ? 'التكليف ' + o.assignmentNumber : '',
-          extra: [o.competentDepartmentName, o.projectManagerName, `${day(o.studyStartDate)} ← ${day(o.studyDeadline)}`] };
+          extra: [o.competentDepartmentName, o.projectManagerName || o.externalManagerName || '', `${day(o.studyStartDate)} ← ${day(o.studyDeadline)}`] };
       }
     }
   });

@@ -18,7 +18,7 @@ import { AppPermission } from '@core/constants/access';
 import { AuthService } from '@core/services/auth.service';
 import { dateOnly } from '../utils/document-meta';
 import { ItemRow, itemRow, itemValue } from '../utils/form-rows';
-import { EXTERNAL_MANAGER_HINT, EXTERNAL_MANAGER_LABEL, externalManagerValue, externalPartyNeedsName } from '../utils/external-manager';
+import { OUTSIDE_MANAGER, OUTSIDE_MANAGER_HINT, OUTSIDE_MANAGER_OPTION, managerChoice, managerPayload, outsideManagerNeedsName } from '../utils/external-manager';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
 /** معاملة الديوان الموافَق عليها لإصدار أمر البدء، مع بيانات التكليف الموروثة */
@@ -27,6 +27,8 @@ export interface StartOrderParent {
   diwanNumber?: string;
   branchId: number;
   proposedManagerUserId: number | null;
+  /** مدير مقترح في الرد من خارج النظام (بديل proposedManagerUserId) */
+  proposedExternalManagerName?: string | null;
   /** 2 = فرع جغرافي: القسم المختص = القسم المتابع (التنسيق والارتباط)، والمدير رئيسه، والمهندسون اختياريون */
   track?: number;
   /** القسم المتابع في التكليف: القسم المختص الوحيد المقبول لأمر بدء الفرع الجغرافي */
@@ -39,6 +41,8 @@ const deadlineAfterStart = (g: AbstractControl): ValidationErrors | null => {
   const { studyStartDate, studyDeadline } = g.getRawValue() as { studyStartDate: string; studyDeadline: string };
   return studyStartDate && studyDeadline && studyDeadline < studyStartDate ? { deadline: true } : null;
 };
+/** موظف من القائمة أو «من خارج النظام» (-1)؛ 0 = لم يُختر */
+const managerPicked = (c: AbstractControl): ValidationErrors | null => c.value ? null : { required: true };
 
 /**
  * أمر بدء دراسة المشروع (PIO) — حقول النموذج الورقي: القسم المختص، مدير المشروع، تاريخ البدء والحد الأقصى للإنهاء،
@@ -73,20 +77,23 @@ export class StudyStartOrderFormDialog implements OnInit {
   /** مدير المشروع: موظفو الفرع، أو رؤساء التنسيق والارتباط للفرع الجغرافي */
   managers = signal<Pick<StudyEmployee, 'id' | 'fullName' | 'departmentName'>[]>([]);
   regional = computed(() => this.parent().track === StudyTrack.Coordination);
-  readonly externalLabel = EXTERNAL_MANAGER_LABEL;
-  readonly externalHint = EXTERNAL_MANAGER_HINT;
+  readonly outsideValue = OUTSIDE_MANAGER;
+  readonly outsideOption = OUTSIDE_MANAGER_OPTION;
+  readonly outsideHint = OUTSIDE_MANAGER_HINT;
 
   form = this.fb.nonNullable.group({
     competentDepartmentId: [0, Validators.min(1)],
-    projectManagerUserId: [0, Validators.min(1)],
+    projectManagerUserId: [0, managerPicked],
+    /** اسم المدير حين يُختار «من خارج النظام» */
     externalManagerName: ['', Validators.maxLength(200)],
-    externalManagerParty: ['', Validators.maxLength(200)],
     orderDate: [localDateInput(), Validators.required],
     studyStartDate: [localDateInput(), Validators.required],
     studyDeadline: ['', Validators.required],
     engineers: this.fb.array<EngineerRow>([]),
     resources: this.fb.array<ItemRow>([])
-  }, { validators: [deadlineAfterStart, externalPartyNeedsName] });
+  }, { validators: [deadlineAfterStart, outsideManagerNeedsName('projectManagerUserId', 'externalManagerName')] });
+
+  outside = toSignal(this.form.controls.projectManagerUserId.valueChanges.pipe(map(v => v === OUTSIDE_MANAGER)), { initialValue: false });
 
   private engineerValues = toSignal(this.form.controls.engineers.valueChanges, { initialValue: [] });
   /** مهندس مكرر في الأمر (الخادم يرفضه) */
@@ -98,16 +105,17 @@ export class StudyStartOrderFormDialog implements OnInit {
   ngOnInit() {
     const o = this.order();
     if (o) {
+      const manager = managerChoice(o.projectManagerUserId, o.externalManagerName);
       this.form.patchValue({
-        competentDepartmentId: o.competentDepartmentId, projectManagerUserId: o.projectManagerUserId,
-        externalManagerName: o.externalManagerName ?? '', externalManagerParty: o.externalManagerParty ?? '',
+        competentDepartmentId: o.competentDepartmentId, projectManagerUserId: manager.userId, externalManagerName: manager.name,
         orderDate: dateOnly(o.orderDate), studyStartDate: dateOnly(o.studyStartDate), studyDeadline: dateOnly(o.studyDeadline)
       });
       o.engineers.forEach(e => this.form.controls.engineers.push(this.engineerRow(e.engineerUserId, e.disciplineId)));
       o.resources.forEach(r => this.form.controls.resources.push(itemRow(this.fb, r)));
-    } else if (this.parent().proposedManagerUserId) {
-      // المدير الذي اقترحه الرد: يُقترح هنا ويُغيَّر إن لزم
-      this.form.controls.projectManagerUserId.setValue(this.parent().proposedManagerUserId!);
+    } else {
+      // المدير الذي اقترحه الرد (موظف أو من خارج النظام): يُقترح هنا ويُغيَّر إن لزم
+      const proposed = managerChoice(this.parent().proposedManagerUserId, this.parent().proposedExternalManagerName);
+      if (proposed.userId) this.form.patchValue({ projectManagerUserId: proposed.userId, externalManagerName: proposed.name });
     }
 
     const branchId = this.parent().branchId;
@@ -128,7 +136,7 @@ export class StudyStartOrderFormDialog implements OnInit {
         .subscribe(list => {
           this.managers.set(list);
           const manager = this.form.controls.projectManagerUserId;
-          if (!list.some(h => h.id === manager.value)) manager.setValue(list.length === 1 ? list[0].id : 0);
+          if (manager.value !== OUTSIDE_MANAGER && !list.some(h => h.id === manager.value)) manager.setValue(list.length === 1 ? list[0].id : 0);
         });
     }
     this.studyLookups.lookup('disciplines', true).pipe(orEmpty(() => this.addMissing('الاختصاصات الهندسية (تحتاج «عرض قوائم الدراسات»)')))
@@ -154,10 +162,10 @@ export class StudyStartOrderFormDialog implements OnInit {
     if (this.form.invalid || this.duplicateEngineer() || this.saving()) return;
     const v = this.form.getRawValue();
     const o = this.order();
+    const manager = managerPayload(v.projectManagerUserId, v.externalManagerName);
     const body: StudyStartOrderInput = {
       diwanTransactionId: this.parent().diwanTransactionId,
-      competentDepartmentId: v.competentDepartmentId, projectManagerUserId: v.projectManagerUserId,
-      ...externalManagerValue(v),
+      competentDepartmentId: v.competentDepartmentId, projectManagerUserId: manager.userId, externalManagerName: manager.outsideName,
       orderDate: v.orderDate, studyStartDate: v.studyStartDate, studyDeadline: v.studyDeadline,
       engineers: v.engineers.map(e => ({ engineerUserId: e.engineerUserId, disciplineId: e.disciplineId })),
       resources: this.form.controls.resources.controls.map(itemValue),

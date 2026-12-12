@@ -14,8 +14,15 @@
           <label class="form-field"><span class="form-label">مدير المشروع المقترح <small class="hint">(اختياري)</small></span>
             <app-select formControlName="proposedManagerUserId">
               <option [ngValue]="0">— بلا اقتراح —</option>
+              <option [ngValue]="outsideValue">{{ outsideOption }}</option>
               @for (e of employees(); track e.id) { <option [ngValue]="e.id">{{ e.fullName }}{{ e.departmentName ? ' — ' + e.departmentName : '' }}</option> }
             </app-select></label>
+          @if (outside()) {
+            <label class="form-field"><span class="form-label">اسم مدير المشروع المقترح (من خارج النظام)</span>
+              <input formControlName="proposedExternalManagerName" maxlength="200" placeholder="الاسم الثلاثي">
+              @if (form.hasError('outsideName') && form.controls.proposedExternalManagerName.touched) { <small class="form-error">اكتب اسم مدير المشروع المقترح</small> }
+              @else { <small class="hint">{{ outsideHint }}</small> }</label>
+          }
           <label class="form-field"><span class="form-label">التوصية الفنية النهائية</span>
             <app-select formControlName="recommendation">@for (r of recommendations; track r.value) { <option [ngValue]="r.value">{{ r.label }}</option> }</app-select>
             @if (form.controls.recommendation.value === 3) { <small class="hint">«غير متاح»: لا يُصدر بعد هذا الرد أمر بدء.</small> }</label>

@@ -9,7 +9,7 @@ import { Logo } from '@shared/ui/logo';
 import { StudyPrintService } from '../../data-access/study-print.service';
 import { STUDY_PRINT_ROUTES, StudyPrint, StudyPrintSegment } from '../../data-access/studies.models';
 import { responseMoney } from '../../utils/response-pricing';
-import { EXTERNAL_MANAGER_LABEL, externalManagerText } from '../../utils/external-manager';
+import { managerPrintName } from '../../utils/external-manager';
 
 /** ltr: قيمة تُقرأ من اليسار (رقم هاتف) فتُعزل عن اتجاه الصفحة كي لا تنقلب مجموعات أرقامها */
 interface Field { label: string; value: string; wide?: boolean; ltr?: boolean; }
@@ -80,7 +80,7 @@ export class StudyPrintPage {
       ...(s.mainBeneficiary ? [{ label: 'الجهة المستفيدة', value: s.mainBeneficiary }, { label: 'الجهة الفرعية', value: text(s.subBeneficiary) }] : []),
       { label: 'التكليف المرجعي', value: s.assignmentNumber }, { label: 'كود المشروع', value: text(s.projectCode) },
       { label: 'القسم المتابع', value: s.followingDepartmentName }, { label: 'تاريخ الرد', value: day(s.responseDate) },
-      { label: 'مدير المشروع المقترح', value: text(s.proposedManagerName) }, { label: 'التوصية الفنية النهائية', value: s.recommendationName },
+      { label: 'مدير المشروع المقترح', value: managerPrintName(s.proposedManagerName, s.proposedExternalManagerName) }, { label: 'التوصية الفنية النهائية', value: s.recommendationName },
       { label: 'مساحة الموقع العام', value: s.siteArea != null ? s.siteArea + ' م²' : '' },
       ...(s.siteNote ? [{ label: 'ملاحظة الموقع العام', value: s.siteNote, wide: true }] : []), { label: 'التكلفة المبدئية', value: s.initialCost != null ? responseMoney(s.initialCost, s.costsInUsd) : '' },
       { label: 'تقدير المدة اللازمة لإعداد الدراسة', value: s.requiredDays ? s.requiredDays + ' يوم تقويمي' : '' },
@@ -90,8 +90,7 @@ export class StudyPrintPage {
       { label: 'أمر التكليف المرجعي', value: o.assignmentNumber }, { label: 'كود المشروع', value: text(o.projectCode) },
       ...(o.diwanTransactionNumber ? [{ label: 'معاملة الديوان', value: o.diwanTransactionNumber }] : []),
       { label: 'تاريخ الأمر', value: day(o.orderDate) }, { label: 'القسم المختص', value: o.competentDepartmentName },
-      { label: 'مدير المشروع', value: o.projectManagerName },
-      ...(externalManagerText(o) ? [{ label: EXTERNAL_MANAGER_LABEL, value: externalManagerText(o) }] : []),
+      { label: 'مدير المشروع', value: managerPrintName(o.projectManagerName, o.externalManagerName) },
       { label: 'تاريخ بدء الدراسة', value: day(o.studyStartDate) },
       { label: 'الحد الأقصى للإنهاء', value: day(o.studyDeadline), wide: true }
     ];

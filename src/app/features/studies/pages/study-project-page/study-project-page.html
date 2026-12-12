@@ -135,8 +135,7 @@
     <section class="panel summary">
       <div class="overall"><span class="muted">نسبة إنجاز المشروع</span><app-study-progress [percent]="p.progress" label="نسبة إنجاز المشروع" /></div>
       <dl class="facts">
-        <div><dt>مدير المشروع</dt><dd>{{ p.managerName }}</dd></div>
-        @if (p | externalManager; as external) { <div><dt>مدير المشروع من الجهة الخارجية</dt><dd>{{ external }}</dd></div> }
+        <div><dt>مدير المشروع</dt><dd>{{ p.managerName | managerName: p.managerUserId : p.externalManagerName }}</dd></div>
         <div><dt>الخطوة</dt><dd><app-study-status-chip kind="quality" [status]="p.qualityPhase" [name]="p.qualityPhaseName" /></dd></div>
         @if (regional()) { <div><dt>فرع الدراسة</dt><dd>{{ p.studyBranchName }}</dd></div> }
         @if (regional() && !p.startOrderId) {
