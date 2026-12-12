@@ -9,6 +9,7 @@ import {
   BasisOption, DRAWING_KINDS, DrawingKind, StudyDrawing, StudyProject, StudyQualityPhase, StudyTrack
 } from '../data-access/studies.models';
 import { StudyDrawingFormDialog } from './drawing-form-dialog';
+import { StudyDrawingsZipButton } from './drawings-zip-button';
 import { StudyStatusChip } from './study-status-chip';
 
 /**
@@ -19,7 +20,7 @@ import { StudyStatusChip } from './study-status-chip';
  */
 @Component({
   selector: 'app-study-project-drawings-panel',
-  imports: [RouterLink, Alert, Icon, StudyStatusChip, StudyDrawingFormDialog],
+  imports: [RouterLink, Alert, Icon, StudyStatusChip, StudyDrawingFormDialog, StudyDrawingsZipButton],
   template: `
     <section class="panel">
       <div class="panel-heading">
@@ -30,11 +31,15 @@ import { StudyStatusChip } from './study-status-chip';
             <p>المعماري بنسخه واعتماده الأولي (CDA)، وبقية المخططات مبنية على نسخة معمارية معتمدة.</p>
           }
         </div>
-        @if (can().createDrawing && project().status === 1 && !archived()) { <button type="button" class="btn" [disabled]="opening()" (click)="openCreate()">+ مخطط</button> }
+        <div class="heading-actions">
+          <!-- كل المخططات بملف ZIP (أو النوع المختار في الفلتر)؛ الصفحة لمن يرى المخططات، والخادم يرفض مشروعاً بلا ملفات برسالة -->
+          @if (rows().length) { <app-study-drawings-zip-button [projectId]="project().id" [kind]="kind() || null" /> }
+          @if (can().createDrawing && project().status === 1 && !archived()) { <button type="button" class="btn" [disabled]="opening()" (click)="openCreate()">+ مخطط</button> }
+        </div>
       </div>
       @if (archived()) {
         <p class="alert state" role="status"><app-icon name="lock" [size]="16" />
-          <span>طُبعت المخططات وأُرشفت: لا تُضاف ولا تُعدَّل ولا تُحذف هي وملفاتها@if (project().status !== 3) {<span> حتى يُرفض تسليم المشروع</span>}.
+          <span>طُبعت المخططات وأُرشفت: لا تُضاف ولا تُعدَّل ولا تُحذف هي وملفاتها.
             @if (can().viewArchive) { <a [routerLink]="['/studies/projects', project().id, 'archive']">الطباعة والأرشفة</a> }</span></p>
       }
       <app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
@@ -73,6 +78,7 @@ import { StudyStatusChip } from './study-status-chip';
     .state { margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
     .state a { margin-inline-start: 6px; font-weight: 700; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .heading-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
     .chips button { min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--fill); color: var(--ink-600); font-size: 13px; font-weight: 700; box-shadow: none; }
     .chips button.on { background: var(--brand-600); color: var(--on-brand); }
     td small { display: block; color: var(--ink-500); font-size: 12px; }
