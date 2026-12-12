@@ -1,5 +1,5 @@
 import { StudyScheduleTask } from '../data-access/studies.models';
-import { AxisRange, HEAD_H, fmtDay, rightEdge, toDay } from './gantt-layout';
+import { AxisRange, HEAD_H, axisAround, fmtDay, rightEdge, toDay } from './gantt-layout';
 
 /**
  * حسابات مخطط التنفيذ الزمني المرفوع من Primavera P6 أو MS Project (بلا Angular): شجرة المهام (WBS) والطي والفلاتر، مدى المحور، المواضع،
@@ -118,10 +118,7 @@ export function scheduleAxis(rows: readonly ScheduleRow[], extra: readonly (numb
   const take = (d: number | null) => { if (d != null) { if (d < min) min = d; if (d > max) max = d; } };
   for (const r of rows) { take(r.start); take(r.end); take(r.baselineStart); take(r.baselineEnd); }
   extra.forEach(take);
-  if (min === Infinity) return null;
-  min -= 3; max += 3;
-  if (today >= min - 30 && today <= max + 30) { min = Math.min(min, today - 3); max = Math.max(max, today + 3); }
-  return { min, max, span: Math.max(14, max - min + 1) };
+  return min === Infinity ? null : axisAround(min, max, today);
 }
 
 /** مواضع الصفوف والأشرطة (والمعلم نقطة في منتصف يومه) */

@@ -1,12 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { DashboardFrame } from '../../components/dashboard-frame';
 import { Component, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { DashboardService } from '../../data-access/dashboard.service';
 import { AuthService } from '@core/services/auth.service';
 import { AppPermission } from '@core/constants/access';
-import { NotificationService } from '@core/services/notification.service';
 import { OfficeDashboard } from '../../data-access/dashboard.models';
 import { roleLabel } from '@core/utils/roles';
 import { ActivityList } from '../../components/activity-list';
@@ -14,7 +12,7 @@ import { StatTile } from '@shared/ui/stat-tile';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { latestRequest } from '@shared/ui/track-request';
-import { liveReload } from '@core/services/live-reload';
+import { dashboardUnitId, refreshDashboard } from '../../utils/dashboard-refresh';
 
 /** لوحة رئيس المكتب */
 @Component({
@@ -28,7 +26,6 @@ export class OfficeDashboardPage {
   private latest = latestRequest();
   private service = inject(DashboardService);
   private auth = inject(AuthService);
-  private route = inject(ActivatedRoute);
 
   data = signal<OfficeDashboard | null>(null);
   loading = signal(false);
@@ -47,14 +44,8 @@ export class OfficeDashboardPage {
   showMap = computed(() => this.isOwn() && this.auth.hasPermission(AppPermission.ViewBranchMap));
 
   constructor() {
-    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
-    liveReload('org', () => this.load());
-    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
-      this.id = p.get('id') ? Number(p.get('id')) : null;
-      this.isOwn.set(this.id === null);
-      this.load();
-    });
-    inject(NotificationService).changes$.pipe(takeUntilDestroyed()).subscribe(() => this.load());
+    refreshDashboard(() => this.load());
+    dashboardUnitId(id => { this.id = id; this.isOwn.set(id === null); this.load(); });
   }
 
   load() {

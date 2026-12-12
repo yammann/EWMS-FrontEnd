@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { DashboardFrame } from '../../components/dashboard-frame';
 import { Component, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { DashboardService } from '../../data-access/dashboard.service';
 import { NotificationService } from '@core/services/notification.service';
@@ -13,7 +12,7 @@ import { StatTile } from '@shared/ui/stat-tile';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { latestRequest } from '@shared/ui/track-request';
-import { liveReload } from '@core/services/live-reload';
+import { refreshDashboard } from '../../utils/dashboard-refresh';
 
 /** لوحة الموظف: ملخصه ثم فريقه (الإشعارات من أيقونة الجرس في الشريط العلوي) */
 @Component({
@@ -41,10 +40,8 @@ export class EmployeeDashboardPage {
   showMap = computed(() => this.auth.hasPermission(AppPermission.ViewBranchMap));
 
   constructor() {
-    // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
-    liveReload('org', () => this.load());
+    refreshDashboard(() => this.load());
     this.load();
-    this.notificationService.changes$.pipe(takeUntilDestroyed()).subscribe(() => this.load());
   }
 
   load() {

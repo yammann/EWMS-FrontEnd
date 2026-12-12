@@ -108,13 +108,20 @@ export function visibleRows(all: readonly Row[], { dept, lateOnly, collapsed, ta
   return out;
 }
 
+/**
+ * مدى محور من أبكر يوم وأبعده (المخطط ومخطط التنفيذ الزمني): هامش 3 أيام، ويشمل اليوم إن كان على بعد 30 يوماً
+ * من المدى، وعرضه 14 يوماً على الأقل
+ */
+export function axisAround(first: number, last: number, today: number): AxisRange {
+  let min = first - 3, max = last + 3;
+  if (today >= min - 30 && today <= max + 30) { min = Math.min(min, today - 3); max = Math.max(max, today + 3); }
+  return { min, max, span: Math.max(14, max - min + 1) };
+}
+
 /** مدى المحور: أبكر تاريخ إلى أبعده (مع هامش)، ويشمل اليوم إن كان قريباً من المدى */
 export function axisRange(rows: readonly Row[], projectStart: number | null, projectEnd: number | null, today: number): AxisRange | null {
   const days = rows.flatMap(r => [r.start, r.end]).concat([projectStart, projectEnd]).filter((d): d is number => d != null);
-  if (!days.length) return null;
-  let min = Math.min(...days) - 3, max = Math.max(...days) + 3;
-  if (today >= min - 30 && today <= max + 30) { min = Math.min(min, today - 3); max = Math.max(max, today + 3); }
-  return { min, max, span: Math.max(14, max - min + 1) };
+  return days.length ? axisAround(Math.min(...days), Math.max(...days), today) : null;
 }
 
 /** عرض اليوم: من التكبير المختار، أو يُحسب ليتسع المحور في عرض الورقة عند الطباعة */
