@@ -3,6 +3,7 @@
 > أُعيدت هيكلة الواجهة على الفرع `refactor/frontend` (2026-10-08) دون أي تغيير في الشكل أو السلوك أو عقد الـ API.
 > المرحلة 8 (2026-10-10): توحيد نمط صفحات الإدارة (`CrudPage`) — تغيّر الشكل قليلاً بقصد (النماذج في نافذة)، والوظيفة محميّة باختبارات `crud.spec.ts`.
 > التحقق: بناء + 100 اختبار وحدة + 80 اختبار Playwright (منها 21 صفحة ونوافذ الهيكل تُقارَن لقطاتها بعتبة 0.4%).
+> إعادة الهيكلة الثانية (2026-12-12، الفرع `refactor/cleanup-2026-12`): دوال مساعدة وتخزين موحّدان، التزام بقواعد القوالب، إلغاء الطلبات المتأخرة، مكوّن واحد لكل ملف، ومجلدات حسب المجال لمكوّنات الدراسات — التفاصيل في `refactoring-baseline.md`.
 
 ## الطبقات والاعتماد
 
@@ -15,7 +16,8 @@ src/app/
 └─ features/<الميزة>/
      ├─ <الميزة>.routes.ts   مسارات الميزة (loadComponent لكل صفحة)
      ├─ pages/<صفحة>/        مجلد لكل صفحة يفتحها الراوتر: <صفحة>.ts و.html و.scss و.spec.ts (والملفات الخاصة بها وحدها)
-     ├─ components/          مكوّنات الميزة (نوافذ، لوحات، عناصر)
+     ├─ components/          مكوّنات الميزة (نوافذ، لوحات، عناصر) — مكوّن واحد لكل ملف باسمه؛ الميزة الكبيرة تقسّمها
+     │                       مجلدات حسب المجال (الدراسات: chain، documents، diwan، project، drawings، schedule، dashboard، settings، common)
      ├─ data-access/         خدمات الميزة ونماذجها (HTTP)
      ├─ utils/  styles/      منطق صرف وأنماط خاصة بالميزة (وأي أنماط تشترك فيها عدة صفحات تُوضع في styles/ لا داخل مجلد صفحة)
      └─ index.ts             الواجهة العامة (ما يجوز لميزة أخرى استيراده)
@@ -48,12 +50,16 @@ src/app/
 | **صفحة إدارة (قائمة + إضافة/تعديل/حذف)** | **`CrudPage`** (`shared/ui/crud-page.ts`) — انظر «النمط الموحّد» أدناه |
 | أزرار الصف (تعديل/حذف + أزرار إضافية) | `<app-row-actions [canEdit] [canDelete] [deleting] (edit) (remove)>` والأزرار الإضافية كمحتوى |
 | تحميل قائمة/صفحة (بحث، فلاتر، ترقيم، إعادة تحميل عند إشعار) | `private latest = latestRequest();` ثم `this.latest(obs, busy, error, next)` — كل تحميل يلغي السابق، فلا يستبدل ردٌّ متأخر على شبكة بطيئة النتيجةَ الأحدث |
+| طلب يتبع إشارة (معرّف أو سلسلة تتغيّر) | `effect(onCleanup => { const sub = obs.subscribe(…); onCleanup(() => sub.unsubscribe()); })` أو `toSignal(toObservable(…).pipe(switchMap(…)))` — لا `subscribe` في `effect` بلا إلغاء (ردّ متأخر يحلّ محلّ الأحدث). مثال: `responseNumberSignal` في `studies/data-access/study-documents.service.ts` |
 | تحديث الصفحة عند وصول إشعار | إعادة تحميل كل البيانات مع أي إشعار (اللوحات، إحصائيات الإجازات): `NotificationService.changes$` — دفعة الإشعارات المتتابعة = تحميل واحد بعد هدوئها (`RELOAD_QUIET_MS`). تحديث سجل بعينه أو تصفية بنوع الإشعار: `incoming$` الفوري |
 | عملية مفردة (حفظ، حذف، إرسال) | `trackRequest(obs, busy, error, next)` — لا تُلغى؛ ورسالة الخطأ `errorMessage(e, بديل)` |
 | فحص حيّ أثناء الكتابة (`switchMap`) | `catchError` **داخل** الطلب الداخلي: خطأ يصل للتدفق الخارجي يُنهيه ويتوقف الفحص حتى إعادة فتح الصفحة |
 | قائمة اختيار | `<app-select>` (`shared/ui/search-select.ts`) بدل `<select>`: بحث ولوحة مفاتيح، ويعمل مع `formControlName` و`[formControl]` و`ngModel` و`[value]` (يطبّق القيمة بعد وصول الخيارات). لا `<select>` أصلي في القوالب |
 | قوائم الهيكل (فروع/أقسام/مكاتب/أدوار) | `LookupsService` (تخزين 60 ث، يُبطَل بعد أي تعديل؛ `branchOptions()` لمن لا يملك ViewBranches) |
 | تنسيق تاريخ UTC / مبلغ / كمية | أنابيب `utc` `money` `qty` (`shared/pipes/format.pipes.ts`) أو `core/utils/format.ts` |
+| تاريخ من الخادم كما وصل (`yyyy/MM/dd`)، أسماء الأشهر والأيام، يوم بالميلي ثانية، قيمة حقل date | `dayText(قيمة, بديل = '—')`، `AR_MONTHS`، `AR_WEEKDAYS`، `DAY_MS`، `localDateInput()` (`core/utils/format.ts`) — لا نسخ محلية في الصفحات |
+| تخزين تفضيل في المتصفح | `readStored` / `writeStored` / `readJson` / `writeJson` / `readChoice(مفتاح, خيارات, افتراضي)` (`core/utils/storage.ts`): لا `localStorage` مباشرة (يرمي في التصفح الخاص) |
+| تحديث لوحة تلقائياً / لوحة وحدة من الرابط | `refreshDashboard(load)` و`dashboardUnitId(fn)` (`features/dashboard/utils/dashboard-refresh.ts`) |
 | تنزيل ملف من الخادم | `api.getBlob` / `api.postBlob` ثم `saveBlob(blob, اسم)` (`core/utils/download.ts`)؛ رسالة الخطأ العربية تُقرأ من Blob في `apiErrorInterceptor` |
 | ترويسة المطبوعات (اسم الدولة) | `PRINT_HEADER` (`core/constants/print.ts`) — نموذج الإجازة وطباعة التقارير |
 | تقرير جديد في «مركز التقارير» | صنف في الباكاند فقط (`Infrastructure/Reports`) + صلاحيته في `access.ts` (`REPORT_ACCESS`) وصفحة الأدوار: الواجهة تبني الفلاتر والمعاينة والطباعة من تعريفه |
@@ -107,7 +113,7 @@ crud = new CrudPage<Item, Body>({
 **استعمال شيء من ميزة أخرى:** صدّره من `index.ts` تلك الميزة ثم `import { X } from '@features/<ميزة>'`.
 
 ## الاختبارات
-- `npm test` — vitest (وحدة، 385 اختباراً في 70 ملفاً — 2026-11-25): خدمات، pagination، CrudPage، trackRequest، LookupsService، interceptor، `query`، `changes$`، المكوّنات المشتركة (منها `FilePreview` و`FormActions` و`ActionButton`)، **عقود الـ API** (الدراسات، الصيانة — مطابقة لمتحكّمات الباكاند — واللوحات)، والميزات التي كانت بلا اختبارات: الصيانة (نافذة الطلب، قطع الغيار، المهام الميدانية، المسارات)، اللوحات (اختيار اللوحة، لوحتي/لوحة وحدة، التحديث المجمّع)، الملف الشخصي (كلمة المرور، التوقيع وهندسة حبره)، الدخول، **حارس ربط المخرجات** (`template-outputs.spec.ts`: ربط `(event)` على مكوّن لا يملك هذا المخرج يصير مستمع DOM صامتاً بلا خطأ بناء).
+- `npm test` — vitest (وحدة، 572 اختباراً في 93 ملفاً — 2026-12-12): خدمات، pagination، CrudPage، trackRequest، LookupsService، interceptor، `query`، `changes$`، المكوّنات المشتركة (منها `FilePreview` و`FormActions` و`ActionButton`)، **عقود الـ API** (الدراسات، الصيانة — مطابقة لمتحكّمات الباكاند — واللوحات)، والميزات التي كانت بلا اختبارات: الصيانة (نافذة الطلب، قطع الغيار، المهام الميدانية، المسارات)، اللوحات (اختيار اللوحة، لوحتي/لوحة وحدة، التحديث المجمّع)، الملف الشخصي (كلمة المرور، التوقيع وهندسة حبره)، الدخول، **حارس ربط المخرجات** (`template-outputs.spec.ts`: ربط `(event)` على مكوّن لا يملك هذا المخرج يصير مستمع DOM صامتاً بلا خطأ بناء).
 - `npm run lint` — ESLint (typescript-eslint + angular-eslint + حدود الطبقات).
 - **`npm run verify` — كل الفحوص بأمر واحد قبل أي commit:** lint ثم `check:cycles` (دورات الاستيراد) ثم `check:unused` (تصديرات ماتت بعد تعديل) ثم `check:colors` (ألوان خام خارج رموز التصميم؛ التعليق `raw-color-ok` لبيانات لون مقصودة) ثم الاختبارات ثم البناء.
 - اختبارات العقد داخل الواجهة: `permission-sections.spec.ts` (كل صلاحية في AppPermission تقع في مجموعة من صفحة الأدوار، لا اسم مجهول ولا تكرار).
