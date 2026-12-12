@@ -24,6 +24,10 @@ const TONES: Record<ChipKind, Record<number, string>> = {
   styles: [`
     :host { display: inline-flex; }
     .status-badge { white-space: nowrap; }
+    /* class="wrap": في خانة ضيقة (بطاقة الملخص) يلتفّ النص الطويل بدل أن يتجاوز خانته — «اعتمده ضبط الجودة — بانتظار توقيع رئيس الفرع» */
+    :host(.wrap) { max-width: 100%; }
+    :host(.wrap) .status-badge { white-space: normal; border-radius: 12px; line-height: 1.5; }
+    :host(.wrap) .status-badge-dot { flex: none; }
     .tone-draft { color: var(--ink-600); background: var(--fill); }
     .tone-draft .status-badge-dot { background: var(--ink-400); }
     .tone-pending { color: var(--warning-700); background: var(--warning-100); }
