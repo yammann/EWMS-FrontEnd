@@ -32,6 +32,8 @@ tr.clickable { cursor: pointer; }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 24px; margin: 0; }
 .facts dt { font-size: 12px; color: var(--ink-500); margin-bottom: 4px; }
 .facts dd { margin: 0; font-weight: 700; color: var(--ink-900); overflow-wrap: anywhere; }
+/* كود/رقم بخط ثابت داخل البيانات: حجمه كبقية القيم، ومحاذاته يميناً كالجوار رغم اتجاهه LTR */
+.facts dd.mono { font-size: .92em; text-align: right; }
 .facts .wide { grid-column: 1 / -1; }
 .facts .wide dd { font-weight: 400; line-height: 1.9; white-space: pre-line; }
 @media (max-width: 900px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
