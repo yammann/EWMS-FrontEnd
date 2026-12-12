@@ -1,0 +1,106 @@
+:host { display: block; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.toolbar .on { background: var(--brand-100); color: var(--brand-700); }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--fill); }
+.seg button { min-height: 28px; padding: 0 12px; background: transparent; color: var(--ink-600); font-size: 12px; font-weight: 700; border-radius: 8px; box-shadow: none; }
+.seg button:hover { background: var(--surface); transform: none; box-shadow: none; }
+.seg button.on { background: var(--surface); color: var(--ink-900); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+.dept { width: auto; min-width: 150px; max-width: 240px; --select-height: 32px; --select-font-size: 12px; }
+.none { margin: 12px 0; }
+.wrap { position: relative; border-radius: 12px; background: var(--fill); overflow: hidden; }
+.gantt { display: flex; min-width: 0; }
+.labels { flex: none; background: var(--surface); box-shadow: -1px 0 0 var(--separator) inset; z-index: 1; }
+.lab-head { display: flex; align-items: flex-end; padding: 0 12px 8px; font-size: 12px; font-weight: 700; color: var(--ink-700); border-bottom: 1px solid var(--separator); box-sizing: border-box; background: var(--fill); }
+.lab { display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid var(--separator); box-sizing: border-box; min-width: 0; }
+.lab.stage { font-weight: 700; font-size: 13px; color: var(--ink-900); }
+.lab.task { font-size: 12px; color: var(--ink-600); padding-inline-start: 30px; }
+.lab.milestone { font-size: 12px; color: var(--ink-600); }
+.lab.hover { background: var(--fill); }
+.name { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 4px; overflow: hidden; white-space: nowrap; }
+/* الجزء العربي يُقتطع بنقاط، والذيل اللاتيني (Concept) يبقى كاملاً: القطع داخل مقطع لاتيني في سياق RTL يُظهر «(ncept)» */
+.nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.latin { flex: none; direction: ltr; unicode-bidi: isolate; }
+.count { color: var(--ink-500); font-size: 11px; font-weight: 400; white-space: nowrap; }
+.fold { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border-radius: 6px; background: transparent; color: var(--ink-600); box-shadow: none; flex: none; }
+.fold:hover { background: var(--fill-strong); transform: none; box-shadow: none; }
+.chev { display: block; transition: transform .18s; }
+.chev.closed { transform: rotate(90deg); }
+.diamond { width: 9px; height: 9px; background: var(--brand-700); transform: rotate(45deg); flex: none; margin-inline: 6px 8px; border-radius: 1px; }
+
+.scroller { flex: 1; min-width: 0; overflow-x: auto; direction: rtl; background: var(--surface); }
+.scroller:focus-visible { outline: 2px solid var(--brand-500); outline-offset: -2px; }
+svg { display: block; direction: ltr; }
+.head-bg { fill: var(--fill); }
+.head-line, .row-line { stroke: var(--separator); stroke-width: 1; }
+.month-line { stroke: var(--ink-300); stroke-width: 1; }
+.week-line { stroke: var(--separator); stroke-width: 1; }
+.month-text { fill: var(--ink-800); font-size: 12px; font-weight: 700; }
+.week-text { fill: var(--ink-500); font-size: 11px; }
+.friday { fill: var(--fill); opacity: .6; }
+.row-bg { fill: transparent; }
+.row.hover .row-bg { fill: var(--fill); opacity: .7; }
+
+.hit { fill: transparent; }
+.mark { cursor: default; outline: none; }
+.mark:focus-visible .hit, .mark:hover .hit { fill: var(--brand-100); opacity: .6; }
+.bar.closed { fill: var(--brand-700); }
+.bar.closed.thin { fill: var(--brand-500); }
+.bar.track { fill: var(--brand-100); stroke: var(--brand-300); stroke-width: 1; }
+.bar.todo { fill: transparent; stroke: var(--ink-400); stroke-width: 1; stroke-dasharray: 4 3; }
+.bar.late { stroke: var(--danger-500); stroke-width: 1; }
+.hatch-bg { fill: var(--danger-100); }
+.hatch-line { stroke: var(--danger-500); stroke-width: 2.2; opacity: .75; }
+.fill { fill: var(--brand-600); }
+.fill.thin { fill: var(--brand-500); }
+.fill.late { fill: var(--danger-500); }
+/* تنمو التعبئة من اليمين (بداية الزمن) عند ظهورها */
+.grow { transform-box: fill-box; transform-origin: 100% 50%; animation: gantt-grow .55s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes gantt-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.diamond-mark { fill: var(--brand-700); }
+.pct { fill: var(--ink-900); font-size: 11px; font-weight: 700; pointer-events: none; }
+.pct.small { font-size: 10px; }
+.pct.on-fill { fill: var(--on-brand, #fff); }
+
+.today { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
+.today-chip { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+.today-text { fill: var(--ink-800); font-size: 11px; font-weight: 700; }
+
+.tip { position: absolute; z-index: 5; width: 250px; display: grid; gap: 3px; padding: 10px 12px; border-radius: 10px; pointer-events: none;
+  background: var(--surface-raised, var(--surface)); border: 1px solid var(--ink-300); box-shadow: 0 8px 24px rgba(0, 0, 0, .14); font-size: 12px; color: var(--ink-700); }
+.tip strong { font-size: 13px; color: var(--ink-900); overflow-wrap: anywhere; }
+.tip-sub { color: var(--ink-500); }
+.tip-line { color: var(--ink-700); }
+.tip-late { color: var(--danger-600); font-weight: 700; }
+
+/* الجوال: قائمة المراحل */
+.m-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.m-item { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--fill); }
+.m-item.task { margin-inline-start: 18px; background: var(--surface-alt, var(--fill)); }
+.m-item.milestone { padding: 8px 12px; }
+.m-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.m-name { flex: 1; min-width: 0; font-size: 13px; color: var(--ink-900); overflow-wrap: anywhere; }
+.m-item.task .m-name { font-size: 12px; font-weight: 400; color: var(--ink-700); }
+.m-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--ink-500); }
+.m-status.late { color: var(--danger-600); font-weight: 700; }
+.m-bar { position: relative; height: 16px; border-radius: 8px; background: var(--brand-100); overflow: hidden; }
+.m-fill { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 8px; background: var(--brand-600); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.m-fill.closed { background: var(--brand-700); }
+.m-fill.late { background: var(--danger-500); }
+.m-pct { position: absolute; inset-block: 0; inset-inline-end: 8px; display: grid; align-items: center; font-size: 11px; font-weight: 700; color: var(--ink-900); }
+.m-pct.on-fill { color: var(--on-brand, #fff); }
+
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; padding: 0; font-size: 12px; color: var(--ink-600); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 16px; height: 9px; border-radius: 3px; display: inline-block; }
+.sw.closed { background: var(--brand-700); }
+.sw.active { background: linear-gradient(to left, var(--brand-600) 55%, var(--brand-100) 55%); border: 1px solid var(--brand-300); box-sizing: border-box; }
+.sw.todo { border: 1px dashed var(--ink-400); box-sizing: border-box; }
+.sw.late { background: repeating-linear-gradient(135deg, var(--danger-500) 0 2px, var(--danger-100) 2px 5px); border: 1px solid var(--danger-500); box-sizing: border-box; }
+.sw.diamond-sw { width: 9px; height: 9px; background: var(--brand-700); transform: rotate(45deg); border-radius: 1px; margin-inline: 3px; }
+.note { margin: 10px 0 0; font-size: 13px; }
+
+/* الطباعة: بلا تمرير ولا ظلال، وخلفية بيضاء */
+.wrap.print { background: #fff; border-radius: 0; overflow: visible; } /* raw-color-ok: ورق الطباعة أبيض دائماً */
+.wrap.print .scroller { overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .chev, .m-fill { transition: none; } .grow { animation: none; } }
+@media print { .grow { animation: none; } .wrap { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

@@ -21,68 +21,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
   selector: 'app-study-task-form-dialog',
   imports: [SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
   styleUrls: ['../../../shared/styles/data-tools.scss', './study-form.scss'],
-  template: `
-    <app-modal [heading]="task() ? 'تعديل المهمة' : 'مهمة جديدة'" [subheading]="stage().name" [busy]="saving()" (closed)="closed.emit()">
-      <form [formGroup]="form" (ngSubmit)="save()">
-        <div class="modal-body form-stack">
-          <app-alert [message]="error()" />
-          @if (!project().departments.length) { <p class="alert alert-warning" role="status">أضف قسماً مشاركاً للمشروع أولاً ثم أسند المهام.</p> }
-          @else if (stage().isQualityControl) {
-            <p class="alert" role="status">مرحلة ضبط الجودة: أسند المهمة إلى أي قسم مشارك أو مكتب منه أو عضو في الفريق لطلب التصحيح منه.</p>
-          }
-          @else if (!departments().length) { <p class="alert alert-warning" role="status">القسم المسؤول عن المرحلة ({{ stage().responsibleDepartmentName }}) ليس مشاركاً في المشروع: أضفه أولاً ثم أسند المهام.</p> }
-          <div class="form-grid-2">
-            <label class="form-field full"><span class="form-label">عنوان المهمة</span><input formControlName="title" maxlength="200">
-              @if (form.controls.title.touched && form.controls.title.invalid) { <small class="form-error">العنوان مطلوب</small> }
-              @if (task()?.isQualityReport) { <small class="hint">مهمة إلزامية: عنوانها ثابت، وتكتمل برفع تقرير ضبط الجودة.</small> }</label>
-            <label class="form-field full"><span class="form-label">الوصف <small class="hint">(اختياري)</small></span><textarea formControlName="description" rows="2" maxlength="2000"></textarea></label>
-
-            <label class="form-field"><span class="form-label">تُسنَد إلى</span>
-              <app-select formControlName="targetType">@for (t of targets; track t.value) { <option [ngValue]="t.value">{{ t.label }}</option> }</app-select></label>
-
-            @switch (target()) {
-              @case (1) {
-                <label class="form-field"><span class="form-label">القسم المشارك</span>
-                  <app-select formControlName="departmentId">
-                    <option [ngValue]="0" disabled>اختر…</option>
-                    @for (d of departments(); track d.departmentId) { <option [ngValue]="d.departmentId">{{ d.departmentName }}</option> }
-                  </app-select></label>
-              }
-              @case (2) {
-                @if (departments().length > 1) {
-                  <label class="form-field"><span class="form-label">القسم</span>
-                    <app-select formControlName="officeDepartmentId">
-                      <option [ngValue]="0" disabled>اختر…</option>
-                      @for (d of departments(); track d.departmentId) { <option [ngValue]="d.departmentId">{{ d.departmentName }}</option> }
-                    </app-select></label>
-                }
-                <label class="form-field"><span class="form-label">المكتب</span>
-                  <app-select formControlName="officeId">
-                    <option [ngValue]="0" disabled>اختر…</option>
-                    @for (o of offices(); track o.id) { <option [ngValue]="o.id">{{ o.name }}</option> }
-                  </app-select>
-                  @if (form.controls.officeDepartmentId.value && !offices().length) { <small class="hint">لا مكاتب لهذا القسم.</small> }</label>
-              }
-              @case (3) {
-                <label class="form-field"><span class="form-label">عضو الفريق</span>
-                  <app-select formControlName="assigneeUserId">
-                    <option [ngValue]="0" disabled>اختر…</option>
-                    @for (m of members(); track m.userId) { <option [ngValue]="m.userId">{{ m.fullName }} — {{ m.department }}</option> }
-                  </app-select>
-                  @if (!members().length) { <small class="hint">لا أعضاء {{ scoped() ? 'من القسم المسؤول عن المرحلة ' : '' }}في الفريق بعد — يضيفهم رئيس القسم.</small> }</label>
-              }
-            }
-
-            <label class="form-field"><span class="form-label">الوزن في نسبة المرحلة</span><input type="number" formControlName="weight" min="0" step="any"></label>
-            <label class="form-field"><span class="form-label">بدء مخطط</span><input type="date" formControlName="plannedStartDate"></label>
-            <label class="form-field"><span class="form-label">نهاية مخططة</span><input type="date" formControlName="plannedEndDate">
-              @if (form.hasError('range')) { <small class="form-error">النهاية قبل البداية</small> }</label>
-          </div>
-        </div>
-        <app-form-actions [busy]="saving()" [disabled]="form.invalid || !targetChosen()" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
-      </form>
-    </app-modal>
-  `
+  templateUrl: './task-form-dialog.html'
 })
 export class StudyTaskFormDialog implements OnInit {
   private service = inject(StudyProjectsService);

@@ -1,0 +1,164 @@
+@if (!all().length) {
+  <p class="muted">لا مراحل بعد لعرضها.</p>
+} @else {
+  @if (!printMode()) {
+    <div class="toolbar">
+      @if (!compact()) {
+        <div class="seg" role="group" aria-label="مستوى التكبير">
+          @for (z of zooms; track z.key) { <button type="button" [class.on]="zoom() === z.key" [attr.aria-pressed]="zoom() === z.key" (click)="setZoom(z.key)">{{ z.label }}</button> }
+        </div>
+      }
+      @if (depts().length > 1) {
+        <app-select #dsel class="dept" [value]="dept()" (change)="dept.set(dsel.value)" aria-label="القسم المسؤول">
+          <option value="">كل الأقسام</option>
+          @for (d of depts(); track d) { <option [value]="d">{{ d }}</option> }
+        </app-select>
+      }
+      <button type="button" class="btn btn-ghost btn-sm" [class.on]="lateOnly()" [attr.aria-pressed]="lateOnly()" (click)="lateOnly.set(!lateOnly())">المتأخر فقط</button>
+      @if (anyTasks()) { <button type="button" class="btn btn-ghost btn-sm" (click)="toggleAll()">{{ allCollapsed() ? 'فتح كل المراحل' : 'طيّ كل المراحل' }}</button> }
+      @if (hasToday() && !compact()) { <button type="button" class="btn btn-ghost btn-sm" (click)="scrollToToday(true)">الانتقال إلى اليوم</button> }
+      @if (projectId() && !compact()) { <a class="btn btn-ghost btn-sm" [routerLink]="['/studies/print/project-gantt', projectId()]">طباعة</a> }
+      @if (filtersActive()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clearFilters()">مسح الفلاتر</button> }
+    </div>
+  }
+
+  @if (!rows().length) {
+    <p class="muted none">لا نتائج مطابقة للفلاتر الحالية.</p>
+  } @else if (compact() && !printMode()) {
+    <!-- عرض الجوال: المراحل بشريط إنجاز، والمهام بالفتح -->
+    <ul class="m-list">
+      @for (r of rows(); track r.key) {
+        <li class="m-item" [class.task]="r.kind === 'task'" [class.milestone]="r.kind === 'milestone'">
+          <div class="m-head">
+            @if (r.kind === 'stage' && r.hasTasks) {
+              <button type="button" class="fold" [attr.aria-expanded]="!isCollapsed(r.stageId)" [attr.aria-label]="(isCollapsed(r.stageId) ? 'فتح مهام ' : 'طيّ مهام ') + r.label" (click)="toggle(r.stageId)">
+                <svg class="chev" [class.closed]="isCollapsed(r.stageId)" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            } @else if (r.kind === 'milestone') { <span class="diamond" aria-hidden="true"></span> }
+            <strong class="m-name">{{ r.label }}</strong>
+            @if (r.kind === 'stage' && r.hasTasks && isCollapsed(r.stageId)) { <small class="count">{{ r.taskCount }} مهام</small> }
+          </div>
+          @if (r.kind !== 'milestone') {
+            <div class="m-meta"><span>{{ dateText(r) }}</span><span class="m-status" [class.late]="r.state === 'late'">{{ r.state === 'late' ? 'متأخرة ' + r.lateDays + ' يوم' : r.statusName }}</span></div>
+            <div class="m-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="r.progress" [attr.aria-label]="'إنجاز ' + r.label">
+              <span class="m-fill" [class.late]="r.state === 'late'" [class.closed]="r.state === 'closed'" [style.width.%]="r.state === 'closed' ? 100 : r.progress"></span>
+              <span class="m-pct" [class.on-fill]="r.state === 'closed' || r.state === 'late' || r.progress >= 85">{{ r.state === 'closed' ? 100 : r.progress }}%</span>
+            </div>
+          } @else { <div class="m-meta"><span>{{ dateText(r) }}</span></div> }
+        </li>
+      }
+    </ul>
+  } @else {
+    <div #wrap class="wrap" [class.print]="printMode()" (mouseleave)="tip.set(null)">
+      <div class="gantt">
+        <div class="labels" [style.width.px]="labelW()" [style.height.px]="totalH()">
+          <div class="lab-head" [style.height.px]="headH">المرحلة أو المهمة</div>
+          @for (r of placed(); track r.key) {
+            <div class="lab" [class.stage]="r.kind === 'stage'" [class.task]="r.kind === 'task'" [class.milestone]="r.kind === 'milestone'"
+                 [class.hover]="hoverKey() === r.key" [style.height.px]="r.h" (mouseenter)="hoverKey.set(r.key)" (mouseleave)="hoverKey.set(null)">
+              @if (r.kind === 'stage' && r.hasTasks && !printMode()) {
+                <button type="button" class="fold" [attr.aria-expanded]="!isCollapsed(r.stageId)" [attr.aria-label]="(isCollapsed(r.stageId) ? 'فتح مهام ' : 'طيّ مهام ') + r.label" (click)="toggle(r.stageId)">
+                  <svg class="chev" [class.closed]="isCollapsed(r.stageId)" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+              } @else if (r.kind === 'milestone') { <span class="diamond" aria-hidden="true"></span> }
+              <span class="name" [title]="r.label">
+                <span class="nm">{{ parts(r.label).head }}</span>@if (parts(r.label).tail; as tail) { <bdi class="latin">{{ tail }}</bdi> }
+              </span>
+              @if (r.kind === 'stage' && r.hasTasks && isCollapsed(r.stageId) && !printMode()) { <small class="count">{{ r.taskCount }} مهام</small> }
+            </div>
+          }
+        </div>
+
+        <div #scroller class="scroller" [attr.tabindex]="printMode() ? null : 0" role="region" aria-label="المخطط الزمني: يُمرَّر أفقياً">
+          <svg [attr.width]="W()" [attr.height]="totalH()" [attr.viewBox]="'0 0 ' + W() + ' ' + totalH()" role="img" aria-label="مخطط زمني للمراحل والمهام">
+            <defs>
+              <pattern id="gantt-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="6" height="6" class="hatch-bg" />
+                <line x1="0" y1="0" x2="0" y2="6" class="hatch-line" />
+              </pattern>
+            </defs>
+
+            <!-- رأس المحور: الشهور ثم الأسابيع -->
+            <rect class="head-bg" x="0" y="0" [attr.width]="W()" [attr.height]="headH" />
+            @for (m of months(); track $index) {
+              <line class="month-line" [attr.x1]="m.x + m.w" [attr.x2]="m.x + m.w" y1="0" [attr.y2]="bodyBottom()" />
+              @if (m.w >= 56) { <text class="month-text" [attr.x]="m.x + m.w / 2" y="17" text-anchor="middle">{{ m.text }}</text> }
+            }
+            <line class="head-line" x1="0" [attr.x2]="W()" y1="26" y2="26" />
+            @for (t of weeks(); track $index) {
+              <line class="week-line" [attr.x1]="t.x" [attr.x2]="t.x" y1="26" [attr.y2]="bodyBottom()" />
+              @if (dayW() * 7 >= 24) { <text class="week-text" [attr.x]="t.x - 4" y="43" text-anchor="end">{{ t.text }}</text> }
+            }
+            <line class="head-line" x1="0" [attr.x2]="W()" [attr.y1]="headH" [attr.y2]="headH" />
+
+            <!-- الجمعة -->
+            @for (f of fridays(); track $index) { <rect class="friday" [attr.x]="f" [attr.y]="headH" [attr.width]="dayW()" [attr.height]="bodyH()" /> }
+
+            <!-- الصفوف -->
+            @for (r of placed(); track r.key) {
+              <g class="row" [class.hover]="hoverKey() === r.key" (mouseenter)="hoverKey.set(r.key)" (mouseleave)="hoverKey.set(null)">
+                <rect class="row-bg" x="0" [attr.y]="r.y" [attr.width]="W()" [attr.height]="r.h" />
+                <line class="row-line" x1="0" [attr.x2]="W()" [attr.y1]="r.y + r.h" [attr.y2]="r.y + r.h" />
+                @if (r.start != null) {
+                  @if (r.kind === 'milestone') {
+                    <g class="mark" tabindex="0" role="img" [attr.aria-label]="r.label + ': ' + dateText(r)"
+                       (mouseenter)="showTip(r, $event)" (mousemove)="moveTip($event)" (mouseleave)="tip.set(null)" (focus)="focusTip(r, $event)" (blur)="tip.set(null)">
+                      <rect class="hit" [attr.x]="r.right - 14" [attr.y]="r.y" width="28" [attr.height]="r.h" />
+                      <polygon class="diamond-mark" [attr.points]="diamond(r.right, r.cy)" />
+                    </g>
+                  } @else {
+                    <g class="mark" tabindex="0" role="img" [attr.aria-label]="r.label + ': ' + dateText(r) + '، ' + r.progress + '%'"
+                       (mouseenter)="showTip(r, $event)" (mousemove)="moveTip($event)" (mouseleave)="tip.set(null)" (focus)="focusTip(r, $event)" (blur)="tip.set(null)">
+                      <rect class="hit" [attr.x]="r.right - r.w" [attr.y]="r.y" [attr.width]="r.w" [attr.height]="r.h" />
+                      @switch (r.state) {
+                        @case ('closed') { <rect class="bar closed grow" [class.thin]="r.kind === 'task'" [attr.x]="r.right - r.w" [attr.y]="r.cy - barH(r) / 2" [attr.width]="r.w" [attr.height]="barH(r)" rx="4" /> }
+                        @case ('todo') { <rect class="bar todo" [attr.x]="r.right - r.w" [attr.y]="r.cy - barH(r) / 2" [attr.width]="r.w" [attr.height]="barH(r)" rx="4" /> }
+                        @case ('late') {
+                          <rect class="bar late" [attr.x]="r.right - r.w" [attr.y]="r.cy - barH(r) / 2" [attr.width]="r.w" [attr.height]="barH(r)" rx="4" fill="url(#gantt-hatch)" />
+                          @if (r.fillW > 0) { <rect class="fill late grow" [attr.x]="r.right - r.fillW" [attr.y]="r.cy - barH(r) / 2" [attr.width]="r.fillW" [attr.height]="barH(r)" rx="4" /> }
+                        }
+                        @default {
+                          <rect class="bar track" [attr.x]="r.right - r.w" [attr.y]="r.cy - barH(r) / 2" [attr.width]="r.w" [attr.height]="barH(r)" rx="4" />
+                          @if (r.fillW > 0) { <rect class="fill grow" [class.thin]="r.kind === 'task'" [attr.x]="r.right - r.fillW" [attr.y]="r.cy - barH(r) / 2" [attr.width]="r.fillW" [attr.height]="barH(r)" rx="4" /> }
+                        }
+                      }
+                      @if (r.pct; as p) { <text class="pct" [class.on-fill]="p.onFill" [class.small]="r.kind === 'task'" [attr.x]="p.x" [attr.y]="r.cy + 3.5" text-anchor="end">{{ p.text }}</text> }
+                    </g>
+                  }
+                }
+              </g>
+            }
+
+            <!-- اليوم -->
+            @if (todayX(); as x) {
+              <line class="today" [attr.x1]="x" [attr.x2]="x" [attr.y1]="26" [attr.y2]="bodyBottom()" />
+              <rect class="today-chip" [attr.x]="x - 30" [attr.y]="bodyBottom() + 4" width="60" height="20" rx="10" />
+              <text class="today-text" [attr.x]="x" [attr.y]="bodyBottom() + 18" text-anchor="middle">اليوم {{ todayText }}</text>
+            }
+          </svg>
+        </div>
+      </div>
+
+      @if (tip(); as t) {
+        <div class="tip" role="tooltip" [style.left.px]="t.x" [style.top.px]="t.y">
+          <strong>{{ t.row.label }}</strong>
+          @if (t.row.sub) { <span class="tip-sub">{{ t.row.sub }}</span> }
+          <span class="tip-line">{{ dateText(t.row) }}</span>
+          @if (t.row.kind !== 'milestone') {
+            <span class="tip-line">الإنجاز {{ t.row.progress }}% · {{ t.row.statusName }}</span>
+            @if (t.row.state === 'late') { <span class="tip-late">متأخرة {{ t.row.lateDays }} {{ t.row.lateDays === 1 ? 'يوم' : 'أيام' }}</span> }
+          } @else { <span class="tip-line">{{ t.row.statusName }}</span> }
+        </div>
+      }
+    </div>
+  }
+
+  <ul class="legend">
+    <li><span class="sw closed"></span> مغلقة</li>
+    <li><span class="sw active"></span> جارية (تعبئة الإنجاز)</li>
+    <li><span class="sw todo"></span> لم تبدأ</li>
+    <li><span class="sw late"></span> متأخرة</li>
+    <li><span class="sw diamond-sw"></span> مستند</li>
+  </ul>
+  @if (undated().length) { <p class="muted note">بلا تواريخ مخططة (لا شريط لها): {{ undated().join('، ') }}.</p> }
+}

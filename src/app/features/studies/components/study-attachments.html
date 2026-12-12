@@ -1,0 +1,94 @@
+<section class="panel">
+  <div class="panel-heading"><div>
+    <h2>المرفقات @if (items().length) { <small class="count">({{ items().length }})</small> }</h2>
+    <p>صور وPDF ومستندات Office ومخططات DWG/DXF ونصوص وملفات مضغوطة. لا سقف لحجم الملف، والحد الأقصى {{ max }} ملفاً للسجل.</p>
+  </div></div>
+
+  <app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+  @if (canWrite() && storageDown()) {
+    <p class="alert alert-warning" role="alert">رفع الملفات غير متاح الآن: مجلد المرفقات لم يُضبط على الخادم (FileStorage:Root). أبلغ مدير النظام، ثم أعد تحميل الصفحة.
+      <button type="button" class="btn btn-ghost btn-sm" (click)="storageDown.set(false); queue.set([])">إخفاء</button></p>
+  }
+  @if (canWrite() && !storageDown()) {
+    <div class="uploader" [class.over]="dragOver()" (dragover)="over($event, true)" (dragleave)="over($event, false)" (drop)="dropped($event)">
+      <label class="type-pick">
+        <span class="form-label">نوع المرفق</span>
+        <app-select #t [value]="typeId() ?? ''" (change)="typeId.set(+t.value || null)" [disabled]="full()">
+          <option value="">— اختر —</option>
+          @for (x of types(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+        </app-select>
+      </label>
+      <div class="drop">
+        <app-icon name="paperclip" [size]="20" />
+        <span>{{ full() ? 'اكتمل عدد المرفقات' : 'اسحب الملفات إلى هنا أو' }}</span>
+        <button type="button" class="btn btn-sm" (click)="file.click()" [disabled]="full()">
+          <app-action-icon kind="upload" [size]="16" [busy]="uploading()" /> اختيار ملفات
+        </button>
+        <input #file type="file" multiple hidden [accept]="accept" (change)="picked(file)" />
+      </div>
+    </div>
+    @if (!types().length && typesLoaded()) { <p class="muted note">لا توجد أنواع مرفقات فعّالة — أضفها من «إعدادات الدراسات».</p> }
+    @if (pickError()) { <p class="alert alert-error" role="alert">{{ pickError() }}</p> }
+
+    @if (queue().length) {
+      <ul class="queue">
+        @for (q of queue(); track q.key) {
+          <li [class.failed]="q.state === 'error'">
+            <div class="q-info">
+              <strong class="q-name">{{ q.file.name }}</strong>
+              <small>{{ q.typeName }} · {{ size(q.file.size) }}</small>
+              @if (q.state === 'error') { <small class="q-error" role="alert">{{ q.error }}</small> }
+            </div>
+            @switch (q.state) {
+              @case ('up') {
+                <div class="bar" role="progressbar" [attr.aria-valuenow]="q.progress" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="q.progress"></span></div>
+                <small class="pct">{{ q.progress < 100 ? q.progress + '%' : 'جارٍ الفحص…' }}</small>
+              }
+              @case ('wait') { <small class="pct">بالانتظار</small> }
+            }
+            <button type="button" class="btn btn-ghost btn-sm" (click)="cancelUpload(q)">{{ q.state === 'error' ? 'إخفاء' : 'إلغاء' }}</button>
+          </li>
+        }
+      </ul>
+    }
+  }
+
+  @if (loading() && !items().length) {
+    <p class="muted">جارٍ التحميل…</p>
+  } @else if (!items().length) {
+    <p class="muted">لا مرفقات.</p>
+  } @else {
+    <div class="table-wrap"><table>
+      <thead><tr><th>الملف</th><th>النوع</th><th>الحجم</th><th>رُفع بواسطة</th><th class="actions-col">إجراءات</th></tr></thead>
+      <tbody>
+        @for (a of items(); track a.id) {
+          <tr>
+            <td><span class="file"><app-icon [name]="icon(a)" [size]="18" /><span class="file-name">{{ a.fileName }}</span></span></td>
+            <td>{{ a.attachmentTypeName }}</td>
+            <td class="mono">{{ size(a.size) }}</td>
+            <td>{{ a.uploadedByName }}<small class="when">{{ a.uploadedAt | utc | date:'yyyy/MM/dd' }}</small></td>
+            <td class="actions">
+              <div class="cell-actions">
+                @if (downloading()[a.id] !== undefined) {
+                  <small class="pct">{{ downloading()[a.id] === null ? '…' : downloading()[a.id] + '%' }}</small>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="cancelDownload(a.id)">إلغاء</button>
+                } @else {
+                  @if (a.previewable) { <button type="button" class="btn btn-ghost btn-sm" (click)="viewing.set(a)">معاينة</button> }
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="download(a)">تنزيل</button>
+                  @if (a.canDelete && canWrite() && !lastKept()) {
+                    <button type="button" class="btn btn-ghost btn-sm del" appAction="delete" [iconSize]="15" [busy]="removing().has(a.id)" [attr.aria-label]="'حذف ' + a.fileName" (click)="remove(a)"></button>
+                  }
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table></div>
+    @if (lastKept() && canWrite()) { <p class="muted note">{{ keepLastFile() }}</p> }
+    @if (!streamable) { <p class="muted note">لتنزيل الملفات الكبيرة (مئات الميجابايت فأكثر) استعمل Chrome أو Edge.</p> }
+  }
+</section>
+
+<app-file-preview [file]="viewing()" [load]="previewBlob" [save]="downloadViewing" (closed)="viewing.set(null)" />

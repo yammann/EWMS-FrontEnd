@@ -1,0 +1,103 @@
+<section class="panel">
+  <div class="panel-heading">
+    <div><h2>المراحل والمهام</h2><p>مراحل المستندات يُنشئها النظام مغلقة مع المشروع، ومراحل العمل يضيفها القسم باسمها، ثم يُحال المشروع إلى ضبط الجودة فيضيف مراحله في آخرها. تُغلق المراحل بالترتيب بعد إنجاز كل مهامها، ونسبة المشروع من أوزان مراحل العمل والجودة.</p></div>
+    @if (project().canAddStage) {
+      <button type="button" class="btn" (click)="stageDialog.set({ stage: null })">{{ qualityStep() ? '+ مرحلة جودة' : '+ مرحلة' }}</button>
+    }
+  </div>
+  <app-alert [message]="error()" />
+
+  @if (!project().stages.length) { <p class="muted">لا مراحل بعد.</p> }
+  @else if (!hasWorkStage() && project().status === 1) {
+    <p class="muted">لا مراحل عمل بعد{{ project().canAddStage ? ' — أضفها بزر «+ مرحلة»' : '' }}. الإحالة إلى ضبط الجودة تحتاج مرحلة عمل واحدة مغلقة على الأقل.</p>
+  }
+  @if (qualityStep() && !hasQualityStage()) {
+    <p class="muted">لا مراحل جودة بعد{{ project().canAddStage ? ' — أضفها بزر «+ مرحلة جودة»' : '' }}. اعتماد ضبط الجودة يحتاج مرحلة جودة واحدة مغلقة على الأقل.</p>
+  }
+  <ol class="stages">
+    @for (s of project().stages; track s.id; let last = $last) {
+      <li class="stage" [class.closed]="s.status === 3" [class.doc]="s.linkedDocument !== 0" [class.quality]="s.isQualityControl">
+        <header>
+          <span class="order" aria-hidden="true">{{ s.sortOrder }}</span>
+          <div class="title">
+            <strong>{{ s.name }}@if (s.isQualityControl) { <span class="tag">ضبط الجودة</span> }@if (s.isQualityReport) { <span class="tag required">إلزامية</span> }</strong>
+            <small class="muted">
+              @if (s.linkedDocument) { مرحلة مستند ({{ s.linkedDocumentName }}) · لا تدخل في نسبة المشروع }
+              @else { وزن {{ s.weight }}@if (s.responsibleDepartmentName) { · {{ s.responsibleDepartmentName }} } }
+              · {{ fmt(s.plannedStartDate) }} ← {{ fmt(s.plannedEndDate) }}
+            </small>
+          </div>
+          <app-study-status-chip kind="progress" [status]="s.status" [name]="s.statusName" />
+          @if (!s.linkedDocument) { <app-study-progress [percent]="s.progress" /> }
+        </header>
+
+        <div class="stage-actions">
+          @if (project().canCloseStages && s.status !== 3 && !busy()) { <button type="button" class="btn btn-sm" (click)="close(s)">إغلاق المرحلة</button> }
+          @if (project().canCloseStages && s.status === 3 && !s.linkedDocument && last) {
+            @let reopening = pending().has('reopen-' + s.id);
+            <button type="button" class="btn btn-ghost btn-sm" appAction="reactivate" [iconSize]="16" [busy]="reopening" (click)="reopen(s)">إعادة فتح</button>
+          }
+          @if (s.canAddTask) { <button type="button" class="btn btn-ghost btn-sm" (click)="taskDialog.set({ stage: s, task: null })">+ مهمة</button> }
+          @if (project().canEditStages && s.status !== 3 && !s.linkedDocument) { <button type="button" class="btn btn-ghost btn-sm" (click)="stageDialog.set({ stage: s })"><app-action-icon kind="edit" [size]="15" /> تعديل</button> }
+          @if (project().canEditStages && !s.linkedDocument && s.status !== 3) {
+            <button type="button" class="icon-btn" aria-label="تقديم المرحلة" [disabled]="!canMove(s, -1) || busy()" (click)="move(s, -1)"><app-icon name="turnUp" [size]="15" /></button>
+            <button type="button" class="icon-btn down" aria-label="تأخير المرحلة" [disabled]="!canMove(s, 1) || busy()" (click)="move(s, 1)"><app-icon name="turnUp" [size]="15" /></button>
+          }
+          @if (project().canDeleteStages && !s.linkedDocument && !s.isQualityReport && s.status !== 3) {
+            @let removing = pending().has('delete-stage-' + s.id);
+            <button type="button" class="icon-btn del" aria-label="حذف المرحلة" appAction="delete" [iconSize]="15" [busy]="removing" (click)="removeStage(s)"></button>
+          }
+        </div>
+
+        @if (tasksOf(s.id); as list) {
+          @if (list.length) {
+            <div class="table-wrap"><table>
+              <thead><tr><th>المهمة</th><th>المسندة إلى</th><th>الفترة المخططة</th><th>الوزن</th><th>الإنجاز</th><th>الحالة</th><th></th></tr></thead>
+              <tbody>
+                @for (t of pageOf(s.id); track t.id) {
+                  <tr>
+                    <td><span class="cell-strong">{{ t.title }}</span>@if (t.description) { <small>{{ t.description }}</small> }
+                      @if (t.isQualityReport) {
+                        <app-study-quality-report-file class="task-report" [report]="t.qualityReport" [taskId]="t.canUploadReport ? t.id : null"
+                          emptyText="لم يُرفع التقرير بعد — تكتمل المهمة برفعه." (uploaded)="done('رُفع تقرير ضبط الجودة', 'save')" />
+                      }</td>
+                    <td>{{ t.targetTypeName }}: {{ t.targetName }}</td>
+                    <td class="mono">{{ fmt(t.plannedStartDate) }} ← {{ fmt(t.plannedEndDate) }}</td>
+                    <td class="mono">{{ t.weight }}</td>
+                    <td><app-study-progress [percent]="t.progress" /></td>
+                    <td><app-study-status-chip kind="progress" [status]="t.status" [name]="t.statusName" /></td>
+                    <td class="row-end">
+                      <div class="cell-actions">
+                        <!-- مهمة التقرير تكتمل برفعه لا بتحديث النسبة -->
+                        @if (t.canUpdateProgress && !t.isQualityReport) { <button type="button" class="btn btn-sm" (click)="progressDialog.set(t)">تحديث الإنجاز</button> }
+                        @if (t.canEdit && can().editTask) { <button type="button" class="btn btn-ghost btn-sm" (click)="taskDialog.set({ stage: s, task: t })"><app-action-icon kind="edit" [size]="15" /> تعديل</button> }
+                        @if (t.canDelete && can().deleteTask) {
+                          @let removing = pending().has('delete-task-' + t.id);
+                          <button type="button" class="icon-btn del" aria-label="حذف المهمة" appAction="delete" [iconSize]="15" [busy]="removing" (click)="removeTask(t)"></button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table></div>
+            <app-pager [sizes]="[]" [page]="pageNo(s.id)" [pageSize]="perPage" [total]="list.length" (pageChange)="goPage(s.id, $event)" />
+          } @else if (!s.linkedDocument) {
+            <p class="muted none">{{ hidden(s) ? s.tasksTotal + ' مهمة في هذه المرحلة، لا تظهر لك تفاصيلها.' : 'لا مهام في هذه المرحلة.' }}</p>
+          }
+          @if (list.length && hidden(s)) { <p class="muted none">تظهر لك {{ list.length }} من {{ s.tasksTotal }} مهمة في هذه المرحلة.</p> }
+        }
+      </li>
+    }
+  </ol>
+</section>
+
+@if (stageDialog(); as d) {
+  @defer (on immediate) { <app-study-stage-form-dialog [project]="project()" [stage]="d.stage" (closed)="stageDialog.set(null)" (saved)="done('حُفظت المرحلة', 'save'); stageDialog.set(null)" /> }
+}
+@if (taskDialog(); as d) {
+  @defer (on immediate) { <app-study-task-form-dialog [project]="project()" [stage]="d.stage" [task]="d.task" (closed)="taskDialog.set(null)" (saved)="done('حُفظت المهمة', 'save'); taskDialog.set(null)" /> }
+}
+@if (progressDialog(); as t) {
+  @defer (on immediate) { <app-study-task-progress-dialog [task]="t" (closed)="progressDialog.set(null)" (saved)="done('حُدّث الإنجاز', 'save'); progressDialog.set(null)" /> }
+}
