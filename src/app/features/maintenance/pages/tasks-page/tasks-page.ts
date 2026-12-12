@@ -11,7 +11,7 @@ import { MaintenanceTask, TechnicianOption, nowLocalInput, toLocalInput } from '
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { Modal } from '@shared/ui/modal';
 import { ToastService } from '@shared/ui/toast.service';
-import { AssignDialog } from '../../components/maintenance-ui';
+import { AssignDialog } from '../../components/assign-dialog';
 import { Pager } from '@shared/ui/pager';
 import { UtcPipe } from '@shared/pipes/format.pipes';
 import { Alert } from '@shared/ui/alert';

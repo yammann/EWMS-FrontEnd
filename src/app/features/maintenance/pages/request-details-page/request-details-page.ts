@@ -9,7 +9,8 @@ import { MaintenanceActivity, MaintenanceRequest, MaintenanceStatus, finalStageC
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { ToastService } from '@shared/ui/toast.service';
 import { CopyText } from '@shared/ui/secret-text';
-import { AssignDialog, StatusChip } from '../../components/maintenance-ui';
+import { AssignDialog } from '../../components/assign-dialog';
+import { StatusChip } from '../../components/status-chip';
 import { RequestFormDialog, RequestLookups } from '../../components/request-form-dialog';
 import { DeviceRepairHistory } from '../../components/device-repair-history';
 import { TransferPanel } from '../../components/transfer-panel';

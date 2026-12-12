@@ -10,7 +10,7 @@ import {
 } from '../../data-access/maintenance.models';
 import { money } from '@core/utils/format';
 import { Modal } from '@shared/ui/modal';
-import { StatusChip } from '../../components/maintenance-ui';
+import { StatusChip } from '../../components/status-chip';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { PageHeader } from '@shared/ui/page-header';

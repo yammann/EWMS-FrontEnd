@@ -1,8 +1,8 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MaintenanceService } from '../../data-access/maintenance.service';
 import { NotificationService } from '@core/services/notification.service';
-import { MaintenanceCount, MaintenanceStats, formatHours } from '../../data-access/maintenance.models';
+import { MaintenanceStats, formatHours } from '../../data-access/maintenance.models';
 import { StatTile } from '@shared/ui/stat-tile';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
@@ -10,33 +10,7 @@ import { PageHeader } from '@shared/ui/page-header';
 import { latestRequest } from '@shared/ui/track-request';
 import { liveReload } from '@core/services/live-reload';
 import { AR_MONTHS } from '@core/utils/format';
-
-/** أعمدة أفقية لعدد الطلبات — بلون الحالة إن وُجد، وإلا بلون الهوية */
-@Component({
-  selector: 'app-maint-bars',
-  template: `
-    @if (items().length) {
-      <ul class="bars" role="list">
-        @for (item of shown(); track item.id) {
-          <li [attr.title]="item.name + ': ' + item.count">
-            <span class="label">{{ item.name }}</span>
-            <span class="track" aria-hidden="true"><span class="fill" [style.width.%]="100 * item.count / max()" [style.background]="item.color || null"></span></span>
-            <span class="value">{{ item.count }}<small>{{ percent(item) }}%</small></span>
-          </li>
-        }
-      </ul>
-      @if (items().length > limit()) { <p class="more">و{{ items().length - limit() }} أخرى بأعداد أقل</p> }
-    } @else { <p class="none">لا توجد بيانات</p> }`,
-  styleUrl: './maint-bars.scss'
-})
-export class MaintBars {
-  items = input.required<MaintenanceCount[]>();
-  limit = input(8);
-  shown = computed(() => this.items().slice(0, this.limit()));
-  max = computed(() => Math.max(1, ...this.items().map(i => i.count)));
-  private sum = computed(() => this.items().reduce((total, i) => total + i.count, 0) || 1);
-  percent(item: MaintenanceCount) { return Math.round(100 * item.count / this.sum()); }
-}
+import { MaintBars } from './maint-bars';
 
 /**
  * إحصائيات الصيانة ضمن نطاق المستخدم (سجلاته / قسمه / فرعه / الكل):

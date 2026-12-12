@@ -10,7 +10,9 @@ import { NotificationService, RELOAD_QUIET_MS } from '@core/services/notificatio
 import { AppNotification } from '@core/models/notification.models';
 import { DashboardService } from './data-access/dashboard.service';
 import { DashboardCountItem, DashboardVacationRow } from './data-access/dashboard.models';
-import { ActionsTable, CountBars, VacationRows } from './components/dashboard-widgets';
+import { ActionsTable } from './components/actions-table';
+import { CountBars } from './components/count-bars';
+import { VacationRows } from './components/vacation-rows';
 import { DashboardHome } from './pages/dashboard-home/dashboard-home';
 import { BranchDashboardPage } from './pages/branch-dashboard/branch-dashboard';
 import { DepartmentDashboardPage } from './pages/department-dashboard/department-dashboard';

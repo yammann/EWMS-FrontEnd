@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { apiErrorInterceptor } from '@core/interceptors/api-error.interceptor';
 import { StudyDashboard, StudyStageCounts } from '../../data-access/studies.models';
-import { millions, niceStep } from '../../components/study-dashboard-charts';
+import { millions, niceStep } from '../../utils/chart-scale';
 import { StudyDashboardPage } from './study-dashboard-page';
 
 const counts = (c: Partial<StudyStageCounts> = {}): StudyStageCounts => ({

@@ -10,10 +10,10 @@ import { MaintenanceCount, MaintenanceRequest, MaintenanceRequestFilter, Mainten
 import { formatPhone } from '@core/utils/phone';
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { ToastService } from '@shared/ui/toast.service';
-import { StatusChip } from '../../components/maintenance-ui';
+import { StatusChip } from '../../components/status-chip';
 import { Pager } from '@shared/ui/pager';
 import { RequestFormDialog, RequestLookups } from '../../components/request-form-dialog';
-import { PendingTransfersButton } from '../../components/transfer-panel';
+import { PendingTransfersButton } from '../../components/pending-transfers-button';
 import { UtcPipe } from '@shared/pipes/format.pipes';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';

@@ -7,7 +7,7 @@ import { ActivatedRoute } from '@angular/router';
 import { MaintenanceService } from '../../data-access/maintenance.service';
 import { NotificationService } from '@core/services/notification.service';
 import { MyMaintenanceRequest } from '../../data-access/maintenance.models';
-import { StatusChip } from '../../components/maintenance-ui';
+import { StatusChip } from '../../components/status-chip';
 import { UtcPipe } from '@shared/pipes/format.pipes';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';

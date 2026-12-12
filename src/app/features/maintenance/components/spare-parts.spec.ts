@@ -7,7 +7,7 @@ import { ConfirmService } from '@shared/ui/confirm.service';
 import { ToastService } from '@shared/ui/toast.service';
 import { MaintenanceRequest } from '../data-access/maintenance.models';
 import { RequestPart, SparePart } from '../data-access/spare-part.models';
-import { SparePartStockDialog } from './spare-part-dialogs';
+import { SparePartStockDialog } from './spare-part-stock-dialog';
 import { RequestPartsPanel } from './request-parts-panel';
 
 const part = (over: Partial<SparePart> = {}) => ({ id: 3, name: 'فلتر', unit: 'قطعة', quantity: 10, averageCost: 5, ...over }) as SparePart;

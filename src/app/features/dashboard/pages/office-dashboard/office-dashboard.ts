@@ -9,7 +9,7 @@ import { AppPermission } from '@core/constants/access';
 import { NotificationService } from '@core/services/notification.service';
 import { OfficeDashboard } from '../../data-access/dashboard.models';
 import { roleLabel } from '@core/utils/roles';
-import { ActivityList } from '../../components/dashboard-widgets';
+import { ActivityList } from '../../components/activity-list';
 import { StatTile } from '@shared/ui/stat-tile';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';

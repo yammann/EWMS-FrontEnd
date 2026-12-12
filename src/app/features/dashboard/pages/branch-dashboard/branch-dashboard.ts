@@ -6,7 +6,7 @@ import { DashboardService } from '../../data-access/dashboard.service';
 import { AuthService } from '@core/services/auth.service';
 import { NotificationService } from '@core/services/notification.service';
 import { BranchDashboard } from '../../data-access/dashboard.models';
-import { ActivityList } from '../../components/dashboard-widgets';
+import { ActivityList } from '../../components/activity-list';
 import { StatTile } from '@shared/ui/stat-tile';
 import { AppPermission } from '@core/constants/access';
 import { Alert } from '@shared/ui/alert';

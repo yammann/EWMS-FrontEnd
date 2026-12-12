@@ -10,7 +10,7 @@ import { Modal } from '@shared/ui/modal';
 import { PageHeader } from '@shared/ui/page-header';
 import { Pager } from '@shared/ui/pager';
 import { RowActions } from '@shared/ui/row-actions';
-import { DeviceHistory } from '../../components/device-ui';
+import { DeviceHistory } from '../../components/device-history';
 import { DeviceInput, DeviceService } from '../../data-access/device.service';
 import { DEVICE_CATEGORIES, Device } from '../../data-access/device.models';
 

@@ -12,7 +12,7 @@ import { NearbySite, Site } from '../../data-access/device.models';
 import { GOVERNORATES } from '@core/constants/governorates';
 import { Modal } from '@shared/ui/modal';
 import { formatPhone, isValidPhone, normalizePhone } from '@core/utils/phone';
-import { DeviceHistory } from '../../components/device-ui';
+import { DeviceHistory } from '../../components/device-history';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { PageHeader } from '@shared/ui/page-header';

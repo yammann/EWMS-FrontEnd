@@ -7,7 +7,7 @@ import { MaintenanceService } from '../data-access/maintenance.service';
 import { MaintenanceRequest } from '../data-access/maintenance.models';
 import { DAY_MS, utcDate } from '@core/utils/format';
 import { daysAr, timesAr } from '@core/utils/arabic-count';
-import { StatusChip } from './maintenance-ui';
+import { StatusChip } from './status-chip';
 import { UtcPipe } from '@shared/pipes/format.pipes';
 import { Alert } from '@shared/ui/alert';
 

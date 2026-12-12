@@ -1,3 +1,5 @@
+import { AbstractControl, ValidationErrors } from '@angular/forms';
+
 /** مرجع مختصر: معرّف واسم */
 export interface NamedRef { id: number; name: string; }
 
@@ -108,3 +110,6 @@ export interface SparePartReport {
 export function twoDecimals(value: number): boolean {
   return Math.abs(Math.round(value * 100) - value * 100) < 1e-6;   // 0.1 × 100 ليست 10 تماماً في الفاصلة العائمة
 }
+
+/** مدقق حقل نموذج: فارغ أو رقم بخانتين عشريتين على الأكثر (نافذتا القطعة والحركة) */
+export const decimal2 = (c: AbstractControl<number | null>): ValidationErrors | null => c.value == null || twoDecimals(c.value) ? null : { decimals: true };

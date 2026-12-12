@@ -8,7 +8,10 @@ import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { PageHeader } from '@shared/ui/page-header';
 import { latestRequest } from '@shared/ui/track-request';
-import { StudyCostBars, StudyGauge, StudyPie, StudyStackedColumns } from '../../components/study-dashboard-charts';
+import { StudyCostBars } from '../../components/study-cost-bars';
+import { StudyGauge } from '../../components/study-gauge';
+import { StudyPie } from '../../components/study-pie';
+import { StudyStackedColumns } from '../../components/study-stacked-columns';
 import { StudyDashboardService } from '../../data-access/study-dashboard.service';
 import { STUDY_GAUGE_ORDER, STUDY_STAGES, StudyDashboard } from '../../data-access/studies.models';
 
