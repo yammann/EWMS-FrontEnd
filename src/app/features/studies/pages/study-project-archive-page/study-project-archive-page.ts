@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ManagerNamePipe } from '../../components/external-manager.pipe';
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { UtcPipe } from '@shared/pipes/format.pipes';
@@ -15,7 +15,7 @@ import { StudyArchiveDrawings, archiveTally } from '../../components/archive-dra
 import { StudyChainView } from '../../components/study-chain';
 import { StudyStatusChip } from '../../components/study-status-chip';
 import { StudyAccess } from '../../data-access/study-access';
-import { StudyDocumentsService } from '../../data-access/study-documents.service';
+import { responseNumberSignal } from '../../data-access/study-documents.service';
 import { StudyChainMemory } from '../../data-access/study-chain-memory';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { StudyProjectArchive, StudyProjectStatus, StudyQualityPhase } from '../../data-access/studies.models';
@@ -41,7 +41,6 @@ import { liveReload } from '@core/services/live-reload';
 })
 export class StudyProjectArchivePage {
   private service = inject(StudyProjectsService);
-  private documents = inject(StudyDocumentsService);
   private toast = inject(ToastService);
   private confirm = inject(ConfirmService);
   private latest = latestRequest();
@@ -59,7 +58,7 @@ export class StudyProjectArchivePage {
   error = signal('');
   confirming = signal(false);
   actionError = signal('');
-  responseNumber = signal<string | null>(null);
+  responseNumber = responseNumberSignal(() => this.archive()?.chain);
 
   tally = computed(() => archiveTally(this.archive()?.drawings ?? []));
   readonly confirmers = HANDOVER_CONFIRMERS;
@@ -68,10 +67,6 @@ export class StudyProjectArchivePage {
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload('studies', () => this.load(), { keys: () => [`StudyProject:${this.id()}`] });
-    effect(() => {
-      const chain = this.archive()?.chain;
-      untracked(() => this.documents.responseNumberOf(chain).subscribe(n => this.responseNumber.set(n)));
-    });
     inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
       this.id.set(Number(p.get('id')));
       this.archive.set(null); this.actionError.set('');

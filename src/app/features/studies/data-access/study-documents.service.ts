@@ -1,5 +1,6 @@
-import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, of, tap } from 'rxjs';
+import { Injectable, Signal, computed, inject } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
 import { ApiService } from '@core/services/api.service';
 import { PagedResult } from '@core/models/paged-result.model';
 import { allPages } from '../utils/all-pages';
@@ -86,4 +87,13 @@ export class StudyDocumentsService {
   activityLog(requestId: number) {
     return allPages(page => this.api.get<PagedResult<StudyActivityLog>>(`/StudyActivityLogs/ByRequest/${requestId}?page=${page}&pageSize=100`));
   }
+}
+
+/**
+ * رقم إشعار الرد لسلسلة تتغيّر (صفحات المستند والمشروع): إشارة تتبع السلسلة، وكل سلسلة جديدة تلغي طلب السابقة
+ * فلا يصل رقم سلسلة أخرى متأخراً (كان effect يشترك بلا إلغاء في أربع صفحات). يُستدعى في سياق الحقن (حقل في المكوّن).
+ */
+export function responseNumberSignal(chain: () => StudyChain | null | undefined): Signal<string | null> {
+  const service = inject(StudyDocumentsService);
+  return toSignal(toObservable(computed(chain)).pipe(switchMap(c => service.responseNumberOf(c))), { initialValue: null });
 }

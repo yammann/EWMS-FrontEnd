@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ManagerNamePipe } from '../../components/external-manager.pipe';
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -18,7 +18,7 @@ import { StudyProjectSchedulePanel } from '../../components/project-schedule-pan
 import { StudyChainView } from '../../components/study-chain';
 import { StudyStatusChip } from '../../components/study-status-chip';
 import { StudyAccess } from '../../data-access/study-access';
-import { StudyDocumentsService } from '../../data-access/study-documents.service';
+import { responseNumberSignal } from '../../data-access/study-documents.service';
 import { StudyChainMemory } from '../../data-access/study-chain-memory';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import {
@@ -55,7 +55,6 @@ export type HandoverState = 'cancelled' | 'delivered' | 'awaiting' | 'rejected' 
 })
 export class StudyProjectHandoverPage {
   private service = inject(StudyProjectsService);
-  private documents = inject(StudyDocumentsService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private toast = inject(ToastService);
@@ -74,7 +73,7 @@ export class StudyProjectHandoverPage {
   chain = computed(() => { const p = this.project(); return p ? p.chain ?? null : this.chainMemory.chainFor('handover', this.id()); });
   loading = signal(false);
   error = signal('');
-  responseNumber = signal<string | null>(null);
+  responseNumber = responseNumberSignal(() => this.project()?.chain);
 
   /** مخططات المشروع وملفاتها (Archive/{id})؛ null ما لم تُحمَّل، وتُخفى لمن لا يراها (403) */
   archive = signal<StudyProjectArchive | null>(null);
@@ -127,10 +126,6 @@ export class StudyProjectHandoverPage {
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload('studies', () => this.load(), { keys: () => [`StudyProject:${this.id()}`] });
-    effect(() => {
-      const chain = this.project()?.chain;
-      untracked(() => this.documents.responseNumberOf(chain).subscribe(n => this.responseNumber.set(n)));
-    });
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
       this.id.set(Number(p.get('id')));
       this.project.set(null); this.archive.set(null); this.archiveHidden.set(false); this.archiveError.set('');

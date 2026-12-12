@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ManagerNamePipe } from '../../components/external-manager.pipe';
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -32,7 +32,7 @@ import { StudyChainView } from '../../components/study-chain';
 import { StudyDiwanFormDialog } from '../../components/diwan-form-dialog';
 import { StudyStatusChip } from '../../components/study-status-chip';
 import { StudyAccess } from '../../data-access/study-access';
-import { StudyDocumentsService } from '../../data-access/study-documents.service';
+import { StudyDocumentsService, responseNumberSignal } from '../../data-access/study-documents.service';
 import { StudyChainMemory } from '../../data-access/study-chain-memory';
 import {
   StudyAssignment, StudyDocumentKind, StudyRecommendation, StudyRequest, StudyResponse, StudyStartOrder
@@ -97,7 +97,8 @@ export class StudyDocumentPage {
   notAvailable = StudyRecommendation.NotAvailable;
 
   /** رقم الرد RSP لبطاقة «إشعار الرد» في السلسلة */
-  responseNumber = signal<string | null>(null);
+  private chainResponseNumber = responseNumberSignal(() => this.kind() === 'responses' ? null : this.doc()?.chain);
+  responseNumber = computed(() => this.kind() === 'responses' ? this.response()?.responseNumber ?? null : this.chainResponseNumber());
   number = computed(() => { const d = this.doc(); return d ? documentNumber(this.kind(), d) : ''; });
   request = computed(() => this.kind() === 'requests' ? this.doc() as StudyRequest | null : null);
   assignment = computed(() => this.kind() === 'assignments' ? this.doc() as StudyAssignment | null : null);
@@ -178,13 +179,6 @@ export class StudyDocumentPage {
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload('studies', () => this.load(), { keys: () => [`${DOCUMENT_ENTITY[this.kind()]}:${this.id()}`] });
-    effect(() => {
-      const d = this.doc();
-      untracked(() => {
-        if (this.kind() === 'responses') { this.responseNumber.set((d as StudyResponse | null)?.responseNumber ?? null); return; }
-        this.service.responseNumberOf(d?.chain).subscribe(n => this.responseNumber.set(n));
-      });
-    });
     inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
       this.id.set(Number(p.get('id')));
       this.doc.set(null);

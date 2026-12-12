@@ -50,7 +50,11 @@ export class TaskLinks implements OnInit {
   private canPrint = computed(() => this.auth.hasPermission(AppPermission.PrintVacation));
 
   constructor() {
-    effect(() => { const id = this.taskId(); this.service.links(id).subscribe({ next: l => this.links.set(l), error: () => this.links.set([]) }); });
+    // تغيّر المهمة يلغي طلب روابط السابقة (effect يُعاد تشغيله): لا يصل ردّ متأخر بروابط مهمة أخرى
+    effect(onCleanup => {
+      const sub = this.service.links(this.taskId()).subscribe({ next: l => this.links.set(l), error: () => this.links.set([]) });
+      onCleanup(() => sub.unsubscribe());
+    });
   }
 
   ngOnInit() {
@@ -115,10 +119,11 @@ export class LinkedTasks {
   tasks = signal<AssignedTaskCard[]>([]);
 
   constructor() {
-    effect(() => {
+    effect(onCleanup => {
       const [type, id] = [this.entityType(), this.entityId()];
       if (!id || !this.auth.hasPermission(AppPermission.ViewTaskBoard)) { this.tasks.set([]); return; }
-      this.service.byLink(type, id).subscribe({ next: t => this.tasks.set(t), error: () => this.tasks.set([]) });
+      const sub = this.service.byLink(type, id).subscribe({ next: t => this.tasks.set(t), error: () => this.tasks.set([]) });
+      onCleanup(() => sub.unsubscribe());
     });
   }
 

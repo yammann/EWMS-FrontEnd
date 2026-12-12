@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ManagerNamePipe } from '../../components/external-manager.pipe';
-import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, Observable } from 'rxjs';
@@ -30,7 +30,7 @@ import { StudyChainView } from '../../components/study-chain';
 import { StudyGantt } from '../../components/study-gantt';
 import { StudyStatusChip } from '../../components/study-status-chip';
 import { StudyAccess } from '../../data-access/study-access';
-import { StudyDocumentsService } from '../../data-access/study-documents.service';
+import { responseNumberSignal } from '../../data-access/study-documents.service';
 import { StudyChainMemory } from '../../data-access/study-chain-memory';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { StageTask, StudyOwnerType, StudyProject, StudyQualityPhase, StudyStageStatus, StudyTrack } from '../../data-access/studies.models';
@@ -67,7 +67,6 @@ const TABS: { key: Tab; label: string }[] = [
 })
 export class StudyProjectPage {
   private service = inject(StudyProjectsService);
-  private documents = inject(StudyDocumentsService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private toast = inject(ToastService);
@@ -152,15 +151,11 @@ export class StudyProjectPage {
   logKey = computed(() => [this.logVersion(), this.project()]);
 
   /** رقم الرد RSP لبطاقة «إشعار الرد» في السلسلة */
-  responseNumber = signal<string | null>(null);
+  responseNumber = responseNumberSignal(() => this.project()?.chain);
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload('studies', () => this.load(), { keys: () => [`StudyProject:${this.id()}`] });
-    effect(() => {
-      const p = this.project();
-      untracked(() => this.documents.responseNumberOf(p?.chain).subscribe(n => this.responseNumber.set(n)));
-    });
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
       this.id.set(Number(p.get('id')));
       this.project.set(null); this.tasks.set([]); this.tasksTruncated.set(null);
