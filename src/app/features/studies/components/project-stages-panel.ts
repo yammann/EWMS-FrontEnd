@@ -7,7 +7,7 @@ import { Icon } from '@shared/ui/icon';
 import { ToastService } from '@shared/ui/toast.service';
 import { StudyAccess } from '../data-access/study-access';
 import { StudyProjectsService } from '../data-access/study-projects.service';
-import { ProjectStage, StageTask, StudyProject, StudyQualityPhase } from '../data-access/studies.models';
+import { ProjectStage, StageTask, StudyProject, StudyQualityPhase, StudyTaskStatus } from '../data-access/studies.models';
 import { StudyProgress } from './progress-bar';
 import { StudyQualityReportFile } from './quality-report-file';
 import { StudyStageFormDialog } from './stage-form-dialog';
@@ -15,8 +15,11 @@ import { StudyStatusChip } from './study-status-chip';
 import { StudyTaskFormDialog } from './task-form-dialog';
 import { StudyTaskProgressDialog } from './task-progress-dialog';
 import { ActionButton } from '@shared/ui/action-button';
+import { Pager } from '@shared/ui/pager';
 
 const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-', '/') : '—';
+/** عدد المهام في صفحة المرحلة الواحدة */
+const TASKS_PER_PAGE = 10;
 
 /**
  * مراحل المشروع بمهامها: كل مرحلة بطاقة فيها نسبتها ووزنها وتواريخها وقسمها المسؤول ومهامها.
@@ -29,7 +32,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
   selector: 'app-study-project-stages-panel',
   imports: [
     ActionButton, ActionIcon, Alert, Icon, StudyProgress, StudyStatusChip, StudyStageFormDialog, StudyTaskFormDialog, StudyTaskProgressDialog,
-    StudyQualityReportFile
+    StudyQualityReportFile, Pager
   ],
   template: `
     <section class="panel">
@@ -88,7 +91,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
                 <div class="table-wrap"><table>
                   <thead><tr><th>المهمة</th><th>المسندة إلى</th><th>الفترة المخططة</th><th>الوزن</th><th>الإنجاز</th><th>الحالة</th><th></th></tr></thead>
                   <tbody>
-                    @for (t of list; track t.id) {
+                    @for (t of pageOf(s.id); track t.id) {
                       <tr>
                         <td><span class="cell-strong">{{ t.title }}</span>@if (t.description) { <small>{{ t.description }}</small> }
                           @if (t.isQualityReport) {
@@ -115,6 +118,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
                     }
                   </tbody>
                 </table></div>
+                <app-pager [sizes]="[]" [page]="pageNo(s.id)" [pageSize]="perPage" [total]="list.length" (pageChange)="goPage(s.id, $event)" />
               } @else if (!s.linkedDocument) {
                 <p class="muted none">{{ hidden(s) ? s.tasksTotal + ' مهمة في هذه المرحلة، لا تظهر لك تفاصيلها.' : 'لا مهام في هذه المرحلة.' }}</p>
               }
@@ -183,6 +187,27 @@ export class StudyProjectStagesPanel {
     return map;
   });
   tasksOf(stageId: number) { return this.byStage().get(stageId) ?? []; }
+
+  // ─────────── صفحات مهام كل مرحلة ───────────
+  // المهام المفتوحة أولاً والمنجزة (القديمة) بعدها، ثم تُقسَّم صفحات من 10 لكل مرحلة على حدة
+  perPage = TASKS_PER_PAGE;
+  private pages = signal<Record<number, number>>({});
+  private ordered = computed(() => {
+    const map = new Map<number, StageTask[]>();
+    for (const [id, list] of this.byStage())
+      map.set(id, [...list].sort((a, b) => Number(a.status === StudyTaskStatus.Done) - Number(b.status === StudyTaskStatus.Done)));
+    return map;
+  });
+  /** صفحة المرحلة بعد قصّها إلى المتاح (إن نقصت المهام بحذف) */
+  pageNo(stageId: number) {
+    const pages = Math.max(1, Math.ceil(this.tasksOf(stageId).length / TASKS_PER_PAGE));
+    return Math.min(this.pages()[stageId] ?? 1, pages);
+  }
+  pageOf(stageId: number) {
+    const from = (this.pageNo(stageId) - 1) * TASKS_PER_PAGE;
+    return (this.ordered().get(stageId) ?? []).slice(from, from + TASKS_PER_PAGE);
+  }
+  goPage(stageId: number, page: number) { this.pages.update(p => ({ ...p, [stageId]: page })); }
   hasWorkStage = computed(() => this.project().stages.some(s => !s.linkedDocument && !s.isQualityControl));
   hasQualityStage = computed(() => this.project().stages.some(s => s.isQualityControl));
   /** المشروع عند ضبط الجودة: «إضافة مرحلة» تضيف مرحلة جودة */
