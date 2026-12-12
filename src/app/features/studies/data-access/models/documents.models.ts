@@ -191,12 +191,15 @@ export interface StudyStartOrder extends StudyDocumentBase {
   requestId: number; branchId: number; branchName: string;
   competentDepartmentId: number; competentDepartmentName: string;
   projectManagerUserId: number; projectManagerName: string;
+  /** مدير المشروع من جهة خارجية: عرض وطباعة فقط (utils/external-manager) */
+  externalManagerName?: string | null; externalManagerParty?: string | null;
   orderNumber: string; orderDate: string; studyStartDate: string; studyDeadline: string;
   engineers: StartOrderEngineer[]; resources: StudyItem[];
   canCreateProject: boolean;
 }
 export interface StudyStartOrderInput {
   diwanTransactionId?: number; competentDepartmentId: number; projectManagerUserId: number;
+  externalManagerName?: string | null; externalManagerParty?: string | null;
   orderDate: string; studyStartDate: string; studyDeadline: string;
   engineers: { engineerUserId: number; disciplineId: number }[];
   resources: StudyItemInput[];

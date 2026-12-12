@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { ExternalManagerPipe } from '../../components/external-manager.pipe';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -32,7 +33,7 @@ import { liveReload } from '@core/services/live-reload';
 @Component({
   selector: 'app-study-project-archive-page',
   imports: [
-    DatePipe, UtcPipe, RouterLink, ActionButton, Alert, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyArchiveDrawings,
+    DatePipe, UtcPipe, ExternalManagerPipe, RouterLink, ActionButton, Alert, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyArchiveDrawings,
     StudyDrawingsZipButton, StudyQualityReportFile
   ],
   templateUrl: './study-project-archive-page.html',

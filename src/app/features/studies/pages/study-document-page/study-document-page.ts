@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { ExternalManagerPipe } from '../../components/external-manager.pipe';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -58,7 +59,7 @@ type Dialog = 'edit' | 'planning' | 'officeDays' | 'next' | 'cancel' | 'project'
 @Component({
   selector: 'app-study-document-page',
   imports: [ActionButton, 
-    DatePipe, UtcPipe, RouterLink, ActionIcon, Alert, DeleteActionContent, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyApprovalsPanel, StudyReasonDialog,
+    DatePipe, UtcPipe, ExternalManagerPipe, RouterLink, ActionIcon, Alert, DeleteActionContent, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyApprovalsPanel, StudyReasonDialog,
     StudyRequestFormDialog, StudyAssignmentFormDialog, StudyResponseFormDialog, StudyStartOrderFormDialog,
     StudyAttachments, StudyActivity, StudyResponsePlanningDialog, StudyResponseOfficeDaysDialog, StudyProjectFormDialog, StudyDiwanFormDialog, StudyOfficialNumberDialog
   ],

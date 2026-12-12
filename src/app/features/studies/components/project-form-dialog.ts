@@ -14,7 +14,9 @@ import {
 } from '../data-access/studies.models';
 import { dateOnly } from '../utils/document-meta';
 import { optional } from '../utils/form-rows';
+import { EXTERNAL_MANAGER_HINT, EXTERNAL_MANAGER_LABEL, externalManagerValue, externalPartyNeedsName } from '../utils/external-manager';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+import { ExternalManagerPipe } from './external-manager.pipe';
 
 /**
  * مشروع الدراسة: يُنشأ من أمر بدء معتمد (الاسم، تواريخ التخطيط، وكوده إن لم يكن للتكليف كود)،
@@ -23,7 +25,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
  */
 @Component({
   selector: 'app-study-project-form-dialog',
-  imports: [SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
+  imports: [SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions, ExternalManagerPipe],
   styleUrls: ['../../../shared/styles/data-tools.scss', './study-form.scss'],
   template: `
     <app-modal [heading]="project() ? 'تعديل المشروع' : 'إنشاء مشروع من أمر البدء'" [subheading]="subheading()" [busy]="saving()" (closed)="closed.emit()">
@@ -49,6 +51,14 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
             @if (project()) {
               <label class="form-field"><span class="form-label">الحالة</span>
                 <app-select formControlName="status">@for (s of statuses; track s.value) { <option [ngValue]="s.value">{{ s.label }}</option> }</app-select></label>
+              <label class="form-field"><span class="form-label">{{ externalLabel }} (اختياري)</span>
+                <input formControlName="externalManagerName" maxlength="200" placeholder="الاسم"></label>
+              <label class="form-field"><span class="form-label">جهته</span>
+                <input formControlName="externalManagerParty" maxlength="200" placeholder="مكتب استشاري، الجهة المستفيدة…">
+                @if (form.hasError('externalParty')) { <small class="form-error">اكتب اسم المدير الخارجي أولاً</small> }</label>
+              <small class="hint full">{{ externalHint }}</small>
+            } @else if (startOrder() | externalManager; as external) {
+              <p class="hint full">{{ externalLabel }}: {{ external }} (يُنسخ من أمر البدء، ويُعدَّل بعد الإنشاء).</p>
             }
           </div>
         </div>
@@ -70,6 +80,8 @@ export class StudyProjectFormDialog implements OnInit {
   closed = output<void>();
 
   statuses = EDITABLE_PROJECT_STATUSES;
+  readonly externalLabel = EXTERNAL_MANAGER_LABEL;
+  readonly externalHint = EXTERNAL_MANAGER_HINT;
   saving = signal(false);
   error = signal('');
   missing = signal('');
@@ -85,18 +97,21 @@ export class StudyProjectFormDialog implements OnInit {
     plannedStartDate: ['', Validators.required],
     plannedEndDate: ['', Validators.required],
     managerUserId: [0],
-    status: [1 as StudyProjectStatus]
-  }, { validators: group => {
+    status: [1 as StudyProjectStatus],
+    externalManagerName: ['', Validators.maxLength(200)],
+    externalManagerParty: ['', Validators.maxLength(200)]
+  }, { validators: [group => {
     const a = group.get('plannedStartDate')?.value, b = group.get('plannedEndDate')?.value;
     return a && b && b < a ? { range: true } : null;
-  } });
+  }, externalPartyNeedsName] });
 
   ngOnInit() {
     const p = this.project(), o = this.startOrder();
     if (p) {
       this.form.patchValue({
         name: p.name, plannedStartDate: dateOnly(p.plannedStartDate), plannedEndDate: dateOnly(p.plannedEndDate),
-        status: p.status === 2 ? 2 : 1
+        status: p.status === 2 ? 2 : 1,
+        externalManagerName: p.externalManagerName ?? '', externalManagerParty: p.externalManagerParty ?? ''
       });
     } else if (o) {
       this.form.patchValue({ plannedStartDate: dateOnly(o.studyStartDate), plannedEndDate: dateOnly(o.studyDeadline) });
@@ -124,7 +139,8 @@ export class StudyProjectFormDialog implements OnInit {
       ...(p ? (p.startOrderId ? { startOrderId: p.startOrderId } : {}) : { startOrderId: this.startOrder()!.id }),
       name: v.name.trim(), plannedStartDate: v.plannedStartDate, plannedEndDate: v.plannedEndDate,
       managerUserId: v.managerUserId || null,
-      ...(p ? { status: v.status, rowVersion: p.rowVersion } : { code: optional(v.code) })
+      // المدير الخارجي: يُستبدل في التعديل؛ الإنشاء ينسخه الخادم من أمر البدء
+      ...(p ? { status: v.status, rowVersion: p.rowVersion, ...externalManagerValue(v) } : { code: optional(v.code) })
     };
     const call = p ? this.service.update(p.id, body) : this.service.create(body);
     trackRequest(call, this.saving, this.error, saved => this.saved.emit(saved));

@@ -237,6 +237,7 @@
           <div><dt>تاريخ الأمر</dt><dd>{{ o.orderDate | date:'yyyy/MM/dd' }}</dd></div>
           <div><dt>القسم المختص</dt><dd>{{ o.competentDepartmentName }}</dd></div>
           <div><dt>مدير المشروع</dt><dd>{{ o.projectManagerName }}</dd></div>
+          @if (o | externalManager; as external) { <div><dt>مدير المشروع من الجهة الخارجية</dt><dd>{{ external }}</dd></div> }
           <div><dt>تاريخ بدء الدراسة ← الحد الأقصى للإنهاء</dt><dd>{{ o.studyStartDate | date:'yyyy/MM/dd' }} ← {{ o.studyDeadline | date:'yyyy/MM/dd' }}</dd></div>
         </dl>
         <div class="two-tables">

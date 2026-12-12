@@ -18,6 +18,7 @@ import { AppPermission } from '@core/constants/access';
 import { AuthService } from '@core/services/auth.service';
 import { dateOnly } from '../utils/document-meta';
 import { ItemRow, itemRow, itemValue } from '../utils/form-rows';
+import { EXTERNAL_MANAGER_HINT, EXTERNAL_MANAGER_LABEL, externalManagerValue, externalPartyNeedsName } from '../utils/external-manager';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
 /** معاملة الديوان الموافَق عليها لإصدار أمر البدء، مع بيانات التكليف الموروثة */
@@ -72,16 +73,20 @@ export class StudyStartOrderFormDialog implements OnInit {
   /** مدير المشروع: موظفو الفرع، أو رؤساء التنسيق والارتباط للفرع الجغرافي */
   managers = signal<Pick<StudyEmployee, 'id' | 'fullName' | 'departmentName'>[]>([]);
   regional = computed(() => this.parent().track === StudyTrack.Coordination);
+  readonly externalLabel = EXTERNAL_MANAGER_LABEL;
+  readonly externalHint = EXTERNAL_MANAGER_HINT;
 
   form = this.fb.nonNullable.group({
     competentDepartmentId: [0, Validators.min(1)],
     projectManagerUserId: [0, Validators.min(1)],
+    externalManagerName: ['', Validators.maxLength(200)],
+    externalManagerParty: ['', Validators.maxLength(200)],
     orderDate: [localDateInput(), Validators.required],
     studyStartDate: [localDateInput(), Validators.required],
     studyDeadline: ['', Validators.required],
     engineers: this.fb.array<EngineerRow>([]),
     resources: this.fb.array<ItemRow>([])
-  }, { validators: deadlineAfterStart });
+  }, { validators: [deadlineAfterStart, externalPartyNeedsName] });
 
   private engineerValues = toSignal(this.form.controls.engineers.valueChanges, { initialValue: [] });
   /** مهندس مكرر في الأمر (الخادم يرفضه) */
@@ -95,6 +100,7 @@ export class StudyStartOrderFormDialog implements OnInit {
     if (o) {
       this.form.patchValue({
         competentDepartmentId: o.competentDepartmentId, projectManagerUserId: o.projectManagerUserId,
+        externalManagerName: o.externalManagerName ?? '', externalManagerParty: o.externalManagerParty ?? '',
         orderDate: dateOnly(o.orderDate), studyStartDate: dateOnly(o.studyStartDate), studyDeadline: dateOnly(o.studyDeadline)
       });
       o.engineers.forEach(e => this.form.controls.engineers.push(this.engineerRow(e.engineerUserId, e.disciplineId)));
@@ -151,6 +157,7 @@ export class StudyStartOrderFormDialog implements OnInit {
     const body: StudyStartOrderInput = {
       diwanTransactionId: this.parent().diwanTransactionId,
       competentDepartmentId: v.competentDepartmentId, projectManagerUserId: v.projectManagerUserId,
+      ...externalManagerValue(v),
       orderDate: v.orderDate, studyStartDate: v.studyStartDate, studyDeadline: v.studyDeadline,
       engineers: v.engineers.map(e => ({ engineerUserId: e.engineerUserId, disciplineId: e.disciplineId })),
       resources: this.form.controls.resources.controls.map(itemValue),

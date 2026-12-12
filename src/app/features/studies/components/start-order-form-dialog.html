@@ -25,6 +25,14 @@
             @if (form.controls.projectManagerUserId.touched && form.controls.projectManagerUserId.invalid) { <small class="form-error">اختر مدير المشروع</small> }
             @else if (regional()) { <small class="hint">رئيس قسم التنسيق والارتباط</small> }</label>
         </div>
+        <div class="form-grid-2">
+          <label class="form-field"><span class="form-label">{{ externalLabel }} (اختياري)</span>
+            <input formControlName="externalManagerName" maxlength="200" placeholder="الاسم"></label>
+          <label class="form-field"><span class="form-label">جهته</span>
+            <input formControlName="externalManagerParty" maxlength="200" placeholder="مكتب استشاري، الجهة المستفيدة…">
+            @if (form.hasError('externalParty')) { <small class="form-error">اكتب اسم المدير الخارجي أولاً</small> }</label>
+        </div>
+        <small class="hint">{{ externalHint }}</small>
       </section>
 
       <section class="form-section">

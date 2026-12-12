@@ -9,6 +9,7 @@ import { Logo } from '@shared/ui/logo';
 import { StudyPrintService } from '../../data-access/study-print.service';
 import { STUDY_PRINT_ROUTES, StudyPrint, StudyPrintSegment } from '../../data-access/studies.models';
 import { responseMoney } from '../../utils/response-pricing';
+import { EXTERNAL_MANAGER_LABEL, externalManagerText } from '../../utils/external-manager';
 
 /** ltr: قيمة تُقرأ من اليسار (رقم هاتف) فتُعزل عن اتجاه الصفحة كي لا تنقلب مجموعات أرقامها */
 interface Field { label: string; value: string; wide?: boolean; ltr?: boolean; }
@@ -89,7 +90,9 @@ export class StudyPrintPage {
       { label: 'أمر التكليف المرجعي', value: o.assignmentNumber }, { label: 'كود المشروع', value: text(o.projectCode) },
       ...(o.diwanTransactionNumber ? [{ label: 'معاملة الديوان', value: o.diwanTransactionNumber }] : []),
       { label: 'تاريخ الأمر', value: day(o.orderDate) }, { label: 'القسم المختص', value: o.competentDepartmentName },
-      { label: 'مدير المشروع', value: o.projectManagerName }, { label: 'تاريخ بدء الدراسة', value: day(o.studyStartDate) },
+      { label: 'مدير المشروع', value: o.projectManagerName },
+      ...(externalManagerText(o) ? [{ label: EXTERNAL_MANAGER_LABEL, value: externalManagerText(o) }] : []),
+      { label: 'تاريخ بدء الدراسة', value: day(o.studyStartDate) },
       { label: 'الحد الأقصى للإنهاء', value: day(o.studyDeadline), wide: true }
     ];
     if (c) return [

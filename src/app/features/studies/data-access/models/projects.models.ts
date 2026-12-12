@@ -52,6 +52,8 @@ export interface StudyProject {
   startOrderId: number | null; startOrderNumber: string | null;
   requestId?: number; requestNumber?: string; studyBranchName?: string; track?: number;
   branchId: number; branchName: string; managerUserId: number; managerName: string;
+  /** مدير المشروع من جهة خارجية: عرض وطباعة فقط (utils/external-manager) */
+  externalManagerName?: string | null; externalManagerParty?: string | null;
   plannedStartDate: string; plannedEndDate: string; actualStartDate: string | null; actualEndDate: string | null;
   status: StudyProjectStatus; statusName: string; progress: number;
   /**
@@ -155,6 +157,7 @@ export interface StudyProjectArchive {
   status: StudyProjectStatus; statusName: string;
   qualityPhase: StudyQualityPhase; qualityPhaseName: string;
   track: StudyTrack; trackName: string; studyBranchName: string; managerName: string;
+  externalManagerName?: string | null; externalManagerParty?: string | null;
   scheduleSubmittedAt: string | null; scheduleSubmittedByName: string | null;
   scheduleApprovedAt?: string | null; scheduleApprovedByName?: string | null;
   archivedAt: string | null; archivedByName: string | null;
@@ -209,6 +212,8 @@ export interface StudyProjectInput {
   code?: string | null;
   name: string; plannedStartDate: string; plannedEndDate: string; actualStartDate?: string | null;
   managerUserId?: number | null; status?: StudyProjectStatus | null;
+  /** عند التعديل فقط، ويُستبدلان دائماً (فارغ = مسح)؛ الإنشاء ينسخهما من أمر البدء */
+  externalManagerName?: string | null; externalManagerParty?: string | null;
   rowVersion?: string | null;
 }
 
