@@ -26,7 +26,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
 
       <div class="title">
         <strong>{{ p.name }}</strong>
-        <small>@if (p.startOrderNumber) { أمر البدء {{ p.startOrderNumber }} } @else { {{ p.studyBranchName }} }@if (showBranch()) { · {{ p.branchName }} }</small>
+        <small>@if (p.startOrderNumber) { أمر البدء {{ p.startOrderNumber }} · }@if (p.studyBranchName) { <span class="geo">{{ p.studyBranchName }}</span> }@if (showBranch()) { · {{ p.branchName }} }</small>
       </div>
 
       <div class="body">
@@ -76,6 +76,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
     .title { display: grid; gap: 2px; min-width: 0; }
     .title strong { font-size: 15px; line-height: 1.6; color: var(--ink-900); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .title small { font-size: 12px; color: var(--ink-500); }
+    .title .geo { color: var(--brand-700); font-weight: 700; }
     .body { display: flex; align-items: center; gap: 14px; }
     .ring { flex: none; width: 56px; height: 56px; }
     .ring circle { fill: none; stroke-width: 5; }
