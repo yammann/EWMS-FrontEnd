@@ -2,7 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '@core/services/api.service';
 import { query } from '@core/http/query';
-import { CoordinationHead, StudyEmployee, StudyLookup, StudyLookupInput, StudyBranch, StudyBranchInput } from './studies.models';
+import {
+  CoordinationHead, StudyBranch, StudyBranchInput, StudyEmployee, StudyLookup, StudyLookupInput, StudySubBeneficiary, StudySubBeneficiaryInput
+} from './studies.models';
 
 /** قوائم الدراسات البسيطة (اسم + فعّال) */
 export type StudySimpleLookupKind = 'attachmentTypes' | 'disciplines' | 'beneficiaries';
@@ -43,6 +45,20 @@ export class StudyLookupsService {
   coordinationHeads(branchId?: number | null) {
     return this.api.get<CoordinationHead[]>('/StudyLookups/CoordinationHeads' + query({ branchId }));
   }
+
+  /**
+   * الجهات الفرعية مرتبة بالجهة الرئيسية ثم الاسم. activeOnly = الفعّالة وجهتها الرئيسية فعّالة (لنموذج الطلب).
+   * القراءة كقراءة الجهات المستفيدة، والإدارة بصلاحيات قوائم الدراسات.
+   */
+  subBeneficiaries(filter: { mainBeneficiaryId?: number | null; activeOnly?: boolean } = {}): Observable<StudySubBeneficiary[]> {
+    return this.api.get<StudySubBeneficiary[]>('/StudyLookups/SubBeneficiaries/GetAll'
+      + query({ mainBeneficiaryId: filter.mainBeneficiaryId, activeOnly: filter.activeOnly || null }));
+  }
+  createSubBeneficiary(body: StudySubBeneficiaryInput) { return this.api.post<StudySubBeneficiary>('/StudyLookups/SubBeneficiaries/Create', body); }
+  updateSubBeneficiary(id: number, body: StudySubBeneficiaryInput) {
+    return this.api.put<StudySubBeneficiary>(`/StudyLookups/SubBeneficiaries/Update/${id}`, body);
+  }
+  deleteSubBeneficiary(id: number) { return this.api.delete<{ message: string }>(`/StudyLookups/SubBeneficiaries/Delete/${id}`); }
 
   lookup(kind: StudySimpleLookupKind, activeOnly = false): Observable<StudyLookup[]> {
     return this.api.get<StudyLookup[]>(`${SIMPLE_ROUTES[kind]}/GetAll` + query({ activeOnly: activeOnly || null }));

@@ -53,7 +53,9 @@ export interface StudyRequest extends StudyDocumentBase {
   ministryArchiveNumber: string | null; ministryArchiveDate: string | null;
   adminArchiveNumber: string | null; adminArchiveDate: string | null;
   beneficiaryArchiveNumber: string | null; addedDate: string | null; entityCode: string | null;
-  mainBeneficiaryId: number | null; mainBeneficiary: string; subBeneficiary: string | null;
+  mainBeneficiaryId: number | null; mainBeneficiary: string;
+  /** اسم الجهة الفرعية وقت اختيارها؛ subBeneficiaryId = null مع اسم = نص قديم سبق جدول الجهات الفرعية */
+  subBeneficiaryId?: number | null; subBeneficiary: string | null;
   governorateCode: string; governorateName: string; area: string | null; cityOrVillage: string | null;
   propertyNature: string | null; workType: number; workTypeName: string;
   followerName: string | null; followerPhone: string | null; notes: string | null;
@@ -72,7 +74,11 @@ export interface StudyRequestInput {
   ministryArchiveNumber?: string | null; ministryArchiveDate?: string | null;
   adminArchiveNumber?: string | null; adminArchiveDate?: string | null;
   beneficiaryArchiveNumber?: string | null; addedDate?: string | null; entityCode?: string | null;
-  mainBeneficiaryId: number; mainBeneficiary: string; subBeneficiary?: string | null;
+  mainBeneficiaryId: number; mainBeneficiary: string;
+  /** من StudyLookups/SubBeneficiaries وتتبع mainBeneficiaryId؛ الخادم يأخذ الاسم منها */
+  subBeneficiaryId?: number | null;
+  /** للتوافق: نص قديم بلا جهة يبقى إن أُعيد كما هو، وغير ذلك يتجاهله الخادم */
+  subBeneficiary?: string | null;
   governorateCode: string; area?: string | null; cityOrVillage?: string | null; propertyNature?: string | null;
   workType: number; followerName?: string | null; followerPhone?: string | null; notes?: string | null;
   siteId?: number | null;
@@ -83,9 +89,13 @@ export interface StudyRequestInput {
 
 /** التكليف الداخلي (IPA) */
 export interface StudyAssignment extends StudyDocumentBase {
-  id: number; requestId: number; requestNumber: string; mainBeneficiary: string;
+  id: number; requestId: number; requestNumber: string; mainBeneficiary: string; subBeneficiary?: string | null;
   branchId: number; branchName: string; followingDepartmentId: number; followingDepartmentName: string;
-  assignmentNumber: string; assignmentDate: string; projectCode: string | null; allocatedBudget: number | null;
+  assignmentNumber: string; assignmentDate: string; projectCode: string | null;
+  /** الميزانية المخصصة */
+  allocatedBudget: number | null;
+  /** الميزانية المرصودة للجهة المستفيدة (2026-12-10)، مستقلة عن المخصصة */
+  beneficiaryBudget?: number | null;
   scopeSummary: string;
   needsTechnicalEvaluation: boolean; needsResourceEstimate: boolean; needsPreliminaryBudget: boolean; needsFinalRecommendation: boolean;
   referralDate: string; responseDeadline: string; priority: number; priorityName: string;
@@ -93,7 +103,7 @@ export interface StudyAssignment extends StudyDocumentBase {
 }
 export interface StudyAssignmentInput {
   requestId: number; followingDepartmentId: number; assignmentDate: string;
-  adminArchiveNumber?: string; allocatedBudget?: number | null; scopeSummary: string;
+  adminArchiveNumber?: string; allocatedBudget?: number | null; beneficiaryBudget?: number | null; scopeSummary: string;
   needsTechnicalEvaluation: boolean; needsResourceEstimate: boolean; needsPreliminaryBudget: boolean; needsFinalRecommendation: boolean;
   referralDate: string; responseDeadline: string; priority: number;
   rowVersion?: string | null;
@@ -121,6 +131,10 @@ export interface StudyResponse extends StudyDocumentBase {
   branchId: number; branchName: string; followingDepartmentId: number; followingDepartmentName: string;
   responseDate: string; proposedManagerUserId: number | null; proposedManagerName: string | null;
   recommendation: number; recommendationName: string; requiredDays: number | null;
+  /** المدة اللازمة لإعداد الدراسة بتقدير مكتب التخطيط (2026-12-10): حقل منفصل عن requiredDays، اختياري لا يمنع التوقيع */
+  planningOfficeDays?: number | null;
+  /** يملك SetStudyPlanningOfficeDuration ونافذة جزء التخطيط مفتوحة (في التفاصيل فقط) */
+  canEditPlanningOfficeDays?: boolean;
   /** RSP-yy-nnnn */
   responseNumber: string;
   siteArea: number | null; siteNote?: string | null; initialCost: number | null;
@@ -141,7 +155,7 @@ export interface StudyResponse extends StudyDocumentBase {
   diwanStage?: StudyDiwanStage | null; diwanStageName?: string | null;
   /** أثناء تعديل الرد بعد رفض مركزي فقط */
   diwanRevisionReason?: string | null; diwanRejectionNote?: string | null;
-  mainBeneficiary?: string;
+  mainBeneficiary?: string; subBeneficiary?: string | null;
 }
 /** جزء القسم المتابع: الجدولان يُستبدلان كاملين عند كل حفظ؛ سطر واحد لكل نوع بناء */
 export interface StudyResponseInput {
@@ -159,6 +173,8 @@ export interface StudyResponsePlanningInput {
   logisticItems: StudyItemInput[];
   rowVersion?: string | null;
 }
+/** مدة مكتب التخطيط (PUT PlanningOfficeDays): 1–3650، وnull يمسحها */
+export interface StudyResponsePlanningOfficeDaysInput { planningOfficeDays: number | null; rowVersion?: string | null; }
 export interface StudyItemInput { item: string; quantity: number; note?: string | null; }
 
 export interface StartOrderEngineer { engineerUserId: number; engineerName: string; disciplineId: number; disciplineName: string; }

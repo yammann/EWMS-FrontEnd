@@ -40,7 +40,7 @@ export interface StudyDiwanTransaction extends StudyDocumentBase {
   id: number; transactionNumber: string;
   responseId: number; responseNumber: string; responseStatus: number;
   assignmentId: number; assignmentNumber: string; projectCode: string | null; requestId: number;
-  branchId: number; branchName: string; mainBeneficiary: string;
+  branchId: number; branchName: string; mainBeneficiary: string; subBeneficiary?: string | null;
   recommendation: number; recommendationName: string;
   dispatchNumber: string; dispatchDate: string; replyNumber: string | null; replyDate: string | null;
   centralDecision: StudyDiwanDecision | null; centralDecisionName: string | null; notes: string | null;

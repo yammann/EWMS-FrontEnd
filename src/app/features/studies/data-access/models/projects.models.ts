@@ -33,6 +33,8 @@ export interface ProjectStage {
   id: number; projectId: number; name: string; linkedDocument: StudyLinkedDocument; linkedDocumentName: string;
   /** مرحلة من خطوة ضبط الجودة: يديرها قسم ضبط الجودة وحده، وتبقى آخر المراحل */
   isQualityControl: boolean;
+  /** مرحلة «تقرير ضبط الجودة» الإلزامية: تُنشأ عند الإحالة إلى الجودة، لا تُحذف ولا يتغير اسمها */
+  isQualityReport?: boolean;
   sortOrder: number; weight: number;
   plannedStartDate: string | null; plannedEndDate: string | null; actualStartDate: string | null; actualEndDate: string | null;
   status: StudyStageStatus; statusName: string; progress: number;
@@ -53,8 +55,8 @@ export interface StudyProject {
   plannedStartDate: string; plannedEndDate: string; actualStartDate: string | null; actualEndDate: string | null;
   status: StudyProjectStatus; statusName: string; progress: number;
   /**
-   * خطوة المشروع (1 عمل الأقسام، 2 عند ضبط الجودة، 3 اعتمده ضبط الجودة وينتظر المخطط، 4 أُكّد المخطط وينتظر الطباعة والأرشفة،
-   * 5 طُبعت المخططات وأُرشفت: تسليم المشروع قيد التوقيع، أو سُلِّم إن كان المشروع مكتملاً)
+   * خطوة المشروع (1 عمل الأقسام، 2 عند ضبط الجودة، 3 اعتمده ضبط الجودة وينتظر المخطط، 4 أُكّد المخطط: قيد تواقيع اعتماده ما دام
+   * scheduleApprovedAt فارغاً وإلا بانتظار الطباعة والأرشفة، 5 طُبعت المخططات وأُرشفت: بانتظار تأكيد التسليم، أو سُلِّم إن كان مكتملاً)
    */
   qualityPhase: StudyQualityPhase; qualityPhaseName: string; qualityReferredAt: string | null;
   /** آخر إعادة من ضبط الجودة إلى الأقسام وسببها (لا يُمسح السبب: هو سجلّ، والإعادة القائمة = أُعيد بعد آخر إحالة) */
@@ -62,8 +64,16 @@ export interface StudyProject {
   qualityApprovedAt: string | null; qualityApprovedByName: string | null;
   /** من أكّد رفع مخطط التنفيذ الزمني ومتى (الخطوة 4) */
   scheduleSubmittedAt: string | null; scheduleSubmittedByName: string | null;
+  /** اكتمال تواقيع اعتماد المخطط (الاسم = آخر موقّع، رئيس الفرع) — 2026-12-10 */
+  scheduleApprovedAt?: string | null; scheduleApprovedByName?: string | null;
+  /** آخر رفض للمخطط من أحد موقّعيه وسببه (يعيد المشروع إلى الخطوة 3) */
+  scheduleReturnedAt?: string | null; scheduleReturnReason?: string | null;
   /** آخر تأكيد لطباعة المخططات وأرشفتها (الخطوة 5)؛ المشاريع التي سبقت الخطوة بلا قيمة */
   archivedAt: string | null; archivedByName: string | null;
+  /** تأكيد تسليم المشروع (الديوان أو التنسيق والارتباط، 2026-12-10)؛ المسلَّمة بالتواقيع قبله بلا قيمة */
+  handedOverAt?: string | null; handedOverByName?: string | null;
+  /** زر «تأكيد التسليم»: ConfirmStudyProjectHandover والمشروع جارٍ في الخطوة 5 (في القائمة والتفاصيل) */
+  canConfirmHandover?: boolean;
   createdByName: string; createdAt: string; updatedAt: string | null; rowVersion: string;
   canEdit: boolean; canDelete: boolean; canCancel: boolean; canReactivate: boolean;
   /** أرى المشروع كاملاً؛ وإلا فمراحلي ومهامي وفريقي بحسب viewLevel (1 كاملة، 2 مهام القسم، 3 مهام المكتب، 4 مهامي) */
@@ -80,7 +90,14 @@ export interface StudyProject {
    * ملف PDF (XML اختياري للعرض التفاعلي).
    */
   canViewSchedule: boolean; canUploadSchedule: boolean; canSubmitSchedule: boolean;
+  /** للموقّع الذي حان دوره في تواقيع المخطط (الخطوة 4، في التفاصيل فقط): الموافقة، أو الرفض بسبب */
+  canApproveSchedule?: boolean; canReturnSchedule?: boolean;
   scheduleFiles: StudyScheduleFile[];
+  /**
+   * تواقيع اعتماد المخطط بترتيبها، آخر جولة فقط (التأكيد التالي يستبدلها): المركزية إدارة التصميم ثم إدارة المشاريع ثم رئيس
+   * الفرع، والجغرافي ضبط الجودة ثم التنسيق والارتباط ثم إدارة المشاريع ثم رئيس الفرع. في التفاصيل فقط ولمن يرى المخطط.
+   */
+  scheduleApprovals?: StudyApproval[];
   /**
    * مراحل الخطوة الحالية: في عمل الأقسام مراحل العمل (الجغرافي للتنسيق وحده، والمركزية لغير التنسيق والجودة)، وعند ضبط
    * الجودة مراحل الجودة لقسمه وحده، وبعد اعتماده لا شيء. canEditStages يشمل الترتيب، وcanCloseStages إعادة الفتح.
@@ -89,10 +106,21 @@ export interface StudyProject {
   /** في التفاصيل فقط */
   chain: StudyChain | null;
   /**
-   * approvals = سطور تسليم المشروع (2026-12-05، حلّت محلّ طلب اعتماد الإنجاز): تُنشأ عند تأكيد الطباعة والأرشفة — المركزية
-   * إدارة المشاريع ثم رئيس الفرع، والجغرافي التنسيق والارتباط ثم إدارة المشاريع ثم رئيس الفرع. فارغة لمن لا يوقّع منها.
+   * approvals = سطور تسليم المشروع القديمة (2026-12-05 → 12-10) للقراءة فقط: التسليم اليوم تأكيد واحد (handedOverAt)،
+   * فلا تُنشأ سطور جديدة. فارغة لمن لا يوقّع منها.
    */
   departments: ProjectDepartment[]; stages: ProjectStage[]; approvals: StudyApproval[];
+  /** تقارير ضبط الجودة، جولة لكل تقرير والأحدث أولاً — في التفاصيل فقط، لصاحب الرؤية الكاملة ولقسم ضبط الجودة */
+  qualityReports?: StudyQualityReport[];
+}
+
+/**
+ * تقرير ضبط الجودة (PDF) لجولة إحالة (2026-12-10): يرفعه المكلَّف بمهمة «رفع تقرير ضبط الجودة» الإلزامية.
+ * isCurrent = تقرير الجولة الحالية. الملف من StudyProjects/QualityReport/{id}.
+ */
+export interface StudyQualityReport {
+  id: number; referredAt: string; isCurrent: boolean;
+  fileName: string; contentType: string; size: number; uploadedByName: string; uploadedAt: string;
 }
 
 /** مخطط في صفحة الطباعة والأرشفة؛ للمعماري النسخة التي تُطبع (آخر معتمدة، وإلا آخر نسخة) وملفاتها مضافة إلى files */
@@ -106,7 +134,8 @@ export interface StudyArchiveDrawing {
 
 /**
  * صفحة «الطباعة والأرشفة» (StudyProjects/Archive/{id}): لمن يرى المخططات ولمكتب الطباعة والأرشفة. canConfirm = المكتب
- * والمشروع جارٍ في الخطوة 4؛ التأكيد يقفل المخططات ويرسل تسليم المشروع للتوقيع تلقائياً.
+ * والمشروع جارٍ في الخطوة 4 بعد اكتمال تواقيع المخطط؛ التأكيد يقفل المخططات، ثم ينتظر المشروع تأكيد التسليم من الديوان أو
+ * التنسيق والارتباط (2026-12-10: لا تواقيع تُرسل).
  */
 export interface StudyProjectArchive {
   projectId: number; code: string; name: string;
@@ -114,11 +143,21 @@ export interface StudyProjectArchive {
   qualityPhase: StudyQualityPhase; qualityPhaseName: string;
   track: StudyTrack; trackName: string; studyBranchName: string; managerName: string;
   scheduleSubmittedAt: string | null; scheduleSubmittedByName: string | null;
+  scheduleApprovedAt?: string | null; scheduleApprovedByName?: string | null;
   archivedAt: string | null; archivedByName: string | null;
+  /** التقرير الذي اعتُمدت به الجودة؛ null للمشاريع التي سبقت التقرير الإلزامي */
+  qualityReport?: StudyQualityReport | null;
+  qualityApprovedAt?: string | null; qualityApprovedByName?: string | null;
   canConfirm: boolean;
   chain: StudyChain | null;
   drawings: StudyArchiveDrawing[];
 }
+/**
+ * رابط تنزيل مخططات المشروع بملف ZIP (StudyDrawings/ZipLink): url نسبي قصير العمر (دقيقتان) يُفتح فوراً بالتنقل، لا عبر
+ * HttpClient (قد يبلغ الملف غيغابايتات)؛ مرتبط بالمستخدم وجلسته فلا يُحفظ ولا يُعرض.
+ */
+export interface StudyDrawingsZipLink { url: string; expiresAt: string; fileName: string; fileCount: number; totalSize: number; }
+
 /** ملف من ملفي مخطط التنفيذ الزمني (واحد لكل نوع؛ الاستبدال يحدّثه) */
 export interface StudyScheduleFile {
   id: number; kind: StudyScheduleFileKind; kindName: string; fileName: string; contentType: string; size: number;
@@ -178,6 +217,14 @@ export interface StageTask {
   progress: number; weight: number; status: StudyTaskStatus; statusName: string;
   createdAt: string; updatedAt: string | null; rowVersion: string;
   canEdit: boolean; canUpdateProgress: boolean;
+  /** canEdit وليست مهمة رفع تقرير ضبط الجودة الإلزامية (2026-12-10): زر الحذف يتبعه لا canEdit */
+  canDelete: boolean;
+  /** مهمة «رفع تقرير ضبط الجودة» الإلزامية: تكتمل برفع التقرير PDF فقط، ولا يتغير عنوانها */
+  isQualityReport?: boolean;
+  /** تقرير الجولة الحالية لمهمة التقرير؛ null = لم يُرفع بعد */
+  qualityReport?: StudyQualityReport | null;
+  /** رفع التقرير أو استبداله: المكلَّف، والمشروع عند ضبط الجودة، والمرحلة مفتوحة */
+  canUploadReport?: boolean;
 }
 /** جهة واحدة فقط حسب targetType (قسم أو مكتب أو موظف) */
 export interface StageTaskInput {

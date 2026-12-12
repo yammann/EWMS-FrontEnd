@@ -21,6 +21,8 @@ export interface StudyChain {
   projectQualityPhase?: StudyQualityPhase | null;
   /** أعاده ضبط الجودة إلى الأقسام ولم يُحَل بعد */
   projectQualityReturned?: boolean;
+  /** اكتملت تواقيع مخطط التنفيذ الزمني (الخطوة 4 بلا اكتمالها = قيد التوقيع) — 2026-12-10 */
+  projectScheduleApproved?: boolean;
 }
 
 /** سطر توقيع؛ canDecide = يستطيع المستخدم التوقيع عليه الآن (الصفة والحد والترتيب) */

@@ -10,8 +10,8 @@ import { allPages } from '../utils/all-pages';
 import { query } from '@core/http/query';
 import {
   ProjectStage, StageTask, StageTaskInput, StageTaskProgressInput, StudyActivityLog,
-  StudyProject, StudyProjectArchive, StudyProjectFilter, StudyProjectInput, StudyScheduleFile, StudyScheduleFileKind, StudyScheduleTimeline,
-  StudyStageInput
+  StudyProject, StudyProjectArchive, StudyProjectFilter, StudyProjectInput, StudyQualityReport, StudyScheduleFile, StudyScheduleFileKind,
+  StudyScheduleTimeline, StudyStageInput
 } from './studies.models';
 
 /** مهام المشروع كلها (حد الخادم 2000): total العدد الكلي، وtruncated = قُطع الرد فالمعروض بعضها */
@@ -46,6 +46,25 @@ export class StudyProjectsService {
   returnFromQuality(id: number, reason: string) {
     return this.api.put<StudyProject>(`/StudyProjects/QualityReturn/${id}`, { reason: reason.trim() });
   }
+  /**
+   * تقرير ضبط الجودة (PDF) لمهمة «رفع تقرير ضبط الجودة» الإلزامية: يرفعه المكلَّف أو يستبدله فتكتمل المهمة.
+   * أحداث HTTP لشريط التقدّم، وآخرها المهمة بعد الرفع.
+   */
+  uploadQualityReport(taskId: number, file: File): Observable<HttpEvent<StageTask>> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http.post<StageTask>(`${environment.apiUrl}/StudyTasks/QualityReport/${taskId}`, form,
+      { reportProgress: true, observe: 'events' });
+  }
+  /** ملف التقرير للمعاينة والطباعة (Blob عبر معترض رمز الدخول) */
+  qualityReportBlob(reportId: number) { return this.api.getBlob(`/StudyProjects/QualityReport/${reportId}`); }
+  /** تنزيل التقرير تدفقاً */
+  downloadQualityReport(report: StudyQualityReport, onProgress?: (received: number, total: number | null) => void): Promise<StreamDownloadResult> {
+    return streamDownload(`${environment.apiUrl}/StudyProjects/QualityReport/${report.id}?download=true`, {
+      fileName: report.fileName, token: this.auth.getToken(), onProgress
+    });
+  }
+
   // ─────────── مخطط التنفيذ الزمني (خطوة إلزامية بعد اعتماد ضبط الجودة) ───────────
   /**
    * يرفع ملف PDF (kind 1) أو XML من Primavera P6 أو MS Project (kind 2) ويستبدل السابق من نوعه؛ أحداث HTTP لشريط التقدّم، وآخرها تفاصيل المشروع.
@@ -57,8 +76,14 @@ export class StudyProjectsService {
     return this.http.post<StudyProject>(`${environment.apiUrl}/StudyProjects/Schedule/${id}/Upload` + query({ kind }), form,
       { reportProgress: true, observe: 'events' });
   }
-  /** تأكيد رفع المخطط بعد رفع ملف PDF (XML اختياري): ينتقل المشروع إلى الخطوة 4 فيُشعَر مكتب الطباعة والأرشفة */
+  /** تأكيد رفع المخطط بعد رفع ملف PDF (XML اختياري): ينتقل المشروع إلى الخطوة 4 وتبدأ تواقيع اعتماده من أولها */
   submitSchedule(id: number) { return this.api.put<StudyProject>(`/StudyProjects/Schedule/${id}/Submit`, {}); }
+  /** الموقّع الذي حان دوره يوافق على سطره (اكتمال السطور = اعتماد المخطط فيُشعَر مكتب الطباعة والأرشفة) */
+  approveSchedule(id: number) { return this.api.put<StudyProject>(`/StudyProjects/Schedule/${id}/Approve`, {}); }
+  /** الموقّع الذي حان دوره يرفض سطره بسبب إلزامي (حتى 1000 حرف): يعود المشروع إلى الخطوة 3 */
+  returnSchedule(id: number, reason: string) {
+    return this.api.put<StudyProject>(`/StudyProjects/Schedule/${id}/Return`, { reason: reason.trim() });
+  }
   /** مهام المخطط مقروءة من ملف XML للعرض التفاعلي */
   scheduleTimeline(id: number) { return this.api.get<StudyScheduleTimeline>(`/StudyProjects/Schedule/${id}/Timeline`); }
   /** ملف PDF للمعاينة داخل الصفحة (Blob عبر معترض رمز الدخول) */
@@ -70,11 +95,13 @@ export class StudyProjectsService {
     });
   }
 
-  // ─────────── الطباعة والأرشفة ثم تسليم المشروع (حلّا محلّ طلب اعتماد الإنجاز) ───────────
+  // ─────────── الطباعة والأرشفة ثم تأكيد التسليم (حلّا محلّ طلب اعتماد الإنجاز) ───────────
   /** مخططات المشروع كلها بملفاتها للطباعة أو التنزيل (لمن يرى المخططات ولمكتب الطباعة والأرشفة، وإلا 403) */
   archive(id: number) { return this.api.get<StudyProjectArchive>(`/StudyProjects/Archive/${id}`); }
-  /** «تمّت الطباعة والأرشفة» (الخطوة 4 ← 5): تُقفل المخططات ويُرسل تسليم المشروع للتوقيع تلقائياً؛ يعيد الصفحة محدَّثة */
+  /** «تمّت الطباعة والأرشفة» (الخطوة 4 ← 5): تُقفل المخططات ويُشعَر من يؤكد التسليم؛ يعيد الصفحة محدَّثة */
   confirmArchive(id: number) { return this.api.put<StudyProjectArchive>(`/StudyProjects/Archive/${id}/Confirm`, {}); }
+  /** تأكيد التسليم (الديوان أو التنسيق والارتباط، ConfirmStudyProjectHandover، الخطوة 5): يكتمل المشروع؛ بلا رفض */
+  confirmHandover(id: number) { return this.api.put<StudyProject>(`/StudyProjects/Handover/${id}/Confirm`, {}); }
 
   /** السجل مُرقَّم في الخادم (100 للصفحة): تُجمع صفحاته لتبقى التصفية في الواجهة كما كانت */
   activityLog(id: number) {

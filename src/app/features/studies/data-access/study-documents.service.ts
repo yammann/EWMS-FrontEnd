@@ -7,7 +7,7 @@ import { StudyChainMemory } from './study-chain-memory';
 import { query } from '@core/http/query';
 import {
   STUDY_DOCUMENT_ROUTES, StudyActivityLog, StudyChain,
-  StudyDocumentFilter, StudyDocumentKind, StudyDocumentKinds, StudyRequest, StudyResponse, StudyResponsePlanningInput
+  StudyDocumentFilter, StudyDocumentKind, StudyDocumentKinds, StudyRequest, StudyResponse, StudyResponsePlanningInput, StudyResponsePlanningOfficeDaysInput
 } from './studies.models';
 
 type Item<K extends StudyDocumentKind> = StudyDocumentKinds[K]['item'];
@@ -61,6 +61,11 @@ export class StudyDocumentsService {
   /** جزء التخطيط وإدارة المشاريع من الرد: يحفظه من يملك EditStudyResponsePlanning بعد توقيع القسم المتابع وقبل توقيع التخطيط */
   updateResponsePlanning(id: number, body: StudyResponsePlanningInput): Observable<StudyResponse> {
     return this.api.put<StudyResponse>(`/StudyResponses/UpdatePlanning/${id}`, body);
+  }
+
+  /** مدة مكتب التخطيط في الرد: يحفظها من يملك SetStudyPlanningOfficeDuration في نافذة جزء التخطيط (علم canEditPlanningOfficeDays) */
+  updateResponsePlanningOfficeDays(id: number, body: StudyResponsePlanningOfficeDaysInput): Observable<StudyResponse> {
+    return this.api.put<StudyResponse>(`/StudyResponses/PlanningOfficeDays/${id}`, body);
   }
 
   /**

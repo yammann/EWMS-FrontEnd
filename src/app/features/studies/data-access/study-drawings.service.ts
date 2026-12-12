@@ -3,7 +3,8 @@ import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 import { ApiService } from '@core/services/api.service';
 import { query } from '@core/http/query';
 import {
-  ArchitecturalVersionInput, BasisOption, DesignApproval, DesignApprovalInput, DrawingKind, StudyDrawing, StudyDrawingInput, StudyDrawingReviewInput
+  ArchitecturalVersionInput, BasisOption, DesignApproval, DesignApprovalInput, DrawingKind, StudyDrawing, StudyDrawingInput, StudyDrawingReviewInput,
+  StudyDrawingsZipLink
 } from './studies.models';
 
 /**
@@ -18,6 +19,14 @@ export class StudyDrawingsService {
     return this.api.get<StudyDrawing[]>(`/StudyDrawings/ByProject/${projectId}` + query({ kind }));
   }
   get(id: number) { return this.api.get<StudyDrawing>(`/StudyDrawings/Get/${id}`); }
+
+  /**
+   * كل مخططات المشروع (عدا المرفوضة؛ للمعماري نسخته المطبوعة) بملف ZIP واحد، على خطوتين: هذا الطلب (مع JWT) يعيد رابطاً
+   * قصير العمر، ثم openDownloadLink يتنقل إليه فوراً فيكتبه المتصفح إلى القرص. kind = نوع واحد (فلتر الصفحة).
+   */
+  zipLink(projectId: number, kind?: DrawingKind | null) {
+    return this.api.post<StudyDrawingsZipLink>(`/StudyDrawings/ZipLink/${projectId}` + query({ kind }), {});
+  }
   /** النسخ المعمارية المعتمدة في المشروع (الأساس الذي تُبنى عليه بقية المخططات): قائمة المعماري ثم تفاصيل كل مخطط لنسخه */
   approvedBasis(projectId: number): Observable<BasisOption[]> {
     return this.byProject(projectId, 1).pipe(
