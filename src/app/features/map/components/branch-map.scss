@@ -23,8 +23,9 @@
 .details table { min-width: 560px; }
 .empty { margin: 0; padding: 16px; text-align: center; font-size: 13px; color: var(--ink-400); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
 
-.cell-link { text-decoration: none;  min-height: 0; padding: 0; background: none; border: 0; color: var(--brand-700); font-weight: 700; font: inherit; cursor: pointer; }
-.cell-link:hover:not(:disabled) { background: none; box-shadow: none; transform: none; text-decoration: underline; }
+/* لون الرابط وخطه المنقّط وتأثير التأشير في styles/_base.scss */
+.cell-link { min-height: 0; padding: 0; background: none; border: 0; font: inherit; }
+.cell-link:hover:not(:disabled) { transform: none; }
 .num { font-variant-numeric: tabular-nums; }
 
 

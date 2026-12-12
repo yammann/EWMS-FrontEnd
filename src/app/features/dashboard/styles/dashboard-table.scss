@@ -5,8 +5,9 @@ table.compact { min-width: 400px; }
 .cell-strong { color: var(--ink-900); font-weight: 700; }
 .nowrap { white-space: nowrap; }
 small.now { color: var(--brand-700); font-weight: 700; }
-.cell-link { color: var(--ink-900); font-weight: 700; text-decoration: none; }
-.cell-link:hover { color: var(--brand-700); text-decoration: underline; }
+/* لون الرابط وخطه المنقّط في styles/_base.scss؛ الاسم غير القابل للضغط (strong) يبقى نصاً داكناً */
+.cell-link { font-weight: 700; }
+strong.cell-link { color: var(--ink-900); }
 .status-rejected { color: var(--danger-700); background: var(--danger-50); border-color: var(--danger-100); }
 .status-rejected .status-badge-dot { background: var(--danger-500); }
 .empty-inline { margin: 0; padding: 18px; text-align: center; color: var(--ink-400); font-size: 13px; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
