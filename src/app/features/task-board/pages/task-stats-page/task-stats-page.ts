@@ -8,9 +8,7 @@ import { EmptyState } from '@shared/ui/empty-state';
 import { PageHeader } from '@shared/ui/page-header';
 import { latestRequest } from '@shared/ui/track-request';
 import { liveReload } from '@core/services/live-reload';
-
-const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+import { AR_MONTHS, DAY_MS, localDateInput } from '@core/utils/format';
 
 /**
  * إحصائيات المهام لمن يملك ViewTaskStats، ضمن مهام نطاقه فقط: الإنجاز في الموعد، متوسط زمن التنفيذ، المتأخرات،
@@ -27,8 +25,8 @@ export class TaskStatsPage {
   private latest = latestRequest();
   private service = inject(AssignedTaskService);
 
-  from = signal(iso(new Date(Date.now() - 90 * 86_400_000)));
-  to = signal(iso(new Date()));
+  from = signal(localDateInput(new Date(Date.now() - 90 * DAY_MS)));
+  to = signal(localDateInput(new Date()));
   stats = signal<TaskStats | null>(null);
   loading = signal(false);
   error = signal('');
@@ -43,11 +41,11 @@ export class TaskStatsPage {
   }
 
   rate = (v: number | null) => v === null ? '—' : `${v}%`;
-  monthName(month: string) { const [y, m] = month.split('-'); return `${MONTHS[Number(m) - 1]} ${y}`; }
+  monthName(month: string) { const [y, m] = month.split('-'); return `${AR_MONTHS[Number(m) - 1]} ${y}`; }
 
   preset(days: number) {
-    this.to.set(iso(new Date()));
-    this.from.set(iso(new Date(Date.now() - days * 86_400_000)));
+    this.to.set(localDateInput(new Date()));
+    this.from.set(localDateInput(new Date(Date.now() - days * DAY_MS)));
     this.load();
   }
 

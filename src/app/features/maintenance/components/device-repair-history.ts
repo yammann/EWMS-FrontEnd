@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { catchError, combineLatest, map, of, switchMap, tap } from 'rxjs';
 import { MaintenanceService } from '../data-access/maintenance.service';
 import { MaintenanceRequest } from '../data-access/maintenance.models';
-import { utcDate } from '@core/utils/format';
+import { DAY_MS, utcDate } from '@core/utils/format';
 import { daysAr, timesAr } from '@core/utils/arabic-count';
 import { StatusChip } from './maintenance-ui';
 import { UtcPipe } from '@shared/pipes/format.pipes';
@@ -62,7 +62,7 @@ export class DeviceRepairHistory {
     if (!others) return this.excludeRequestId() ? 'أول مرة يدخل هذا الجهاز الصيانة.' : 'لا توجد طلبات صيانة لهذا الجهاز ضمن ما تستطيع رؤيته.';
     const latest = this.items()[0];
     const date = latest ? utcDate(latest.createdAt) : null;
-    const days = date ? Math.floor((Date.now() - date.getTime()) / 86_400_000) : null;
+    const days = date ? Math.floor((Date.now() - date.getTime()) / DAY_MS) : null;
     const ago = days === null ? '' : days <= 0 ? ' — أحدث طلب آخر اليوم' : ` — أحدث طلب آخر قبل ${daysAr(days)}`;
     return `دخل هذا الجهاز الصيانة ${timesAr(withCurrent)}${this.excludeRequestId() ? ' (مع هذا الطلب)' : ''}${ago}.`;
   });

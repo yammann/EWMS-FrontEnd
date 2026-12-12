@@ -9,8 +9,7 @@ import { EmptyState } from '@shared/ui/empty-state';
 import { PageHeader } from '@shared/ui/page-header';
 import { latestRequest } from '@shared/ui/track-request';
 import { liveReload } from '@core/services/live-reload';
-
-const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
+import { AR_MONTHS } from '@core/utils/format';
 
 /** أعمدة أفقية لعدد الطلبات — بلون الحالة إن وُجد، وإلا بلون الهوية */
 @Component({
@@ -78,7 +77,7 @@ export class MaintenanceStatsPage {
     this.load();
   }
 
-  monthName(month: number) { return MONTHS[month - 1] ?? ''; }
+  monthName(month: number) { return AR_MONTHS[month - 1] ?? ''; }
 
   load() {
     this.latest(this.service.stats(), this.loading, this.error, s => { this.stats.set(s); });

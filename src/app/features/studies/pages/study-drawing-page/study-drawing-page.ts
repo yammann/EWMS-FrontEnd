@@ -29,9 +29,9 @@ import { liveReload } from '@core/services/live-reload';
 import {
   ArchitecturalVersion, BasisOption, DrawingStatus, StudyActivityLog, StudyDrawing, StudyOwnerType, StudyProject, StudyProjectStatus, StudyQualityPhase
 } from '../../data-access/studies.models';
+import { dayText } from '@core/utils/format';
 
 type Dialog = 'edit' | 'version' | 'cda' | 'review' | null;
-const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-', '/') : '—';
 
 /**
  * صفحة مخطط: بياناته، ونسخه (للمعماري) مع إصدار CDA لكل نسخة، ومراجعته (لغير المعماري)، ومرفقاته.
@@ -62,7 +62,7 @@ export class StudyDrawingPage {
   private latest = latestRequest();
 
   access = inject(StudyAccess).can;
-  fmt = day;
+  fmt = dayText;
   drawingOwner = 8 as StudyOwnerType;
   versionOwner = 9 as StudyOwnerType;
 

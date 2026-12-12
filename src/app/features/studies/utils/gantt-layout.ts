@@ -1,11 +1,11 @@
 import { ProjectStage, StageTask } from '../data-access/studies.models';
+import { DAY_MS } from '@core/utils/format';
 
 /**
  * حسابات مخطط Gantt الخالصة (بلا Angular): الصفوف من المراحل والمهام، الفلاتر والطي، مدى المحور، المواضع، الشهور والأسابيع.
  * المكوّن StudyGantt يحمل الإشارات والرسم فقط، وهنا كل ما يُختبر بأيام ثابتة بلا ساعة النظام.
  */
 
-export const DAY = 86_400_000;
 /** عرض اليوم بالبكسل لكل مستوى تكبير: أسبوع (مقرّب)، شهر، ربع (مبعَّد) */
 export const ZOOM_W = { week: 28, month: 10, quarter: 4 } as const;
 export type Zoom = keyof typeof ZOOM_W;
@@ -37,14 +37,14 @@ export interface AxisRange { min: number; max: number; span: number; }
 export const toDay = (value: string | null | undefined): number | null => {
   if (!value) return null;
   const [y, m, d] = value.slice(0, 10).split('-').map(Number);
-  return Math.round(Date.UTC(y, m - 1, d) / DAY);
+  return Math.round(Date.UTC(y, m - 1, d) / DAY_MS);
 };
-export const todayDay = () => { const n = new Date(); return Math.round(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / DAY); };
+export const todayDay = () => { const n = new Date(); return Math.round(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / DAY_MS); };
 
 const LOCALE = 'ar-SY-u-ca-gregory-nu-latn';
 const monthName = new Intl.DateTimeFormat(LOCALE, { month: 'long', timeZone: 'UTC' });
 const dayMonth = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', timeZone: 'UTC' });
-export const fmtDay = (d: number) => dayMonth.format(new Date(d * DAY));
+export const fmtDay = (d: number) => dayMonth.format(new Date(d * DAY_MS));
 
 /** كل الصفوف قبل الطي والفلاتر: معلم لكل مرحلة مستند، مرحلة عمل ثم مهامها */
 export function buildRows(stages: readonly ProjectStage[], tasks: readonly StageTask[], today: number): Row[] {
@@ -154,8 +154,8 @@ export function monthBands(range: AxisRange, width: number, dayW: number): Month
   const out: Month[] = [];
   let d = range.min;
   while (d <= range.max) {
-    const date = new Date(d * DAY);
-    const next = Math.round(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1) / DAY);
+    const date = new Date(d * DAY_MS);
+    const next = Math.round(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1) / DAY_MS);
     const end = Math.min(next - 1, range.max);
     const first = out.length === 0 || date.getUTCMonth() === 0;
     out.push({ x: rightEdge(range, width, dayW, end) - dayW, w: (end - d + 1) * dayW, text: monthName.format(date) + (first ? ' ' + date.getUTCFullYear() : '') });
@@ -168,14 +168,14 @@ export function monthBands(range: AxisRange, width: number, dayW: number): Month
 export function weekTicks(range: AxisRange, width: number, dayW: number): Tick[] {
   const out: Tick[] = [];
   for (let d = range.min; d <= range.max; d++)
-    if (new Date(d * DAY).getUTCDay() === 0) out.push({ x: rightEdge(range, width, dayW, d), text: String(new Date(d * DAY).getUTCDate()) });
+    if (new Date(d * DAY_MS).getUTCDay() === 0) out.push({ x: rightEdge(range, width, dayW, d), text: String(new Date(d * DAY_MS).getUTCDate()) });
   return out;
 }
 
 /** مواضع أيام الجمعة (عطلة أسبوعية) للتظليل */
 export function fridayXs(range: AxisRange, width: number, dayW: number): number[] {
   const out: number[] = [];
-  for (let d = range.min; d <= range.max; d++) if (new Date(d * DAY).getUTCDay() === 5) out.push(rightEdge(range, width, dayW, d) - dayW);
+  for (let d = range.min; d <= range.max; d++) if (new Date(d * DAY_MS).getUTCDay() === 5) out.push(rightEdge(range, width, dayW, d) - dayW);
   return out;
 }
 

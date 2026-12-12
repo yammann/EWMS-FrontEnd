@@ -26,8 +26,13 @@ export const BUILDING_TYPES: readonly EnumOption[] = [{ value: 1, label: 'إعا
 
 export const StudyProjectStatus = { Running: 1, Suspended: 2, Completed: 3, Cancelled: 4 } as const;
 export type StudyProjectStatus = (typeof StudyProjectStatus)[keyof typeof StudyProjectStatus];
+/** حالات المشروع بأسمائها (فلتر المشاريع وخطوة «المشروع» في السلسلة) */
+export const PROJECT_STATUSES: readonly EnumOption<StudyProjectStatus>[] = [
+  { value: 1, label: 'جارٍ' }, { value: 2, label: 'معلّق' }, { value: 3, label: 'مكتمل' }, { value: 4, label: 'ملغى' }
+];
 /** ما يختاره المستخدم في تعديل المشروع (الإكمال والإلغاء بإجراءاتهما) */
-export const EDITABLE_PROJECT_STATUSES: readonly EnumOption<StudyProjectStatus>[] = [{ value: 1, label: 'جارٍ' }, { value: 2, label: 'معلّق' }];
+export const EDITABLE_PROJECT_STATUSES: readonly EnumOption<StudyProjectStatus>[] =
+  PROJECT_STATUSES.filter(s => s.value === StudyProjectStatus.Running || s.value === StudyProjectStatus.Suspended);
 
 export const StudyStageStatus = { NotStarted: 1, InProgress: 2, Closed: 3 } as const;
 export type StudyStageStatus = (typeof StudyStageStatus)[keyof typeof StudyStageStatus];

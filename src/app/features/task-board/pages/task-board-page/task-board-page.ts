@@ -23,6 +23,7 @@ import { Icon } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { ActionButton } from '@shared/ui/action-button';
 import { liveReload } from '@core/services/live-reload';
+import { DAY_MS } from '@core/utils/format';
 
 interface Column { status: TaskStatus; label: string; hint: string; }
 
@@ -267,7 +268,7 @@ export class TaskBoardPage {
   dueState(t: AssignedTaskCard): 'late' | 'soon' | '' {
     if (!t.dueDate || t.status === 'Done') return '';
     if (t.isOverdue) return 'late';
-    const days = (new Date(t.dueDate).getTime() - new Date().setHours(0, 0, 0, 0)) / 86_400_000;
+    const days = (new Date(t.dueDate).getTime() - new Date().setHours(0, 0, 0, 0)) / DAY_MS;
     return days <= 2 ? 'soon' : '';
   }
 }

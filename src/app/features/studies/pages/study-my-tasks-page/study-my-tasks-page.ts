@@ -15,6 +15,7 @@ import { StudyProgress } from '../../components/progress-bar';
 import { StudyTaskProgressDialog } from '../../components/task-progress-dialog';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { StageTask, StudyTaskStatus, TASK_STATUSES } from '../../data-access/studies.models';
+import { DAY_MS, dayText, localDateInput } from '@core/utils/format';
 
 /** حجم الطلب الواحد وأقصى عدد طلبات (الخادم يقسّم الصفحات ولا يرشّح بالحالة، فتُحمَّل المهام دفعات ثم تُقسَّم على الأعمدة) */
 const FETCH_SIZE = 100;
@@ -23,8 +24,7 @@ const MAX_FETCHES = 5;
 const PER_COLUMN = 8;
 const VIEW_KEY = 'ewms_study_task_view';
 
-const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-', '/') : '—';
-const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dayKey = localDateInput;
 
 interface Column { status: StudyTaskStatus; label: string; hint: string; }
 
@@ -50,7 +50,7 @@ export class StudyMyTasksPage {
   private router = inject(Router);
   private latest = latestRequest();
 
-  fmt = day;
+  fmt = dayText;
   columns: Column[] = [
     { status: StudyTaskStatus.NotStarted, label: TASK_STATUSES[0].label, hint: 'بانتظار البدء' },
     { status: StudyTaskStatus.InProgress, label: TASK_STATUSES[1].label, hint: 'يجري العمل عليها' },
@@ -107,7 +107,7 @@ export class StudyMyTasksPage {
       { label: 'المرحلة', value: t.stageName },
       { label: 'المسندة إلى', value: `${t.targetTypeName}: ${t.targetName}` },
       { label: 'أسندها', value: t.assignedByName },
-      { label: 'الفترة المخططة', value: `${day(t.plannedStartDate)} ← ${day(t.plannedEndDate)}` },
+      { label: 'الفترة المخططة', value: `${dayText(t.plannedStartDate)} ← ${dayText(t.plannedEndDate)}` },
       { label: 'الإنجاز', value: `${Math.round(t.progress)}% — ${t.statusName}` }
     ]
   })));
@@ -203,7 +203,7 @@ export class StudyMyTasksPage {
   dueState(t: StageTask): 'late' | 'soon' | '' {
     if (t.status === StudyTaskStatus.Done || !t.plannedEndDate) return '';
     if (this.isLate(t)) return 'late';
-    const days = (new Date(t.plannedEndDate.slice(0, 10)).getTime() - new Date().setHours(0, 0, 0, 0)) / 86_400_000;
+    const days = (new Date(t.plannedEndDate.slice(0, 10)).getTime() - new Date().setHours(0, 0, 0, 0)) / DAY_MS;
     return days <= 2 ? 'soon' : '';
   }
 }

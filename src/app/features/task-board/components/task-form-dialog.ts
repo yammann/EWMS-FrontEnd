@@ -15,6 +15,7 @@ import { Alert } from '@shared/ui/alert';
 import { LineList, cleanLines } from '@shared/ui/line-list';
 import { Icon } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+import { DAY_MS } from '@core/utils/format';
 
 export type TaskFormMode = 'create' | 'edit' | 'delegate';
 
@@ -107,7 +108,7 @@ export class TaskFormDialog implements OnInit {
   applyTemplate(id: string) {
     const t = this.templates().find(x => x.id === Number(id));
     if (!t) return;
-    const due = t.defaultDueDays === null ? '' : new Date(Date.now() + t.defaultDueDays * 86_400_000).toISOString().slice(0, 10);
+    const due = t.defaultDueDays === null ? '' : new Date(Date.now() + t.defaultDueDays * DAY_MS).toISOString().slice(0, 10);
     this.form.patchValue({ title: t.title, description: t.description, priority: t.priority, dueDate: due });
     this.items.set(t.items.length ? [...t.items] : ['']);
   }
@@ -118,7 +119,7 @@ export class TaskFormDialog implements OnInit {
     const v = this.form.getRawValue();
     const name = this.templateName().trim();
     if (!name || this.templateBusy()) return;
-    const due = v.dueDate ? Math.max(0, Math.round((new Date(v.dueDate).getTime() - new Date().setHours(0, 0, 0, 0)) / 86_400_000)) : null;
+    const due = v.dueDate ? Math.max(0, Math.round((new Date(v.dueDate).getTime() - new Date().setHours(0, 0, 0, 0)) / DAY_MS)) : null;
     this.templateBusy.set(true);
     this.service.createTemplate({
       name, title: v.title.trim(), description: v.description.trim(), priority: TASK_PRIORITY_VALUE[v.priority],

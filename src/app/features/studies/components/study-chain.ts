@@ -4,7 +4,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { Icon } from '@shared/ui/icon';
 import {
-  DIWAN_STAGES, DOCUMENT_STATUSES, StudyChain, StudyDiwanStage, StudyDocumentKind, StudyProjectStatus, StudyQualityPhase
+  DIWAN_STAGES, DOCUMENT_STATUSES, PROJECT_STATUSES, StudyChain, StudyDiwanStage, StudyDocumentKind, StudyProjectStatus, StudyQualityPhase
 } from '../data-access/studies.models';
 import { StudyChainMemory } from '../data-access/study-chain-memory';
 import { StudyStepIcon, StudyStepIconName } from './study-step-icon';
@@ -44,12 +44,12 @@ const EDGE = 72;
 const STIFFNESS = 60, DAMPING = 11;
 const smooth = (f: number) => f * f * (3 - 2 * f);
 
-const PROJECT_STATUS_NAMES: Record<number, string> = { 1: 'جارٍ', 2: 'معلّق', 3: 'مكتمل', 4: 'ملغى' };
 /** حالة المشروع بألوان حالات المستند: جارٍ/معلّق = بانتظار، مكتمل = معتمد، ملغى = ملغى */
 const PROJECT_TONE: Record<number, number> = { 1: 2, 2: 2, 3: 3, 4: 5 };
 /** شكل خطوة الديوان من مرحلتها: موافقة منجزة، رفض مرفوضة، ملغاة، وما سواها جارية */
 const DIWAN_TONE: Partial<Record<StudyDiwanStage, number>> = { 4: 3, 5: 4, 9: 5 };
 const docStatusName = (s: number | null) => DOCUMENT_STATUSES.find(x => x.value === s)?.label ?? '';
+const projectStatusName = (s: number | null) => PROJECT_STATUSES.find(x => x.value === s)?.label ?? '';
 
 /**
  * عقدة ضبط الجودة بعد المشروع (من السلسلة: projectQualityPhase): خطوة واحدة يقسّمها قسم الجودة إلى مراحل ومهام
@@ -506,7 +506,7 @@ export class StudyChainView {
       { key: 'responses', label: 'إشعار الرد', number: c.responseId ? (this.responseNumber() ?? this.memory.responseNumber(c.responseId) ?? 'إشعار الرد') : null, status: c.responseStatus, statusName: docStatusName(c.responseStatus), link: c.responseId ? `/studies/responses/${c.responseId}` : null },
       ...diwan,
       { key: 'startOrders', label: 'أمر البدء', number: c.startOrderNumber, status: c.startOrderStatus, statusName: docStatusName(c.startOrderStatus), link: c.startOrderId ? `/studies/start-orders/${c.startOrderId}` : null },
-      { key: 'project', label: 'المشروع', number: c.projectCode, status: c.projectStatus ? PROJECT_TONE[c.projectStatus] : null, statusName: c.projectStatus ? PROJECT_STATUS_NAMES[c.projectStatus] : '', link: c.projectId ? `/studies/projects/${c.projectId}` : null }
+      { key: 'project', label: 'المشروع', number: c.projectCode, status: c.projectStatus ? PROJECT_TONE[c.projectStatus] : null, statusName: projectStatusName(c.projectStatus), link: c.projectId ? `/studies/projects/${c.projectId}` : null }
     ];
     // خطوات المشروع الإلزامية بعده متى وُجد (خادم أقدم لا يرسل الخطوة: لا عقد):
     // الجودة ← المخطط (رفعه واعتماده بالتواقيع) ← الطباعة والأرشفة ← تأكيد التسليم

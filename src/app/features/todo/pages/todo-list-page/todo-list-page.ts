@@ -21,12 +21,12 @@ import { Alert } from '@shared/ui/alert';
 import { Icon, iconFor } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { liveReload } from '@core/services/live-reload';
+import { DAY_MS } from '@core/utils/format';
 
 type Filter = 'all' | 'today' | 'tomorrow' | 'late' | 'done' | 'important';
 type Sort = 'manual' | 'due';
 interface DueLabel { text: string; kind: 'late' | 'today' | 'soon' | ''; }
 
-const DAY = 86_400_000;
 const startOfToday = () => new Date().setHours(0, 0, 0, 0);
 const dayOf = (iso: string) => new Date(iso).setHours(0, 0, 0, 0);
 
@@ -92,7 +92,7 @@ export class TodoListPage {
   private matches = (i: ToDoItem, f: Filter) => {
     switch (f) {
       case 'today': return !i.isDone && !!i.dueDate && dayOf(i.dueDate) === startOfToday();
-      case 'tomorrow': return !i.isDone && !!i.dueDate && dayOf(i.dueDate) === startOfToday() + DAY;
+      case 'tomorrow': return !i.isDone && !!i.dueDate && dayOf(i.dueDate) === startOfToday() + DAY_MS;
       case 'late': return i.isOverdue;
       case 'done': return i.isDone;
       case 'important': return i.isImportant && !i.isDone;
@@ -143,7 +143,7 @@ export class TodoListPage {
   /** نص الموعد ولونه: متأخر N أيام / اليوم / غداً / التاريخ */
   dueLabel(item: ToDoItem): DueLabel | null {
     if (!item.dueDate) return null;
-    const days = Math.round((dayOf(item.dueDate) - startOfToday()) / DAY);
+    const days = Math.round((dayOf(item.dueDate) - startOfToday()) / DAY_MS);
     if (days < 0) return { text: days === -1 ? 'متأخر يوماً' : `متأخر ${-days} أيام`, kind: 'late' };
     if (days === 0) return { text: 'اليوم', kind: 'today' };
     if (days === 1) return { text: 'غداً', kind: 'soon' };

@@ -1,11 +1,11 @@
 import { ProjectStage, StudyProject } from '../data-access/studies.models';
 import { StudyProjectStatus, StudyStageStatus } from '../data-access/models/enums.models';
+import { DAY_MS } from '@core/utils/format';
 
 /** حالة جزء في شريط المراحل: مغلقة، جارية، متأخرة (فات تاريخ نهايتها ولم تُغلق)، لم تبدأ */
 export type StageState = 'closed' | 'active' | 'late' | 'todo';
 export interface StageSegment { id: number; name: string; state: StageState; title: string; }
 
-const DAY = 86_400_000;
 const STATE_LABEL: Record<StageState, string> = { closed: 'مغلقة', active: 'جارية', late: 'متأخرة', todo: 'لم تبدأ' };
 
 /** تاريخ الخادم (yyyy-MM-dd…) كيوم محلي بلا ساعة؛ null إن لم يوجد */
@@ -25,7 +25,7 @@ export function isProjectLate(p: Pick<StudyProject, 'status' | 'plannedEndDate' 
 /** الأيام الباقية حتى نهاية المشروع المخططة (سالبة إن فاتت)، أو null لمشروع غير جارٍ أو بلا تاريخ */
 export function daysLeft(p: Pick<StudyProject, 'status' | 'plannedEndDate'>, now = new Date()): number | null {
   const end = dayOf(p.plannedEndDate);
-  return p.status === StudyProjectStatus.Running && end != null ? Math.round((end - todayOf(now)) / DAY) : null;
+  return p.status === StudyProjectStatus.Running && end != null ? Math.round((end - todayOf(now)) / DAY_MS) : null;
 }
 
 /** «باقٍ 12 يوماً» / «ينتهي اليوم» / «متأخر 5 أيام» */

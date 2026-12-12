@@ -1,9 +1,8 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { AssignedTaskCard } from '../data-access/assigned-task.models';
+import { AR_MONTHS, AR_WEEKDAYS, localDateInput } from '@core/utils/format';
 
-const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
-const DAYS = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
-const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const key = localDateInput;
 
 interface Cell { date: Date; key: string; inMonth: boolean; today: boolean; tasks: AssignedTaskCard[]; }
 
@@ -17,13 +16,13 @@ export class TaskCalendar {
   tasks = input.required<AssignedTaskCard[]>();
   openTask = output<AssignedTaskCard>();
 
-  dayNames = DAYS;
-  monthNames = MONTHS;
+  dayNames = AR_WEEKDAYS;
+  monthNames = AR_MONTHS;
   /** أول يوم من الشهر المعروض */
   month = signal(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   selected = signal<string | null>(null);
 
-  monthName = computed(() => `${MONTHS[this.month().getMonth()]} ${this.month().getFullYear()}`);
+  monthName = computed(() => `${AR_MONTHS[this.month().getMonth()]} ${this.month().getFullYear()}`);
   noDue = computed(() => this.tasks().filter(t => !t.dueDate).length);
 
   cells = computed<Cell[]>(() => {

@@ -1,6 +1,4 @@
-import { utcDate } from '@core/utils/format';
-
-const DAY = 86_400_000;
+import { DAY_MS, utcDate } from '@core/utils/format';
 
 /** وقت الإشعار: الخادم يخزّنه UTC ويعيده بلا «Z»، فيُقرأ عبر utcDate كي لا يتأخر بفرق التوقيت (كان يظهر «منذ 3 ساعات») */
 function timeOf(iso: string): number {
@@ -9,7 +7,7 @@ function timeOf(iso: string): number {
 
 /** مجموعة الإشعار في الصفحة: اليوم / أمس / أقدم (بأيام المتصفح المحلية) */
 export function dayLabel(iso: string, now: Date = new Date()): string {
-  const days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(timeOf(iso)).setHours(0, 0, 0, 0)) / DAY);
+  const days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(timeOf(iso)).setHours(0, 0, 0, 0)) / DAY_MS);
   return days <= 0 ? 'اليوم' : days === 1 ? 'أمس' : 'أقدم';
 }
 

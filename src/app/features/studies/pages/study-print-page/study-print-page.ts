@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { PRINT_HEADER } from '@core/constants/print';
-import { money } from '@core/utils/format';
+import { dayText, money } from '@core/utils/format';
 import { BackButton } from '@shared/ui/back-button';
 import { Icon } from '@shared/ui/icon';
 import { Logo } from '@shared/ui/logo';
@@ -15,7 +15,7 @@ import { managerPrintName } from '../../utils/external-manager';
 interface Field { label: string; value: string; wide?: boolean; ltr?: boolean; }
 interface Table { title: string; head: string[]; rows: string[][]; foot?: string[]; }
 
-const day = (value: string | null | undefined) => value ? value.slice(0, 10).replaceAll('-', '/') : '';
+const day = (value: string | null | undefined) => dayText(value, '');
 const text = (value: string | number | null | undefined) => value == null ? '' : String(value);
 
 /**

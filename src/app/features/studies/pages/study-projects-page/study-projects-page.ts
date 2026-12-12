@@ -14,13 +14,12 @@ import { latestRequest } from '@shared/ui/track-request';
 import { StudyProjectCard } from '../../components/project-card';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { StudyLookupsService } from '../../data-access/study-lookups.service';
-import { QUALITY_PHASES, StudyBranch, StudyProject } from '../../data-access/studies.models';
+import { PROJECT_STATUSES, QUALITY_PHASES, StudyBranch, StudyProject } from '../../data-access/studies.models';
 import { ActivatedRoute } from '@angular/router';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { liveReload } from '@core/services/live-reload';
 
 const PAGE_SIZE = 20;
-const STATUSES = [{ value: 1, label: 'جارٍ' }, { value: 2, label: 'معلّق' }, { value: 3, label: 'مكتمل' }, { value: 4, label: 'ملغى' }];
 
 /**
  * مشاريع الدراسات: بحث بالكود أو الاسم، وفلتر بالحالة وخطوة ضبط الجودة والفرع (لنظرة المؤسسة)، وفرع الدراسة (المركزية أو فرع جغرافي)
@@ -49,7 +48,7 @@ export class StudyProjectsPage {
   private auth = inject(AuthService);
   private latest = latestRequest();
 
-  statuses = STATUSES;
+  statuses = PROJECT_STATUSES;
   pageSize = PAGE_SIZE;
   // الحقن خارج computed: يُعاد حسابه إن تحدّثت الصلاحيات بعد الإقلاع (خارج سياق الحقن)
   orgWide = computed(() => this.auth.hasPermission(AppPermission.ViewOrganizationDashboard));

@@ -26,6 +26,7 @@ import { DOCUMENT_KINDS, DOCUMENT_META, documentDate, documentNumber } from '../
 import { responseMoney } from '../../utils/response-pricing';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { liveReload } from '@core/services/live-reload';
+import { dayText } from '@core/utils/format';
 
 const PAGE_SIZE = 20;
 
@@ -45,8 +46,6 @@ const EXTRA_COLUMNS: Record<StudyDocumentKind, string[]> = {
   startOrders: ['القسم المختص', 'مدير المشروع', 'البدء ← الحد الأقصى']
 };
 
-const day = (value: string | null | undefined) => value ? value.slice(0, 10).replaceAll('-', '/') : '—';
-
 function toRows(kind: StudyDocumentKind, result: PagedResult<unknown>): ListRow[] {
   return result.items.map(item => {
     const base = item as StudyRequest;
@@ -61,7 +60,7 @@ function toRows(kind: StudyDocumentKind, result: PagedResult<unknown>): ListRow[
       }
       case 'assignments': {
         const a = item as StudyAssignment;
-        return { ...row, number, date, title: a.mainBeneficiary, subtitle: 'الطلب ' + a.requestNumber, extra: [a.followingDepartmentName, a.priorityName, day(a.responseDeadline)] };
+        return { ...row, number, date, title: a.mainBeneficiary, subtitle: 'الطلب ' + a.requestNumber, extra: [a.followingDepartmentName, a.priorityName, dayText(a.responseDeadline)] };
       }
       case 'responses': {
         const r = item as StudyResponse;
@@ -72,7 +71,7 @@ function toRows(kind: StudyDocumentKind, result: PagedResult<unknown>): ListRow[
       case 'startOrders': {
         const o = item as StudyStartOrder;
         return { ...row, number, date, title: o.projectCode ? 'كود ' + o.projectCode : 'التكليف ' + o.assignmentNumber, subtitle: o.projectCode ? 'التكليف ' + o.assignmentNumber : '',
-          extra: [o.competentDepartmentName, o.projectManagerName || o.externalManagerName || '', `${day(o.studyStartDate)} ← ${day(o.studyDeadline)}`] };
+          extra: [o.competentDepartmentName, o.projectManagerName || o.externalManagerName || '', `${dayText(o.studyStartDate)} ← ${dayText(o.studyDeadline)}`] };
       }
     }
   });

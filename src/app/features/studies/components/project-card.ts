@@ -3,9 +3,9 @@ import { RouterLink } from '@angular/router';
 import { StudyProject } from '../data-access/studies.models';
 import { currentStage, daysLeft, daysLeftText, isProjectLate, stageStrip } from '../utils/project-card';
 import { StudyStatusChip } from './study-status-chip';
+import { dayText } from '@core/utils/format';
 
 const RING = 2 * Math.PI * 21;
-const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-', '/') : '—';
 
 /**
  * بطاقة مشروع دراسة في قائمة المشاريع: الكود والحالة (أو «متأخر»)، الاسم وأمر البدء، حلقة نسبة الإنجاز،
@@ -109,7 +109,7 @@ export class StudyProjectCard {
   /** وجهة البطاقة إن لم تكن صفحة المشروع (قائمة الطباعة والأرشفة تفتح صفحة الأرشفة) */
   link = input<readonly (string | number)[] | null>(null);
 
-  fmt = day;
+  fmt = dayText;
   percent = computed(() => Math.max(0, Math.min(100, Math.round(this.project().progress ?? 0))));
   dash = computed(() => `${(RING * this.percent()) / 100} ${RING}`);
   late = computed(() => isProjectLate(this.project()));

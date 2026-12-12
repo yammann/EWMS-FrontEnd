@@ -16,8 +16,8 @@ import { StudyTaskFormDialog } from './task-form-dialog';
 import { StudyTaskProgressDialog } from './task-progress-dialog';
 import { ActionButton } from '@shared/ui/action-button';
 import { Pager } from '@shared/ui/pager';
+import { dayText } from '@core/utils/format';
 
-const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-', '/') : '—';
 /** عدد المهام في صفحة المرحلة الواحدة */
 const TASKS_PER_PAGE = 10;
 
@@ -180,7 +180,7 @@ export class StudyProjectStagesPanel {
   taskDialog = signal<{ stage: ProjectStage; task: StageTask | null } | null>(null);
   progressDialog = signal<StageTask | null>(null);
 
-  fmt = day;
+  fmt = dayText;
   private byStage = computed(() => {
     const map = new Map<number, StageTask[]>();
     for (const t of this.tasks()) (map.get(t.stageId) ?? map.set(t.stageId, []).get(t.stageId)!).push(t);

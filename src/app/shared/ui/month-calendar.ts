@@ -1,8 +1,7 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { AR_MONTHS, AR_WEEKDAYS, localDateInput } from '@core/utils/format';
 
-const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
-const DAYS = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
-const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const key = localDateInput;
 /** حدود الفقاعة: نصف عرضها (ليبقى مركزها داخل الشاشة) وارتفاعها التقريبي (لتنقلب فوق الشريحة قرب أسفل الشاشة) */
 const BUBBLE_HALF = 160;
 const BUBBLE_HEIGHT = 190;
@@ -94,8 +93,8 @@ export class MonthCalendar {
   noDateText = input('مهمة بلا موعد لا تظهر هنا');
   pick = output<number>();
 
-  dayNames = DAYS;
-  monthNames = MONTHS;
+  dayNames = AR_WEEKDAYS;
+  monthNames = AR_MONTHS;
   glyph = GLYPH;
   markText = MARK_TEXT;
   /** أول يوم من الشهر المعروض */
@@ -103,7 +102,7 @@ export class MonthCalendar {
   selected = signal<string | null>(null);
   tip = signal<{ entry: Entry; x: number; y: number; above: boolean } | null>(null);
 
-  monthName = computed(() => `${MONTHS[this.month().getMonth()]} ${this.month().getFullYear()}`);
+  monthName = computed(() => `${AR_MONTHS[this.month().getMonth()]} ${this.month().getFullYear()}`);
   noDate = computed(() => this.events().filter(e => !e.start && !e.end).length);
 
   cells = computed<Cell[]>(() => {

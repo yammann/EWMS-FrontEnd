@@ -28,6 +28,7 @@ import { HANDOVER_CONFIRMERS, handoverRejection } from '../../utils/project-step
 import { ActionButton } from '@shared/ui/action-button';
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { liveReload } from '@core/services/live-reload';
+import { dayText } from '@core/utils/format';
 
 type Tab = 'stages' | 'team' | 'schedule' | 'drawings';
 const TABS: { key: Tab; label: string }[] = [
@@ -36,7 +37,6 @@ const TABS: { key: Tab; label: string }[] = [
 ];
 /** حالة التسليم للافتة أعلى الصفحة */
 export type HandoverState = 'cancelled' | 'delivered' | 'awaiting' | 'rejected' | 'notYet';
-const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-', '/') : '—';
 
 /**
  * صفحة «تسليم المشروع»: ملف المشروع للقراءة ثم «تأكيد التسليم» (2026-12-10: تأكيد واحد بدل التواقيع، بلا رفض).
@@ -65,7 +65,7 @@ export class StudyProjectHandoverPage {
   private chainMemory = inject(StudyChainMemory);
 
   access = inject(StudyAccess).can;
-  fmt = day;
+  fmt = dayText;
   readonly phases = StudyQualityPhase;
 
   id = signal(0);

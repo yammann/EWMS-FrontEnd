@@ -20,8 +20,8 @@ import { FormActions } from '@shared/ui/form-actions';
 import { LineList, cleanLines } from '@shared/ui/line-list';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { liveReload } from '@core/services/live-reload';
+import { localDateInput } from '@core/utils/format';
 
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const TARGET_LABEL: Record<TaskTargetKind, string> = { Department: 'قسم', Office: 'مكتب', User: 'موظف' };
 
 /** نافذة قالب: الاسم والعنوان والوصف والأولوية والمدة وبنود التحقق (بند في كل سطر) */
@@ -121,7 +121,7 @@ export class RecurrenceDialog implements OnInit {
   loadingTargets = signal(false);
 
   templateId = 0; targetId = 0; frequency = 1; dayOfWeek = 0; dayOfMonth = 1; dueAfterDays: number | null = null;
-  startDate = iso(new Date()); endDate = '';
+  startDate = localDateInput(new Date()); endDate = '';
   saving = signal(false);
   error = signal('');
 

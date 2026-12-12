@@ -39,6 +39,7 @@ import {
 } from '../../utils/project-steps';
 import { ActionButton } from '@shared/ui/action-button';
 import { liveReload } from '@core/services/live-reload';
+import { dayText } from '@core/utils/format';
 
 type Tab = 'stages' | 'gantt' | 'schedule' | 'team' | 'drawings' | 'more';
 type Dialog = 'edit' | 'cancel' | 'qualityReturn' | 'qualityBranchHeadReturn' | 'scheduleReturn' | null;
@@ -46,7 +47,6 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'stages', label: 'المراحل والمهام' }, { key: 'gantt', label: 'المخطط الزمني' }, { key: 'schedule', label: 'مخطط التنفيذ' },
   { key: 'team', label: 'الفريق' }, { key: 'drawings', label: 'المخططات' }, { key: 'more', label: 'التواقيع والمرفقات والسجل' }
 ];
-const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-', '/') : '—';
 
 /**
  * صفحة مشروع دراسة: ترويسة بنسبة الإنجاز وإجراءات المشروع، ثم تبويبات:
@@ -77,7 +77,7 @@ export class StudyProjectPage {
   private chainMemory = inject(StudyChainMemory);
 
   tabs = TABS;
-  fmt = day;
+  fmt = dayText;
   ownerType = 5 as StudyOwnerType;
   readonly phases = StudyQualityPhase;
   access = inject(StudyAccess).can;
