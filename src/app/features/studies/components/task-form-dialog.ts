@@ -33,7 +33,8 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
           @else if (!departments().length) { <p class="alert alert-warning" role="status">القسم المسؤول عن المرحلة ({{ stage().responsibleDepartmentName }}) ليس مشاركاً في المشروع: أضفه أولاً ثم أسند المهام.</p> }
           <div class="form-grid-2">
             <label class="form-field full"><span class="form-label">عنوان المهمة</span><input formControlName="title" maxlength="200">
-              @if (form.controls.title.touched && form.controls.title.invalid) { <small class="form-error">العنوان مطلوب</small> }</label>
+              @if (form.controls.title.touched && form.controls.title.invalid) { <small class="form-error">العنوان مطلوب</small> }
+              @if (task()?.isQualityReport) { <small class="hint">مهمة إلزامية: عنوانها ثابت، وتكتمل برفع تقرير ضبط الجودة.</small> }</label>
             <label class="form-field full"><span class="form-label">الوصف <small class="hint">(اختياري)</small></span><textarea formControlName="description" rows="2" maxlength="2000"></textarea></label>
 
             <label class="form-field"><span class="form-label">تُسنَد إلى</span>
@@ -158,6 +159,8 @@ export class StudyTaskFormDialog implements OnInit {
       departmentId: t.departmentId ?? 0, officeDepartmentId: officeDepartment, officeId: t.officeId ?? 0, assigneeUserId: t.assigneeUserId ?? 0,
       weight: t.weight, plannedStartDate: dateOnly(t.plannedStartDate), plannedEndDate: dateOnly(t.plannedEndDate)
     });
+    // مهمة «رفع تقرير ضبط الجودة» الإلزامية: عنوانها ثابت (يُرسل كما هو)
+    if (t.isQualityReport) this.form.controls.title.disable();
   }
 
   save() {

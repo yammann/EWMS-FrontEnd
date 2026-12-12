@@ -9,6 +9,7 @@ import { StudyAccess } from '../data-access/study-access';
 import { StudyProjectsService } from '../data-access/study-projects.service';
 import { ProjectStage, StageTask, StudyProject, StudyQualityPhase } from '../data-access/studies.models';
 import { StudyProgress } from './progress-bar';
+import { StudyQualityReportFile } from './quality-report-file';
 import { StudyStageFormDialog } from './stage-form-dialog';
 import { StudyStatusChip } from './study-status-chip';
 import { StudyTaskFormDialog } from './task-form-dialog';
@@ -26,7 +27,10 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
  */
 @Component({
   selector: 'app-study-project-stages-panel',
-  imports: [ActionButton, ActionIcon, Alert, Icon, StudyProgress, StudyStatusChip, StudyStageFormDialog, StudyTaskFormDialog, StudyTaskProgressDialog],
+  imports: [
+    ActionButton, ActionIcon, Alert, Icon, StudyProgress, StudyStatusChip, StudyStageFormDialog, StudyTaskFormDialog, StudyTaskProgressDialog,
+    StudyQualityReportFile
+  ],
   template: `
     <section class="panel">
       <div class="panel-heading">
@@ -50,7 +54,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
             <header>
               <span class="order" aria-hidden="true">{{ s.sortOrder }}</span>
               <div class="title">
-                <strong>{{ s.name }}@if (s.isQualityControl) { <span class="tag">ضبط الجودة</span> }</strong>
+                <strong>{{ s.name }}@if (s.isQualityControl) { <span class="tag">ضبط الجودة</span> }@if (s.isQualityReport) { <span class="tag required">إلزامية</span> }</strong>
                 <small class="muted">
                   @if (s.linkedDocument) { مرحلة مستند ({{ s.linkedDocumentName }}) · لا تدخل في نسبة المشروع }
                   @else { وزن {{ s.weight }}@if (s.responsibleDepartmentName) { · {{ s.responsibleDepartmentName }} } }
@@ -73,7 +77,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
                 <button type="button" class="icon-btn" aria-label="تقديم المرحلة" [disabled]="!canMove(s, -1) || busy()" (click)="move(s, -1)"><app-icon name="turnUp" [size]="15" /></button>
                 <button type="button" class="icon-btn down" aria-label="تأخير المرحلة" [disabled]="!canMove(s, 1) || busy()" (click)="move(s, 1)"><app-icon name="turnUp" [size]="15" /></button>
               }
-              @if (project().canDeleteStages && !s.linkedDocument && s.status !== 3) {
+              @if (project().canDeleteStages && !s.linkedDocument && !s.isQualityReport && s.status !== 3) {
                 @let removing = pending().has('delete-stage-' + s.id);
                 <button type="button" class="icon-btn del" aria-label="حذف المرحلة" appAction="delete" [iconSize]="15" [busy]="removing" (click)="removeStage(s)"></button>
               }
@@ -86,7 +90,11 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
                   <tbody>
                     @for (t of list; track t.id) {
                       <tr>
-                        <td><span class="cell-strong">{{ t.title }}</span>@if (t.description) { <small>{{ t.description }}</small> }</td>
+                        <td><span class="cell-strong">{{ t.title }}</span>@if (t.description) { <small>{{ t.description }}</small> }
+                          @if (t.isQualityReport) {
+                            <app-study-quality-report-file class="task-report" [report]="t.qualityReport" [taskId]="t.canUploadReport ? t.id : null"
+                              emptyText="لم يُرفع التقرير بعد — تكتمل المهمة برفعه." (uploaded)="done('رُفع تقرير ضبط الجودة', 'save')" />
+                          }</td>
                         <td>{{ t.targetTypeName }}: {{ t.targetName }}</td>
                         <td class="mono">{{ fmt(t.plannedStartDate) }} ← {{ fmt(t.plannedEndDate) }}</td>
                         <td class="mono">{{ t.weight }}</td>
@@ -94,9 +102,10 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
                         <td><app-study-status-chip kind="progress" [status]="t.status" [name]="t.statusName" /></td>
                         <td class="row-end">
                           <div class="cell-actions">
-                            @if (t.canUpdateProgress) { <button type="button" class="btn btn-sm" (click)="progressDialog.set(t)">تحديث الإنجاز</button> }
+                            <!-- مهمة التقرير تكتمل برفعه لا بتحديث النسبة -->
+                            @if (t.canUpdateProgress && !t.isQualityReport) { <button type="button" class="btn btn-sm" (click)="progressDialog.set(t)">تحديث الإنجاز</button> }
                             @if (t.canEdit && can().editTask) { <button type="button" class="btn btn-ghost btn-sm" (click)="taskDialog.set({ stage: s, task: t })"><app-action-icon kind="edit" [size]="15" /> تعديل</button> }
-                            @if (t.canEdit && can().deleteTask) {
+                            @if (t.canDelete && can().deleteTask) {
                               @let removing = pending().has('delete-task-' + t.id);
                               <button type="button" class="icon-btn del" aria-label="حذف المهمة" appAction="delete" [iconSize]="15" [busy]="removing" (click)="removeTask(t)"></button>
                             }
@@ -134,6 +143,8 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
     .stage.quality { box-shadow: inset 3px 0 0 var(--accent); }
     .tag { margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; vertical-align: middle;
       color: var(--warning-700); background: var(--warning-100); }
+    .tag.required { color: var(--danger-700); background: var(--danger-100); }
+    .task-report { margin-top: 8px; min-width: 260px; }
     .stage.doc header { grid-template-columns: 32px minmax(0, 1fr) auto; }
     header { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto minmax(140px, 220px); align-items: center; gap: 12px; }
     .order { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--material, #fff); font-weight: 700; font-size: 13px; }

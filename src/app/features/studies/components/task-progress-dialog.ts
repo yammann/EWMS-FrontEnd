@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Alert } from '@shared/ui/alert';
 import { FormActions } from '@shared/ui/form-actions';
@@ -23,11 +23,15 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
         <div class="modal-body form-stack">
           <app-alert [message]="error()" />
           <p class="context">{{ task().projectCode }} — {{ task().stageName }} · أسندها {{ task().assignedByName }}</p>
+          @if (needsReport()) {
+            <p class="alert alert-warning" role="status">تكتمل المهمة برفع تقرير ضبط الجودة (PDF) من صفحة المشروع، ولا تُنجَز يدوياً دونه.</p>
+          }
           <label class="form-field"><span class="form-label">نسبة الإنجاز: <strong>{{ form.controls.progress.value }}%</strong></span>
-            <input type="range" formControlName="progress" min="0" max="100" step="5" (input)="sync()">
-            <input type="number" formControlName="progress" min="0" max="100" step="1" (input)="sync()" aria-label="نسبة الإنجاز"></label>
+            <input type="range" formControlName="progress" min="0" [max]="maxProgress()" step="5" (input)="sync()">
+            <input type="number" formControlName="progress" min="0" [max]="maxProgress()" step="1" (input)="sync()" aria-label="نسبة الإنجاز">
+            @if (form.hasError('needsReport')) { <small class="form-error">تكتمل المهمة برفع التقرير</small> }</label>
           <label class="form-field"><span class="form-label">الحالة</span>
-            <app-select formControlName="status">@for (s of statuses; track s.value) { <option [ngValue]="s.value">{{ s.label }}</option> }</app-select></label>
+            <app-select formControlName="status">@for (s of statusOptions(); track s.value) { <option [ngValue]="s.value">{{ s.label }}</option> }</app-select></label>
         </div>
         <app-form-actions [busy]="saving()" [disabled]="form.invalid" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
       </form>
@@ -42,16 +46,26 @@ export class StudyTaskProgressDialog implements OnInit {
   saved = output<StageTask>();
   closed = output<void>();
 
-  statuses = TASK_STATUSES;
   saving = signal(false);
   error = signal('');
+
+  /** مهمة «رفع تقرير ضبط الجودة» بلا تقرير بعد: كل نسبة دون الإنجاز مسموحة، والإنجاز برفع التقرير فقط */
+  needsReport = computed(() => !!this.task().isQualityReport && !this.task().qualityReport);
+  maxProgress = computed(() => this.needsReport() ? 99 : 100);
+  statusOptions = computed(() => this.needsReport() ? TASK_STATUSES.filter(s => s.value !== StudyTaskStatus.Done) : TASK_STATUSES);
 
   form = this.fb.nonNullable.group({
     progress: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
     status: [StudyTaskStatus.NotStarted as StudyTaskStatus]
-  });
+  }, { validators: group => this.reportRequired
+    && (Number(group.get('progress')?.value) >= 100 || group.get('status')?.value === StudyTaskStatus.Done) ? { needsReport: true } : null });
+  /** يُضبط في ngOnInit: المدخل task لا يُقرأ عند إنشاء النموذج */
+  private reportRequired = false;
 
-  ngOnInit() { this.form.setValue({ progress: this.task().progress, status: this.task().status }); }
+  ngOnInit() {
+    this.reportRequired = this.needsReport();
+    this.form.setValue({ progress: this.task().progress, status: this.task().status });
+  }
 
   /** الحالة تتبع النسبة */
   sync() {

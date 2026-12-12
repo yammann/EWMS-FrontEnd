@@ -31,7 +31,8 @@ const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase('ar') === 
             <label class="form-field full"><span class="form-label">اسم المرحلة</span>
               <input formControlName="name" maxlength="200" placeholder="مثال: التصميم المعماري الأولي">
               @if (form.controls.name.touched && form.controls.name.hasError('required')) { <small class="form-error">اكتب اسم المرحلة</small> }
-              @if (form.controls.name.hasError('duplicate')) { <small class="form-error">في المشروع مرحلة بهذا الاسم</small> }</label>
+              @if (form.controls.name.hasError('duplicate')) { <small class="form-error">في المشروع مرحلة بهذا الاسم</small> }
+              @if (stage()?.isQualityReport) { <small class="hint">مرحلة إلزامية: اسمها ثابت ولا تُحذف.</small> }</label>
             <label class="form-field"><span class="form-label">الوزن في نسبة المشروع</span><input type="number" formControlName="weight" min="0" step="any">
               <small class="hint">حصّتها من إنجاز المشروع بين مراحل العمل</small></label>
             <label class="form-field"><span class="form-label">القسم المسؤول</span>
@@ -114,6 +115,8 @@ export class StudyStageFormDialog implements OnInit {
         plannedStartDate: dateOnly(s.plannedStartDate), plannedEndDate: dateOnly(s.plannedEndDate),
         actualStartDate: dateOnly(s.actualStartDate), status: s.status === 2 ? 2 : 1
       });
+      // مرحلة «تقرير ضبط الجودة» الإلزامية: اسمها ثابت (يُرسل كما هو)
+      if (s.isQualityReport) this.form.controls.name.disable();
     }
   }
 
