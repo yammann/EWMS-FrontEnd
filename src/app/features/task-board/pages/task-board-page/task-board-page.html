@@ -72,7 +72,7 @@
     </div>
   </details>
 
-  @if (error()) { <p class="alert alert-error" role="alert">{{ error() }}</p> }
+  <app-alert [message]="error()" />
 
   @if (loading() && !tasks().length) {
     <div class="panel empty-state" role="status">جارٍ تحميل المهام…</div>

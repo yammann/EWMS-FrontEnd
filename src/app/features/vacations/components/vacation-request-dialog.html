@@ -3,7 +3,7 @@
     <div class="modal-body form-stack">
       <p class="note">تُحسب المدة بأيام العمل (بلا الجمعة والعطل الرسمية). يُحدَّد الدفع عند الاعتماد النهائي: يومان مدفوعان في الشهر لكل الأنواع المدفوعة معاً.</p>
       <app-alert [message]="error()" />
-      @if (typesError()) { <p class="alert alert-error" role="alert">{{ typesError() }} <button type="button" class="btn btn-ghost btn-sm" (click)="loadTypes()">إعادة تحميل الأنواع</button></p> }
+      <app-alert [message]="typesError()" retryLabel="إعادة تحميل الأنواع" (retry)="loadTypes()" />
       @if (!typesLoading() && !typesError() && !types().length) { <p class="alert alert-warning">لا توجد أنواع إجازات متاحة. تواصل مع المسؤول لإضافتها.</p> }
 
       <label class="form-field"><span class="form-label">نوع الإجازة</span>

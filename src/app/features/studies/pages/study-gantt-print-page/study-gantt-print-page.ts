@@ -9,6 +9,7 @@ import { Logo } from '@shared/ui/logo';
 import { StudyGantt } from '../../components/study-gantt';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { StageTask, StudyProject } from '../../data-access/studies.models';
+import { Alert } from '@shared/ui/alert';
 
 /** ارتفاع الجزء المتاح للمخطط في ورقة A4 أفقية (بالبكسل) بعد الترويسة والمفتاح */
 const AVAILABLE_H = 540;
@@ -22,7 +23,7 @@ const AXIS_W = 840;
  * صفحة خارج الإطار العام؛ الخادم يفحص عرض المشاريع وحدّ الفرع.
  */
 @Component({
-  selector: 'app-study-gantt-print', imports: [Icon, BackButton, DatePipe, Logo, StudyGantt],
+  selector: 'app-study-gantt-print', imports: [Alert, Icon, BackButton, DatePipe, Logo, StudyGantt],
   templateUrl: './study-gantt-print-page.html',
   styleUrl: './study-gantt-print-page.scss'
 })

@@ -1,5 +1,5 @@
 <div class="toolbar">
-  <input class="search" type="search" [value]="query()" (input)="query.set($any($event.target).value)" placeholder="بحث في المهام أو WBS أو الموارد" aria-label="بحث في مهام المخطط" />
+  <input #q class="search" type="search" [value]="query()" (input)="query.set(q.value)" placeholder="بحث في المهام أو WBS أو الموارد" aria-label="بحث في مهام المخطط" />
   @if (!compact()) {
     <div class="seg" role="group" aria-label="مستوى التكبير">
       @for (z of zooms; track z.key) { <button type="button" [class.on]="zoom() === z.key" [attr.aria-pressed]="zoom() === z.key" (click)="setZoom(z.key)">{{ z.label }}</button> }

@@ -57,11 +57,11 @@
         <label class="form-field"><span class="form-label">خط العرض</span><input type="number" step="0.0001" formControlName="latitude" dir="ltr"></label>
         <label class="form-field"><span class="form-label">خط الطول</span><input type="number" step="0.0001" formControlName="longitude" dir="ltr"></label>
         <label class="form-field"><span class="form-label">التوقيت</span>
-          <select formControlName="utcOffsetMinutes">
+          <app-select formControlName="utcOffsetMinutes">
             <option [ngValue]="120">UTC+2</option>
             <option [ngValue]="180">UTC+3 (سوريا)</option>
             <option [ngValue]="240">UTC+4</option>
-          </select>
+          </app-select>
         </label>
       </div>
       <div class="methods" role="radiogroup" aria-label="طريقة الحساب">
@@ -73,10 +73,10 @@
         }
       </div>
       <label class="form-field narrow"><span class="form-label">وقت العصر</span>
-        <select formControlName="asrMethod">
+        <app-select formControlName="asrMethod">
           <option [ngValue]="AsrJuristicMethod.Standard">الجمهور (ظل المِثل)</option>
           <option [ngValue]="AsrJuristicMethod.Hanafi">الحنفي (ظل المِثلين)</option>
-        </select>
+        </app-select>
       </label>
     </section>
 

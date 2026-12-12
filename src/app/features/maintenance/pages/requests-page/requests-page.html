@@ -61,8 +61,8 @@
     <section class="panel">
       @if (loading() && !rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
       @else if (!rows().length) {
-        <div class="empty-state"><h3>{{ hasFilter() || statusId() ? 'لا توجد نتائج مطابقة' : 'لا توجد طلبات صيانة بعد' }}</h3>
-          <p>{{ hasFilter() || statusId() ? 'جرّب تعديل البحث أو الفلاتر.' : 'سجّل أول طلب عند استلام جهاز من عميل.' }}</p></div>
+        <app-empty-state><h3>{{ hasFilter() || statusId() ? 'لا توجد نتائج مطابقة' : 'لا توجد طلبات صيانة بعد' }}</h3>
+          <p>{{ hasFilter() || statusId() ? 'جرّب تعديل البحث أو الفلاتر.' : 'سجّل أول طلب عند استلام جهاز من عميل.' }}</p></app-empty-state>
       } @else {
         <div class="table-wrap" [class.dim]="loading()"><table>
           <thead><tr><th>رقم الطلب</th><th>العميل</th><th>الجهاز</th><th>الرقم التسلسلي</th><th>العطل</th><th>الحالة</th><th>الفني</th><th>تاريخ الاستلام</th></tr></thead>

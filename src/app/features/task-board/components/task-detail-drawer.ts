@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, effect, inject, input, output, signal } from '@angular/core';
+import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AssignedTaskService } from '../data-access/assigned-task.service';
 import { finalize, Observable } from 'rxjs';
@@ -23,7 +23,7 @@ import { liveReload } from '@core/services/live-reload';
 
 /** لوحة جانبية بتفاصيل المهمة: الحالة، الوصف، قائمة التحقق، المرفقات، المهام الفرعية، السجل والتعليقات */
 @Component({
-  selector: 'app-task-detail-drawer', imports: [ActionButton, Icon, ActionIcon, DeleteActionContent, Alert, CommonModule, FormsModule, TaskAttachments, TaskNoteDialog, TaskLinks, AddToTodoDialog],
+  selector: 'app-task-detail-drawer', host: { '(document:keydown.escape)': 'onEscape()' }, imports: [ActionButton, Icon, ActionIcon, DeleteActionContent, Alert, CommonModule, FormsModule, TaskAttachments, TaskNoteDialog, TaskLinks, AddToTodoDialog],
   templateUrl: './task-detail-drawer.html',
   styleUrl: './task-detail-drawer.scss'
 })
@@ -63,7 +63,6 @@ export class TaskDetailDrawer {
     effect(() => { const id = this.taskId(); this.load(id); });
   }
 
-  @HostListener('document:keydown.escape')
   onEscape() { if (!hasOpenModal()) this.closed.emit(); }   // نافذة فوق اللوحة تُغلق وحدها أولاً
 
   load(id = this.taskId()) {

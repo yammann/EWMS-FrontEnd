@@ -18,7 +18,7 @@
     <div class="filters-row">
       <input #q class="search" type="search" dir="auto" placeholder="بحث بالرقم أو الجهة أو الكود…" aria-label="بحث"
              [value]="search()" (input)="search.set(q.value); changed()">
-      <app-select #s (change)="status.set($any(+s.value)); changed()" aria-label="الحالة">
+      <app-select #s (change)="setStatus(s.value)" aria-label="الحالة">
         <option value="0" [selected]="!status()">كل الحالات</option>
         @for (x of statuses; track x.value) { <option [value]="x.value" [selected]="x.value === status()">{{ x.label }}</option> }
       </app-select>
@@ -43,8 +43,8 @@
     } @else if (loading() && !rows().length) {
       <app-empty-state>جارٍ التحميل…</app-empty-state>
     } @else if (!rows().length && !error()) {
-      <div class="empty-state"><h3>{{ hasFilter() ? 'لا توجد نتائج مطابقة' : 'لا توجد ' + meta[kind()].plural + ' بعد' }}</h3>
-        <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : (kind() === 'requests' ? 'يُسجَّل الطلب الوارد من الديوان بزر «طلب تجهيز دراسة».' : 'يُنشأ من صفحة المستند المعتمد السابق في السلسلة.') }}</p></div>
+      <app-empty-state><h3>{{ hasFilter() ? 'لا توجد نتائج مطابقة' : 'لا توجد ' + meta[kind()].plural + ' بعد' }}</h3>
+        <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : (kind() === 'requests' ? 'يُسجَّل الطلب الوارد من الديوان بزر «طلب تجهيز دراسة».' : 'يُنشأ من صفحة المستند المعتمد السابق في السلسلة.') }}</p></app-empty-state>
     } @else if (rows().length) {
       <div class="table-wrap" [class.dim]="loading()"><table>
         <thead><tr>

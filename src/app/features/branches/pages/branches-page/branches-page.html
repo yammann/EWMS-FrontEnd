@@ -77,13 +77,13 @@
       </div>
       <app-pager [sizes]="pager.sizes" [page]="pager.page()" [pageSize]="pager.size()" [total]="pager.total()" (pageChange)="pager.go($event)" (sizeChange)="pager.setSize($event)" />
     } @else if (!crud.loadError()) {
-      <div class="empty-state">
+      <app-empty-state>
         <div class="empty-icon">
           <app-icon name="landmark" />
         </div>
         <h3>لا توجد فروع</h3>
         <p>ابدأ بالضغط على زر "فرع جديد" في الأعلى.</p>
-      </div>
+      </app-empty-state>
     }
   </section>
 

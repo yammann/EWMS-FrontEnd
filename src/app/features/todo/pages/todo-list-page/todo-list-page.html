@@ -138,7 +138,7 @@
     @if (l.itemsTotal >= limits.maxItems && editable()) { <p class="t-hint">بلغت الحد الأقصى ({{ limits.maxItems }} بنداً).</p> }
     @if (l.isArchived) { <p class="t-hint">القائمة مؤرشفة: أعدها من صفحة مفكرتي لتعديل بنودها.</p> }
   } @else if (error()) {
-    <p class="alert alert-error" role="alert">{{ error() }}</p>
+    <app-alert [message]="error()" />
   } @else { <div class="panel empty-state" role="status">جارٍ التحميل…</div> }
 </div>
 

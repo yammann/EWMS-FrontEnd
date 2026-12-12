@@ -9,6 +9,7 @@ import { DAY_MS, utcDate } from '@core/utils/format';
 import { daysAr, timesAr } from '@core/utils/arabic-count';
 import { StatusChip } from './maintenance-ui';
 import { UtcPipe } from '@shared/pipes/format.pipes';
+import { Alert } from '@shared/ui/alert';
 
 /** أقصى عدد يُعرض بعد «عرض الكل» */
 const FULL_SIZE = 100;
@@ -18,7 +19,7 @@ const FULL_SIZE = 100;
  * مشترك بين صفحة طلب الصيانة (يستثني الطلب المفتوح، آخر 10 + «عرض الكل») ونافذة سجل الجهاز في صفحة الأجهزة.
  */
 @Component({
-  selector: 'app-device-repair-history', imports: [UtcPipe, DatePipe, RouterLink, StatusChip],
+  selector: 'app-device-repair-history', imports: [Alert, UtcPipe, DatePipe, RouterLink, StatusChip],
   templateUrl: './device-repair-history.html',
   styles: [`
     .summary { margin: 0 0 10px; font-size: 13px; color: var(--ink-600); }

@@ -154,7 +154,7 @@
       </footer>
     }
   } @else if (error()) {
-    <div class="drawer-body"><p class="alert alert-error" role="alert">{{ error() }}</p><button class="btn btn-ghost" (click)="closed.emit()">إغلاق</button></div>
+    <div class="drawer-body"><app-alert [message]="error()" /><button class="btn btn-ghost" (click)="closed.emit()">إغلاق</button></div>
   } @else {
     <div class="drawer-body"><p class="muted" role="status">جارٍ التحميل…</p></div>
   }

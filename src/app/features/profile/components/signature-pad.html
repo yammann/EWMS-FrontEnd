@@ -1,6 +1,6 @@
 <app-modal heading="توقيعي الإلكتروني" subheading="ارسم توقيعك أو ارفع صورته" [busy]="busy()" (closed)="closed.emit()">
   <div class="modal-body sig">
-    @if (error() || localError()) { <p class="alert alert-error" role="alert">{{ error() || localError() }}</p> }
+    <app-alert [message]="error() || localError()" />
 
     <div class="tabs" role="tablist" aria-label="طريقة التوقيع" [class.second]="method() === 'upload'">
       <span class="pill" aria-hidden="true"></span>

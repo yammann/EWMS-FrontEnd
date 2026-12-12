@@ -53,6 +53,7 @@ export class StudyDiwanList {
   }
 
   changed() { this.search$.next(); }
+  setStage(value: string) { this.stage.set(Number(value) as StudyDiwanStage | 0); this.changed(); }
   goTo(page: number) { this.page.set(page); this.load(); }
 
   load() {

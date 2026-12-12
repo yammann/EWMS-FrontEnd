@@ -1,7 +1,7 @@
 import { Pagination } from '@core/utils/pagination';
 import { Pager } from '@shared/ui/pager';
 import { DatePipe } from '@angular/common';
-import { Component, HostListener, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToDoService } from '../../data-access/todo.service';
@@ -26,7 +26,7 @@ type View = 'lists' | 'today';
  * السوبر ادمن يرى قوائم الجميع بأسماء أصحابها.
  */
 @Component({
-  selector: 'app-todo-lists-page', imports: [Alert, TodoListDialog, DatePipe, Icon, StatTile, Pager],
+  selector: 'app-todo-lists-page', host: { '(document:click)': 'closeMenu()' }, imports: [Alert, TodoListDialog, DatePipe, Icon, StatTile, Pager],
   styleUrls: ['../../../../shared/styles/page-base.scss', '../../styles/todo.scss', '../../styles/todo-cards.scss', './todo-lists-page.scss'],
   templateUrl: './todo-lists-page.html',
   
@@ -91,7 +91,7 @@ export class TodoListsPage {
   color = todoColor;
   percent = (l: ToDoList) => l.itemsTotal ? Math.round(100 * l.itemsDone / l.itemsTotal) : 0;
 
-  @HostListener('document:click') closeMenu() { if (this.menuFor() !== null) this.menuFor.set(null); }
+  closeMenu() { if (this.menuFor() !== null) this.menuFor.set(null); }
   toggleMenu(id: number) { this.menuFor.set(this.menuFor() === id ? null : id); }
 
   setView(view: View) { this.router.navigate([], { queryParams: { view: view === 'today' ? 'today' : null }, queryParamsHandling: 'merge' }); }

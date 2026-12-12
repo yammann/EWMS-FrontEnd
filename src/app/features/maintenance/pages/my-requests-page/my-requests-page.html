@@ -7,7 +7,7 @@
 
     <section class="panel">
       @if (loading() && !items().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
-      @else if (!items().length) { <div class="empty-state"><h3>لا توجد أجهزة لك في الصيانة</h3><p>عند تسليم جهاز لقسم الصيانة باسمك يظهر هنا.</p></div> }
+      @else if (!items().length) { <app-empty-state><h3>لا توجد أجهزة لك في الصيانة</h3><p>عند تسليم جهاز لقسم الصيانة باسمك يظهر هنا.</p></app-empty-state> }
       @else {
         <div class="table-wrap"><table>
           <thead><tr><th>رقم الطلب</th><th>الجهاز</th><th>الرقم التسلسلي</th><th>العطل</th><th>الحالة</th><th>الفني</th><th>تاريخ الاستلام</th><th>التسليم</th></tr></thead>

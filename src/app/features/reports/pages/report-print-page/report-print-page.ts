@@ -9,6 +9,7 @@ import { UtcPipe } from '@shared/pipes/format.pipes';
 import { ReportService } from '../../data-access/report.service';
 import { ReportPrint, ReportValues } from '../../data-access/report.models';
 import { columnTotal, formatCell, isNumeric, printColumns } from '../../utils/report-format';
+import { Alert } from '@shared/ui/alert';
 
 /**
  * طباعة تقرير على A4 (بالعرض للجداول العريضة): ترويسة الدولة واسم فرع الطابع، العنوان، الفلاتر ومن طبع ومتى،
@@ -16,7 +17,7 @@ import { columnTotal, formatCell, isNumeric, printColumns } from '../../utils/re
  * فتح الصفحة يُسجَّل «طباعة» في سجل السحب. الحفظ PDF من نافذة طباعة المتصفح (بلا إنترنت).
  */
 @Component({
-  selector: 'app-report-print', imports: [BackButton, Icon, Logo, DatePipe, UtcPipe],
+  selector: 'app-report-print', imports: [Alert, BackButton, Icon, Logo, DatePipe, UtcPipe],
   templateUrl: './report-print-page.html',
   styleUrl: './report-print-page.scss'
 })

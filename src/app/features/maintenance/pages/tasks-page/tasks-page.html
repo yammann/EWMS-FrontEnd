@@ -19,7 +19,7 @@
   <section class="panel">
     @if (loading() && !tasks().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
     @else if (!tasks().length) {
-      <div class="empty-state"><h3>لا توجد مهام صيانة بعد</h3><p>سجّل المهمة عند تكليفك بعمل ميداني لتوثيق ما طُلب وما أُنجز.</p></div>
+      <app-empty-state><h3>لا توجد مهام صيانة بعد</h3><p>سجّل المهمة عند تكليفك بعمل ميداني لتوثيق ما طُلب وما أُنجز.</p></app-empty-state>
     } @else {
       <div class="table-wrap"><table>
         <thead><tr><th>المكان</th><th>الجهة الطالبة</th><th>الأعمال المطلوبة</th><th>الحالة</th><th>الموظف المكلَّف</th><th>تاريخ التسجيل</th><th class="actions-th"></th></tr></thead>

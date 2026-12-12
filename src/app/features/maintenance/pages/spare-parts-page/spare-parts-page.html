@@ -34,8 +34,8 @@
   <section class="panel">
     @if (loading() && !rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
     @else if (!rows().length) {
-      <div class="empty-state"><h3>{{ hasFilter() ? 'لا توجد نتائج مطابقة' : 'لا توجد قطع بعد' }}</h3>
-        <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : 'أضف القطعة ثم «إدخال» لاستلام كمياتها.' }}</p></div>
+      <app-empty-state><h3>{{ hasFilter() ? 'لا توجد نتائج مطابقة' : 'لا توجد قطع بعد' }}</h3>
+        <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : 'أضف القطعة ثم «إدخال» لاستلام كمياتها.' }}</p></app-empty-state>
     } @else {
       <div class="table-wrap" [class.dim]="loading()"><table>
         <thead><tr><th>القطعة</th>@if (departments().length > 1) { <th>القسم</th> }<th>الرصيد</th><th>الحد الأدنى</th><th>متوسط السعر</th><th>قيمة الرصيد</th><th>التوافق</th><th class="actions-th"></th></tr></thead>

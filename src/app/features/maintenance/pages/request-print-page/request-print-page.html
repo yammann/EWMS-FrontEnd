@@ -7,7 +7,7 @@
   <button type="button" class="btn" (click)="print()" [disabled]="!data()"><app-icon name="printer" [size]="16" /> طباعة</button>
 </div>
 
-@if (error()) { <p class="alert alert-error no-print" role="alert">{{ error() }}</p> }
+<app-alert class="no-print" [message]="error()" />
 @if (data(); as d) {
   @if (kind() === 'delivery' && !d.delivered) {
     <p class="alert alert-warning no-print" role="status">

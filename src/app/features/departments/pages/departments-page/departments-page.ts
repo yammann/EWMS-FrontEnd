@@ -21,11 +21,12 @@ import { StatTile } from '@shared/ui/stat-tile';
 import { DepartmentService } from '../../data-access/department.service';
 import { Icon } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+import { EmptyState } from '@shared/ui/empty-state';
 
 /** الأقسام — النمط الموحّد لصفحات الإدارة (CrudPage) */
 @Component({
   selector: 'app-departments-page',
-  imports: [SearchSelect, SelectOption, Icon, Alert, EntityForm, RowActions, StatTile, AdminHeader, CommonModule, ReactiveFormsModule, Modal, Pager, ListSearch],
+  imports: [EmptyState, SearchSelect, SelectOption, Icon, Alert, EntityForm, RowActions, StatTile, AdminHeader, CommonModule, ReactiveFormsModule, Modal, Pager, ListSearch],
   templateUrl: './departments-page.html',
   styleUrls: ['../../../../shared/styles/entity-cell.scss', './departments-page.scss']
 })

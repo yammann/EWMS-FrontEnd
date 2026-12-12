@@ -16,11 +16,12 @@ import { RowActions } from '@shared/ui/row-actions';
 import { StatTile } from '@shared/ui/stat-tile';
 import { BranchService } from '../../data-access/branch.service';
 import { Icon } from '@shared/ui/icon';
+import { EmptyState } from '@shared/ui/empty-state';
 
 /** الفروع — النمط الموحّد لصفحات الإدارة (CrudPage) */
 @Component({
   selector: 'app-branches-page',
-  imports: [Icon, Alert, EntityForm, RowActions, StatTile, AdminHeader, CommonModule, ReactiveFormsModule, Modal, Pager],
+  imports: [EmptyState, Icon, Alert, EntityForm, RowActions, StatTile, AdminHeader, CommonModule, ReactiveFormsModule, Modal, Pager],
   templateUrl: './branches-page.html',
   styleUrls: ['../../../../shared/styles/entity-cell.scss', './branches-page.scss']
 })

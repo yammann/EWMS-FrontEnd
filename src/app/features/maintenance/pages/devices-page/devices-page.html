@@ -33,8 +33,8 @@
   <section class="panel">
     @if (loading() && !rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
     @else if (!rows().length) {
-      <div class="empty-state"><h3>{{ hasFilter() ? 'لا توجد نتائج مطابقة' : 'لا توجد أجهزة بعد' }}</h3>
-        <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : 'يُضاف الجهاز برقمه التسلسلي عند أول طلب صيانة له، أو من هنا.' }}</p></div>
+      <app-empty-state><h3>{{ hasFilter() ? 'لا توجد نتائج مطابقة' : 'لا توجد أجهزة بعد' }}</h3>
+        <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : 'يُضاف الجهاز برقمه التسلسلي عند أول طلب صيانة له، أو من هنا.' }}</p></app-empty-state>
     } @else {
       <div class="table-wrap" [class.dim]="loading()"><table>
         <thead><tr><th>الرقم التسلسلي</th><th>الجهاز</th><th>النوع والشركة</th><th>الموديل</th><th class="actions-th"></th></tr></thead>

@@ -32,11 +32,11 @@
         }
       </div>
     } @else if (items().length && !filtered().length) {
-      <div class="empty-state">
+      <app-empty-state>
         <div class="empty-icon"><app-icon name="search" /></div>
         <h3>لا توجد نتائج</h3>
         <p>لا يطابق أي مكتب «{{ search() }}».</p>
-      </div>
+      </app-empty-state>
     } @else if (items().length) {
       <div class="table-wrap">
         <table class="offices-table">
@@ -80,13 +80,13 @@
       </div>
       <app-pager [sizes]="pager.sizes" [page]="pager.page()" [pageSize]="pager.size()" [total]="pager.total()" (pageChange)="pager.go($event)" (sizeChange)="pager.setSize($event)" />
     } @else if (!crud.loadError()) {
-      <div class="empty-state">
+      <app-empty-state>
         <div class="empty-icon">
           <app-icon name="door" />
         </div>
         <h3>لا توجد مكاتب</h3>
         <p>ابدأ بالضغط على زر "مكتب جديد" في الأعلى واختر القسم التابع له.</p>
-      </div>
+      </app-empty-state>
     }
   </section>
 

@@ -8,6 +8,7 @@ import { daysAr } from '@core/utils/arabic-count';
 import { BackButton } from '@shared/ui/back-button';
 import { Icon } from '@shared/ui/icon';
 import { PRINT_HEADER } from '@core/constants/print';
+import { Alert } from '@shared/ui/alert';
 
 
 /**
@@ -16,7 +17,7 @@ import { PRINT_HEADER } from '@core/constants/print';
  * صفحة خارج الإطار العام، والورقة بألوان ثابتة (ورق أبيض) بصرف النظر عن مظهر التطبيق.
  */
 @Component({
-  selector: 'app-vacation-print', imports: [Icon, BackButton, DatePipe, Logo],
+  selector: 'app-vacation-print', imports: [Alert, Icon, BackButton, DatePipe, Logo],
   templateUrl: './vacation-print-page.html',
   styleUrl: './vacation-print-page.scss'
 })

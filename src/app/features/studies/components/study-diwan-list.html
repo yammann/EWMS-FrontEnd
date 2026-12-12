@@ -2,7 +2,7 @@
   <div class="filters-row">
     <input #q class="search" type="search" dir="auto" placeholder="بحث برقم المعاملة أو الصادر أو الرد أو الكود أو الجهة…" aria-label="بحث"
            [value]="search()" (input)="search.set(q.value); changed()">
-    <app-select #s (change)="stage.set($any(+s.value)); changed()" aria-label="مرحلة المعاملة">
+    <app-select #s (change)="setStage(s.value)" aria-label="مرحلة المعاملة">
       <option value="0" [selected]="!stage()">كل المراحل</option>
       @for (x of stages; track x.value) { <option [value]="x.value" [selected]="x.value === stage()">{{ x.label }}</option> }
     </app-select>
@@ -16,10 +16,10 @@
   @if (loading() && !rows().length) {
     <app-empty-state>جارٍ التحميل…</app-empty-state>
   } @else if (!rows().length && !error()) {
-    <div class="empty-state">
+    <app-empty-state>
       <h3>{{ search().trim() || stage() ? 'لا توجد نتائج مطابقة' : 'لا توجد معاملات ديوان بعد' }}</h3>
       <p>{{ search().trim() || stage() ? 'جرّب تعديل البحث أو المرحلة.' : 'افتح إشعار رد معتمد وسجّل الصادر.' }}</p>
-    </div>
+    </app-empty-state>
   } @else if (rows().length) {
     <div class="table-wrap" [class.dim]="loading()"><table>
       <thead><tr><th>المعاملة</th><th>الجهة والمشروع</th><th>المرحلة</th><th>الصادر</th><th>الرد المركزي</th><th class="actions-th"></th></tr></thead>

@@ -45,15 +45,15 @@
 
     <div class="filters">
       <app-list-search [value]="query()" (valueChange)="query.set($event)" label="بحث في الرسائل" placeholder="ابحث في العنوان أو النص أو المصدر" />
-      <select aria-label="التصنيف" (change)="filterCategory.set(num($any($event.target).value))">
-        <option value="" [selected]="filterCategory() === null">كل التصنيفات</option>
-        @for (c of categories; track c.id) { <option [value]="c.id" [selected]="filterCategory() === c.id">{{ c.label }}</option> }
-      </select>
-      <select aria-label="الحالة" (change)="filterStatus.set($any($event.target).value)">
-        <option value="all" [selected]="filterStatus() === 'all'">كل الحالات</option>
-        <option value="active" [selected]="filterStatus() === 'active'">مفعّلة</option>
-        <option value="inactive" [selected]="filterStatus() === 'inactive'">معطّلة</option>
-      </select>
+      <app-select #cat [value]="filterCategory() ?? ''" (change)="filterCategory.set(num(cat.value))" aria-label="التصنيف">
+        <option value="">كل التصنيفات</option>
+        @for (c of categories; track c.id) { <option [value]="c.id">{{ c.label }}</option> }
+      </app-select>
+      <app-select #st [value]="filterStatus()" (change)="filterStatus.set(st.value)" aria-label="الحالة">
+        <option value="all">كل الحالات</option>
+        <option value="active">مفعّلة</option>
+        <option value="inactive">معطّلة</option>
+      </app-select>
     </div>
 
     @if (crud.loading()) {
@@ -119,11 +119,11 @@
       </div>
       <app-pager [sizes]="pager.sizes" [page]="pager.page()" [pageSize]="pager.size()" [total]="pager.total()" (pageChange)="pager.go($event)" (sizeChange)="pager.setSize($event)" />
     } @else if (!crud.loadError()) {
-      <div class="empty-state">
+      <app-empty-state>
         <div class="empty-icon"><app-icon name="sparkles" /></div>
         <h3>{{ messages().length ? 'لا توجد رسائل مطابقة' : 'لا توجد رسائل' }}</h3>
         <p>@if (messages().length) { غيّر الفترة أو التصنيف أو نص البحث. } @else if (canCreate()) { أضف رسائل بزر «رسالة جديدة». } @else { لم تُضف أي رسالة بعد. }</p>
-      </div>
+      </app-empty-state>
     }
   </section>
 
@@ -139,15 +139,15 @@
           <div class="form-grid">
             <label class="form-field">
               <span class="form-label">الفترة</span>
-              <select formControlName="period">
+              <app-select formControlName="period">
                 @for (p of periods; track p.id) { <option [ngValue]="p.id">{{ p.label }}</option> }
-              </select>
+              </app-select>
             </label>
             <label class="form-field">
               <span class="form-label">التصنيف</span>
-              <select formControlName="category">
+              <app-select formControlName="category">
                 @for (c of categories; track c.id) { <option [ngValue]="c.id">{{ c.label }}</option> }
-              </select>
+              </app-select>
             </label>
           </div>
 
@@ -182,9 +182,9 @@
 
           <label class="form-field">
             <span class="form-label">الموسم</span>
-            <select formControlName="season">
+            <app-select formControlName="season">
               @for (s of seasons; track s.id) { <option [ngValue]="s.id">{{ s.label }}</option> }
-            </select>
+            </app-select>
           </label>
 
           <label class="toggle-row">

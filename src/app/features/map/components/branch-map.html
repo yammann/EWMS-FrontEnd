@@ -29,7 +29,7 @@
     </div>
   </header>
 
-  @if (error()) { <p class="alert alert-error" role="alert">{{ error() }}</p> }
+  <app-alert [message]="error()" />
 
   <div class="map-area">
     <app-syria-svg-map [framed]="false" height="max(360px, calc(100vh - 176px))" [focus]="focus()" [points]="points()" [fillFor]="fillFor()" [subFor]="subFor()" [badgeFor]="badgeFor()"

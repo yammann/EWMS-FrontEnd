@@ -15,6 +15,7 @@ import { Icon } from '@shared/ui/icon';
 import { Modal } from '@shared/ui/modal';
 import { Pager } from '@shared/ui/pager';
 import { RowActions } from '@shared/ui/row-actions';
+import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { StatTile } from '@shared/ui/stat-tile';
 import {
   ALL_DAYS_MASK, CATEGORY_ICONS, CATEGORY_LABELS, MessageCategory, MessageSeason, PERIOD_LABELS, SEASON_LABELS, WEEK_DAYS,
@@ -25,6 +26,7 @@ import {
   WelcomeMessage, WelcomeMessageBody, welcomeAsSeen
 } from '../../data-access/welcome-message.models';
 import { WelcomeMessageService } from '../../data-access/welcome-message.service';
+import { EmptyState } from '@shared/ui/empty-state';
 
 const enumValues = <T extends number>(labels: Record<T, string>) =>
   (Object.keys(labels).map(Number) as T[]).map(id => ({ id, label: labels[id] }));
@@ -36,7 +38,7 @@ const enumValues = <T extends number>(labels: Record<T, string>) =>
  */
 @Component({
   selector: 'app-welcome-messages-page',
-  imports: [Icon, Alert, RowActions, StatTile, AdminHeader, ReactiveFormsModule, Modal, Pager, FormActions, DatePipe, UtcPipe, ListSearch],
+  imports: [EmptyState, Icon, Alert, RowActions, StatTile, AdminHeader, ReactiveFormsModule, Modal, Pager, FormActions, DatePipe, UtcPipe, ListSearch, SearchSelect, SelectOption],
   templateUrl: './welcome-messages-page.html',
   styleUrls: ['../../../../shared/styles/entity-cell.scss', './welcome-messages-page.scss']
 })

@@ -25,6 +25,7 @@ import { ActionButton } from '@shared/ui/action-button';
 import { liveReload } from '@core/services/live-reload';
 import { DAY_MS } from '@core/utils/format';
 import { readChoice, writeStored } from '@core/utils/storage';
+import { Alert } from '@shared/ui/alert';
 
 const VIEW_KEY = 'ewms_task_view';
 const VIEWS = ['board', 'calendar'] as const;
@@ -38,7 +39,7 @@ interface Column { status: TaskStatus; label: string; hint: string; }
  */
 @Component({
   selector: 'app-task-board',
-  imports: [ActionButton, SearchSelect, SelectOption, Icon, CommonModule, CdkDropListGroup, CdkDropList, CdkDrag, CdkDragPlaceholder, StatTile, TaskDetailDrawer, TaskFormDialog, TaskNoteDialog, TaskCalendar, RouterLink],
+  imports: [Alert, ActionButton, SearchSelect, SelectOption, Icon, CommonModule, CdkDropListGroup, CdkDropList, CdkDrag, CdkDragPlaceholder, StatTile, TaskDetailDrawer, TaskFormDialog, TaskNoteDialog, TaskCalendar, RouterLink],
   templateUrl: './task-board-page.html',
   styleUrl: './task-board-page.scss'
 })

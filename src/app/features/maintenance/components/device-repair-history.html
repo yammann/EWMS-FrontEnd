@@ -1,5 +1,5 @@
 @if (loading() && !items().length) { <p class="muted" role="status">جارٍ تحميل السجل…</p> }
-@else if (error()) { <p class="alert alert-error" role="alert">{{ error() }}</p> }
+@else if (error()) { <app-alert [message]="error()" /> }
 @else {
   <p class="summary">{{ summary() }}</p>
   @if (items().length) {

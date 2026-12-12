@@ -8,6 +8,7 @@ import { Logo } from '@shared/ui/logo';
 import { UtcPipe } from '@shared/pipes/format.pipes';
 import { BackButton } from '@shared/ui/back-button';
 import { Icon } from '@shared/ui/icon';
+import { Alert } from '@shared/ui/alert';
 
 /** ترويسة المطبوعات — عدّلها هنا عند اعتماد الترويسة الرسمية */
 export const PRINT_HEADER = {
@@ -24,7 +25,7 @@ type Kind = 'receipt' | 'delivery';
  * الورقة بألوان ثابتة (ورق أبيض) بصرف النظر عن مظهر التطبيق.
  */
 @Component({
-  selector: 'app-maintenance-print', imports: [Icon, BackButton, UtcPipe, DatePipe, Logo],
+  selector: 'app-maintenance-print', imports: [Alert, Icon, BackButton, UtcPipe, DatePipe, Logo],
   templateUrl: './request-print-page.html',
   styleUrl: './request-print-page.scss'
 })

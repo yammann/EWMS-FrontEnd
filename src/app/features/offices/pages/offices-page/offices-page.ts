@@ -20,11 +20,12 @@ import { RowActions } from '@shared/ui/row-actions';
 import { OfficeService } from '../../data-access/office.service';
 import { Icon } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
+import { EmptyState } from '@shared/ui/empty-state';
 
 /** المكاتب — النمط الموحّد لصفحات الإدارة (CrudPage) */
 @Component({
   selector: 'app-offices-page',
-  imports: [SearchSelect, SelectOption, Icon, Alert, EntityForm, RowActions, AdminHeader, CommonModule, ReactiveFormsModule, Modal, Pager, ListSearch],
+  imports: [EmptyState, SearchSelect, SelectOption, Icon, Alert, EntityForm, RowActions, AdminHeader, CommonModule, ReactiveFormsModule, Modal, Pager, ListSearch],
   templateUrl: './offices-page.html',
   styleUrls: ['../../../../shared/styles/entity-cell.scss', './offices-page.scss']
 })

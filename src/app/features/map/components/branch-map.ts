@@ -13,6 +13,7 @@ import { latestRequest } from '@shared/ui/track-request';
 import { Icon } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { liveReload } from '@core/services/live-reload';
+import { Alert } from '@shared/ui/alert';
 
 /** تدرّج واحد من لون الثيم لعدد المواقع في المحافظة (متغيرات --map-* في styles/_tokens) — المحافظة بلا مواقع رمادية */
 const RAMP = ['var(--map-1)', 'var(--map-2)', 'var(--map-3)', 'var(--map-4)'];
@@ -79,7 +80,7 @@ export function layerTotals(sites: readonly MergedSite[]): { key: string; title:
  * أثناء السكرول بينما تصغر وتخفت تدريجياً حتى تنغلق.
  */
 @Component({
-  selector: 'app-branch-map', imports: [SearchSelect, SelectOption, Icon, RouterLink, SyriaSvgMap, PinnedMap],
+  selector: 'app-branch-map', imports: [Alert, SearchSelect, SelectOption, Icon, RouterLink, SyriaSvgMap, PinnedMap],
   templateUrl: './branch-map.html',
   styleUrl: './branch-map.scss'
 })

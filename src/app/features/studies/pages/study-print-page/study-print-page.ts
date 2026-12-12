@@ -10,6 +10,7 @@ import { StudyPrintService } from '../../data-access/study-print.service';
 import { STUDY_PRINT_ROUTES, StudyPrint, StudyPrintSegment } from '../../data-access/studies.models';
 import { responseMoney } from '../../utils/response-pricing';
 import { managerPrintName } from '../../utils/external-manager';
+import { Alert } from '@shared/ui/alert';
 
 /** ltr: قيمة تُقرأ من اليسار (رقم هاتف) فتُعزل عن اتجاه الصفحة كي لا تنقلب مجموعات أرقامها */
 interface Field { label: string; value: string; wide?: boolean; ltr?: boolean; }
@@ -24,7 +25,7 @@ const text = (value: string | number | null | undefined) => value == null ? '' :
  * وقت القرار (مربع فارغ لمن لم يقرّر). صفحة خارج الإطار العام؛ الخادم يفحص PrintStudyDocuments وعرض المستند وحدّ الفرع.
  */
 @Component({
-  selector: 'app-study-print', imports: [Icon, BackButton, DatePipe, Logo],
+  selector: 'app-study-print', imports: [Alert, Icon, BackButton, DatePipe, Logo],
   templateUrl: './study-print-page.html',
   styleUrl: './study-print-page.scss'
 })

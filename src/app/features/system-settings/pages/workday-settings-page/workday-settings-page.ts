@@ -8,6 +8,7 @@ import { UtcPipe } from '@shared/pipes/format.pipes';
 import { AdminHeader } from '@shared/ui/admin-header';
 import { Alert } from '@shared/ui/alert';
 import { Icon } from '@shared/ui/icon';
+import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { ToastService } from '@shared/ui/toast.service';
 import { liveReload } from '@core/services/live-reload';
 import {
@@ -49,7 +50,7 @@ const int = (min: number, max: number) => [Validators.required, Validators.min(m
  */
 @Component({
   selector: 'app-workday-settings-page',
-  imports: [ReactiveFormsModule, AdminHeader, Alert, Icon, DatePipe, UtcPipe],
+  imports: [ReactiveFormsModule, AdminHeader, Alert, Icon, DatePipe, UtcPipe, SearchSelect, SelectOption],
   templateUrl: './workday-settings-page.html',
   styleUrl: './workday-settings-page.scss'
 })

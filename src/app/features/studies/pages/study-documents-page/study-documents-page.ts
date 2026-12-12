@@ -165,6 +165,7 @@ export class StudyDocumentsPage {
   isOn(tab: DocumentTab) { return this.diwan() ? tab === 'diwan' : tab === this.kind(); }
 
   changed() { this.search$.next(); }
+  setStatus(value: string) { this.status.set(Number(value) as StudyDocumentStatus | 0); this.changed(); }
 
   clearFilters() {
     this.status.set(0); this.search.set(''); this.from.set(''); this.to.set(''); this.branchId.set(0);
