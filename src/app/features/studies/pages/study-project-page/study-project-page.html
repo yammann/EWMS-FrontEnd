@@ -24,9 +24,15 @@
         @if (p.canSubmitSchedule) {
           <button class="btn" type="button" appAction="send" [busy]="pending.schedule()" [disabled]="busy() || scheduleUploading()" (click)="submitSchedule(p)">تأكيد رفع المخطط</button>
         }
+        @if (p.canReturnSchedule) {
+          <button class="btn btn-ghost" type="button" appAction="reactivate" [disabled]="busy()" (click)="actionError.set(''); dialog.set('scheduleReturn')">إعادة المخطط</button>
+        }
+        @if (p.canApproveSchedule) {
+          <button class="btn" type="button" appAction="save" [busy]="pending.scheduleApprove()" [disabled]="busy()" (click)="approveSchedule(p)">اعتماد المخطط</button>
+        }
         @if (p.qualityPhase === phases.Archived && p.status !== 4) {
-          <a class="btn" [class.btn-ghost]="p.status === 3" [routerLink]="['/studies/projects', p.id, 'handover']">{{ p.status === 3 ? 'تسليم المشروع وتواقيعه' : 'تسليم المشروع' }}</a>
-        } @else if (p.qualityPhase === phases.ScheduleUploaded && access().viewArchive) {
+          <a class="btn" [class.btn-ghost]="!p.canConfirmHandover" [routerLink]="['/studies/projects', p.id, 'handover']">{{ p.canConfirmHandover ? 'تأكيد التسليم' : 'تسليم المشروع' }}</a>
+        } @else if (p.qualityPhase === phases.ScheduleUploaded && p.scheduleApprovedAt && access().viewArchive) {
           <a class="btn" [routerLink]="['/studies/projects', p.id, 'archive']">الطباعة والأرشفة</a>
         }
         @if (p.canReactivate) {
@@ -56,23 +62,38 @@
         @case (2) {
           <p class="alert state-note" role="status"><app-icon name="checklist" [size]="16" />
             <span><strong>المشروع عند ضبط الجودة</strong>@if (p.qualityReferredAt) { منذ {{ p.qualityReferredAt | utc | date:'yyyy/MM/dd' }} }:
-            قسم ضبط الجودة يضيف مراحله ومهامها ويغلقها، ثم يعتمد الخطوة بتوقيعه أو يعيد المشروع إلى الأقسام بسبب. مراحل العمل مقفلة الآن.</span></p>
+            قسم ضبط الجودة يرفع تقرير ضبط الجودة (PDF) في المرحلة الإلزامية ويضيف ما شاء من مراحل ومهام ويغلقها، ثم يعتمد الخطوة بتوقيعه أو يعيد المشروع إلى الأقسام بسبب. مراحل العمل مقفلة الآن.
+            @if (qualityReportOpen()) { <strong>لا يظهر زر «اعتماد ضبط الجودة» حتى يُرفع تقرير ضبط الجودة وتُغلق مرحلته.</strong> }</span></p>
         }
         @case (3) {
-          <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
-            <span><strong>اعتمد ضبط الجودة المشروع</strong>@if (p.qualityApprovedByName) {<span> — {{ p.qualityApprovedByName }}</span>}@if (p.qualityApprovedAt) {<span> · {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}.
-            الخطوة التالية الإلزامية: رفع مخطط التنفيذ الزمني (ملف PDF، وXML اختياري للعرض التفاعلي) من التخطيط وإدارة المشاريع وتأكيده، ثم الطباعة والأرشفة وتسليم المشروع.</span>
-            @if (showSchedule() && activeTab() !== 'schedule') { <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('schedule')">مخطط التنفيذ</button> }</p>
+          @if (scheduleReturned(); as r) {
+            <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
+              <span><strong>أُعيد المخطط</strong>@if (r.signer) {<span> — {{ r.signer.signerRoleName }}@if (r.signer.signerName) { ({{ r.signer.signerName }}) }</span>}<span> · {{ r.at | utc | date:'yyyy/MM/dd' }}</span>:
+              «{{ r.reason }}». يستبدل التخطيط وإدارة المشاريع الملف ثم يؤكد الرفع من جديد، فتبدأ التواقيع من أولها.</span>
+              @if (showSchedule() && activeTab() !== 'schedule') { <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('schedule')">مخطط التنفيذ</button> }</p>
+          } @else {
+            <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
+              <span><strong>اعتمد ضبط الجودة المشروع</strong>@if (p.qualityApprovedByName) {<span> — {{ p.qualityApprovedByName }}</span>}@if (p.qualityApprovedAt) {<span> · {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+              الخطوة التالية الإلزامية: رفع مخطط التنفيذ الزمني (ملف PDF، وXML اختياري للعرض التفاعلي) من التخطيط وإدارة المشاريع وتأكيده، ثم تواقيع اعتماده والطباعة والأرشفة وتأكيد التسليم.</span>
+              @if (showSchedule() && activeTab() !== 'schedule') { <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('schedule')">مخطط التنفيذ</button> }</p>
+          }
         }
         @case (4) {
-          <p class="alert alert-success state-note" role="status"><app-icon name="printer" [size]="16" />
-            <span><strong>أُكّد مخطط التنفيذ الزمني</strong>@if (p.scheduleSubmittedByName) {<span> — {{ p.scheduleSubmittedByName }}</span>}@if (p.scheduleSubmittedAt) {<span> · {{ p.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }}</span>}.
-            الخطوة التالية: الطباعة والأرشفة — يطبع مكتب الطباعة مخططات المشروع ويؤكد، فيُرسل تسليم المشروع للتوقيع.</span></p>
+          @if (p.scheduleApprovedAt) {
+            <p class="alert alert-success state-note" role="status"><app-icon name="printer" [size]="16" />
+              <span><strong>اعتُمد المخطط بكامل تواقيعه</strong>@if (p.scheduleApprovedByName) {<span> — {{ p.scheduleApprovedByName }}</span>}<span> · {{ p.scheduleApprovedAt | utc | date:'yyyy/MM/dd' }}</span>.
+              الخطوة التالية: الطباعة والأرشفة — يطبع مكتب الطباعة مخططات المشروع ويؤكد، ثم يؤكد {{ handoverConfirmers }} التسليم.</span></p>
+          } @else {
+            <p class="alert state-note" role="status"><app-icon name="clock" [size]="16" />
+              <span><strong>بانتظار اعتماد مخطط التنفيذ الزمني</strong>@if (p.scheduleSubmittedByName) {<span> — أكّده {{ p.scheduleSubmittedByName }}</span>}@if (p.scheduleSubmittedAt) {<span> · {{ p.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+              يُوقَّع بالترتيب: {{ scheduleSigners() }}، وأي رفض يعيده إلى التخطيط.</span>
+              @if (showSchedule() && activeTab() !== 'schedule') { <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('schedule')">التواقيع</button> }</p>
+          }
         }
         @case (5) {
           <p class="alert state-note" role="status"><app-icon name="clock" [size]="16" />
             <span><strong>طُبعت المخططات وأُرشفت</strong>@if (p.archivedByName) {<span> — {{ p.archivedByName }}</span>}@if (p.archivedAt) {<span> · {{ p.archivedAt | utc | date:'yyyy/MM/dd' }}</span>}.
-            تسليم المشروع قيد التوقيع ({{ signers() }})، والمخططات ومخطط التنفيذ مقفلة حتى يُسلَّم أو يُرفض تسليمه.</span></p>
+            المشروع بانتظار تأكيد التسليم من {{ handoverConfirmers }}، والمخططات ومخطط التنفيذ مقفلة.</span></p>
         }
         @default {
           @if (handoverRejected(); as r) {
@@ -122,21 +143,36 @@
     </nav>
 
     @switch (activeTab()) {
-      @case ('stages') { <app-study-project-stages-panel [project]="p" [tasks]="tasks()" (changed)="reload()" /> }
+      @case ('stages') {
+        <app-study-project-stages-panel [project]="p" [tasks]="tasks()" (changed)="reload()" />
+        @if (p.qualityReports?.length) {
+          <section class="panel">
+            <div class="panel-heading"><div>
+              <h2>تقارير ضبط الجودة <span class="count">({{ p.qualityReports!.length }})</span></h2>
+              <p>تقرير لكل جولة إحالة إلى ضبط الجودة، الأحدث أولاً. تقارير الجولات السابقة تبقى سجلاً.</p>
+            </div></div>
+            <div class="reports">
+              @for (r of p.qualityReports!; track r.id) {
+                <app-study-quality-report-file [report]="r" [highlight]="true" [showRound]="true" />
+              }
+            </div>
+          </section>
+        }
+      }
       @case ('gantt') {
         <section class="panel">
           <div class="panel-heading"><div><h2>المخطط الزمني</h2><p>الفترات المخططة للمراحل ومهامها، وتعبئتها بنسبة الإنجاز.</p></div></div>
           <app-study-gantt [projectId]="p.id" [stages]="p.stages" [tasks]="tasks()" [projectStart]="p.plannedStartDate" [projectEnd]="p.plannedEndDate" />
         </section>
       }
-      @case ('schedule') { <app-study-project-schedule-panel [project]="p" [submitting]="pending.schedule()" (updated)="scheduleUpdated($event)" /> }
+      @case ('schedule') { <app-study-project-schedule-panel [project]="p" [submitting]="pending.schedule()" (updated)="scheduleUpdated($event)" (decided)="decided()" /> }
       @case ('team') { <app-study-project-team-panel [project]="p" (updated)="teamUpdated($event)" /> }
       @case ('drawings') { <app-study-project-drawings-panel [project]="p" /> }
       @case ('more') {
-        @if (p.canViewFull || p.approvals.length) {
-          <app-study-approvals-panel heading="تواقيع تسليم المشروع" [approvals]="p.approvals" [documentLabel]="'تسليم المشروع ' + p.code" (decided)="decided()"
-            [hint]="'تُوقَّع بالترتيب: ' + signers() + '. التوقيع الأخير يكمل المشروع، وأي رفض يعيده إلى عمل الأقسام.'"
-            emptyText="تُنشأ سطور تسليم المشروع عند تأكيد الطباعة والأرشفة، وتظهر لموقّعيها ولمن يملك صلاحية التوقيع على إحداها." />
+        @if (p.approvals.length) {
+          <!-- سطور تسليم قديمة (قبل 2026-12-10) للقراءة: التسليم اليوم تأكيد واحد في صفحة التسليم -->
+          <app-study-approvals-panel heading="تواقيع تسليم المشروع (سابقة)" [approvals]="p.approvals" [documentLabel]="'تسليم المشروع ' + p.code" (decided)="decided()"
+            hint="سُلِّم هذا المشروع بالتواقيع قبل أن يصير التسليم تأكيداً واحداً من الديوان أو التنسيق والارتباط." />
         }
         <app-study-attachments [ownerType]="ownerType" [ownerId]="p.id" [canWrite]="canAttach()" (changed)="logVersion.set(logVersion() + 1)" />
         @if (access().viewActivityLog && p.chain) { <app-study-activity [requestId]="p.chain.requestId" [reloadKey]="logKey()" /> }
@@ -176,6 +212,11 @@
       @defer (on immediate) { <app-study-reason-dialog heading="إعادة المشروع إلى الأقسام" [subheading]="p.code" label="سبب الإعادة" confirmLabel="إعادة إلى الأقسام"
         hint="يعود المشروع إلى عمل الأقسام ليصحّحوا مراحل العمل ثم يحيلوه من جديد. تبقى مراحل الجودة كما هي، ويُحفظ السبب في المشروع وسجل الدراسة."
         [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="returnFromQuality($event)" /> }
+    }
+    @case ('scheduleReturn') {
+      @defer (on immediate) { <app-study-reason-dialog heading="إعادة مخطط التنفيذ الزمني" [subheading]="p.code" label="سبب الإعادة" confirmLabel="إعادة المخطط"
+        hint="يُرفض سطر توقيعك ويعود المشروع إلى التخطيط وإدارة المشاريع ليستبدل الملف ويؤكد من جديد، فتبدأ التواقيع من أولها. يُحفظ السبب في المشروع وسجل الدراسة."
+        [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="returnSchedule($event)" /> }
     }
   }
 }

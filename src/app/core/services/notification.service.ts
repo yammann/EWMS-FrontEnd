@@ -282,6 +282,10 @@ export function notificationRoute(n: AppNotification, canReview: boolean, hasPer
   // خطوتا ما بعد مخطط التنفيذ (2026-12-05): مخططات جاهزة للطباعة ← صفحة الأرشفة، وتسليم بانتظار توقيعك ← صفحة التسليم
   if (n.relatedEntityType === 'StudyProjectArchive' && n.relatedEntityId) return `/studies/projects/${n.relatedEntityId}/archive`;
   if (n.relatedEntityType === 'StudyProjectHandover' && n.relatedEntityId) return `/studies/projects/${n.relatedEntityId}/handover`;
+  // حان دورك في تواقيع مخطط التنفيذ الزمني (2026-12-10): تبويب المخطط في صفحة المشروع
+  if (n.type === 'StudyApprovalRequested' && n.relatedEntityType === 'StudyProject' && n.relatedEntityId) {
+    return `/studies/projects/${n.relatedEntityId}?tab=schedule`;
+  }
   if (n.type === 'StudyProjectReactivated' && n.relatedEntityType === 'StudyProject' && hasPermission
       && !hasPermission(AppPermission.ViewStudyProjects)) {
     return hasPermission(AppPermission.UpdateStudyTaskProgress) ? '/studies/my-tasks' : '/notifications';

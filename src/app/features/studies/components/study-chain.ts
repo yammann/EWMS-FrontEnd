@@ -65,11 +65,15 @@ function qualityStep(projectId: number, phase: StudyQualityPhase, returned: bool
 }
 
 /**
- * عقدة مخطط التنفيذ الزمني بعد ضبط الجودة (خطوة إلزامية للتخطيط وإدارة المشاريع): لم يحن وقتها = متقطعة،
- * اعتمدت الجودة = بانتظار الرفع، رُفع وأُكّد (الخطوة 4 فما بعدها) = منجزة. الإعادة من الجودة أو رفض التسليم يعيدانها متقطعة.
+ * عقدة مخطط التنفيذ الزمني بعد ضبط الجودة (خطوة إلزامية للتخطيط وإدارة المشاريع)، واعتماده بالتواقيع إجراء داخلها لا عقدة
+ * منفصلة (قرار المستخدم 2026-12-10): لم يحن وقتها = متقطعة، اعتمدت الجودة (الخطوة 3) = جارية «بانتظار الرفع»، أُكّد الرفع
+ * (الخطوة 4) بلا اكتمال التواقيع = جارية «قيد التوقيع»، اكتملت (projectScheduleApproved) أو الخطوة 5 = منجزة «اعتُمد المخطط».
+ * رفض أحد الموقّعين يعيد المشروع إلى الخطوة 3، والإعادة من الجودة أو رفض تسليم قديم يعيدانها متقطعة.
  */
-function scheduleStep(projectId: number, phase: StudyQualityPhase): ChainStep {
-  const [status, statusName]: [number | null, string] = phase >= StudyQualityPhase.ScheduleUploaded ? [3, 'رُفع المخطط']
+function scheduleStep(projectId: number, phase: StudyQualityPhase, approved: boolean): ChainStep {
+  const [status, statusName]: [number | null, string] = phase === StudyQualityPhase.Archived
+    || (phase === StudyQualityPhase.ScheduleUploaded && approved) ? [3, 'اعتُمد المخطط']
+    : phase === StudyQualityPhase.ScheduleUploaded ? [2, 'قيد التوقيع']
     : phase === StudyQualityPhase.QualityApproved ? [2, 'بانتظار الرفع'] : [null, ''];
   return {
     key: 'schedule', label: 'مخطط التنفيذ الزمني', number: null, status, statusName,
@@ -78,25 +82,25 @@ function scheduleStep(projectId: number, phase: StudyQualityPhase): ChainStep {
 }
 
 /**
- * عقدة الطباعة والأرشفة (2026-12-05): مكتب الطباعة يطبع المخططات بعد تأكيد مخطط التنفيذ ثم يؤكد. الخطوة 4 = جارية
- * «بانتظار الطباعة»، 5 = منجزة، وقبلهما متقطعة. لها صفحة (روابطها من الخطوة 4).
+ * عقدة الطباعة والأرشفة (2026-12-05): مكتب الطباعة يطبع المخططات بعد اكتمال تواقيع مخطط التنفيذ ثم يؤكد. الخطوة 4 بعد
+ * الاكتمال = جارية «بانتظار الطباعة»، 5 = منجزة، وقبلهما متقطعة. لها صفحة (روابطها من الخطوة 4).
  */
-function archiveStep(projectId: number, phase: StudyQualityPhase): ChainStep {
+function archiveStep(projectId: number, phase: StudyQualityPhase, scheduleApproved: boolean): ChainStep {
   const [status, statusName]: [number | null, string] = phase === StudyQualityPhase.Archived ? [3, 'طُبعت وأُرشفت']
-    : phase === StudyQualityPhase.ScheduleUploaded ? [2, 'بانتظار الطباعة'] : [null, ''];
+    : phase === StudyQualityPhase.ScheduleUploaded && scheduleApproved ? [2, 'بانتظار الطباعة'] : [null, ''];
   return { key: 'archive', label: 'الطباعة والأرشفة', number: null, status, statusName, link: `/studies/projects/${projectId}/archive`, projectStep: true };
 }
 
 /**
- * عقدة تسليم المشروع (حلّت محلّ طلب اعتماد الإنجاز): تُرسل للتوقيع تلقائياً بتأكيد الطباعة والأرشفة. الخطوة 5 والمشروع
- * مكتمل = منجزة «سُلِّم»، الخطوة 5 = جارية «قيد التوقيع»، ملغى = مقفلة، وقبلها متقطعة. رفضها يعيد المشروع إلى الخطوة 1.
+ * عقدة «تأكيد التسليم» (2026-12-10: تأكيد واحد من الديوان أو التنسيق والارتباط بدل التواقيع، بلا رفض). الخطوة 5 والمشروع
+ * مكتمل = منجزة «سُلِّم»، الخطوة 5 والمشروع جارٍ = جارية «بانتظار التأكيد»، ملغى = مقفلة، وقبلها متقطعة.
  */
 function handoverStep(projectId: number, phase: StudyQualityPhase, projectStatus: StudyProjectStatus | null): ChainStep {
   const archived = phase === StudyQualityPhase.Archived;
   const [status, statusName]: [number | null, string] = !archived ? [null, '']
     : projectStatus === StudyProjectStatus.Completed ? [3, 'سُلِّم']
-    : projectStatus === StudyProjectStatus.Cancelled ? [5, 'أُلغي المشروع'] : [2, 'قيد التوقيع'];
-  return { key: 'handover', label: 'تسليم المشروع', number: null, status, statusName, link: `/studies/projects/${projectId}/handover`, projectStep: true };
+    : projectStatus === StudyProjectStatus.Cancelled ? [5, 'أُلغي المشروع'] : [2, 'بانتظار التأكيد'];
+  return { key: 'handover', label: 'تأكيد التسليم', number: null, status, statusName, link: `/studies/projects/${projectId}/handover`, projectStep: true };
 }
 
 /**
@@ -167,17 +171,18 @@ function handoverStep(projectId: number, phase: StudyQualityPhase, projectStatus
   `,
   styles: [`
     :host { display: block; min-width: 0; }
-    /* أقل ارتفاع يتسع للخطوة المكبّرة: الدائرة في الأعلى وتحتها سطران متلاصقان. الحافتان تتلاشيان فيذوب فيهما الخط الممتد */
-    .stage { position: relative; height: 72px; overflow: hidden; perspective: 1200px; user-select: none; outline: none;
+    /* أقل ارتفاع يتسع للخطوة المكبّرة: الدائرة في الأعلى وتحتها سطران متلاصقان. الحافتان تتلاشيان فيذوب فيهما الخط الممتد.
+       فوق الدائرة فسحة لحلقة الاستقرار ونبض الجارية (overflow يقصّهما)، تأخذ هامش اللوحة العلوي بالهامش السالب */
+    .stage { position: relative; height: 80px; margin-top: -6px; overflow: hidden; perspective: 1200px; user-select: none; outline: none;
       mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); } /* raw-color-ok: قناع شفافية لا لون ظاهر */
     .stage:focus-visible { box-shadow: inset 0 0 0 2px var(--brand-200); border-radius: 12px; }
     /* الوصلات والقائمة يملآن العجلة؛ لكلٍّ منظوره من مركزها فتبقى الوصلات على أطراف الدوائر */
     .chain { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; perspective: 1200px; }
 
     /* الخطوة تكبر حول مركز دائرتها فيبقى الخط متصلاً، ونصوصها تكبر إلى الأسفل */
-    .step { position: absolute; top: 7px; left: 50%; display: grid; justify-items: center; align-content: start; text-align: center;
+    .step { position: absolute; top: 15px; left: 50%; display: grid; justify-items: center; align-content: start; text-align: center;
       padding: 0 6px; transform-origin: 50% 13px; cursor: pointer; }
-    .seg { position: absolute; top: 18.5px; height: 3px; border-radius: 2px; transform-origin: right center; background: var(--ink-300); }
+    .seg { position: absolute; top: 26.5px; height: 3px; border-radius: 2px; transform-origin: right center; background: var(--ink-300); }
     .seg.filled { background: var(--brand-600); }
     .seg.dashed { background: none; height: 0; border-top: 2px dashed var(--ink-300); }
 
@@ -207,7 +212,7 @@ function handoverStep(projectId: number, phase: StudyQualityPhase, projectStatus
     .dot.land { animation: land .75s cubic-bezier(.34, 1.56, .64, 1); }
     .dot.land::before { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--brand-500); animation: ripple .8s ease-out forwards; }
     @keyframes land { 0% { transform: scale(1); } 35% { transform: scale(1.22); } 65% { transform: scale(.95); } 100% { transform: scale(1); } }
-    @keyframes ripple { from { transform: scale(1); opacity: .7; } to { transform: scale(1.8); opacity: 0; } }
+    @keyframes ripple { from { transform: scale(1); opacity: .7; } to { transform: scale(1.5); opacity: 0; } }
 
     .label { font-size: 12px; line-height: 1.25; color: var(--ink-500); margin-top: 2px; max-width: 100%;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s; }
@@ -502,11 +507,12 @@ export class StudyChainView {
       { key: 'startOrders', label: 'أمر البدء', number: c.startOrderNumber, status: c.startOrderStatus, statusName: docStatusName(c.startOrderStatus), link: c.startOrderId ? `/studies/start-orders/${c.startOrderId}` : null },
       { key: 'project', label: 'المشروع', number: c.projectCode, status: c.projectStatus ? PROJECT_TONE[c.projectStatus] : null, statusName: c.projectStatus ? PROJECT_STATUS_NAMES[c.projectStatus] : '', link: c.projectId ? `/studies/projects/${c.projectId}` : null }
     ];
-    // خطوات المشروع الإلزامية بعده متى وُجد (خادم أقدم لا يرسل الخطوة: لا عقد): الجودة ← المخطط ← الطباعة والأرشفة ← التسليم
+    // خطوات المشروع الإلزامية بعده متى وُجد (خادم أقدم لا يرسل الخطوة: لا عقد):
+    // الجودة ← المخطط (رفعه واعتماده بالتواقيع) ← الطباعة والأرشفة ← تأكيد التسليم
     if (c.projectId && c.projectQualityPhase) {
-      const phase = c.projectQualityPhase;
-      all.push(qualityStep(c.projectId, phase, !!c.projectQualityReturned), scheduleStep(c.projectId, phase),
-        archiveStep(c.projectId, phase), handoverStep(c.projectId, phase, c.projectStatus));
+      const phase = c.projectQualityPhase, approved = !!c.projectScheduleApproved;
+      all.push(qualityStep(c.projectId, phase, !!c.projectQualityReturned), scheduleStep(c.projectId, phase, approved),
+        archiveStep(c.projectId, phase, approved), handoverStep(c.projectId, phase, c.projectStatus));
     }
     // الفرع الجغرافي بالسلسلة كاملة (2026-11-29)؛ مشروع إحالة مباشرة قديم بلا تكليف: الطلب ثم المشروع ثم خطواته
     return c.track === 2 && c.projectId && !c.assignmentId

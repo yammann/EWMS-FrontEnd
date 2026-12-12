@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of, throwError } from 'rxjs';
 import { AuthService } from '@core/services/auth.service';
+import { ConfirmService } from '@shared/ui/confirm.service';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyAttachmentsService } from '../../data-access/study-attachments.service';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
@@ -23,7 +24,8 @@ const signing: StudyProject = {
   qualityPhase: 5, qualityPhaseName: 'طُبعت المخططات وأُرشفت', qualityReferredAt: '2026-11-20T08:00:00', qualityReturnedAt: null, qualityReturnReason: null,
   qualityApprovedAt: '2026-11-25T08:00:00', qualityApprovedByName: 'رئيس الجودة',
   scheduleSubmittedAt: '2026-11-28T08:00:00', scheduleSubmittedByName: 'مخطط المشاريع',
-  archivedAt: '2026-12-05T08:00:00', archivedByName: 'مكتب الطباعة',
+  scheduleApprovedAt: '2026-12-01T08:00:00', scheduleApprovedByName: 'رئيس الفرع',
+  archivedAt: '2026-12-05T08:00:00', archivedByName: 'مكتب الطباعة', canConfirmHandover: true,
   canViewSchedule: true, canUploadSchedule: false, canSubmitSchedule: false, scheduleFiles: [],
   canEdit: false, canDelete: false, canCancel: false, canReactivate: false, canViewFull: true, viewLevel: 1, viewLevelName: '',
   canReferToQuality: false, canApproveQuality: false, canReturnFromQuality: false,
@@ -41,11 +43,13 @@ const signing: StudyProject = {
       plannedStartDate: null, plannedEndDate: null, actualStartDate: null, actualEndDate: null, status: 3, statusName: 'مغلقة', progress: 100,
       responsibleDepartmentId: 5, responsibleDepartmentName: 'ضبط الجودة', closedByName: 'رئيس الجودة', closedAt: '2026-11-24T08:00:00', tasksTotal: 1, tasksDone: 1, rowVersion: '', canAddTask: false }
   ],
-  approvals: [
-    row({ id: 1, decision: 2, decisionName: 'معتمد', signerName: 'رئيس إدارة المشاريع', decidedAt: '2026-12-05T10:00:00' }),
-    row({ id: 2, signerRole: 4, signerRoleName: 'رئيس الفرع', sortOrder: 2, canDecide: true })
-  ]
+  approvals: []
 };
+/** سطور تسليم قديمة (قبل 2026-12-10) */
+const legacyRows = [
+  row({ id: 1, decision: 2, decisionName: 'معتمد', signerName: 'رئيس إدارة المشاريع', decidedAt: '2026-12-05T10:00:00' }),
+  row({ id: 2, signerRole: 4, signerRoleName: 'رئيس الفرع', sortOrder: 2, canDecide: true })
+];
 const archive = { projectId: 7, code: 'ST-007', drawings: [{
   id: 3, kind: 1, kindName: 'معماري', name: 'المسقط الأفقي', drawingNumber: 'AR-01', drawingDate: '2026-11-01', departmentName: 'التصميم',
   status: 3, statusName: 'معتمد', versionId: 9, versionLabel: 'Draft-2', versionStatus: 3, versionStatusName: 'معتمد',
@@ -54,7 +58,13 @@ const archive = { projectId: 7, code: 'ST-007', drawings: [{
 }] } as unknown as StudyProjectArchive;
 
 async function openHandover(project: StudyProject = signing, access: Record<string, boolean> = { viewArchive: true }, archiveCall = of(archive)) {
-  const service = { get: vi.fn(() => of(project)), archive: vi.fn(() => archiveCall) };
+  const confirmed: StudyProject = { ...project, status: 3, statusName: 'مكتمل', canConfirmHandover: false, handedOverAt: '2026-12-10T09:30:00', handedOverByName: 'موظف الديوان' };
+  // بعد التأكيد يعيد الخادم المشروع مكتملاً في كل قراءة تالية
+  let current = project;
+  const service = {
+    get: vi.fn(() => of(current)), archive: vi.fn(() => archiveCall),
+    confirmHandover: vi.fn(() => { current = confirmed; return of(confirmed); })
+  };
   TestBed.configureTestingModule({ providers: [
     provideRouter([{ path: 'studies/projects/:id/handover', component: StudyProjectHandoverPage }]),
     { provide: StudyProjectsService, useValue: service }, { provide: StudyAccess, useValue: { can: () => access } },
@@ -67,17 +77,43 @@ async function openHandover(project: StudyProject = signing, access: Record<stri
   const page = await harness.navigateByUrl('/studies/projects/7/handover', StudyProjectHandoverPage);
   const text = () => harness.routeNativeElement!.textContent!;
   const tabs = () => [...harness.routeNativeElement!.querySelectorAll('[role="tab"]')].map(t => t.textContent!.trim());
-  return { harness, page, service, text, tabs };
+  return { harness, page, service, text, tabs, confirm: TestBed.inject(ConfirmService) };
 }
 
+const buttonsOf = (harness: RouterTestingHarness, label: string) =>
+  [...harness.routeNativeElement!.querySelectorAll('button')].filter(b => b.textContent!.trim() === label);
+
 describe('StudyProjectHandoverPage', () => {
-  it('shows the handover being signed, who is next, and the signing panel', async () => {
+  it('waits for one confirmation from the diwan or coordination, with no signing panel (2026-12-10)', async () => {
     const { text, harness } = await openHandover();
-    expect(text()).toContain('تسليم المشروع قيد التوقيع');
-    expect(text()).toContain('بانتظار توقيع «رئيس الفرع»');
-    expect(text()).toContain('تواقيع التسليم');
-    expect(text()).toContain('إدارة المشاريع ثم رئيس الفرع');
-    expect([...harness.routeNativeElement!.querySelectorAll('button')].some(b => b.textContent!.trim() === 'توقيع')).toBe(true);
+    expect(text()).toContain('المشروع بانتظار تأكيد التسليم من الديوان أو التنسيق والارتباط');
+    expect(text()).not.toContain('تواقيع التسليم');
+    expect(buttonsOf(harness, 'توقيع')).toHaveLength(0);
+    expect(buttonsOf(harness, 'تأكيد التسليم')).toHaveLength(1);
+  });
+
+  it('confirms the handover after a confirmation dialog and shows who confirmed it', async () => {
+    const { page, service, confirm, harness, text } = await openHandover();
+    const done = page.confirmHandover(signing);
+    expect(confirm.current()?.message).toContain('ST-007');
+    confirm.answer(true);
+    await done;
+    harness.detectChanges();
+    expect(service.confirmHandover).toHaveBeenCalledWith(7);
+    expect(text()).toContain('أكّد التسليم: موظف الديوان');
+    expect(buttonsOf(harness, 'تأكيد التسليم')).toHaveLength(0);
+  });
+
+  it('hides the confirm button without the permission flag', async () => {
+    const { harness } = await openHandover({ ...signing, canConfirmHandover: false });
+    expect(buttonsOf(harness, 'تأكيد التسليم')).toHaveLength(0);
+  });
+
+  it('shows the signatures of a legacy signed handover read-only', async () => {
+    const { text, harness } = await openHandover({ ...signing, approvals: legacyRows });
+    expect(text()).toContain('تواقيع التسليم (سابقة)');
+    expect(text()).toContain('رئيس إدارة المشاريع');
+    expect(buttonsOf(harness, 'توقيع')).toHaveLength(0);
   });
 
   it('summarises the closing steps and the work and quality stages, not the document stages', async () => {
@@ -94,7 +130,7 @@ describe('StudyProjectHandoverPage', () => {
   it('says the project was delivered and by whom', async () => {
     const delivered: StudyProject = {
       ...signing, status: 3, statusName: 'مكتمل', actualEndDate: '2026-12-10',
-      approvals: [signing.approvals[0], row({ id: 2, signerRole: 4, signerRoleName: 'رئيس الفرع', sortOrder: 2, decision: 2, signerName: 'رئيس الفرع الأول' })]
+      approvals: [legacyRows[0], row({ id: 2, signerRole: 4, signerRoleName: 'رئيس الفرع', sortOrder: 2, decision: 2, signerName: 'رئيس الفرع الأول' })]
     };
     const { text } = await openHandover(delivered);
     expect(text()).toContain('سُلِّم المشروع');
@@ -113,9 +149,9 @@ describe('StudyProjectHandoverPage', () => {
   });
 
   it('waits for print-and-archive before the handover, with a link for whoever can open it', async () => {
-    const { text, harness } = await openHandover({ ...signing, qualityPhase: 4, qualityPhaseName: 'بانتظار الطباعة والأرشفة', approvals: [] });
+    const { text, harness } = await openHandover({ ...signing, qualityPhase: 4, qualityPhaseName: 'بانتظار الطباعة والأرشفة', canConfirmHandover: false });
     expect(text()).toContain('لم تُؤكَّد الطباعة والأرشفة بعد');
-    expect(text()).toContain('تُنشأ سطور تسليم المشروع عند تأكيد الطباعة والأرشفة');
+    expect(text()).toContain('بعد تأكيدها يؤكد الديوان أو التنسيق والارتباط التسليم');
     const links = [...harness.routeNativeElement!.querySelectorAll('a')].map(a => a.getAttribute('href'));
     expect(links).toContain('/studies/projects/7/archive');
   });

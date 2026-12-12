@@ -18,6 +18,8 @@ import { StudyProjectsService } from '../data-access/study-projects.service';
 import {
   StudyProject, StudyProjectStatus, StudyQualityPhase, StudyScheduleFile, StudyScheduleFileKind, StudyScheduleTimeline
 } from '../data-access/studies.models';
+import { nextSigner, scheduleRejection, scheduleSigners } from '../utils/project-steps';
+import { StudyApprovalsPanel } from './approvals-panel';
 import { ExecutionScheduleGantt } from './execution-schedule-gantt';
 
 /** حدّ ملف XML في الخادم (StudyScheduleRules.MaxXmlBytes)؛ PDF بلا سقف */
@@ -44,27 +46,30 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
 
 /**
  * خطوة مخطط التنفيذ الزمني الإلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع ملف PDF (مطلوب) وملف XML اختيارياً
- * من Primavera P6 أو MS Project (ويستبدلهما حتى تُؤكَّد الطباعة والأرشفة)، ثم «تأكيد رفع المخطط» فتبدأ الطباعة والأرشفة.
+ * من Primavera P6 أو MS Project، ثم «تأكيد رفع المخطط» فتبدأ تواقيع اعتماده (2026-12-10) بحسب المسار، وبعد اكتمالها الطباعة
+ * والأرشفة. أثناء التواقيع يُقبل ملف XML وحده، وبعد اكتمالها لا يُرفع شيء. أي رفض يعيد المشروع إلى الخطوة 3 بسببه.
+ * جدول التواقيع هنا (StudyApprovalsPanel، والتوقيع عبر StudyApprovals/Decide ومنه «معتمد مع ملاحظات»)، وزرّا الموافقة والإعادة
+ * السريعان في ترويسة صفحة المشروع (canApproveSchedule، canReturnSchedule).
  * زر التأكيد في ترويسة صفحة المشروع (طلب المستخدم 2026-12-06)، والصفحة تمرّر حالة التأكيد (submitting) لتعطيل الرفع أثناءه،
  * وتقرأ uploading لتعطيل التأكيد أثناء الرفع. ملف XML يُعرض تفاعلياً (ExecutionScheduleGantt).
  * الأعلام من الخادم (canUploadSchedule، canSubmitSchedule)، وكل رفع يعيد تفاصيل المشروع كاملة.
  */
 @Component({
   selector: 'app-study-project-schedule-panel',
-  imports: [ActionButton, ActionIcon, Alert, DatePipe, UtcPipe, FilePreview, Icon, RouterLink, ExecutionScheduleGantt],
+  imports: [ActionButton, ActionIcon, Alert, DatePipe, UtcPipe, FilePreview, Icon, RouterLink, ExecutionScheduleGantt, StudyApprovalsPanel],
   template: `
     <section class="panel">
       <div class="panel-heading">
         <div>
           <h2>مخطط التنفيذ الزمني</h2>
-          <p>خطوة إلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع المخطط بصيغة PDF، ومعه اختيارياً ملف XML من Primavera P6 أو MS Project للعرض التفاعلي، ثم يؤكد الرفع فتبدأ الطباعة والأرشفة ثم تسليم المشروع.</p>
+          <p>خطوة إلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع المخطط بصيغة PDF، ومعه اختيارياً ملف XML من Primavera P6 أو MS Project للعرض التفاعلي، ثم يؤكد الرفع فيُعتمد المخطط بتواقيع {{ signers() }}، ثم الطباعة والأرشفة وتأكيد التسليم.</p>
         </div>
       </div>
 
-      <p class="alert state" [class.alert-success]="phase() >= 4" [class.alert-warning]="phase() === 3 && !project().canSubmitSchedule" role="status">
-        <app-icon [name]="phase() >= 4 ? 'checkmark' : phase() === 3 ? 'clock' : 'lock'" [size]="16" />
+      <p class="alert state" [class.alert-success]="approved()" [class.alert-warning]="!!rejection() || (phase() === 3 && !project().canSubmitSchedule)" role="status">
+        <app-icon [name]="approved() ? 'checkmark' : rejection() ? 'warning' : phase() >= 3 ? 'clock' : 'lock'" [size]="16" />
         <span>{{ stateText() }}</span>
-        @if (phase() === 4 && canOpenArchive()) { <a class="btn btn-ghost btn-sm" [routerLink]="['/studies/projects', project().id, 'archive']">الطباعة والأرشفة</a> }
+        @if (approved() && phase() === 4 && canOpenArchive()) { <a class="btn btn-ghost btn-sm" [routerLink]="['/studies/projects', project().id, 'archive']">الطباعة والأرشفة</a> }
       </p>
       <app-alert [message]="error()" />
 
@@ -90,7 +95,7 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
                 @if (s.kind === 1) { <button type="button" class="btn btn-ghost btn-sm" (click)="preview(f)">معاينة</button> }
                 <button type="button" class="btn btn-ghost btn-sm" appAction="download" [iconSize]="15" [busy]="downloading() === s.kind" busyLabel="جارٍ التنزيل…" (click)="download(f)">تنزيل</button>
               }
-              @if (project().canUploadSchedule) {
+              @if (project().canUploadSchedule && canUploadKind(s.kind)) {
                 @if (progress()[s.kind] !== undefined) {
                   <button type="button" class="btn btn-ghost btn-sm" (click)="cancelUpload(s.kind)">إلغاء</button>
                 } @else {
@@ -105,6 +110,12 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
         }
       </div>
     </section>
+
+    @if (phase() >= 4 || approvals().length) {
+      <app-study-approvals-panel heading="تواقيع اعتماد المخطط" [hint]="approvalsHint()" [approvals]="approvals()"
+                                 emptyText="تظهر سطور التواقيع لمن يرى المخطط أو يوقّع أحدها."
+                                 [documentLabel]="'مخطط التنفيذ الزمني ' + project().code" (decided)="decided.emit()" />
+    }
 
     @if (xml()) {
       <section class="panel">
@@ -150,6 +161,8 @@ export class StudyProjectSchedulePanel implements OnDestroy {
   project = input.required<StudyProject>();
   /** رفع أو تأكيد نجح: تفاصيل المشروع المحدَّثة */
   updated = output<StudyProject>();
+  /** حُفظ قرار على أحد سطور تواقيع المخطط (من الجدول): تعيد الصفحة تحميل المشروع */
+  decided = output<void>();
 
   readonly slots = SLOTS;
   size = fileSize;
@@ -158,25 +171,45 @@ export class StudyProjectSchedulePanel implements OnDestroy {
   fileOf = (kind: StudyScheduleFileKind) => this.project().scheduleFiles.find(f => f.kind === kind) ?? null;
   xml = computed(() => this.fileOf(StudyScheduleFileKind.Xml));
 
+  /** تواقيع اعتماد المخطط (آخر جولة) وموقّعوها بحسب المسار */
+  approvals = computed(() => [...(this.project().scheduleApprovals ?? [])].sort((a, b) => a.sortOrder - b.sortOrder));
+  signers = computed(() => scheduleSigners(this.project().track));
+  approvalsHint = computed(() => `تُوقَّع بالترتيب: ${this.signers()}. اكتمالها يعتمد المخطط ويُشعر مكتب الطباعة والأرشفة، `
+    + 'وأي رفض (بسبب) يعيده إلى التخطيط ليستبدل الملف ويؤكد من جديد فتبدأ التواقيع من أولها.');
+  /** اكتملت تواقيع المخطط (الخطوة 4 مع scheduleApprovedAt، أو ما بعدها) */
+  approved = computed(() => this.phase() === StudyQualityPhase.Archived
+    || (this.phase() === StudyQualityPhase.ScheduleUploaded && !!this.project().scheduleApprovedAt));
+  /** رُفض المخطط وعاد إلى الخطوة 3 */
+  rejection = computed(() => scheduleRejection(this.project()));
+  /** الخطوة 4 قبل اكتمال التواقيع: يُقبل ملف XML وحده (قيد الخادم)، فلا يُعرض استبدال PDF */
+  canUploadKind = (kind: StudyScheduleFileKind) =>
+    !(this.phase() === StudyQualityPhase.ScheduleUploaded && kind === StudyScheduleFileKind.Pdf);
+
   /** صفحة الطباعة والأرشفة: لمن يرى المخططات أو مكتب الطباعة */
   canOpenArchive = computed(() => this.access().viewArchive);
 
   stateText = computed(() => {
     const p = this.project(), hasXml = !!this.xml();
     const by = p.scheduleSubmittedByName ? ' — ' + p.scheduleSubmittedByName : '';
+    const approvedBy = p.scheduleApprovedByName ? ` (آخر موقّع: ${p.scheduleApprovedByName})` : '';
     if (p.qualityPhase === StudyQualityPhase.Archived)
-      return `أُكّد مخطط التنفيذ الزمني${by}، وطُبعت المخططات وأُرشفت. `
-        + (p.status === StudyProjectStatus.Completed ? 'سُلِّم المشروع.' : 'تسليم المشروع قيد التوقيع، فلا تُستبدل الملفات حتى يُسلَّم أو يُرفض تسليمه.');
-    if (p.qualityPhase === StudyQualityPhase.ScheduleUploaded)
-      return `أُكّد مخطط التنفيذ الزمني${by}. الخطوة التالية: الطباعة والأرشفة.`
-        + (!p.canUploadSchedule ? '' : hasXml ? ' يمكن استبدال الملفين حتى تُؤكَّد الطباعة والأرشفة.'
-          : ' يمكن استبدال ملف PDF أو إضافة ملف XML حتى تُؤكَّد الطباعة والأرشفة.');
-    if (p.qualityPhase === StudyQualityPhase.QualityApproved)
-      return p.canSubmitSchedule
-        ? (hasXml ? 'رُفع الملفان: راجعهما ثم أكّد رفع المخطط لتبدأ الطباعة والأرشفة.'
-          : 'رُفع ملف PDF: أكّد رفع المخطط لتبدأ الطباعة والأرشفة، أو أضف أولاً ملف XML (اختياري) للعرض التفاعلي.')
-        : p.canUploadSchedule ? 'اعتمد ضبط الجودة المشروع: ارفع المخطط بصيغة PDF (وملف XML اختياري من Primavera P6 أو MS Project)، ثم أكّد الرفع.'
-        : 'اعتمد ضبط الجودة المشروع، وينتظر رفع مخطط التنفيذ الزمني من التخطيط وإدارة المشاريع.';
+      return `اعتُمد المخطط بكامل تواقيعه${approvedBy}، وطُبعت المخططات وأُرشفت. `
+        + (p.status === StudyProjectStatus.Completed ? 'سُلِّم المشروع.' : 'المشروع بانتظار تأكيد التسليم، فلا تُستبدل الملفات.');
+    if (p.qualityPhase === StudyQualityPhase.ScheduleUploaded) {
+      if (p.scheduleApprovedAt) return `اعتُمد المخطط بكامل تواقيعه${approvedBy}. الخطوة التالية: الطباعة والأرشفة، ولا تُستبدل الملفات بعد الاعتماد.`;
+      const n = nextSigner(this.approvals());
+      return `أُكّد مخطط التنفيذ الزمني${by}، وهو قيد تواقيع الاعتماد${n ? `: بانتظار توقيع «${n.signerRoleName}»` : ''}.`
+        + (p.canUploadSchedule ? ' يمكن إضافة ملف XML أو استبداله حتى تكتمل التواقيع.' : '');
+    }
+    if (p.qualityPhase === StudyQualityPhase.QualityApproved) {
+      const r = this.rejection();
+      const returned = r ? `أُعيد المخطط${r.signer ? ` — ${r.signer.signerRoleName}${r.signer.signerName ? ` (${r.signer.signerName})` : ''}` : ''}: «${r.reason}». ` : '';
+      return returned + (p.canSubmitSchedule
+        ? (hasXml ? 'رُفع الملفان: راجعهما ثم أكّد رفع المخطط لتبدأ تواقيع اعتماده.'
+          : 'رُفع ملف PDF: أكّد رفع المخطط لتبدأ تواقيع اعتماده، أو أضف أولاً ملف XML (اختياري) للعرض التفاعلي.')
+        : p.canUploadSchedule ? (r ? 'استبدل الملف ثم أكّد الرفع من جديد.' : 'اعتمد ضبط الجودة المشروع: ارفع المخطط بصيغة PDF (وملف XML اختياري من Primavera P6 أو MS Project)، ثم أكّد الرفع.')
+        : r ? 'ينتظر استبدال المخطط من التخطيط وإدارة المشاريع.' : 'اعتمد ضبط الجودة المشروع، وينتظر رفع مخطط التنفيذ الزمني من التخطيط وإدارة المشاريع.');
+    }
     return 'يُرفع مخطط التنفيذ الزمني بعد اعتماد ضبط الجودة المشروع.';
   });
 

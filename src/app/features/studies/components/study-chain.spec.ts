@@ -100,12 +100,15 @@ describe('StudyChainView', () => {
       { phase: StudyQualityPhase.Execution, tone: 'missing', text: null },
       { phase: StudyQualityPhase.QualityControl, tone: 'missing', text: null },
       { phase: StudyQualityPhase.QualityApproved, tone: 'wait', text: 'بانتظار الرفع' },
-      { phase: StudyQualityPhase.ScheduleUploaded, tone: 'done', text: 'رُفع المخطط' },
+      // اعتماد المخطط بالتواقيع إجراء داخل العقدة نفسها (2026-12-10): أُكّد الرفع فهو قيد التوقيع حتى تكتمل
+      { phase: StudyQualityPhase.ScheduleUploaded, approved: false, tone: 'wait', text: 'قيد التوقيع' },
+      { phase: StudyQualityPhase.ScheduleUploaded, approved: true, tone: 'done', text: 'اعتُمد المخطط' },
       // بعد الطباعة والأرشفة يبقى المخطط منجزاً
-      { phase: StudyQualityPhase.Archived, tone: 'done', text: 'رُفع المخطط' }
+      { phase: StudyQualityPhase.Archived, tone: 'done', text: 'اعتُمد المخطط' }
     ] as const;
     for (const q of states) {
-      const { view, steps } = open({ ...running, projectQualityPhase: q.phase }, 'project');
+      const approved = 'approved' in q ? q.approved : false;
+      const { view, steps } = open({ ...running, projectQualityPhase: q.phase, projectScheduleApproved: approved }, 'project');
       const at = view.steps().findIndex(s => s.key === 'schedule');
       expect(view.steps()[at].label).toBe('مخطط التنفيذ الزمني');
       expect(view.tone(view.steps()[at])).toBe(q.tone);
@@ -113,35 +116,49 @@ describe('StudyChainView', () => {
     }
   });
 
-  describe('archive and handover nodes (2026-12-05)', () => {
+  describe('schedule, archive and handover nodes (2026-12-10)', () => {
     const running = chain({ diwanId: 6, diwanNumber: 'DWN-26-0001', diwanStage: StudyDiwanStage.CentralApproved,
       startOrderId: 4, startOrderNumber: 'PIO-26-0001', startOrderStatus: 3, projectId: 5, projectCode: 'ST-26-001', projectStatus: 1 });
     const nodes = (c: StudyChain, current: 'project' | null = 'project') => {
       const { view, steps } = open(c, current as 'project');
-      const archiveAt = view.steps().findIndex(s => s.key === 'archive'), handoverAt = view.steps().findIndex(s => s.key === 'handover');
+      const at = (key: string) => view.steps().findIndex(s => s.key === key);
+      const scheduleAt = at('schedule'), archiveAt = at('archive'), handoverAt = at('handover');
       return {
-        view, archive: view.steps()[archiveAt], handover: view.steps()[handoverAt],
-        archiveLi: steps[archiveAt], handoverLi: steps[handoverAt], last: view.steps().at(-1)
+        view, approval: view.steps()[scheduleAt], archive: view.steps()[archiveAt], handover: view.steps()[handoverAt],
+        approvalLi: steps[scheduleAt], archiveLi: steps[archiveAt], handoverLi: steps[handoverAt], last: view.steps().at(-1)
       };
     };
 
-    it('ends the line with print-and-archive then the project handover', () => {
-      const { archive, handover, last } = nodes({ ...running, projectQualityPhase: StudyQualityPhase.QualityControl });
+    it('has no separate approval node: the schedule node is followed by print-and-archive, then the handover confirmation', () => {
+      const { view, archive, handover, last } = nodes({ ...running, projectQualityPhase: StudyQualityPhase.QualityControl });
+      const keys = view.steps().map(s => s.key);
+      expect(keys.slice(keys.indexOf('schedule'))).toEqual(['schedule', 'archive', 'handover']);
       expect(archive.label).toBe('الطباعة والأرشفة');
-      expect(handover.label).toBe('تسليم المشروع');
+      expect(handover.label).toBe('تأكيد التسليم');
       expect(last?.key).toBe('handover');
     });
 
     it.each([
-      { phase: StudyQualityPhase.QualityApproved, status: 1, archive: ['missing', null], handover: ['missing', null] },
-      { phase: StudyQualityPhase.ScheduleUploaded, status: 1, archive: ['wait', 'بانتظار الطباعة'], handover: ['missing', null] },
-      { phase: StudyQualityPhase.Archived, status: 1, archive: ['done', 'طُبعت وأُرشفت'], handover: ['wait', 'قيد التوقيع'] },
-      { phase: StudyQualityPhase.Archived, status: 3, archive: ['done', 'طُبعت وأُرشفت'], handover: ['done', 'سُلِّم'] },
-      { phase: StudyQualityPhase.Archived, status: 4, archive: ['done', 'طُبعت وأُرشفت'], handover: ['off', 'أُلغي المشروع'] },
-      // رفض التسليم يعيد الخطوة 1: العقدتان متقطعتان من جديد، بلا نص تحتهما
-      { phase: StudyQualityPhase.Execution, status: 1, archive: ['missing', null], handover: ['missing', null] }
-    ] as const)('phase $phase, project $status', s => {
-      const { view, archive, handover, archiveLi, handoverLi } = nodes({ ...running, projectQualityPhase: s.phase, projectStatus: s.status });
+      { phase: StudyQualityPhase.QualityApproved, status: 1, approved: false,
+        approval: ['wait', 'بانتظار الرفع'], archive: ['missing', null], handover: ['missing', null] },
+      // أُكّد المخطط وهو قيد التواقيع: الطباعة لم يحن وقتها
+      { phase: StudyQualityPhase.ScheduleUploaded, status: 1, approved: false,
+        approval: ['wait', 'قيد التوقيع'], archive: ['missing', null], handover: ['missing', null] },
+      { phase: StudyQualityPhase.ScheduleUploaded, status: 1, approved: true,
+        approval: ['done', 'اعتُمد المخطط'], archive: ['wait', 'بانتظار الطباعة'], handover: ['missing', null] },
+      { phase: StudyQualityPhase.Archived, status: 1, approved: true,
+        approval: ['done', 'اعتُمد المخطط'], archive: ['done', 'طُبعت وأُرشفت'], handover: ['wait', 'بانتظار التأكيد'] },
+      { phase: StudyQualityPhase.Archived, status: 3, approved: true,
+        approval: ['done', 'اعتُمد المخطط'], archive: ['done', 'طُبعت وأُرشفت'], handover: ['done', 'سُلِّم'] },
+      { phase: StudyQualityPhase.Archived, status: 4, approved: true,
+        approval: ['done', 'اعتُمد المخطط'], archive: ['done', 'طُبعت وأُرشفت'], handover: ['off', 'أُلغي المشروع'] },
+      // رفض قديم للتسليم يعيد الخطوة 1: العقد متقطعة من جديد، بلا نص تحتها
+      { phase: StudyQualityPhase.Execution, status: 1, approved: false,
+        approval: ['missing', null], archive: ['missing', null], handover: ['missing', null] }
+    ] as const)('phase $phase, project $status, approved $approved', s => {
+      const { view, approval, archive, handover, approvalLi, archiveLi, handoverLi } =
+        nodes({ ...running, projectQualityPhase: s.phase, projectStatus: s.status, projectScheduleApproved: s.approved });
+      expect([view.tone(approval), stateOf(approvalLi)]).toEqual([...s.approval]);
       expect([view.tone(archive), stateOf(archiveLi)]).toEqual([...s.archive]);
       expect([view.tone(handover), stateOf(handoverLi)]).toEqual([...s.handover]);
     });
@@ -152,7 +169,7 @@ describe('StudyChainView', () => {
     });
 
     it('links the two pages once the project reaches them, but not on the page itself or before', () => {
-      const atArchive = nodes({ ...running, projectQualityPhase: StudyQualityPhase.ScheduleUploaded });
+      const atArchive = nodes({ ...running, projectQualityPhase: StudyQualityPhase.ScheduleUploaded, projectScheduleApproved: true });
       expect(atArchive.archiveLi.querySelector('a')?.getAttribute('href')).toBe('/studies/projects/5/archive');
       expect(atArchive.handoverLi.querySelector('a')).toBeNull();
 
@@ -167,7 +184,8 @@ describe('StudyChainView', () => {
     it('keeps the four project steps on a legacy direct-referral regional project', () => {
       const legacy = chain({ track: 2, assignmentId: null, assignmentNumber: null, assignmentStatus: null,
         projectId: 5, projectCode: '1-26-N-7-1', projectStatus: 1, projectQualityPhase: StudyQualityPhase.ScheduleUploaded });
-      expect(open(legacy, 'project').view.steps().map(s => s.key)).toEqual(['requests', 'project', 'quality', 'schedule', 'archive', 'handover']);
+      expect(open(legacy, 'project').view.steps().map(s => s.key))
+        .toEqual(['requests', 'project', 'quality', 'schedule', 'archive', 'handover']);
     });
   });
 
@@ -288,7 +306,7 @@ describe('StudyChainView', () => {
       const press = (key: string) => { stage.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); fixture.detectChanges(); };
       press('Home');
       expect(view.aimed()).toBe(0);
-      // من آخر السلسلة (التسليم) أربع خطوات إلى الخلف = المشروع، خطوة الصفحة
+      // من آخر السلسلة (تأكيد التسليم) أربع خطوات إلى الخلف = المشروع، خطوة الصفحة
       press('End');
       for (let i = 0; i < 4; i++) press('ArrowRight');
       expect(view.aimed()).toBe(view.home());

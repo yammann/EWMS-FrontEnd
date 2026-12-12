@@ -118,10 +118,12 @@ export const AppPermission = {
   /** رفع مخطط التنفيذ الزمني (PDF وXML) وتأكيده بعد اعتماد ضبط الجودة — للتخطيط وإدارة المشاريع، مشاريع فرعي */
   UploadStudyExecutionSchedule: 'UploadStudyExecutionSchedule',
   /**
-   * الطباعة والأرشفة: عرض مخططات المشروع وملفاتها وطباعتها بعد تأكيد مخطط التنفيذ الزمني، وتأكيد الخطوة ليُرسل تسليم المشروع
-   * للتوقيع (مشاريع فرعي — لمكتب الطباعة والأرشفة)
+   * الطباعة والأرشفة: عرض مخططات المشروع وملفاتها وطباعتها بعد اكتمال تواقيع مخطط التنفيذ الزمني، وتأكيد الخطوة
+   * (مشاريع فرعي — لمكتب الطباعة والأرشفة)
    */
   ArchiveStudyProjectDrawings: 'ArchiveStudyProjectDrawings',
+  /** تأكيد تسليم المشروع بعد الطباعة والأرشفة فيكتمل (مشاريع فرعي، أي مسار — للديوان أو التنسيق والارتباط؛ 2026-12-10) */
+  ConfirmStudyProjectHandover: 'ConfirmStudyProjectHandover',
   AddStudyProjectDepartment: 'AddStudyProjectDepartment', RemoveStudyProjectDepartment: 'RemoveStudyProjectDepartment',
   AddStudyProjectMember: 'AddStudyProjectMember', RemoveStudyProjectMember: 'RemoveStudyProjectMember',
   CreateStudyStage: 'CreateStudyStage', EditStudyStage: 'EditStudyStage', DeleteStudyStage: 'DeleteStudyStage', CloseStudyStage: 'CloseStudyStage',

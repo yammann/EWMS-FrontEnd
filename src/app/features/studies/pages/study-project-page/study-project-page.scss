@@ -8,3 +8,6 @@
 .danger-zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .danger-zone h2 { font-size: 16px; margin: 0 0 4px; }
 .danger-zone p { margin: 0; font-size: 13px; color: var(--ink-500); }
+.reports { display: grid; gap: 8px; }
+.reports app-study-quality-report-file { background: var(--fill); border-radius: 12px; }
+.count { font-weight: 400; color: var(--ink-500); font-size: 14px; }

@@ -21,6 +21,7 @@ import { StudyProjectDrawingsPanel } from '../../components/project-drawings-pan
 import { StudyProjectStagesPanel } from '../../components/project-stages-panel';
 import { StudyProjectTeamPanel } from '../../components/project-team-panel';
 import { StudyProjectSchedulePanel } from '../../components/project-schedule-panel';
+import { StudyQualityReportFile } from '../../components/quality-report-file';
 import { StudyReasonDialog } from '../../components/reason-dialog';
 import { StudyActivity } from '../../components/study-activity';
 import { StudyAttachments } from '../../components/study-attachments';
@@ -31,13 +32,13 @@ import { StudyAccess } from '../../data-access/study-access';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
 import { StudyChainMemory } from '../../data-access/study-chain-memory';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
-import { StageTask, StudyOwnerType, StudyProject, StudyQualityPhase, StudyTrack } from '../../data-access/studies.models';
-import { handoverRejection, handoverSigners, qualityReturnPending } from '../../utils/project-steps';
+import { StageTask, StudyOwnerType, StudyProject, StudyQualityPhase, StudyStageStatus, StudyTrack } from '../../data-access/studies.models';
+import { HANDOVER_CONFIRMERS, handoverRejection, qualityReturnPending, scheduleRejection, scheduleSigners } from '../../utils/project-steps';
 import { ActionButton } from '@shared/ui/action-button';
 import { liveReload } from '@core/services/live-reload';
 
 type Tab = 'stages' | 'gantt' | 'schedule' | 'team' | 'drawings' | 'more';
-type Dialog = 'edit' | 'cancel' | 'qualityReturn' | null;
+type Dialog = 'edit' | 'cancel' | 'qualityReturn' | 'scheduleReturn' | null;
 const TABS: { key: Tab; label: string }[] = [
   { key: 'stages', label: 'المراحل والمهام' }, { key: 'gantt', label: 'المخطط الزمني' }, { key: 'schedule', label: 'مخطط التنفيذ' },
   { key: 'team', label: 'الفريق' }, { key: 'drawings', label: 'المخططات' }, { key: 'more', label: 'التواقيع والمرفقات والسجل' }
@@ -56,7 +57,7 @@ const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-',
   imports: [ActionButton, 
     DatePipe, UtcPipe, RouterLink, ActionIcon, Alert, DeleteActionContent, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyProgress, StudyApprovalsPanel,
     StudyProjectFormDialog, StudyProjectStagesPanel, StudyProjectTeamPanel, StudyProjectDrawingsPanel, StudyProjectSchedulePanel, StudyGantt, StudyReasonDialog,
-    StudyAttachments, StudyActivity
+    StudyAttachments, StudyActivity, StudyQualityReportFile
   ],
   templateUrl: './study-project-page.html',
   styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss', './study-project-page.scss']
@@ -89,7 +90,8 @@ export class StudyProjectPage {
   error = signal('');
   pending = {
     reactivate: signal(false), delete: signal(false), cancel: signal(false),
-    refer: signal(false), approve: signal(false), qualityReturn: signal(false), schedule: signal(false)
+    refer: signal(false), approve: signal(false), qualityReturn: signal(false), schedule: signal(false),
+    scheduleApprove: signal(false), scheduleReturn: signal(false)
   };
   busy = computed(() => Object.values(this.pending).some(p => p()));
   /** لوحة مخطط التنفيذ (إن كان تبويبها مفتوحاً): لا يُؤكَّد المخطط أثناء رفع ملف */
@@ -120,11 +122,16 @@ export class StudyProjectPage {
     return `تُعرض لك في هذا المشروع ${what} فقط. الرؤية الكاملة بصلاحية «رؤية المشروع كاملاً».`;
   });
 
-  /** إعادة الجودة القائمة (أُعيد بعد آخر إحالة) ورفض التسليم الذي أعاده إلى الأقسام: ملاحظتان في عمل الأقسام */
+  /** إعادة الجودة القائمة (أُعيد بعد آخر إحالة) ورفض تسليم قديم أعاده إلى الأقسام: ملاحظتان في عمل الأقسام */
   qualityReturned = computed(() => { const p = this.project(); return !!p && qualityReturnPending(p); });
+  /** مرحلة «تقرير ضبط الجودة» الإلزامية مفتوحة: لا اعتماد للجودة حتى يُرفع التقرير وتُغلق المرحلة */
+  qualityReportOpen = computed(() => (this.project()?.stages ?? []).some(s => s.isQualityReport && s.status !== StudyStageStatus.Closed));
   handoverRejected = computed(() => { const p = this.project(); return p ? handoverRejection(p) : null; });
-  /** موقّعو التسليم بحسب المسار (لنصوص الخطوتين الأخيرتين) */
-  signers = computed(() => handoverSigners(this.project()?.track));
+  /** رفض المخطط القائم (الخطوة 3): السبب ومن رفض */
+  scheduleReturned = computed(() => { const p = this.project(); return p ? scheduleRejection(p) : null; });
+  /** موقّعو المخطط بحسب المسار، ومن يؤكد التسليم (لنصوص الخطوات الأخيرة) */
+  scheduleSigners = computed(() => scheduleSigners(this.project()?.track));
+  readonly handoverConfirmers = HANDOVER_CONFIRMERS;
 
   /** الإرفاق: تعديل المشروع، وأن لا يكون ملغى */
   canAttach = computed(() => {
@@ -196,21 +203,27 @@ export class StudyProjectPage {
   }
 
   /**
-   * تأكيد رفع مخطط التنفيذ الزمني (من الترويسة): تبدأ الطباعة والأرشفة. من يرى صفحتها ينتقل إليها مباشرة
-   * (طلب المستخدم: لا يعود إلى المشروع)، وغيره تُخبره رسالة بإرسالها إلى مكتب الطباعة.
+   * تأكيد رفع مخطط التنفيذ الزمني (من الترويسة): تبدأ تواقيع اعتماده من أولها (2026-12-10)، فيبقى المستخدم في تبويب المخطط
+   * ليرى جدول التواقيع (الطباعة والأرشفة بعد اكتمالها).
    */
   async submitSchedule(p: StudyProject) {
-    if (!await this.confirm.ask(`تأكيد رفع مخطط التنفيذ الزمني للمشروع «⁦${p.code}⁩»؟ بعده تُرسل المخططات إلى مكتب الطباعة والأرشفة، `
-      + 'ويبقى استبدال الملفات وإضافة XML ممكناً حتى تُؤكَّد الطباعة.',
+    if (!await this.confirm.ask(`تأكيد رفع مخطط التنفيذ الزمني للمشروع «⁦${p.code}⁩»؟ بعده يُعتمد بتواقيع ${scheduleSigners(p.track)}، `
+      + 'ولا يُستبدل ملف PDF أثناءها (يبقى إضافة XML ممكناً حتى تكتمل).',
       'تأكيد', undefined, 'send') || this.id() !== p.id || this.scheduleUploading()) return;
     this.run('schedule', this.service.submitSchedule(p.id), u => {
-      if (this.access().viewArchive) {
-        this.toast.success('أُكّد مخطط التنفيذ الزمني — التالي: الطباعة والأرشفة', 'send');
-        this.router.navigate(['/studies/projects', u.id, 'archive']);
-      } else {
-        this.updated(u, 'أُكّد مخطط التنفيذ الزمني، وأُرسلت المخططات إلى مكتب الطباعة والأرشفة', 'send');
-      }
+      this.updated(u, 'أُكّد مخطط التنفيذ الزمني وأُرسل لتواقيع الاعتماد', 'send');
+      if (this.showSchedule()) this.setTab('schedule');
     });
+  }
+
+  /** الموقّع الذي حان دوره يوافق على المخطط (اكتمال التواقيع = اعتماده وإشعار مكتب الطباعة) */
+  async approveSchedule(p: StudyProject) {
+    if (!await this.confirm.ask(`اعتماد مخطط التنفيذ الزمني للمشروع «⁦${p.code}⁩» بتوقيعك؟`, 'اعتماد', undefined, 'save') || this.id() !== p.id) return;
+    this.run('scheduleApprove', this.service.approveSchedule(p.id), u => this.updated(u, 'وُقِّع اعتماد المخطط', 'save'));
+  }
+
+  returnSchedule(reason: string) {
+    this.run('scheduleReturn', this.service.returnSchedule(this.id(), reason), u => this.updated(u, 'أُعيد المخطط إلى التخطيط وإدارة المشاريع', 'reactivate'));
   }
 
   returnFromQuality(reason: string) {

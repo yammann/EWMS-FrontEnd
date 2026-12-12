@@ -14,11 +14,15 @@
         @if (access().viewArchive && p.qualityPhase >= phases.ScheduleUploaded) {
           <a class="btn btn-ghost" [routerLink]="['/studies/projects', p.id, 'archive']">الطباعة والأرشفة</a>
         }
+        @if (p.canConfirmHandover) {
+          <button class="btn" type="button" appAction="save" [busy]="confirming()" [disabled]="confirming()" (click)="confirmHandover(p)">تأكيد التسليم</button>
+        }
       }
     </div>
   </header>
 
   <app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+  <app-alert [message]="actionError()" />
 
   @if (chain(); as c) { <section class="panel chain-panel"><app-study-chain [chain]="c" current="handover" [responseNumber]="responseNumber()" /></section> }
 
@@ -29,13 +33,14 @@
       }
       @case ('delivered') {
         <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
-          <span><strong>سُلِّم المشروع</strong>@if (p.actualEndDate) {<span> في {{ fmt(p.actualEndDate) }}</span>}.
+          <span><strong>سُلِّم المشروع</strong>@if (p.handedOverByName) {<span> — أكّد التسليم: {{ p.handedOverByName }}@if (p.handedOverAt) {<span>، {{ p.handedOverAt | utc | date:'yyyy/MM/dd HH:mm' }}</span>}</span>}
+            @else if (p.actualEndDate) {<span> في {{ fmt(p.actualEndDate) }}</span>}.
             @if (signedBy().length) { وقّعه: {{ signedByText() }}. }</span></p>
       }
-      @case ('signing') {
+      @case ('awaiting') {
         <p class="alert state-note" role="status"><app-icon name="clock" [size]="16" />
-          <span><strong>تسليم المشروع قيد التوقيع</strong>@if (p.archivedAt) {<span> منذ {{ p.archivedAt | utc | date:'yyyy/MM/dd' }}</span>}:
-            @if (next(); as n) { بانتظار توقيع «{{ n.signerRoleName }}». } @else { يوقّعه {{ signers() }}. }
+          <span><strong>المشروع بانتظار تأكيد التسليم من {{ confirmers }}</strong>@if (p.archivedAt) {<span> منذ {{ p.archivedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+            تأكيد واحد يكمل المشروع؛ إدارة المشاريع ورئيس الفرع وقّعوا مخطط التنفيذ الزمني قبلُ.
             @if (p.status === 2) { المشروع معلّق الآن. }</span></p>
       }
       @case ('rejected') {
@@ -47,7 +52,7 @@
       }
       @default {
         <p class="alert alert-warning state-note" role="status"><app-icon name="clock" [size]="16" />
-          <span><strong>لم تُؤكَّد الطباعة والأرشفة بعد</strong> ({{ p.qualityPhaseName }}): يُرسل التسليم للتوقيع تلقائياً بعد تأكيدها.</span>
+          <span><strong>لم تُؤكَّد الطباعة والأرشفة بعد</strong> ({{ p.qualityPhaseName }}): بعد تأكيدها يؤكد {{ confirmers }} التسليم.</span>
           @if (access().viewArchive && p.qualityPhase === phases.ScheduleUploaded) {
             <a class="btn btn-ghost btn-sm" [routerLink]="['/studies/projects', p.id, 'archive']">الطباعة والأرشفة</a>
           }
@@ -79,6 +84,12 @@
             @if (p.qualityPhase >= phases.ScheduleUploaded && p.scheduleSubmittedByName) { {{ p.scheduleSubmittedByName }}@if (p.scheduleSubmittedAt) { · {{ p.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }} } }
             @else { <small>لم يُؤكَّد بعد</small> }</span>
         </li>
+        <li [class.done]="scheduleApproved()">
+          <span class="mark" aria-hidden="true"><app-icon name="checkmark" [size]="13" [weight]="2.4" /></span>
+          <span><strong>اعتُمد المخطط بتواقيعه</strong>
+            @if (scheduleApproved() && p.scheduleApprovedByName) { {{ p.scheduleApprovedByName }}@if (p.scheduleApprovedAt) { · {{ p.scheduleApprovedAt | utc | date:'yyyy/MM/dd' }} } }
+            @else if (!scheduleApproved()) { <small>لم يكتمل بعد</small> }</span>
+        </li>
         <li [class.done]="p.qualityPhase === phases.Archived">
           <span class="mark" aria-hidden="true"><app-icon name="checkmark" [size]="13" [weight]="2.4" /></span>
           <span><strong>طُبعت المخططات وأُرشفت</strong>
@@ -88,9 +99,10 @@
       </ol>
     </section>
 
-    @if (p.canViewFull || p.approvals.length) {
-      <app-study-approvals-panel heading="تواقيع التسليم" [hint]="approvalsHint()" [emptyText]="approvalsEmpty()"
-                                 [approvals]="p.approvals" [documentLabel]="'تسليم المشروع ' + p.code" (decided)="decided()" />
+    @if (p.approvals.length) {
+      <!-- مشروع قديم سُلِّم (أو أُرسل) بالتواقيع قبل 2026-12-10: للقراءة فقط -->
+      <app-study-approvals-panel heading="تواقيع التسليم (سابقة)" [approvals]="readonlyApprovals()" [documentLabel]="'تسليم المشروع ' + p.code"
+                                 hint="سطور التسليم القديمة للقراءة فقط: التسليم اليوم تأكيد واحد من الديوان أو التنسيق والارتباط." />
     }
 
     <nav class="segmented" role="tablist" aria-label="ملف المشروع">

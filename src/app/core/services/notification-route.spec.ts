@@ -36,4 +36,10 @@ describe('notificationRoute for studies', () => {
     expect(notificationRoute(note('StudyProject', 7, 'StudyDocumentDecided'), false)).toBe('/studies/projects/7');
     expect(notificationRoute(note('StudyProjectArchive', null), false)).toBe('/profile');
   });
+
+  it('opens the schedule tab when it is my turn to sign the execution schedule (2026-12-10)', () => {
+    expect(notificationRoute(note('StudyProject', 7, 'StudyApprovalRequested'), false)).toBe('/studies/projects/7?tab=schedule');
+    // اكتمال التواقيع أو رفضها يبقى على صفحة المشروع
+    expect(notificationRoute(note('StudyProject', 7, 'StudyNextStepReady'), false)).toBe('/studies/projects/7');
+  });
 });

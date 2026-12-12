@@ -8,7 +8,7 @@ import { latestRequest } from '@shared/ui/track-request';
 import { StudyDecisionDialog } from '../../components/decision-dialog';
 import { StudyApprovalsService } from '../../data-access/study-approvals.service';
 import { StudyApprovalQueueItem } from '../../data-access/studies.models';
-import { ownerLink } from '../../utils/document-meta';
+import { ownerLink, ownerQuery } from '../../utils/document-meta';
 import { liveReload } from '@core/services/live-reload';
 
 /**
@@ -43,7 +43,7 @@ import { liveReload } from '@core/services/live-reload';
                   <td class="mono">{{ a.sortOrder }}</td>
                   <td>{{ a.branchName }}</td>
                   <td class="row-buttons">
-                    @if (link(a); as l) { <a class="btn btn-sm" [routerLink]="l">فتح للمراجعة</a> }
+                    @if (link(a); as l) { <a class="btn btn-sm" [routerLink]="l" [queryParams]="query(a)">فتح للمراجعة</a> }
                     @else { <button class="btn btn-sm" type="button" (click)="deciding.set(a)">قرار</button> }
                   </td>
                 </tr>
@@ -86,6 +86,8 @@ export class StudyApprovalsPage {
   }
 
   link(a: StudyApprovalQueueItem) { return ownerLink(a.ownerType, a.ownerId); }
+  /** تواقيع مخطط التنفيذ الزمني تفتح تبويبه في صفحة المشروع */
+  query(a: StudyApprovalQueueItem) { return ownerQuery(a.ownerType); }
 
   decided() {
     this.deciding.set(null);

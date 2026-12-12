@@ -7,8 +7,9 @@
 .overall { display: grid; gap: 6px; max-width: 420px; }
 .segmented { justify-self: start; flex-wrap: wrap; }
 
-/* خطوات الإغلاق: الجودة ← المخطط ← الطباعة والأرشفة */
-.milestones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+/* خطوات الإغلاق: الجودة ← المخطط ← اعتماده ← الطباعة والأرشفة */
+.milestones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1200px) { .milestones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .milestones li { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 12px; background: var(--fill); font-size: 13px; line-height: 1.7; color: var(--ink-700); }
 .milestones li strong { display: block; color: var(--ink-900); }
 .milestones li small { color: var(--ink-500); }

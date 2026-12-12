@@ -23,7 +23,9 @@ import { StudyProjectsService } from '../../data-access/study-projects.service';
 import {
   StudyDecision, StudyProject, StudyProjectArchive, StudyProjectStatus, StudyQualityPhase, StudyStageStatus, StudyTrack
 } from '../../data-access/studies.models';
-import { handoverRejection, handoverSigners, nextHandoverSigner } from '../../utils/project-steps';
+import { HANDOVER_CONFIRMERS, handoverRejection } from '../../utils/project-steps';
+import { ActionButton } from '@shared/ui/action-button';
+import { ConfirmService } from '@shared/ui/confirm.service';
 import { liveReload } from '@core/services/live-reload';
 
 type Tab = 'stages' | 'team' | 'schedule' | 'drawings';
@@ -32,19 +34,19 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'schedule', label: 'مخطط التنفيذ' }, { key: 'drawings', label: 'المخططات' }
 ];
 /** حالة التسليم للافتة أعلى الصفحة */
-export type HandoverState = 'cancelled' | 'delivered' | 'signing' | 'rejected' | 'notYet';
+export type HandoverState = 'cancelled' | 'delivered' | 'awaiting' | 'rejected' | 'notYet';
 const day = (v: string | null | undefined) => v ? v.slice(0, 10).replaceAll('-', '/') : '—';
 
 /**
- * صفحة «تسليم المشروع» (2026-12-05، حلّت محلّ طلب اعتماد الإنجاز): ملف المشروع للقراءة ثم لوحة تواقيع التسليم.
- * يُرسل التسليم للتوقيع تلقائياً بتأكيد الطباعة والأرشفة — المركزية: إدارة المشاريع ثم رئيس الفرع؛ الجغرافي: التنسيق والارتباط
- * ثم إدارة المشاريع ثم رئيس الفرع. التوقيع الأخير يكمل المشروع، والرفض (بملاحظة) يعيده إلى عمل الأقسام.
- * لا نقطة جديدة في الخادم: تفاصيل المشروع (StudyProjects/Get) ومخططاته من صفحة الأرشفة إن أمكن رؤيتها (وإلا يُخفى تبويبها).
+ * صفحة «تسليم المشروع»: ملف المشروع للقراءة ثم «تأكيد التسليم» (2026-12-10: تأكيد واحد بدل التواقيع، بلا رفض).
+ * بعد تأكيد الطباعة والأرشفة (الخطوة 5) يؤكد الديوان أو التنسيق والارتباط (ConfirmStudyProjectHandover، canConfirmHandover)
+ * فيكتمل المشروع. المشاريع التي سُلِّمت بالتواقيع قبل التغيير تعرض سطورها (approvals) للقراءة فقط.
+ * تفاصيل المشروع (StudyProjects/Get) ومخططاته من صفحة الأرشفة إن أمكن رؤيتها (وإلا يُخفى تبويبها).
  */
 @Component({
   selector: 'app-study-project-handover-page',
   imports: [
-    DatePipe, UtcPipe, RouterLink, Alert, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyProgress, StudyApprovalsPanel,
+    DatePipe, UtcPipe, RouterLink, Alert, ActionButton, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyProgress, StudyApprovalsPanel,
     StudyProjectSchedulePanel, StudyArchiveDrawings
   ],
   templateUrl: './study-project-handover-page.html',
@@ -56,6 +58,7 @@ export class StudyProjectHandoverPage {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private toast = inject(ToastService);
+  private confirm = inject(ConfirmService);
   private latest = latestRequest();
   private archiveCall?: Subscription;
   private chainMemory = inject(StudyChainMemory);
@@ -80,9 +83,18 @@ export class StudyProjectHandoverPage {
   tab = signal<Tab>('stages');
 
   regional = computed(() => this.project()?.track === StudyTrack.Coordination);
-  signers = computed(() => handoverSigners(this.project()?.track));
+  readonly confirmers = HANDOVER_CONFIRMERS;
+  /** رفض تسليم قديم (قبل 2026-12-10) أعاد المشروع إلى الأقسام */
   rejection = computed(() => { const p = this.project(); return p ? handoverRejection(p) : null; });
-  next = computed(() => nextHandoverSigner(this.project()?.approvals ?? []));
+  /** سطور التسليم القديمة بلا توقيع (لا تُنشأ سطور جديدة، ولا يُوقَّع على المعلّق منها) */
+  readonlyApprovals = computed(() => (this.project()?.approvals ?? []).map(a => ({ ...a, canDecide: false })));
+  /** اكتملت تواقيع المخطط الزمني (الخطوة 4 مع scheduleApprovedAt، أو ما بعدها) */
+  scheduleApproved = computed(() => {
+    const p = this.project();
+    return !!p && (p.qualityPhase === StudyQualityPhase.Archived || (p.qualityPhase === StudyQualityPhase.ScheduleUploaded && !!p.scheduleApprovedAt));
+  });
+  confirming = signal(false);
+  actionError = signal('');
   /** من وقّع التسليم (الموافقات) بالترتيب — للافتة «سُلِّم» */
   signedBy = computed(() => (this.project()?.approvals ?? [])
     .filter(a => a.decision === StudyDecision.Approved || a.decision === StudyDecision.ApprovedWithNotes)
@@ -94,7 +106,7 @@ export class StudyProjectHandoverPage {
     if (!p) return 'notYet';
     if (p.status === StudyProjectStatus.Cancelled) return 'cancelled';
     if (p.status === StudyProjectStatus.Completed) return 'delivered';
-    if (p.qualityPhase === StudyQualityPhase.Archived) return 'signing';
+    if (p.qualityPhase === StudyQualityPhase.Archived) return 'awaiting';
     return this.rejection() ? 'rejected' : 'notYet';
   });
 
@@ -110,10 +122,6 @@ export class StudyProjectHandoverPage {
   visibleTabs = computed(() => TABS.filter(t => (t.key !== 'schedule' || this.showSchedule()) && (t.key !== 'drawings' || this.showDrawings())));
   activeTab = computed<Tab>(() => this.visibleTabs().some(t => t.key === this.tab()) ? this.tab() : 'stages');
 
-  approvalsEmpty = computed(() => this.project()?.qualityPhase === StudyQualityPhase.Archived
-    ? 'سطور التسليم تظهر لموقّعيها ولمن يملك صلاحية التوقيع على إحداها.'
-    : 'تُنشأ سطور تسليم المشروع عند تأكيد الطباعة والأرشفة.');
-  approvalsHint = computed(() => `تُوقَّع بالترتيب: ${this.signers()}. التوقيع الأخير يكمل المشروع، وأي رفض (بملاحظة) يعيده إلى عمل الأقسام.`);
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
@@ -153,6 +161,22 @@ export class StudyProjectHandoverPage {
         if ((e as { status?: number } | null)?.status === 403) this.archiveHidden.set(true);
         else this.archiveError.set(errorMessage(e, 'تعذّر تحميل المخططات'));
       }
+    });
+  }
+
+  /** «تأكيد التسليم» بعد نافذة تأكيد: يكتمل المشروع ويُعرض من أكّد ومتى (بلا رفض) */
+  async confirmHandover(p: StudyProject) {
+    if (!await this.confirm.ask(`تأكيد تسليم المشروع «⁦${p.code}⁩»؟ يكتمل المشروع بتأكيدك، ولا رجعة فيه.`, 'تأكيد التسليم', undefined, 'save')
+      || this.id() !== p.id || this.confirming()) return;
+    this.confirming.set(true);
+    this.actionError.set('');
+    this.service.confirmHandover(p.id).subscribe({
+      next: u => {
+        this.confirming.set(false);
+        this.toast.success('أُكّد تسليم المشروع', 'save');
+        if (this.id() === u.id) { this.project.set(u); this.load(); }
+      },
+      error: e => { this.confirming.set(false); this.actionError.set(errorMessage(e, 'تعذّر تأكيد التسليم')); }
     });
   }
 

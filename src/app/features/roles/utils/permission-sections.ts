@@ -43,7 +43,7 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
       'ViewStudyProjects', 'ViewFullStudyProject', 'ViewDepartmentStudyTasks', 'ViewOfficeStudyTasks',
       'CreateStudyProject', 'EditStudyProject', 'DeleteStudyProject', 'UploadStudyExecutionSchedule',
       'AddStudyProjectDepartment', 'RemoveStudyProjectDepartment', 'AddStudyProjectMember', 'RemoveStudyProjectMember'] },
-    { key: 'study-archive', title: 'الطباعة والأرشفة (مكتب الطباعة قبل تسليم المشروع)', names: ['ArchiveStudyProjectDrawings'] },
+    { key: 'study-archive', title: 'الطباعة والأرشفة وتأكيد التسليم', names: ['ArchiveStudyProjectDrawings', 'ConfirmStudyProjectHandover'] },
     { key: 'study-stages', title: 'المراحل والمهام', names: [
       'CreateStudyStage', 'EditStudyStage', 'DeleteStudyStage', 'CloseStudyStage',
       'CreateStudyTask', 'EditStudyTask', 'DeleteStudyTask', 'UpdateStudyTaskProgress'] },
