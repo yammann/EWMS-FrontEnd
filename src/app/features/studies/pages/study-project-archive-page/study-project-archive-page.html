@@ -12,7 +12,7 @@
       @if (archive(); as a) {
         @if (access().viewProjects) {
           <a class="btn btn-ghost" [routerLink]="['/studies/projects', a.projectId]">صفحة المشروع</a>
-          @if (a.qualityPhase === phases.Archived) { <a class="btn btn-ghost" [routerLink]="['/studies/projects', a.projectId, 'handover']">تسليم المشروع</a> }
+          @if (a.qualityPhase === phases.Archived) { <a class="btn" [class.btn-ghost]="a.status === statuses.Completed" [routerLink]="['/studies/projects', a.projectId, 'handover']">تسليم المشروع</a> }
         }
         @if (a.canConfirm) {
           <button class="btn" type="button" appAction="send" [busy]="confirming()" [disabled]="confirming()" (click)="confirmArchive(a)">تمّت الطباعة والأرشفة</button>
@@ -33,7 +33,7 @@
       <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
         <span><strong>طُبعت المخططات وأُرشفت</strong>@if (a.archivedByName) {<span> — {{ a.archivedByName }}</span>}@if (a.archivedAt) {<span> · {{ a.archivedAt | utc | date:'yyyy/MM/dd' }}</span>}.
           @if (a.status === statuses.Completed) { وسُلِّم المشروع. } @else { المشروع بانتظار تأكيد التسليم من {{ confirmers }}، والمخططات مقفلة. }</span>
-        @if (access().viewProjects) { <a class="btn btn-ghost btn-sm" [routerLink]="['/studies/projects', a.projectId, 'handover']">تسليم المشروع</a> }
+        @if (access().viewProjects) { <a class="btn btn-sm" [class.btn-ghost]="a.status === statuses.Completed" [routerLink]="['/studies/projects', a.projectId, 'handover']">تسليم المشروع</a> }
       </p>
     } @else if (a.qualityPhase === phases.ScheduleUploaded && a.scheduleApprovedAt) {
       <p class="alert state-note" role="status"><app-icon name="printer" [size]="16" />
