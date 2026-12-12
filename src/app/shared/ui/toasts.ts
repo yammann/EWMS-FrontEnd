@@ -3,7 +3,7 @@ import { Icon } from './icon';
 import { ActionIcon } from './action-icon';
 import { ToastService } from '@shared/ui/toast.service';
 
-/** حاوية التنبيهات — مرة واحدة في MainLayout */
+/** حاوية التنبيهات — مرة واحدة في جذر التطبيق */
 @Component({
   selector: 'app-toasts', imports: [Icon, ActionIcon],
   template: `

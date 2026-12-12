@@ -1,7 +1,9 @@
-import { inject } from '@angular/core';
+import { inject, InjectionToken } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
 import { AppPermissionName } from '@core/constants/access';
+
+export const PERMISSION_DENIED_NOTICE = new InjectionToken<() => void>('permission denied notice');
 
 /**
  * حماية الصفحات بصلاحيات الدور فقط (Role-Permission، 2026-10-03) — لا أسماء أدوار ولا مناصب.
@@ -17,5 +19,9 @@ export const permissionGuard: CanActivateFn = route => {
   const allowed = anyPermission ? auth.hasAnyPermission(anyPermission)
     : permission ? auth.hasPermission(permission)
       : false;
-  return allowed || router.createUrlTree(['/profile']);
+  if (allowed) return true;
+
+  inject(PERMISSION_DENIED_NOTICE)();
+  // عند فتح رابط مباشر قد لا توجد صفحة سابقة يبقى فيها المستخدم.
+  return router.lastSuccessfulNavigation() ? false : router.createUrlTree(['/profile']);
 };

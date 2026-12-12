@@ -11,7 +11,7 @@ export interface Toast {
 }
 
 /**
- * تنبيهات قصيرة موحّدة لكل الصفحات (نجاح/خطأ/معلومة) — تُعرض مرة واحدة عبر &lt;app-toasts&gt; في الإطار العام.
+ * تنبيهات قصيرة موحّدة لكل الصفحات (نجاح/خطأ/معلومة) — تُعرض عبر &lt;app-toasts&gt; في جذر التطبيق.
  * (منفصلة عن إشعارات SignalR المنبثقة في notification-toasts).
  */
 @Injectable({ providedIn: 'root' })

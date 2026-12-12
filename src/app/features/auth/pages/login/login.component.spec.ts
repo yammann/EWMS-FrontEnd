@@ -62,6 +62,15 @@ describe('LoginComponent', () => {
     expect(login.loading()).toBe(false);
   });
 
+  it('opens the profile after sign-in when the account cannot view the dashboard', async () => {
+    const { fixture, login, http, navigate, fill } = await open();
+    fill('rana@ewms.test', 'Secret#2026');
+    login.submit();
+    http.expectOne('/api/Auth/login').flush({ ...response, permissions: ['ViewStudyResponses'] });
+    await fixture.whenStable();
+    expect(navigate).toHaveBeenCalledWith(['/profile']);
+  });
+
   it('shows the server message for wrong credentials and for a locked account', async () => {
     const { fixture, login, http, navigate, root, fill } = await open();
     fill('rana@ewms.test', 'wrong');

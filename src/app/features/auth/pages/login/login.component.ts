@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DASHBOARD_ACCESS } from '@core/constants/access';
 import { AuthService } from '@core/services/auth.service';
 import { Logo } from '@shared/ui/logo';
 import { Stamp } from '@shared/ui/stamp';
@@ -58,7 +59,7 @@ export class LoginComponent {
     }).subscribe({
       next: () => {
         this.loading.set(false);
-        this.router.navigate(['/']);
+        this.router.navigate([this.auth.hasAnyPermission(DASHBOARD_ACCESS) ? '/' : '/profile']);
       },
       error: (err) => {
         this.loading.set(false);

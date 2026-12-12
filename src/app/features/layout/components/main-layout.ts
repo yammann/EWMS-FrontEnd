@@ -5,7 +5,6 @@ import { filter, map } from 'rxjs';
 import { AuthService } from '@core/services/auth.service';
 import { NotificationService } from '@core/services/notification.service';
 import { NotificationToasts } from './notification-toasts';
-import { Toasts } from '@shared/ui/toasts';
 import { ConfirmHost } from '@shared/ui/confirm-host';
 import { TruncationTipService } from '@shared/ui/truncation-tip.service';
 import { Logo } from '@shared/ui/logo';
@@ -30,7 +29,7 @@ interface NavSection { id: 'main' | 'tasks' | 'vacations' | 'studies' | 'mainten
 
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificationToasts, Toasts, ConfirmHost, Logo, Icon, AppearanceMenu, BackButton, SidebarClock, WorkdayTicker, WorkdayPrayerChip],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificationToasts, ConfirmHost, Logo, Icon, AppearanceMenu, BackButton, SidebarClock, WorkdayTicker, WorkdayPrayerChip],
   templateUrl: './main-layout.html',
   styleUrls: ['./main-layout.scss', './main-layout-head.scss', './main-layout-rail.scss', './main-layout-motion.scss', './main-layout-compact.scss'],
   host: { '(document:keydown.escape)': 'closeMenu()', '(window:resize)': 'placeIndicator(false)' }
