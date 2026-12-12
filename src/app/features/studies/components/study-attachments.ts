@@ -131,7 +131,7 @@ export function studyFileIcon(a: Pick<StudyAttachment, 'contentType' | 'fileName
                     } @else {
                       @if (a.previewable) { <button type="button" class="btn btn-ghost btn-sm" (click)="viewing.set(a)">معاينة</button> }
                       <button type="button" class="btn btn-ghost btn-sm" (click)="download(a)">تنزيل</button>
-                      @if (a.canDelete && canWrite()) {
+                      @if (a.canDelete && canWrite() && !lastKept()) {
                         <button type="button" class="btn btn-ghost btn-sm del" appAction="delete" [iconSize]="15" [busy]="removing().has(a.id)" [attr.aria-label]="'حذف ' + a.fileName" (click)="remove(a)"></button>
                       }
                     }
@@ -141,6 +141,7 @@ export function studyFileIcon(a: Pick<StudyAttachment, 'contentType' | 'fileName
             }
           </tbody>
         </table></div>
+        @if (lastKept() && canWrite()) { <p class="muted note">{{ keepLastFile() }}</p> }
         @if (!streamable) { <p class="muted note">لتنزيل الملفات الكبيرة (مئات الميجابايت فأكثر) استعمل Chrome أو Edge.</p> }
       }
     </section>
@@ -185,6 +186,12 @@ export class StudyAttachments implements OnDestroy {
   ownerId = input.required<number>();
   /** رفع وحذف: صلاحية تعديل صاحب المرفق وأن لا يكون ملغى (الخادم يتحقق من جديد) */
   canWrite = input(false);
+  /**
+   * سبب يمنع حذف آخر مرفق (مخطط بانتظار المراجعة، 2026-12-10): يختفي زر حذف الملف الوحيد ويظهر السبب.
+   * canDelete من الخادم لا يحسب هذه القاعدة، والخادم يرفض الحذف بـ 400 على أي حال.
+   */
+  keepLastFile = input<string | null>(null);
+  lastKept = computed(() => !!this.keepLastFile() && this.items().length <= 1);
   /** أُضيف مرفق أو حُذف — ليُحدَّث سجل الدراسة */
   changed = output<void>();
 

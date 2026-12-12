@@ -20,8 +20,8 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
 /**
  * مخطط في المشروع (معماري، إنشائي، كهرباء وميكانيك، تصميم داخلي، تقني): الاسم والرقم والتاريخ والوصف.
- * غير المعماري «مبني على» نسخة معمارية معتمدة من المشروع. عند التعديل تُرسل الحالة (قيد الإعداد أو بانتظار المراجعة)؛
- * الاعتماد بالمراجعة أو CDA. من يتصفح المؤسسة يختار القسم المُصدِر، وغيره يصدر المخطط باسم قسمه.
+ * غير المعماري «مبني على» نسخة معمارية معتمدة من المشروع. لا خانة حالة (2026-12-10): الإرسال للمراجعة بزر
+ * «إرسال للمراجعة» في صفحة المخطط، وتعديل المرفوض يعيده قيد الإعداد؛ الاعتماد بالمراجعة أو CDA. من يتصفح المؤسسة يختار القسم المُصدِر، وغيره يصدر المخطط باسم قسمه.
  * مشروع الفرع الجغرافي (2026-12-05): القسم المُصدِر قسم التنسيق والارتباط وحده، والمخطط يُسجَّل معتمداً كما ورد،
  * فلا خانة حالة (الخادم يهمل الحالة المرسلة)، ومن يتصفح المؤسسة يختار من أقسام التنسيق والارتباط فقط.
  */
@@ -62,11 +62,6 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
                   <small class="hint">{{ regional() ? 'لا نسخة معمارية بعد: ارفع نسخة للمخطط المعماري أولاً (تُسجَّل معتمدة كما وردت).' : 'لا نسخة معمارية معتمدة بعد: تُعتمد النسخة بإصدار CDA لها.' }}</small>
                 }</label>
             }
-            @if (drawing() && !regional()) {
-              <label class="form-field"><span class="form-label">الحالة</span>
-                <app-select formControlName="status"><option [ngValue]="1">قيد الإعداد</option><option [ngValue]="2">بانتظار المراجعة</option></app-select>
-                @if (isArchitectural()) { <small class="hint">المعماري تُرسل نسخه للاعتماد بإصدار CDA.</small> }</label>
-            }
             <label class="form-field full"><span class="form-label">الوصف <small class="hint">(اختياري)</small></span><textarea formControlName="description" rows="3" maxlength="2000"></textarea></label>
           </div>
         </div>
@@ -106,8 +101,7 @@ export class StudyDrawingFormDialog implements OnInit {
     drawingDate: [localDateInput(), Validators.required],
     description: [''],
     departmentId: [0],
-    basedOnVersionId: [0],
-    status: [1 as 1 | 2]
+    basedOnVersionId: [0]
   });
 
   private values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
@@ -120,7 +114,7 @@ export class StudyDrawingFormDialog implements OnInit {
     if (!d) return;
     this.form.patchValue({
       kind: d.kind, name: d.name, drawingNumber: d.drawingNumber, drawingDate: dateOnly(d.drawingDate), description: d.description ?? '',
-      basedOnVersionId: d.basedOnVersionId ?? 0, status: d.status === 2 ? 2 : 1
+      basedOnVersionId: d.basedOnVersionId ?? 0
     });
     this.form.controls.kind.disable();
   }
@@ -135,7 +129,8 @@ export class StudyDrawingFormDialog implements OnInit {
       projectId: this.project().id, kind: v.kind, name: v.name.trim(), drawingNumber: v.drawingNumber.trim(), drawingDate: v.drawingDate,
       description: optional(v.description),
       basedOnVersionId: v.kind === 1 ? null : v.basedOnVersionId,
-      ...(d ? { ...(this.regional() ? {} : { status: v.status }), rowVersion: d.rowVersion } : { departmentId: v.departmentId || null })
+      // لا خانة حالة: تعديل المرفوض يعيده قيد الإعداد، وغيره يبقى على حالته (الإرسال للمراجعة بزر صفحة المخطط)
+      ...(d ? { ...(!this.regional() && d.status === 4 ? { status: 1 as const } : {}), rowVersion: d.rowVersion } : { departmentId: v.departmentId || null })
     };
     const call = d ? this.service.update(d.id, body) : this.service.create(body);
     trackRequest(call, this.saving, this.error, saved => this.saved.emit(saved));

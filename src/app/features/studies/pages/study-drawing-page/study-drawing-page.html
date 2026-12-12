@@ -12,6 +12,7 @@
       @if (drawing(); as d) {
         <a class="btn btn-ghost" [routerLink]="['/studies/projects', d.projectId]" [queryParams]="{ tab: 'drawings' }">المشروع {{ d.projectCode }}</a>
         @if (d.canEdit && access().viewDrawings) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="openEdit()">تعديل</button> }
+        @if (canSubmit()) { <button class="btn" type="button" [disabled]="busy() || !hasFiles()" (click)="submitForReview()">إرسال للمراجعة</button> }
         @if (d.canReview) { <button class="btn" type="button" [disabled]="busy()" (click)="actionError.set(''); dialog.set('review')">مراجعة المخطط</button> }
       }
     </div>
@@ -30,7 +31,7 @@
     @if (d.status === 4) {
       <p class="alert alert-warning state-note" role="status">
         <app-icon name="warning" [size]="16" />
-        <span>رُفض المخطط@if (rejection(); as r) { من {{ r.userName }}: «{{ r.details || 'بلا ملاحظة' }}» }.@if (d.canEdit) { عدّله وأرسله للمراجعة من جديد. }</span>
+        <span>رُفض المخطط@if (rejection(); as r) { من {{ r.userName }}: «{{ r.details || 'بلا ملاحظة' }}» }.@if (d.canEdit) { عدّله ثم اضغط «إرسال للمراجعة» من جديد. }</span>
       </p>
     }
 
@@ -49,7 +50,7 @@
       @if (regional()) {
         <p class="muted note">ورد معتمداً من الفرع الجغرافي فسُجّل معتمداً عند رفعه، بلا مراجعة ولا اعتماد مخططات (CDA). @if (d.canEdit) { يصحّحه رافعه أو يحذفه ما دام المشروع جارياً. }</p>
       } @else if (!isArchitectural() && d.status === 1 && d.canEdit) {
-        <p class="muted note">أرسله للمراجعة من «تعديل» ← الحالة «بانتظار المراجعة» ليعتمده المراجع.</p>
+        <p class="muted note">@if (hasFiles()) { اضغط «إرسال للمراجعة» ليعتمده المراجع. } @else { أرفق ملف المخطط في «المرفقات» أدناه أولاً: لا يُرسل للمراجعة دون مرفقات. }</p>
       }
     </section>
 
@@ -99,7 +100,7 @@
       }
     }
 
-    <app-study-attachments [ownerType]="drawingOwner" [ownerId]="d.id" [canWrite]="canAttach()" />
+    <app-study-attachments #drawingFiles [ownerType]="drawingOwner" [ownerId]="d.id" [canWrite]="canAttach()" [keepLastFile]="keepLastFile()" />
 
     @if (access().viewActivityLog && project()?.chain; as chain) {
       <app-study-activity [requestId]="chain.requestId" [reloadKey]="drawing()" heading="سجل المخطط" subtitle="الإنشاء والتعديل والمراجعة والاعتماد لهذا المخطط ونسخه، من الأحدث إلى الأقدم." [filter]="logFilter()" />

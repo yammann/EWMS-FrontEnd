@@ -1,8 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Observable, finalize } from 'rxjs';
+import { Observable, finalize, firstValueFrom } from 'rxjs';
 import { AppPermission } from '@core/constants/access';
 import { AuthService } from '@core/services/auth.service';
 import { UtcPipe } from '@shared/pipes/format.pipes';
@@ -21,12 +21,13 @@ import { StudyAttachments } from '../../components/study-attachments';
 import { StudyStatusChip } from '../../components/study-status-chip';
 import { StudyVersionFormDialog } from '../../components/version-form-dialog';
 import { StudyAccess } from '../../data-access/study-access';
+import { StudyAttachmentsService } from '../../data-access/study-attachments.service';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
 import { StudyDrawingsService } from '../../data-access/study-drawings.service';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { liveReload } from '@core/services/live-reload';
 import {
-  ArchitecturalVersion, BasisOption, StudyActivityLog, StudyDrawing, StudyOwnerType, StudyProject, StudyProjectStatus, StudyQualityPhase
+  ArchitecturalVersion, BasisOption, DrawingStatus, StudyActivityLog, StudyDrawing, StudyOwnerType, StudyProject, StudyProjectStatus, StudyQualityPhase
 } from '../../data-access/studies.models';
 
 type Dialog = 'edit' | 'version' | 'cda' | 'review' | null;
@@ -53,6 +54,7 @@ export class StudyDrawingPage {
   private service = inject(StudyDrawingsService);
   private projects = inject(StudyProjectsService);
   private documents = inject(StudyDocumentsService);
+  private attachments = inject(StudyAttachmentsService);
   private router = inject(Router);
   private toast = inject(ToastService);
   private confirm = inject(ConfirmService);
@@ -89,6 +91,9 @@ export class StudyDrawingPage {
   filesOf = signal<number | null>(null);
 
   isArchitectural = computed(() => this.drawing()?.kind === 1);
+  /** مخطط مركزي غير معماري بانتظار المراجعة: لا يُحذف آخر ملف له (الخادم يرفضه بـ 400) — الاستبدال برفع الجديد ثم حذف القديم */
+  keepLastFile = computed(() => !this.regional() && !this.isArchitectural() && this.drawing()?.status === DrawingStatus.PendingReview
+    ? 'المخطط بانتظار المراجعة: لا يُحذف آخر ملف له. لاستبداله ارفع الملف البديل أولاً ثم احذف القديم.' : null);
   /** مخطط مشروع فرع جغرافي: معتمد كما ورد، بلا مراجعة ولا CDA */
   regional = computed(() => !!this.drawing()?.isRegional);
   /** طُبعت مخططات المشروع وأُرشفت والتسليم قيد التوقيع: الخادم يقفلها (canEdit = false) حتى يُرفض التسليم */
@@ -166,6 +171,33 @@ export class StudyDrawingPage {
   }
 
   cdaCreated(id: number) { this.dialog.set(null); this.cdaFor.set(null); this.toast.success('أُصدر اعتماد المخططات الأولي — تواقيعه الثلاثة بانتظار أصحابها'); this.router.navigate(['/studies/design-approvals', id]); }
+
+  /** إرسال مخطط غير معماري للمراجعة: قيد الإعداد أو مرفوض، للقسم المُصدِر (علم الخادم canEdit) */
+  canSubmit = computed(() => {
+    const d = this.drawing();
+    return !!d && d.canEdit && !this.regional() && !this.isArchitectural() && (d.status === 1 || d.status === 4);
+  });
+
+  /** مرفقات المخطط نفسه (لا مرفقات النسخ): قائمتها تتحدّث عند كل رفع أو حذف */
+  private drawingFiles = viewChild<StudyAttachments>('drawingFiles');
+  /** لا يُرسل المخطط للمراجعة بلا ملف واحد على الأقل */
+  hasFiles = computed(() => (this.drawingFiles()?.items().length ?? 0) > 0);
+
+  /** يحوّل الحالة إلى «بانتظار المراجعة» بطلب التعديل نفسه وبيانات المخطط الحالية، دون فتح نافذة التعديل */
+  async submitForReview() {
+    const d = this.drawing()!;
+    this.actionError.set('');
+    // تحقق أخير من الخادم: قد يكون ملف حُذف من تبويب آخر
+    const files = await firstValueFrom(this.attachments.list(this.drawingOwner, d.id)).catch(() => null);
+    if (files === null) { this.actionError.set('تعذر التحقق من مرفقات المخطط — أعد المحاولة'); return; }
+    if (!files.length) { this.actionError.set('لا يُرسل المخطط للمراجعة دون مرفقات: أرفق ملف المخطط أولاً'); return; }
+    if (!await this.confirm.ask(`إرسال المخطط «${d.name}» للمراجعة؟ يظهر عندها لمن يملك صلاحية مراجعة المخططات ليعتمده أو يرفضه.`, 'إرسال للمراجعة')) return;
+    this.actionError.set('');
+    this.run(this.service.update(d.id, {
+      projectId: d.projectId, kind: d.kind, name: d.name, drawingNumber: d.drawingNumber, drawingDate: d.drawingDate.slice(0, 10),
+      description: d.description ?? null, basedOnVersionId: d.basedOnVersionId ?? null, status: 2, rowVersion: d.rowVersion
+    }), saved => this.set(saved, 'أُرسل المخطط للمراجعة'));
+  }
 
   review(approve: boolean, note: string) {
     this.run(this.service.review(this.id(), { approve, note }), d => this.set(d, approve ? 'اعتُمد المخطط' : 'رُفض المخطط'));
