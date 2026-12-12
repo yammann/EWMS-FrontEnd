@@ -31,5 +31,5 @@ describe('maintenance routes', () => {
       const component = await (r.loadComponent as () => Promise<unknown>)();
       expect(typeof component, r.path).toBe('function');
     }
-  });
+  }, 30_000);   // أول تحميل لكل الصفحات (تحويل ملفاتها) قد يتجاوز المهلة الافتراضية 5 ث على جهاز مشغول
 });

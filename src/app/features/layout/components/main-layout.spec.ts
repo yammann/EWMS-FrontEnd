@@ -4,6 +4,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Component } from '@angular/core';
 import { AuthService } from '@core/services/auth.service';
+import { NotificationService } from '@core/services/notification.service';
 import { MainLayout } from './main-layout';
 
 @Component({ template: '' }) class Blank {}
@@ -13,6 +14,8 @@ describe('MainLayout — القائمة على الشاشات الصغيرة', (
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([{ path: '**', component: Blank }])]
     });
+    // الإطار يبدأ اتصال SignalR عند إنشائه: لا خادم في الاختبار (رابط /hubs نسبي في jsdom يرمي رفضاً غير معالَج يظهر في ملفات أخرى)
+    vi.spyOn(TestBed.inject(NotificationService), 'start').mockResolvedValue(undefined);
     TestBed.inject(AuthService).currentUser.set({
       role: 'x', permissions: ['ViewToDoLists', 'ViewHolidays'], fullName: 'تجربة', email: 't@e.test',
       branchId: null, departmentId: null, officeId: null, expiresAt: new Date(Date.now() + 60000).toISOString()
