@@ -25,7 +25,7 @@
   <app-alert [message]="error()" />
 
   @if (site(); as s) {
-    <section class="site-stats" aria-label="ملخص الموقع">
+    <section class="stat-row" aria-label="ملخص الموقع">
       @if (access().canView) {
       <app-stat-tile label="التركيبات" [value]="total()" icon="plug" tone="green" [hint]="s.activeInstallationsCount + ' تعمل'" />
       <app-stat-tile label="أنواع الأجهزة" [value]="deviceTypes().length" icon="puzzle" tone="blue" />

@@ -60,12 +60,6 @@
   box-shadow: var(--shadow-lg);
 }
 
-.stat-top {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
-
 .stat-icon {
   display: grid;
   place-items: center;
@@ -134,6 +128,35 @@
   border-radius: 50%;
   background: var(--success-500);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--success-500) 20%, transparent);
+}
+
+/* صف بطاقات الإحصائيات: البطاقات تمتد لتملأ السطر أيًّا كان عددها.
+   حتى 4 في السطر، ثم 2، ثم 1 — حسب عرض الصف نفسه لا عرض الشاشة. */
+.stat-row {
+  --stat-gap: 16px;
+  container: stat-row / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--stat-gap);
+}
+.stat-row > * {
+  flex: 1 1 calc((100% - 3 * var(--stat-gap)) / 4 - 1px);
+  min-width: 0;
+}
+@container stat-row (max-width: 840px) {
+  .stat-row > * {
+    flex-basis: calc((100% - var(--stat-gap)) / 2 - 1px);
+  }
+}
+@container stat-row (max-width: 440px) {
+  .stat-row > * {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 760px) {
+  .stat-row {
+    --stat-gap: 12px;
+  }
 }
 
 /* ---------- التنبيهات داخل الصفحة ---------- */

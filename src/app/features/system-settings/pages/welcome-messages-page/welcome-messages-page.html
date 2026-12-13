@@ -7,7 +7,7 @@
   <!-- خطأ التحميل (صلاحية أو اتصال) يظهر بدل صفحة فارغة توحي بأن لا بيانات -->
   <app-alert [message]="crud.loadError()" retryLabel="إعادة المحاولة" (retry)="crud.refresh()" />
 
-  <section class="stats-grid">
+  <section class="stat-row">
     <app-stat-tile tone="green" icon="sparkles" label="إجمالي الرسائل" [value]="stats().total" [hint]="stats().library + ' من مكتبة النظام'" />
     <app-stat-tile tone="blue" icon="check" label="مفعّلة" [value]="stats().active" hint="تظهر في أوقاتها" [live]="stats().active > 0" />
     <app-stat-tile tone="orange" icon="eyeSlash" label="معطّلة" [value]="stats().inactive" hint="محفوظة ولا تظهر" />

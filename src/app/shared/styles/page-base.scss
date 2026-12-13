@@ -61,9 +61,6 @@ dd {
   margin: 8px 0 0;
   font-weight: 700;
 }
-.stats-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 .form-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -101,8 +98,7 @@ dd {
   font-size: var(--text-2xl);
 }
 @media (max-width: 700px) {
-  .form-grid,
-  .stats-grid {
+  .form-grid {
     grid-template-columns: 1fr;
   }
   .page {

@@ -17,7 +17,7 @@
     </div>
   </header>
 
-  <section class="t-tiles" aria-label="ملخص المفكرة">
+  <section class="stat-row" aria-label="ملخص المفكرة">
     <app-stat-tile label="القوائم" [value]="activeLists().length" icon="stack" tone="blue" [hint]="archivedCount() ? archivedCount() + ' مؤرشفة' : ''" />
     <app-stat-tile label="بنود مفتوحة" [value]="openItems()" icon="hourglass" tone="orange" hint="في كل قوائمي" />
     <app-stat-tile label="مستحقة اليوم" [value]="today()?.todayCount ?? 0" icon="calendar" tone="green" />

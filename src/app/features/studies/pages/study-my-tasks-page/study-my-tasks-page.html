@@ -5,7 +5,7 @@
 
   <app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
 
-  <section class="dash-stats" aria-label="ملخص المهام">
+  <section class="stat-row" aria-label="ملخص المهام">
     <app-stat-tile label="لم تبدأ" [value]="counts().todo" icon="stack" tone="blue" />
     <app-stat-tile label="قيد التنفيذ" [value]="counts().progress" icon="gear" tone="purple" />
     <app-stat-tile label="منجزة" [value]="counts().done" icon="target" tone="green" />

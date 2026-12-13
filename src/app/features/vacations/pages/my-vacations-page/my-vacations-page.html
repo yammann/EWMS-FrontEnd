@@ -7,7 +7,7 @@
   </app-page-header>
 
   @if (canView()) {
-    <section class="stats-4" aria-label="ملخص إجازاتي">
+    <section class="stat-row" aria-label="ملخص إجازاتي">
       <app-stat-tile label="المدفوع هذا الشهر" [value]="loading() ? '—' : paidThisMonth() + ' من ' + paidPerMonth" icon="checkmark" tone="green"
                      [hint]="paidHint()" />
       <app-stat-tile label="إجازاتي هذه السنة" [value]="loading() ? '—' : yearDays()" icon="calendar" tone="blue" hint="أيام عمل معتمدة" />

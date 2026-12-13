@@ -8,7 +8,7 @@
   <app-alert [message]="crud.loadError()" retryLabel="إعادة المحاولة" (retry)="crud.refresh()" />
 
   <!-- Stats -->
-  <section class="stats-grid">
+  <section class="stat-row">
 
     <app-stat-tile tone="green" icon="landmark" label="إجمالي الفروع" [value]="stats().total" hint="جميع الفروع المسجلة" />
 

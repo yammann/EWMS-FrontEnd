@@ -17,7 +17,7 @@
       </div>
     </header>
 
-    <section class="t-tiles" aria-label="ملخص القائمة">
+    <section class="stat-row" aria-label="ملخص القائمة">
       <app-stat-tile label="إجمالي البنود" [value]="l.itemsTotal" icon="stack" tone="blue" />
       <app-stat-tile label="المنجزة" [value]="l.itemsDone" icon="check" tone="green" />
       <app-stat-tile label="المتبقية" [value]="l.itemsTotal - l.itemsDone" icon="hourglass" tone="orange" [hint]="l.itemsOverdue ? l.itemsOverdue + ' متأخرة' : 'لا متأخرات'" [alert]="l.itemsOverdue > 0" />

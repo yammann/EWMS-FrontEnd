@@ -25,7 +25,7 @@
   <app-alert [message]="error()" />
 
   @if (data(); as d) {
-    <section class="dash-stats" aria-label="إحصائيات المكتب">
+    <section class="stat-row" aria-label="إحصائيات المكتب">
       <app-stat-tile label="الموظفون" [value]="d.employeesCount" icon="users" tone="green" />
     </section>
 

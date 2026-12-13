@@ -21,7 +21,7 @@
   <app-alert [message]="error()" />
 
   @if (data(); as d) {
-    <section class="dash-stats" aria-label="ملخصي">
+    <section class="stat-row" aria-label="ملخصي">
       <app-stat-tile label="فريقي" [value]="d.team.length" icon="users" tone="blue" [hint]="d.teamName ? 'زملاء ' + d.teamName : ''" />
       @if (canNotifications()) { <app-stat-tile label="إشعارات غير مقروءة" [value]="unread()" icon="bell" tone="purple" /> }
       <app-stat-tile label="أيام إجازة مدفوعة متبقية" [value]="d.paidDaysLeftThisMonth + ' من ' + d.paidDaysLimitPerMonth" icon="beach" tone="orange" hint="هذا الشهر" />

@@ -15,7 +15,7 @@
     <app-alert [message]="error()" />
 
     @if (stats(); as s) {
-      <section class="stats-4" aria-label="ملخص">
+      <section class="stat-row" aria-label="ملخص">
         <app-stat-tile label="المهام" [value]="s.total" icon="stack" tone="blue" [hint]="s.done + ' منجزة · ' + s.open + ' مفتوحة'" />
         <app-stat-tile label="الإنجاز في الموعد" [value]="rate(s.onTimeRate)" icon="target" tone="green" hint="من المنجزة ذات الموعد" />
         <app-stat-tile label="متوسط زمن التنفيذ" [value]="s.avgDays === null ? '—' : s.avgDays + ' يوم'" icon="timer" tone="purple" hint="من الإسناد إلى الإنجاز" />

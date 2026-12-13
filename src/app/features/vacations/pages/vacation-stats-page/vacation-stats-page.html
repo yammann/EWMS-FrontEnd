@@ -19,7 +19,7 @@
   <app-alert [message]="error()" />
 
   @if (data(); as d) {
-    <section class="dash-stats" aria-label="ملخص الإجازات">
+    <section class="stat-row" aria-label="ملخص الإجازات">
       <app-stat-tile label="في إجازة اليوم" [value]="d.onLeaveToday" icon="beach" tone="green" />
       <app-stat-tile label="تبدأ خلال 7 أيام" [value]="d.upcomingLeavesCount" icon="clock" tone="blue" />
       <app-stat-tile label="طلبات قيد الموافقة" [value]="d.pendingRequests" icon="hourglass" tone="orange" [alert]="d.pendingRequests > 0" />

@@ -12,7 +12,7 @@
   <app-alert [message]="error()" />
 
   @if (data(); as d) {
-    <section class="dash-stats" aria-label="إحصائيات المؤسسة">
+    <section class="stat-row" aria-label="إحصائيات المؤسسة">
       <app-stat-tile label="الفروع" [value]="d.branchesCount" icon="landmark" tone="green" />
       <app-stat-tile label="الأقسام" [value]="d.departmentsCount" icon="building" tone="blue" />
       <app-stat-tile label="المكاتب" [value]="d.officesCount" icon="door" tone="purple" />
