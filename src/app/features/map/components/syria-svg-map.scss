@@ -161,6 +161,12 @@ svg {
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
+.spread-leg {
+  stroke: var(--ink-500);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 2;
+  vector-effect: non-scaling-stroke;
+}
 .pickable {
   cursor: crosshair;
 }

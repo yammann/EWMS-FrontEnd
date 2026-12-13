@@ -21,6 +21,7 @@ import {
   projectSyria,
 } from '@core/utils/geo';
 import { STAMP_LANDMARKS, Stamp } from '@shared/ui/stamp';
+import { LABEL_FONT_PX, layoutPoints } from './point-layout';
 
 export interface MapPoint {
   id: number;
@@ -124,6 +125,21 @@ export class SyriaSvgMap implements OnDestroy {
     });
   });
   showPointLabels = computed(() => this.projectedPoints().length <= 12);
+
+  /** النقاط كما تُرسم: المتطابقة موزَّعة حول موقعها، ولكل اسم مكان لا يغطي غيره (أو يُخفى) */
+  placedPoints = computed(() => {
+    const pts = this.projectedPoints();
+    if (!pts.length) return [];
+    const z = this.z();
+    const layout = layoutPoints(
+      pts.map((p) => ({ x: p.x, y: p.y, r: p.selected ? 10 : 7.5, label: p.label, selected: p.selected })),
+      z,
+      { measure: (t) => this.measureLabel(t), showLabels: this.showPointLabels(), bounds: this.visibleBox(z) },
+    );
+    return pts.map((p, i) => ({ ...p, ...layout[i], ox: p.x, oy: p.y }));
+  });
+  protected readonly labelFontPx = LABEL_FONT_PX;
+  private measureCtx?: CanvasRenderingContext2D | null;
 
   constructor() {
     this.geo.governorates().subscribe((data) => {
@@ -229,6 +245,31 @@ export class SyriaSvgMap implements OnDestroy {
     const [lat, lng] = projection.invert(local.x, local.y);
     const round = (v: number) => Math.round(v * 1e5) / 1e5;
     this.pick.emit({ latitude: round(lat), longitude: round(lng) });
+  }
+
+  // ─────────── تخطيط الأسماء ───────────
+
+  /** عرض الاسم بالبكسل بخط الواجهة (تقدير بعدد الحروف إن لم يتوفر canvas) */
+  private measureLabel(text: string): number {
+    if (this.measureCtx === undefined) {
+      this.measureCtx =
+        typeof document === 'undefined' ? null : (document.createElement('canvas').getContext('2d') ?? null);
+      if (this.measureCtx) {
+        const family = getComputedStyle(document.documentElement).getPropertyValue('--font-sans').trim() || 'sans-serif';
+        this.measureCtx.font = `700 ${LABEL_FONT_PX}px ${family}`;
+      }
+    }
+    return this.measureCtx ? this.measureCtx.measureText(text).width : text.length * LABEL_FONT_PX * 0.55;
+  }
+
+  /** المنطقة الظاهرة فعلاً بوحدات الرسم (preserveAspectRatio = meet يُظهر أكثر من viewBox في أحد البعدين) */
+  private visibleBox(z: number): Box {
+    const b = this.box();
+    const { w, h } = this.size();
+    if (!w || !h) return b;
+    const vw = w * z;
+    const vh = h * z;
+    return { x: b.x + (b.w - vw) / 2, y: b.y + (b.h - vh) / 2, w: vw, h: vh };
   }
 
   // ─────────── التكبير ───────────
