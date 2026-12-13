@@ -19,8 +19,8 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
         <div class="modal-body">
           <app-alert [message]="error()" />
           <label class="form-field"><span class="form-label">الموظف المسؤول الجديد</span>
-            <app-select #t1 (change)="selected.set(+t1.value)" [disabled]="loading()">
-              <option [value]="0" [selected]="!selected()">{{ loading() ? 'جارٍ التحميل…' : 'اختر الموظف' }}</option>
+            <app-select [value]="selected()" #t1 (change)="selected.set(+t1.value)" [disabled]="loading()">
+              <option [value]="0">{{ loading() ? 'جارٍ التحميل…' : 'اختر الموظف' }}</option>
               @for (u of options(); track u.id) { <option [value]="u.id" [disabled]="u.id === currentUserId()">{{ u.fullName }}{{ u.id === currentUserId() ? ' (الحالي)' : '' }}</option> }
             </app-select>
           </label>

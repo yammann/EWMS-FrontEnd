@@ -10,9 +10,9 @@
   </div>
 
   <div class="filters-row">
-    <app-select #m (change)="mainFilter.set(+m.value); pager.reset()" aria-label="الجهة الرئيسية">
-      <option value="0" [selected]="!mainFilter()">كل الجهات الرئيسية</option>
-      @for (b of mainOptions(); track b.id) { <option [value]="b.id" [selected]="mainFilter() === b.id">{{ b.name }}</option> }
+    <app-select [value]="mainFilter()" #m (change)="mainFilter.set(+m.value); pager.reset()" aria-label="الجهة الرئيسية">
+      <option value="0">كل الجهات الرئيسية</option>
+      @for (b of mainOptions(); track b.id) { <option [value]="b.id">{{ b.name }}</option> }
     </app-select>
   </div>
 

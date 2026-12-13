@@ -7,24 +7,24 @@
     <div class="filters-row">
       <input #q class="search" type="search" dir="auto" placeholder="بحث بالكود أو اسم المشروع…" aria-label="بحث"
              [value]="search()" (input)="search.set(q.value); changed()">
-      <app-select #s (change)="status.set(+s.value); changed()" aria-label="الحالة">
-        <option value="0" [selected]="!status()">كل الحالات</option>
-        @for (x of statuses; track x.value) { <option [value]="x.value" [selected]="x.value === status()">{{ x.label }}</option> }
+      <app-select [value]="status()" #s (change)="status.set(+s.value); changed()" aria-label="الحالة">
+        <option value="0">كل الحالات</option>
+        @for (x of statuses; track x.value) { <option [value]="x.value">{{ x.label }}</option> }
       </app-select>
-      <app-select #qp (change)="qualityPhase.set(+qp.value); changed()" aria-label="خطوة المشروع">
-        <option value="0" [selected]="!qualityPhase()">كل خطوات المشروع</option>
-        @for (x of qualityPhases; track x.value) { <option [value]="x.value" [selected]="x.value === qualityPhase()">{{ x.label }}</option> }
+      <app-select [value]="qualityPhase()" #qp (change)="qualityPhase.set(+qp.value); changed()" aria-label="خطوة المشروع">
+        <option value="0">كل خطوات المشروع</option>
+        @for (x of qualityPhases; track x.value) { <option [value]="x.value">{{ x.label }}</option> }
       </app-select>
       @if (orgWide() && branches().length) {
-        <app-select #b (change)="setBranch(+b.value)" aria-label="الفرع">
-          <option value="0" [selected]="!branchId()">كل الفروع</option>
-          @for (x of branches(); track x.id) { <option [value]="x.id" [selected]="x.id === branchId()">{{ x.name }}</option> }
+        <app-select [value]="branchId()" #b (change)="setBranch(+b.value)" aria-label="الفرع">
+          <option value="0">كل الفروع</option>
+          @for (x of branches(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
         </app-select>
       }
       @if (studyBranchOptions().length > 1) {
-        <app-select #sb (change)="studyBranchId.set(+sb.value); changed()" aria-label="فرع الدراسة">
-          <option value="0" [selected]="!studyBranchId()">كل أفرع الدراسة</option>
-          @for (x of studyBranchOptions(); track x.id) { <option [value]="x.id" [selected]="x.id === studyBranchId()">{{ x.label }}</option> }
+        <app-select [value]="studyBranchId()" #sb (change)="studyBranchId.set(+sb.value); changed()" aria-label="فرع الدراسة">
+          <option value="0">كل أفرع الدراسة</option>
+          @for (x of studyBranchOptions(); track x.id) { <option [value]="x.id">{{ x.label }}</option> }
         </app-select>
       }
       <label class="inline-field" title="تاريخ البدء المخطط للمشروع">البدء من <input #f type="date" [value]="from()" [max]="to()" (change)="from.set(f.value); changed()" aria-label="البدء المخطط من تاريخ"></label>

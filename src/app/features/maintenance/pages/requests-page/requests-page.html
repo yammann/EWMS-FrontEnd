@@ -26,22 +26,22 @@
     </div>
     <div class="filters-row">
       @if (technicians().length > 1) {
-        <app-select #t3 (change)="technicianId.set(+t3.value); changed()" aria-label="الفني">
-          <option [value]="0" [selected]="!technicianId()">كل الفنيين</option>
-          @for (t of technicians(); track t.id) { <option [value]="t.id" [selected]="t.id === technicianId()">{{ t.fullName }}</option> }
+        <app-select [value]="technicianId()" #t3 (change)="technicianId.set(+t3.value); changed()" aria-label="الفني">
+          <option [value]="0">كل الفنيين</option>
+          @for (t of technicians(); track t.id) { <option [value]="t.id">{{ t.fullName }}</option> }
         </app-select>
       }
-      <app-select #t4 (change)="deviceTypeId.set(+t4.value); changed()" aria-label="نوع الجهاز">
-        <option [value]="0" [selected]="!deviceTypeId()">كل أنواع الأجهزة</option>
-        @for (x of lookups()?.deviceTypes; track x.id) { <option [value]="x.id" [selected]="x.id === deviceTypeId()">{{ x.name }}</option> }
+      <app-select [value]="deviceTypeId()" #t4 (change)="deviceTypeId.set(+t4.value); changed()" aria-label="نوع الجهاز">
+        <option [value]="0">كل أنواع الأجهزة</option>
+        @for (x of lookups()?.deviceTypes; track x.id) { <option [value]="x.id">{{ x.name }}</option> }
       </app-select>
-      <app-select #t5 (change)="companyId.set(+t5.value); changed()" aria-label="الشركة">
-        <option [value]="0" [selected]="!companyId()">كل الشركات</option>
-        @for (x of lookups()?.companies; track x.id) { <option [value]="x.id" [selected]="x.id === companyId()">{{ x.name }}</option> }
+      <app-select [value]="companyId()" #t5 (change)="companyId.set(+t5.value); changed()" aria-label="الشركة">
+        <option [value]="0">كل الشركات</option>
+        @for (x of lookups()?.companies; track x.id) { <option [value]="x.id">{{ x.name }}</option> }
       </app-select>
-      <app-select #t6 (change)="damageTypeId.set(+t6.value); changed()" aria-label="نوع العطل">
-        <option [value]="0" [selected]="!damageTypeId()">كل الأعطال</option>
-        @for (x of lookups()?.damageTypes; track x.id) { <option [value]="x.id" [selected]="x.id === damageTypeId()">{{ x.name }}</option> }
+      <app-select [value]="damageTypeId()" #t6 (change)="damageTypeId.set(+t6.value); changed()" aria-label="نوع العطل">
+        <option [value]="0">كل الأعطال</option>
+        @for (x of lookups()?.damageTypes; track x.id) { <option [value]="x.id">{{ x.name }}</option> }
       </app-select>
       @if (hasFilter()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clearFilters()">مسح الفلاتر</button> }
     </div>
