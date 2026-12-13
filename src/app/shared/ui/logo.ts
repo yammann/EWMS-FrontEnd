@@ -10,7 +10,8 @@ import { Component, input } from '@angular/core';
   selector: 'app-logo',
   template: `<span class="mark"></span>`,
   host: { role: 'img', '[attr.aria-label]': 'label()' },
-  styles: [`
+  styles: [
+    `
     :host { display: inline-block; color: var(--accent); line-height: 0; }
     .mark {
       display: block; width: 100%; height: 100%;
@@ -18,7 +19,8 @@ import { Component, input } from '@angular/core';
       -webkit-mask: url(/brand/logo.svg) center / contain no-repeat;
       mask: url(/brand/logo.svg) center / contain no-repeat;
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
-    }`]
+    }`,
+  ],
 })
 export class Logo {
   label = input('شعار الجمهورية العربية السورية');

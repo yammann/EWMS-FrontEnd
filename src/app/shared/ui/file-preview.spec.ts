@@ -5,7 +5,7 @@ import { FilePreview, PreviewFile, isPreviewable } from './file-preview';
 
 @Component({
   imports: [FilePreview],
-  template: `<app-file-preview [file]="file()" [load]="load" [save]="save()" (closed)="closed()" />`
+  template: `<app-file-preview [file]="file()" [load]="load" [save]="save()" (closed)="closed()" />`,
 })
 class Host {
   file = signal<PreviewFile | null>(null);
@@ -23,12 +23,22 @@ describe('FilePreview', () => {
   const original = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
 
   beforeEach(() => {
-    created = []; revoked = [];
+    created = [];
+    revoked = [];
     let n = 0;
-    URL.createObjectURL = () => { const url = `blob:test/${++n}`; created.push(url); return url; };
-    URL.revokeObjectURL = url => { revoked.push(url); };
+    URL.createObjectURL = () => {
+      const url = `blob:test/${++n}`;
+      created.push(url);
+      return url;
+    };
+    URL.revokeObjectURL = (url) => {
+      revoked.push(url);
+    };
   });
-  afterEach(() => { URL.createObjectURL = original.create; URL.revokeObjectURL = original.revoke; });
+  afterEach(() => {
+    URL.createObjectURL = original.create;
+    URL.revokeObjectURL = original.revoke;
+  });
 
   const setup = async () => {
     const f = TestBed.createComponent(Host);
@@ -55,9 +65,12 @@ describe('FilePreview', () => {
     await f.whenStable();
     expect(load).toHaveBeenCalledWith(1);
     expect(root().querySelector('[role=status]')?.textContent).toContain('جارٍ التحميل');
-    expect((root().querySelector('.modal-actions button:not(.ghost)') as HTMLButtonElement).disabled).toBe(true);
+    expect(
+      (root().querySelector('.modal-actions button:not(.ghost)') as HTMLButtonElement).disabled,
+    ).toBe(true);
 
-    pending.next(new Blob(['png'])); pending.complete();
+    pending.next(new Blob(['png']));
+    pending.complete();
     await f.whenStable();
     const img = root().querySelector('.viewer img') as HTMLImageElement;
     expect(img.getAttribute('src')).toBe('blob:test/1');
@@ -85,18 +98,23 @@ describe('FilePreview', () => {
     host.load = () => throwError(() => ({ status: 403, message: 'لا تملك صلاحية عرض الملف' }));
     host.file.set(image);
     await f.whenStable();
-    expect(root().querySelector('.viewer .alert-error')?.textContent).toContain('لا تملك صلاحية عرض الملف');
+    expect(root().querySelector('.viewer .alert-error')?.textContent).toContain(
+      'لا تملك صلاحية عرض الملف',
+    );
   });
 
   it('downloads the shown content, or hands over to a custom save', async () => {
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
     const { f, host, root } = await setup();
     host.file.set(image);
     await f.whenStable();
-    const download = () => root().querySelector('.modal-actions button:not(.ghost)') as HTMLButtonElement;
+    const download = () =>
+      root().querySelector('.modal-actions button:not(.ghost)') as HTMLButtonElement;
     download().click();
     expect(click).toHaveBeenCalledTimes(1);
-    expect(created.length).toBe(2);                     // رابط المعاينة + رابط التنزيل
+    expect(created.length).toBe(2); // رابط المعاينة + رابط التنزيل
 
     const save = vi.fn();
     host.save.set(save);

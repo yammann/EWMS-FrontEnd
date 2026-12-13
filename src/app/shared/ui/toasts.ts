@@ -5,7 +5,8 @@ import { ToastService } from '@shared/ui/toast.service';
 
 /** حاوية التنبيهات — مرة واحدة في جذر التطبيق */
 @Component({
-  selector: 'app-toasts', imports: [Icon, ActionIcon],
+  selector: 'app-toasts',
+  imports: [Icon, ActionIcon],
   template: `
     <div class="toast-container" aria-live="polite">
       @for (toast of toasts(); track toast.id) {
@@ -29,7 +30,7 @@ import { ToastService } from '@shared/ui/toast.service';
           </button>
         </div>
       }
-    </div>`
+    </div>`,
 })
 export class Toasts {
   protected service = inject(ToastService);

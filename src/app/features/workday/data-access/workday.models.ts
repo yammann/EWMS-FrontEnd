@@ -6,18 +6,43 @@ import { IconName } from '@shared/ui/icon';
  */
 
 export enum WorkdayPeriod {
-  Login = 1, BeforeWork = 2, WorkStart = 3, Morning = 4, Midday = 5, BeforeEnd = 6, WorkEnd = 7, AfterWork = 8, Friday = 9, Holiday = 10
+  Login = 1,
+  BeforeWork = 2,
+  WorkStart = 3,
+  Morning = 4,
+  Midday = 5,
+  BeforeEnd = 6,
+  WorkEnd = 7,
+  AfterWork = 8,
+  Friday = 9,
+  Holiday = 10,
 }
 
 export enum MessageCategory {
-  Greeting = 1, Dhikr = 2, Hadith = 3, WorkTip = 4, Motivation = 5, Health = 6, Farewell = 7
+  Greeting = 1,
+  Dhikr = 2,
+  Hadith = 3,
+  WorkTip = 4,
+  Motivation = 5,
+  Health = 6,
+  Farewell = 7,
 }
 
-export enum MessageSeason { Any = 0, Ramadan = 1, NotRamadan = 2 }
+export enum MessageSeason {
+  Any = 0,
+  Ramadan = 1,
+  NotRamadan = 2,
+}
 
 /** الباك يعرض طريقتين فقط (قرار المستخدم 2026-12-05) */
-export enum PrayerCalcMethod { MuslimWorldLeague = 2, UmmAlQura = 4 }
-export enum AsrJuristicMethod { Standard = 1, Hanafi = 2 }
+export enum PrayerCalcMethod {
+  MuslimWorldLeague = 2,
+  UmmAlQura = 4,
+}
+export enum AsrJuristicMethod {
+  Standard = 1,
+  Hanafi = 2,
+}
 
 export const PERIOD_LABELS: Record<WorkdayPeriod, string> = {
   [WorkdayPeriod.Login]: 'عند تسجيل الدخول',
@@ -29,7 +54,7 @@ export const PERIOD_LABELS: Record<WorkdayPeriod, string> = {
   [WorkdayPeriod.WorkEnd]: 'نهاية الدوام',
   [WorkdayPeriod.AfterWork]: 'بعد الدوام',
   [WorkdayPeriod.Friday]: 'يوم الجمعة',
-  [WorkdayPeriod.Holiday]: 'العطلة الرسمية'
+  [WorkdayPeriod.Holiday]: 'العطلة الرسمية',
 };
 
 export const CATEGORY_LABELS: Record<MessageCategory, string> = {
@@ -39,7 +64,7 @@ export const CATEGORY_LABELS: Record<MessageCategory, string> = {
   [MessageCategory.WorkTip]: 'نصيحة عمل',
   [MessageCategory.Motivation]: 'تحفيز',
   [MessageCategory.Health]: 'تذكير صحي',
-  [MessageCategory.Farewell]: 'ختام الدوام'
+  [MessageCategory.Farewell]: 'ختام الدوام',
 };
 
 export const CATEGORY_ICONS: Record<MessageCategory, IconName> = {
@@ -49,13 +74,13 @@ export const CATEGORY_ICONS: Record<MessageCategory, IconName> = {
   [MessageCategory.WorkTip]: 'lightbulb',
   [MessageCategory.Motivation]: 'star',
   [MessageCategory.Health]: 'droplet',
-  [MessageCategory.Farewell]: 'sunset'
+  [MessageCategory.Farewell]: 'sunset',
 };
 
 export const SEASON_LABELS: Record<MessageSeason, string> = {
   [MessageSeason.Any]: 'كل الأيام',
   [MessageSeason.Ramadan]: 'رمضان فقط',
-  [MessageSeason.NotRamadan]: 'خارج رمضان'
+  [MessageSeason.NotRamadan]: 'خارج رمضان',
 };
 
 /** أيام الأسبوع كقناع بتات: الأحد 1 … السبت 64؛ 0 = كل الأيام. الترتيب = ترتيب Date.getDay() */
@@ -66,14 +91,16 @@ export const WEEK_DAYS = [
   { bit: 8, label: 'الأربعاء', short: 'أربعاء' },
   { bit: 16, label: 'الخميس', short: 'خميس' },
   { bit: 32, label: 'الجمعة', short: 'جمعة' },
-  { bit: 64, label: 'السبت', short: 'سبت' }
+  { bit: 64, label: 'السبت', short: 'سبت' },
 ] as const;
 export const ALL_DAYS_MASK = 127;
 
 /** «الأحد، الخميس» أو «كل الأيام» */
 export function daysLabel(mask: number): string {
   if (!mask || mask === ALL_DAYS_MASK) return 'كل الأيام';
-  return WEEK_DAYS.filter(d => mask & d.bit).map(d => d.label).join('، ');
+  return WEEK_DAYS.filter((d) => mask & d.bit)
+    .map((d) => d.label)
+    .join('، ');
 }
 
 /** GET WelcomeMessages/Today — «{الاسم}» مستبدل مسبقاً */
@@ -142,7 +169,13 @@ export interface MyDay {
   holiday: { name: string; endDate: string } | null;
   nextHoliday: { name: string; startDate: string; daysLeft: number } | null;
   returnedFromVacation: { vacationType: string; endDate: string; days: number } | null;
-  tasks: { doneToday: number; inReview: number; open: number; dueTomorrow: number; overdue: number };
+  tasks: {
+    doneToday: number;
+    inReview: number;
+    open: number;
+    dueTomorrow: number;
+    overdue: number;
+  };
 }
 
 /** "08:00:00" أو "08:00" → دقائق منذ منتصف الليل */

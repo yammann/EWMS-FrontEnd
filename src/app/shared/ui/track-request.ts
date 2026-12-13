@@ -6,11 +6,23 @@ import { Observable, Subscription } from 'rxjs';
  * وعند الفشل يطفئ المؤشر ويضع رسالة الخطأ في إشارة الصفحة. (صفحات الإدارة ذات القوائم تستعمل CrudPage)
  * للعمليات المفردة (حفظ، حذف، إرسال). تحميل قائمة أو صفحة يستعمل latestRequest.
  */
-export function trackRequest<T>(source: Observable<T>, busy: WritableSignal<boolean>, error: WritableSignal<string>, next: (value: T) => void): Subscription {
-  busy.set(true); error.set('');
+export function trackRequest<T>(
+  source: Observable<T>,
+  busy: WritableSignal<boolean>,
+  error: WritableSignal<string>,
+  next: (value: T) => void,
+): Subscription {
+  busy.set(true);
+  error.set('');
   return source.subscribe({
-    next: value => { busy.set(false); next(value); },
-    error: e => { busy.set(false); error.set((e as { message?: string } | null)?.message ?? ''); }
+    next: (value) => {
+      busy.set(false);
+      next(value);
+    },
+    error: (e) => {
+      busy.set(false);
+      error.set((e as { message?: string } | null)?.message ?? '');
+    },
   });
 }
 
@@ -23,7 +35,12 @@ export function trackRequest<T>(source: Observable<T>, busy: WritableSignal<bool
 export function latestRequest() {
   let current: Subscription | undefined;
   inject(DestroyRef).onDestroy(() => current?.unsubscribe());
-  return <T>(source: Observable<T>, busy: WritableSignal<boolean>, error: WritableSignal<string>, next: (value: T) => void) => {
+  return <T>(
+    source: Observable<T>,
+    busy: WritableSignal<boolean>,
+    error: WritableSignal<string>,
+    next: (value: T) => void,
+  ) => {
     current?.unsubscribe();
     current = trackRequest(source, busy, error, next);
   };

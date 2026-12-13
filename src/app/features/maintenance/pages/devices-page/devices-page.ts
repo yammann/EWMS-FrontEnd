@@ -26,9 +26,25 @@ const PAGE_SIZE = 20;
  */
 @Component({
   selector: 'app-maintenance-devices-page',
-  imports: [SearchSelect, SelectOption, RowActions, PageHeader, EmptyState, Alert, Pager, Modal, DeviceFormDialog, DeviceRepairHistory],
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', '../../../../shared/styles/list-tools.scss', '../../styles/list-page.scss'],
-  templateUrl: './devices-page.html'
+  imports: [
+    SearchSelect,
+    SelectOption,
+    RowActions,
+    PageHeader,
+    EmptyState,
+    Alert,
+    Pager,
+    Modal,
+    DeviceFormDialog,
+    DeviceRepairHistory,
+  ],
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/data-tools.scss',
+    '../../../../shared/styles/list-tools.scss',
+    '../../styles/list-page.scss',
+  ],
+  templateUrl: './devices-page.html',
 })
 export class MaintenanceDevicesPage {
   /** تحميل الصفحة: كل تحميل يلغي السابق (لا يستبدل ردٌّ متأخر النتيجةَ الأحدث) */
@@ -42,7 +58,9 @@ export class MaintenanceDevicesPage {
   can = this.service.can;
   pageSize = PAGE_SIZE;
 
-  lookups = signal<{ deviceTypes: MaintenanceLookup[]; companies: MaintenanceLookup[] } | null>(null);
+  lookups = signal<{ deviceTypes: MaintenanceLookup[]; companies: MaintenanceLookup[] } | null>(
+    null,
+  );
   rows = signal<MaintenanceDevice[]>([]);
   total = signal(0);
   page = signal(1);
@@ -50,11 +68,15 @@ export class MaintenanceDevicesPage {
   error = signal('');
 
   searchField = signal<SearchField>('serialNumber');
-  setSearchField(value: string) { this.searchField.set(value as SearchField); }
+  setSearchField(value: string) {
+    this.searchField.set(value as SearchField);
+  }
   searchText = signal('');
   deviceTypeId = signal(0);
   companyId = signal(0);
-  hasFilter = computed(() => !!(this.searchText().trim() || this.deviceTypeId() || this.companyId()));
+  hasFilter = computed(
+    () => !!(this.searchText().trim() || this.deviceTypeId() || this.companyId()),
+  );
 
   formOpen = signal(false);
   editing = signal<MaintenanceDevice | null>(null);
@@ -67,27 +89,55 @@ export class MaintenanceDevicesPage {
     liveReload('maintenance', () => this.load());
     forkJoin({
       deviceTypes: this.service.lookup('deviceTypes'),
-      companies: this.service.lookup('companies')
-    }).subscribe({ next: l => this.lookups.set(l), error: e => this.error.set(e.message) });
-    this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => { this.page.set(1); this.load(); });
+      companies: this.service.lookup('companies'),
+    }).subscribe({ next: (l) => this.lookups.set(l), error: (e) => this.error.set(e.message) });
+    this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => {
+      this.page.set(1);
+      this.load();
+    });
     this.load();
   }
 
-  changed() { this.search$.next(); }
-
-  clearFilters() {
-    this.searchText.set(''); this.deviceTypeId.set(0); this.companyId.set(0);
-    this.page.set(1); this.load();
+  changed() {
+    this.search$.next();
   }
 
-  goTo(page: number) { this.page.set(page); this.load(); }
+  clearFilters() {
+    this.searchText.set('');
+    this.deviceTypeId.set(0);
+    this.companyId.set(0);
+    this.page.set(1);
+    this.load();
+  }
+
+  goTo(page: number) {
+    this.page.set(page);
+    this.load();
+  }
 
   load() {
     const text = this.searchText().trim();
-    this.latest(this.service.devices({ [this.searchField()]: text || undefined, deviceTypeId: this.deviceTypeId() || null, deviceCompanyId: this.companyId() || null, page: this.page(), pageSize: PAGE_SIZE }), this.loading, this.error, r => { this.rows.set(r.items); this.total.set(r.totalCount); });
+    this.latest(
+      this.service.devices({
+        [this.searchField()]: text || undefined,
+        deviceTypeId: this.deviceTypeId() || null,
+        deviceCompanyId: this.companyId() || null,
+        page: this.page(),
+        pageSize: PAGE_SIZE,
+      }),
+      this.loading,
+      this.error,
+      (r) => {
+        this.rows.set(r.items);
+        this.total.set(r.totalCount);
+      },
+    );
   }
 
-  openForm(device: MaintenanceDevice | null) { this.editing.set(device); this.formOpen.set(true); }
+  openForm(device: MaintenanceDevice | null) {
+    this.editing.set(device);
+    this.formOpen.set(true);
+  }
 
   saved(device: MaintenanceDevice) {
     this.formOpen.set(false);
@@ -96,13 +146,28 @@ export class MaintenanceDevicesPage {
   }
 
   async remove(device: MaintenanceDevice) {
-    if (!await this.confirm.ask('حذف الجهاز «' + device.serialNumber + '»؟ لا يُحذف جهاز له طلبات صيانة.', 'حذف')) return;
+    if (
+      !(await this.confirm.ask(
+        'حذف الجهاز «' + device.serialNumber + '»؟ لا يُحذف جهاز له طلبات صيانة.',
+        'حذف',
+      ))
+    )
+      return;
     this.deletingId.set(device.id);
     this.service.deleteDevice(device.id).subscribe({
-      next: r => { this.deletingId.set(null); this.toast.success(r.message); this.load(); },
-      error: e => { this.deletingId.set(null); this.toast.error(e.message); }
+      next: (r) => {
+        this.deletingId.set(null);
+        this.toast.success(r.message);
+        this.load();
+      },
+      error: (e) => {
+        this.deletingId.set(null);
+        this.toast.error(e.message);
+      },
     });
   }
 
-  openHistory(device: MaintenanceDevice) { this.history.set({ device }); }
+  openHistory(device: MaintenanceDevice) {
+    this.history.set({ device });
+  }
 }

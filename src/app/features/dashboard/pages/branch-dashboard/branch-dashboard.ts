@@ -17,7 +17,7 @@ import { dashboardUnitId, refreshDashboard } from '../../utils/dashboard-refresh
   selector: 'app-branch-dashboard',
   imports: [DashboardFrame, EmptyState, Alert, RouterLink, StatTile, ActivityList],
   styleUrl: '../../../../shared/styles/dashboard-layout.scss',
-  templateUrl: './branch-dashboard.html'
+  templateUrl: './branch-dashboard.html',
 })
 export class BranchDashboardPage {
   /** تحميل الصفحة: كل تحميل يلغي السابق (لا يستبدل ردٌّ متأخر النتيجةَ الأحدث) */
@@ -37,10 +37,16 @@ export class BranchDashboardPage {
 
   constructor() {
     refreshDashboard(() => this.load());
-    dashboardUnitId(id => { this.id = id; this.own.set(id === null); this.load(); });
+    dashboardUnitId((id) => {
+      this.id = id;
+      this.own.set(id === null);
+      this.load();
+    });
   }
 
   load() {
-    this.latest(this.service.branch(this.id), this.loading, this.error, d => { this.data.set(d); });
+    this.latest(this.service.branch(this.id), this.loading, this.error, (d) => {
+      this.data.set(d);
+    });
   }
 }

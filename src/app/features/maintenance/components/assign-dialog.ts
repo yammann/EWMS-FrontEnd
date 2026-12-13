@@ -11,7 +11,8 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
  * النافذة تختار الموظف فقط — الحفظ عند الصفحة المستدعية عبر (assign).
  */
 @Component({
-  selector: 'app-assign-dialog', imports: [SearchSelect, SelectOption, FormActions, Alert, Modal],
+  selector: 'app-assign-dialog',
+  imports: [SearchSelect, SelectOption, FormActions, Alert, Modal],
   template: `
     <app-modal heading="تغيير الموظف المسؤول" [subheading]="subject()" [busy]="busy()" (closed)="closed.emit()">
       <form (submit)="$event.preventDefault(); submit()">
@@ -28,7 +29,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
         <app-form-actions [action]="null" [busy]="busy()" [disabled]="!selected() || selected() === currentUserId()" label="نقل" busyLabel="جارٍ النقل…" (dismissed)="closed.emit()" />
       </form>
     </app-modal>`,
-  styles: [`.note { margin: 12px 0 0; font-size: 12px; color: var(--ink-500); }`]
+  styles: [`.note { margin: 12px 0 0; font-size: 12px; color: var(--ink-500); }`],
 })
 export class AssignDialog implements OnInit {
   private service = inject(MaintenanceService);
@@ -47,12 +48,19 @@ export class AssignDialog implements OnInit {
 
   ngOnInit() {
     this.service.assignees(this.departmentId()).subscribe({
-      next: list => { this.options.set(list); this.loading.set(false); },
-      error: e => { this.error.set(e.message); this.loading.set(false); }
+      next: (list) => {
+        this.options.set(list);
+        this.loading.set(false);
+      },
+      error: (e) => {
+        this.error.set(e.message);
+        this.loading.set(false);
+      },
     });
   }
 
   submit() {
-    if (this.selected() && this.selected() !== this.currentUserId()) this.assign.emit(this.selected());
+    if (this.selected() && this.selected() !== this.currentUserId())
+      this.assign.emit(this.selected());
   }
 }

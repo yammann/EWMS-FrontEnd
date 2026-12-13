@@ -1,7 +1,13 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { StudyProject } from '../../data-access/studies.models';
-import { currentStage, daysLeft, daysLeftText, isProjectLate, stageStrip } from '../../utils/project-card';
+import {
+  currentStage,
+  daysLeft,
+  daysLeftText,
+  isProjectLate,
+  stageStrip,
+} from '../../utils/project-card';
 import { StudyStatusChip } from '../common/study-status-chip';
 import { dayText } from '@core/utils/format';
 
@@ -60,7 +66,8 @@ const RING = 2 * Math.PI * 21;
       }
     </a>
   `,
-  styles: [`
+  styles: [
+    `
     :host { display: block; min-width: 0; }
     .card {
       height: 100%; display: grid; grid-template-rows: auto auto 1fr auto; gap: 12px; padding: 16px;
@@ -100,7 +107,8 @@ const RING = 2 * Math.PI * 21;
     .now b { color: var(--ink-800); font-weight: 700; }
     .partial { color: var(--ink-400); }
     @media (prefers-reduced-motion: reduce) { .card, .ring-fill { transition: none; } .card:hover { transform: none; } }
-  `]
+  `,
+  ],
 })
 export class StudyProjectCard {
   project = input.required<StudyProject>();
@@ -117,7 +125,9 @@ export class StudyProjectCard {
   strip = computed(() => stageStrip(this.project().stages ?? []));
   current = computed(() => currentStage(this.strip()));
   stripLabel = computed(() => {
-    const s = this.strip(), closed = s.filter(x => x.state === 'closed').length, late = s.filter(x => x.state === 'late').length;
+    const s = this.strip(),
+      closed = s.filter((x) => x.state === 'closed').length,
+      late = s.filter((x) => x.state === 'late').length;
     return `المراحل: ${closed} مغلقة من ${s.length}` + (late ? `، ${late} متأخرة` : '');
   });
 }

@@ -8,7 +8,12 @@ const BUBBLE_HEIGHT = 190;
 
 /** حدث له فترة: يظهر في يوم بدايته ويوم نهايته فقط، وفقاعة التفاصيل (details) عند التأشير عليه */
 export interface CalendarEvent {
-  id: number; title: string; start: string | null; end: string | null; tone: 'todo' | 'progress' | 'done'; late: boolean;
+  id: number;
+  title: string;
+  start: string | null;
+  end: string | null;
+  tone: 'todo' | 'progress' | 'done';
+  late: boolean;
   /** سطر وصف قصير (المشروع · المرحلة) */
   sub: string;
   details: { label: string; value: string }[];
@@ -16,11 +21,26 @@ export interface CalendarEvent {
 
 /** start = يبدأ هذا اليوم، end = ينتهي، both = يبدأ وينتهي فيه، mid = جارٍ (في قائمة اليوم فقط) */
 type Mark = 'start' | 'end' | 'both' | 'mid';
-interface Entry { key: string; event: CalendarEvent; mark: Mark; }
-interface Cell { date: Date; key: string; inMonth: boolean; today: boolean; entries: Entry[]; }
+interface Entry {
+  key: string;
+  event: CalendarEvent;
+  mark: Mark;
+}
+interface Cell {
+  date: Date;
+  key: string;
+  inMonth: boolean;
+  today: boolean;
+  entries: Entry[];
+}
 
 const GLYPH: Record<Mark, string> = { start: '▸', end: '■', both: '◆', mid: '' };
-const MARK_TEXT: Record<Mark, string> = { start: 'تبدأ اليوم', end: 'تنتهي اليوم', both: 'تبدأ وتنتهي اليوم', mid: 'مستمرة' };
+const MARK_TEXT: Record<Mark, string> = {
+  start: 'تبدأ اليوم',
+  end: 'تنتهي اليوم',
+  both: 'تبدأ وتنتهي اليوم',
+  mid: 'مستمرة',
+};
 
 /**
  * تقويم شهري عام: يضع كل حدث في يوم بدايته ويوم نهايته (◆ إن كانا يوماً واحداً)، فيُعرف متى تبدأ المهام ومتى تُسلَّم بلا ازدحام.
@@ -82,7 +102,7 @@ const MARK_TEXT: Record<Mark, string> = { start: 'تبدأ اليوم', end: 'ت
       }
     </section>
   `,
-  styleUrl: './month-calendar.scss'
+  styleUrl: './month-calendar.scss',
 })
 export class MonthCalendar {
   events = input.required<CalendarEvent[]>();
@@ -103,49 +123,83 @@ export class MonthCalendar {
   tip = signal<{ entry: Entry; x: number; y: number; above: boolean } | null>(null);
 
   monthName = computed(() => `${AR_MONTHS[this.month().getMonth()]} ${this.month().getFullYear()}`);
-  noDate = computed(() => this.events().filter(e => !e.start && !e.end).length);
+  noDate = computed(() => this.events().filter((e) => !e.start && !e.end).length);
 
   cells = computed<Cell[]>(() => {
     const byDay = new Map<string, Entry[]>();
-    const put = (day: string, event: CalendarEvent, mark: Mark) => byDay.set(day, [...(byDay.get(day) ?? []), { key: `${event.id}-${mark}`, event, mark }]);
+    const put = (day: string, event: CalendarEvent, mark: Mark) =>
+      byDay.set(day, [...(byDay.get(day) ?? []), { key: `${event.id}-${mark}`, event, mark }]);
     for (const e of this.events()) {
-      const s = e.start?.slice(0, 10), f = e.end?.slice(0, 10);
-      if (s && f && s !== f) { put(s, e, 'start'); put(f, e, 'end'); }
-      else if (s || f) put((s ?? f) as string, e, s && f ? 'both' : s ? 'start' : 'end');
+      const s = e.start?.slice(0, 10),
+        f = e.end?.slice(0, 10);
+      if (s && f && s !== f) {
+        put(s, e, 'start');
+        put(f, e, 'end');
+      } else if (s || f) put((s ?? f) as string, e, s && f ? 'both' : s ? 'start' : 'end');
     }
     const first = this.month();
-    const start = new Date(first); start.setDate(1 - first.getDay());         // الأحد أول الأسبوع
+    const start = new Date(first);
+    start.setDate(1 - first.getDay()); // الأحد أول الأسبوع
     const todayKey = key(new Date());
     return Array.from({ length: 42 }, (_, i) => {
-      const date = new Date(start); date.setDate(start.getDate() + i);
+      const date = new Date(start);
+      date.setDate(start.getDate() + i);
       const k = key(date);
-      return { date, key: k, inMonth: date.getMonth() === first.getMonth(), today: k === todayKey, entries: byDay.get(k) ?? [] };
+      return {
+        date,
+        key: k,
+        inMonth: date.getMonth() === first.getMonth(),
+        today: k === todayKey,
+        entries: byDay.get(k) ?? [],
+      };
     });
   });
 
-  selectedCell = computed(() => this.cells().find(c => c.key === this.selected()) ?? null);
+  selectedCell = computed(() => this.cells().find((c) => c.key === this.selected()) ?? null);
 
   /** قائمة اليوم المحدد: ما يبدأ وينتهي فيه، ثم الجاري بين طرفيه */
   dayEntries = computed<Entry[]>(() => {
     const c = this.selectedCell();
     if (!c) return [];
     const ongoing = this.events()
-      .filter(e => !!e.start && !!e.end && e.start.slice(0, 10) < c.key && e.end.slice(0, 10) > c.key)
-      .map<Entry>(e => ({ key: `${e.id}-mid`, event: e, mark: 'mid' }));
+      .filter(
+        (e) => !!e.start && !!e.end && e.start.slice(0, 10) < c.key && e.end.slice(0, 10) > c.key,
+      )
+      .map<Entry>((e) => ({ key: `${e.id}-mid`, event: e, mark: 'mid' }));
     return [...c.entries, ...ongoing];
   });
 
-  shift(delta: number) { const m = this.month(); this.month.set(new Date(m.getFullYear(), m.getMonth() + delta, 1)); this.selected.set(null); this.hide(); }
-  today() { const n = new Date(); this.month.set(new Date(n.getFullYear(), n.getMonth(), 1)); this.selected.set(key(n)); }
-  select(c: Cell) { this.selected.set(this.selected() === c.key ? null : c.key); }
-  open(e: CalendarEvent, event: Event) { event.stopPropagation(); this.hide(); this.pick.emit(e.id); }
+  shift(delta: number) {
+    const m = this.month();
+    this.month.set(new Date(m.getFullYear(), m.getMonth() + delta, 1));
+    this.selected.set(null);
+    this.hide();
+  }
+  today() {
+    const n = new Date();
+    this.month.set(new Date(n.getFullYear(), n.getMonth(), 1));
+    this.selected.set(key(n));
+  }
+  select(c: Cell) {
+    this.selected.set(this.selected() === c.key ? null : c.key);
+  }
+  open(e: CalendarEvent, event: Event) {
+    event.stopPropagation();
+    this.hide();
+    this.pick.emit(e.id);
+  }
 
   /** الفقاعة أسفل الشريحة، وتنقلب فوقها قرب أسفل الشاشة، ويُقصّ مركزها لتبقى داخل الشاشة */
   show(entry: Entry, event: Event) {
     const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const x = Math.min(Math.max(r.left + r.width / 2, BUBBLE_HALF), Math.max(BUBBLE_HALF, window.innerWidth - BUBBLE_HALF));
+    const x = Math.min(
+      Math.max(r.left + r.width / 2, BUBBLE_HALF),
+      Math.max(BUBBLE_HALF, window.innerWidth - BUBBLE_HALF),
+    );
     const above = r.bottom + BUBBLE_HEIGHT > window.innerHeight && r.top > BUBBLE_HEIGHT;
     this.tip.set({ entry, x, y: above ? r.top - 6 : r.bottom + 6, above });
   }
-  hide() { this.tip.set(null); }
+  hide() {
+    this.tip.set(null);
+  }
 }

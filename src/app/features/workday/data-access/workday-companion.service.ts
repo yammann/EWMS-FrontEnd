@@ -3,18 +3,43 @@ import { forkJoin } from 'rxjs';
 import { AuthService } from '@core/services/auth.service';
 import { IconName } from '@shared/ui/icon';
 import {
-  CATEGORY_ICONS, MessageCategory, MyDay, PrayerCalcMethod, TodayMessage, WorkdayPeriod, WorkdaySettings, timeToMinutes
+  CATEGORY_ICONS,
+  MessageCategory,
+  MyDay,
+  PrayerCalcMethod,
+  TodayMessage,
+  WorkdayPeriod,
+  WorkdaySettings,
+  timeToMinutes,
 } from './workday.models';
 import { WorkdayService } from './workday.service';
 import { PRAYERS, PrayerDay, PrayerKey, computePrayerDay } from '../utils/prayer-times';
-import { PrayerPhase, currentPeriod, nextPrayer, prayerPhase, seededShuffle } from '../utils/workday-timeline';
+import {
+  PrayerPhase,
+  currentPeriod,
+  nextPrayer,
+  prayerPhase,
+  seededShuffle,
+} from '../utils/workday-timeline';
 import { readJson, writeJson } from '@core/utils/storage';
 
 /** نوع العنصر المعروض في الشريط: يحدد الأيقونة واللون وحركة الظهور */
 export type TickerKind =
-  | 'greeting' | 'dhikr' | 'hadith' | 'tip' | 'motivation' | 'health' | 'farewell'
-  | 'summary' | 'holiday' | 'welcome-back' | 'announce'
-  | 'prayer-soon' | 'adhan' | 'iqama-wait' | 'iqama';
+  | 'greeting'
+  | 'dhikr'
+  | 'hadith'
+  | 'tip'
+  | 'motivation'
+  | 'health'
+  | 'farewell'
+  | 'summary'
+  | 'holiday'
+  | 'welcome-back'
+  | 'announce'
+  | 'prayer-soon'
+  | 'adhan'
+  | 'iqama-wait'
+  | 'iqama';
 
 export interface TickerItem {
   /** مفتاح ثابت للعنصر: تغيّره = حركة دخول جديدة */
@@ -50,13 +75,22 @@ const MY_DAY_REFRESH_MS = 20 * 60_000;
 const IFTAR_WINDOW = 180;
 
 const CATEGORY_KIND: Record<MessageCategory, TickerKind> = {
-  [MessageCategory.Greeting]: 'greeting', [MessageCategory.Dhikr]: 'dhikr', [MessageCategory.Hadith]: 'hadith',
-  [MessageCategory.WorkTip]: 'tip', [MessageCategory.Motivation]: 'motivation', [MessageCategory.Health]: 'health',
-  [MessageCategory.Farewell]: 'farewell'
+  [MessageCategory.Greeting]: 'greeting',
+  [MessageCategory.Dhikr]: 'dhikr',
+  [MessageCategory.Hadith]: 'hadith',
+  [MessageCategory.WorkTip]: 'tip',
+  [MessageCategory.Motivation]: 'motivation',
+  [MessageCategory.Health]: 'health',
+  [MessageCategory.Farewell]: 'farewell',
 };
 
 const PRAYER_LABEL: Record<PrayerKey, string> = {
-  fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء'
+  fajr: 'الفجر',
+  sunrise: 'الشروق',
+  dhuhr: 'الظهر',
+  asr: 'العصر',
+  maghrib: 'المغرب',
+  isha: 'العشاء',
 };
 
 function loadPrefs(): WorkdayPrefs {
@@ -65,7 +99,7 @@ function loadPrefs(): WorkdayPrefs {
   return {
     muted: Array.isArray(v.muted) ? v.muted.filter((n: unknown) => typeof n === 'number') : [],
     prayers: v.prayers !== false,
-    sound: v.sound === true
+    sound: v.sound === true,
   };
 }
 
@@ -91,7 +125,10 @@ export class WorkdayCompanion {
   private readonly offset = computed(() => this.settings()?.utcOffsetMinutes ?? 180);
   readonly orgNow = computed(() => new Date(this.clock() + this.offset() * 60_000));
   /** الدقائق منذ منتصف الليل (بكسر الثواني) */
-  readonly minutes = computed(() => { const d = this.orgNow(); return d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60; });
+  readonly minutes = computed(() => {
+    const d = this.orgNow();
+    return d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60;
+  });
   readonly dateKey = computed(() => this.orgNow().toISOString().slice(0, 10));
   private readonly dayOfWeek = computed(() => this.orgNow().getUTCDay());
 
@@ -102,8 +139,10 @@ export class WorkdayCompanion {
     const s = this.settings();
     if (!s) return null;
     const ramadan = this.isRamadan() && s.ramadanEnabled;
-    const start = (ramadan ? timeToMinutes(s.ramadanWorkStart) : null) ?? timeToMinutes(s.workStart) ?? 480;
-    const end = (ramadan ? timeToMinutes(s.ramadanWorkEnd) : null) ?? timeToMinutes(s.workEnd) ?? 930;
+    const start =
+      (ramadan ? timeToMinutes(s.ramadanWorkStart) : null) ?? timeToMinutes(s.workStart) ?? 480;
+    const end =
+      (ramadan ? timeToMinutes(s.ramadanWorkEnd) : null) ?? timeToMinutes(s.workEnd) ?? 930;
     return { start, end };
   });
 
@@ -113,7 +152,13 @@ export class WorkdayCompanion {
   readonly iqamaMinutes = computed<Record<string, number>>(() => {
     const s = this.settings();
     if (!s) return {} as Record<string, number>;
-    return { fajr: s.fajrIqamaMinutes, dhuhr: s.dhuhrIqamaMinutes, asr: s.asrIqamaMinutes, maghrib: s.maghribIqamaMinutes, isha: s.ishaIqamaMinutes };
+    return {
+      fajr: s.fajrIqamaMinutes,
+      dhuhr: s.dhuhrIqamaMinutes,
+      asr: s.asrIqamaMinutes,
+      maghrib: s.maghribIqamaMinutes,
+      isha: s.ishaIqamaMinutes,
+    };
   });
 
   readonly period = computed<WorkdayPeriod | null>(() => {
@@ -122,12 +167,19 @@ export class WorkdayCompanion {
     const day = this.myDay();
     if (!work || !times || !day) return null;
     return currentPeriod({
-      now: this.minutes(), workStart: work.start, workEnd: work.end, dhuhr: times.dhuhr,
-      isWorkDay: day.isWorkDay, isHoliday: !!day.holiday, isFriday: this.dayOfWeek() === 5
+      now: this.minutes(),
+      workStart: work.start,
+      workEnd: work.end,
+      dhuhr: times.dhuhr,
+      isWorkDay: day.isWorkDay,
+      isHoliday: !!day.holiday,
+      isFriday: this.dayOfWeek() === 5,
     });
   });
 
-  readonly prayersOn = computed(() => this.prefs().prayers && !!this.settings()?.prayerRemindersEnabled);
+  readonly prayersOn = computed(
+    () => this.prefs().prayers && !!this.settings()?.prayerRemindersEnabled,
+  );
 
   readonly phase = computed<PrayerPhase | null>(() => {
     const times = this.prayerTimes();
@@ -142,20 +194,41 @@ export class WorkdayCompanion {
     if (!times) return null;
     const now = this.minutes();
     if (this.isRamadan() && now < times.maghrib && now >= times.maghrib - IFTAR_WINDOW) {
-      return { kind: 'iftar' as const, label: 'الإفطار', at: times.maghrib, remaining: times.maghrib - now, tomorrow: false };
+      return {
+        kind: 'iftar' as const,
+        label: 'الإفطار',
+        at: times.maghrib,
+        remaining: times.maghrib - now,
+        tomorrow: false,
+      };
     }
     const next = nextPrayer(now, times);
-    if (next) return { kind: 'prayer' as const, label: PRAYER_LABEL[next.prayer], at: next.at, remaining: next.at - now, tomorrow: false };
+    if (next)
+      return {
+        kind: 'prayer' as const,
+        label: PRAYER_LABEL[next.prayer],
+        at: next.at,
+        remaining: next.at - now,
+        tomorrow: false,
+      };
     const tomorrow = this.timesFor(this.shiftDate(this.dateKey(), 1));
     if (!tomorrow) return null;
-    return { kind: 'prayer' as const, label: PRAYER_LABEL.fajr, at: tomorrow.fajr, remaining: tomorrow.fajr + 1440 - now, tomorrow: true };
+    return {
+      kind: 'prayer' as const,
+      label: PRAYER_LABEL.fajr,
+      at: tomorrow.fajr,
+      remaining: tomorrow.fajr + 1440 - now,
+      tomorrow: true,
+    };
   });
 
   /* ---------------- التناوب ---------------- */
 
   private readonly slot = signal(0);
   private readonly override = signal<{ item: TickerItem; until: number } | null>(null);
-  private readonly firstName = computed(() => (this.auth.currentUser()?.fullName ?? '').trim().split(/\s+/)[0] ?? '');
+  private readonly firstName = computed(
+    () => (this.auth.currentUser()?.fullName ?? '').trim().split(/\s+/)[0] ?? '',
+  );
 
   /** عناصر الفترة الحالية بترتيب ثابت لليوم: الخاصة أولاً (العودة من الإجازة، العطلة، ملخص اليوم) ثم الرسائل */
   readonly pool = computed<TickerItem[]>(() => {
@@ -168,32 +241,65 @@ export class WorkdayCompanion {
     const name = this.firstName();
 
     const back = day.returnedFromVacation;
-    if (back && [WorkdayPeriod.BeforeWork, WorkdayPeriod.WorkStart, WorkdayPeriod.Morning].includes(period)) {
+    if (
+      back &&
+      [WorkdayPeriod.BeforeWork, WorkdayPeriod.WorkStart, WorkdayPeriod.Morning].includes(period)
+    ) {
       items.push({
-        key: 'welcome-back', kind: 'welcome-back', icon: 'airplane', title: `أهلاً بعودتك${name ? ' يا ' + name : ''}`,
-        text: `انتهت ${back.vacationType} (${back.days} ${back.days > 2 && back.days < 11 ? 'أيام' : 'يوم'} عمل). نتمنى أن تكون قد استمتعت بها، وسعداء بعودتك.`
+        key: 'welcome-back',
+        kind: 'welcome-back',
+        icon: 'airplane',
+        title: `أهلاً بعودتك${name ? ' يا ' + name : ''}`,
+        text: `انتهت ${back.vacationType} (${back.days} ${back.days > 2 && back.days < 11 ? 'أيام' : 'يوم'} عمل). نتمنى أن تكون قد استمتعت بها، وسعداء بعودتك.`,
       });
     }
     if (day.holiday && period === WorkdayPeriod.Holiday) {
-      items.push({ key: 'holiday-today', kind: 'holiday', icon: 'beach', title: `عطلة: ${day.holiday.name}`, text: 'اليوم عطلة رسمية، نتمنى لك وقتاً طيباً مع عائلتك.' });
+      items.push({
+        key: 'holiday-today',
+        kind: 'holiday',
+        icon: 'beach',
+        title: `عطلة: ${day.holiday.name}`,
+        text: 'اليوم عطلة رسمية، نتمنى لك وقتاً طيباً مع عائلتك.',
+      });
     }
     const endish = [WorkdayPeriod.BeforeEnd, WorkdayPeriod.WorkEnd].includes(period);
-    if (day.nextHoliday && day.nextHoliday.daysLeft <= 3 && (endish || period === WorkdayPeriod.Midday)) {
+    if (
+      day.nextHoliday &&
+      day.nextHoliday.daysLeft <= 3 &&
+      (endish || period === WorkdayPeriod.Midday)
+    ) {
       const n = day.nextHoliday.daysLeft;
       items.push({
-        key: 'holiday-next', kind: 'holiday', icon: 'beach', title: `اقتربت عطلة ${day.nextHoliday.name}`,
-        text: n <= 1 ? 'تبدأ العطلة غداً، رتّب مهامك قبل المغادرة.' : `تبدأ العطلة بعد ${n} أيام، خطّط لإنهاء أعمالك قبلها.`
+        key: 'holiday-next',
+        kind: 'holiday',
+        icon: 'beach',
+        title: `اقتربت عطلة ${day.nextHoliday.name}`,
+        text:
+          n <= 1
+            ? 'تبدأ العطلة غداً، رتّب مهامك قبل المغادرة.'
+            : `تبدأ العطلة بعد ${n} أيام، خطّط لإنهاء أعمالك قبلها.`,
       });
     }
     if (endish && s.endOfDaySummaryEnabled) {
       const summary = this.summaryText(day);
-      if (summary) items.push({ key: 'summary', kind: 'summary', icon: 'checklist', title: 'ملخص يومك', text: summary });
+      if (summary)
+        items.push({
+          key: 'summary',
+          kind: 'summary',
+          icon: 'checklist',
+          title: 'ملخص يومك',
+          text: summary,
+        });
     }
 
-    const msgs = this.messages().filter(m => m.period === period && !muted.has(m.category));
+    const msgs = this.messages().filter((m) => m.period === period && !muted.has(m.category));
     const shuffled = seededShuffle(msgs, `${this.dateKey()}-${period}`);
     // الترحيب أولاً في كل فترة، ثم البقية بالخلط الثابت
-    shuffled.sort((a, b) => Number(b.category === MessageCategory.Greeting) - Number(a.category === MessageCategory.Greeting));
+    shuffled.sort(
+      (a, b) =>
+        Number(b.category === MessageCategory.Greeting) -
+        Number(a.category === MessageCategory.Greeting),
+    );
     for (const m of shuffled) items.push(this.fromMessage(m));
 
     if (!items.length) items.push(this.fallback(period));
@@ -212,7 +318,9 @@ export class WorkdayCompanion {
   readonly position = computed(() => {
     const pool = this.pool();
     const o = this.override();
-    return pool.length > 1 && !this.phase() && !(o && o.until > this.clock()) ? { index: (this.slot() % pool.length) + 1, total: pool.length } : null;
+    return pool.length > 1 && !this.phase() && !(o && o.until > this.clock())
+      ? { index: (this.slot() % pool.length) + 1, total: pool.length }
+      : null;
   });
 
   private started = false;
@@ -221,16 +329,33 @@ export class WorkdayCompanion {
 
   constructor() {
     // الفترة تغيّرت: نبدأ من أول عناصرها
-    effect(() => { this.period(); untracked(() => this.slot.set(0)); });
+    effect(() => {
+      this.period();
+      untracked(() => this.slot.set(0));
+    });
     // اليوم تغيّر (منتصف الليل): رسائل اليوم الجديد و«يومي» من جديد
-    effect(() => { this.dateKey(); untracked(() => { if (this.started) this.load(); }); });
+    effect(() => {
+      this.dateKey();
+      untracked(() => {
+        if (this.started) this.load();
+      });
+    });
     // تذكير صحي كل N دقيقة أثناء الدوام
     effect(() => {
       const s = this.settings();
       const work = this.workHours();
       const period = this.period();
-      if (!s?.healthRemindersEnabled || !work || this.prefs().muted.includes(MessageCategory.Health)) return;
-      if (period == null || ![WorkdayPeriod.WorkStart, WorkdayPeriod.Morning, WorkdayPeriod.Midday].includes(period)) return;
+      if (
+        !s?.healthRemindersEnabled ||
+        !work ||
+        this.prefs().muted.includes(MessageCategory.Health)
+      )
+        return;
+      if (
+        period == null ||
+        ![WorkdayPeriod.WorkStart, WorkdayPeriod.Morning, WorkdayPeriod.Midday].includes(period)
+      )
+        return;
       const every = Math.max(30, s.healthReminderEveryMinutes);
       const round = Math.floor((this.minutes() - work.start) / every);
       if (round < 1) return;
@@ -241,7 +366,14 @@ export class WorkdayCompanion {
     effect(() => {
       const p = this.phase();
       const key = p ? `${p.prayer}-${p.kind}` : '';
-      if (key && key !== lastPhase && p!.kind !== 'iqama-wait' && untracked(() => this.prefs().sound) && lastPhase !== '') chime(p!.kind);
+      if (
+        key &&
+        key !== lastPhase &&
+        p!.kind !== 'iqama-wait' &&
+        untracked(() => this.prefs().sound) &&
+        lastPhase !== ''
+      )
+        chime(p!.kind);
       lastPhase = key || 'none';
     });
     effect(() => writeJson(PREFS_KEY, this.prefs()));
@@ -254,22 +386,47 @@ export class WorkdayCompanion {
     this.started = true;
     this.load();
     let timer: ReturnType<typeof setTimeout>;
-    const tick = () => { this.clock.set(Date.now()); timer = setTimeout(tick, 1000 - (Date.now() % 1000)); };
+    const tick = () => {
+      this.clock.set(Date.now());
+      timer = setTimeout(tick, 1000 - (Date.now() % 1000));
+    };
     timer = setTimeout(tick, 1000 - (Date.now() % 1000));
-    const refresh = setInterval(() => this.api.myDay().subscribe({ next: d => this.myDay.set(d), error: () => {} }), MY_DAY_REFRESH_MS);
-    this.destroyRef.onDestroy(() => { clearTimeout(timer); clearInterval(refresh); });
+    const refresh = setInterval(
+      () => this.api.myDay().subscribe({ next: (d) => this.myDay.set(d), error: () => {} }),
+      MY_DAY_REFRESH_MS,
+    );
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(timer);
+      clearInterval(refresh);
+    });
     this.scheduleRotation();
   }
 
   private load() {
-    forkJoin({ settings: this.api.settings(), myDay: this.api.myDay(), messages: this.api.todayMessages() }).subscribe({
-      next: r => { this.settings.set(r.settings); this.myDay.set(r.myDay); this.messages.set(r.messages); },
-      error: () => {}      // الشريط يبقى هادئاً: لا نزعج المستخدم بخطأ في ميزة ثانوية
+    forkJoin({
+      settings: this.api.settings(),
+      myDay: this.api.myDay(),
+      messages: this.api.todayMessages(),
+    }).subscribe({
+      next: (r) => {
+        this.settings.set(r.settings);
+        this.myDay.set(r.myDay);
+        this.messages.set(r.messages);
+      },
+      error: () => {}, // الشريط يبقى هادئاً: لا نزعج المستخدم بخطأ في ميزة ثانوية
     });
   }
 
-  next() { this.override.set(null); this.slot.update(n => n + 1); this.scheduleRotation(); }
-  prev() { this.override.set(null); this.slot.update(n => Math.max(0, n - 1 + (this.pool().length || 1))); this.scheduleRotation(); }
+  next() {
+    this.override.set(null);
+    this.slot.update((n) => n + 1);
+    this.scheduleRotation();
+  }
+  prev() {
+    this.override.set(null);
+    this.slot.update((n) => Math.max(0, n - 1 + (this.pool().length || 1)));
+    this.scheduleRotation();
+  }
 
   setPaused(paused: boolean) {
     this.paused.set(paused);
@@ -279,25 +436,52 @@ export class WorkdayCompanion {
   private scheduleRotation() {
     clearTimeout(this.rotateTimer);
     this.rotateTimer = setTimeout(() => {
-      if (!this.paused() && !this.phase() && !(this.override() && this.override()!.until > Date.now())) this.slot.update(n => n + 1);
+      if (
+        !this.paused() &&
+        !this.phase() &&
+        !(this.override() && this.override()!.until > Date.now())
+      )
+        this.slot.update((n) => n + 1);
       this.scheduleRotation();
     }, ROTATE_MS);
   }
 
   /** عنصر مؤقت فوق التناوب: رسالة الدخول، أو معاينة من صفحة الرسائل */
-  announce(title: string, text: string, kind: TickerKind = 'announce', source: string | null = null, icon: IconName = 'sparkles') {
-    this.override.set({ item: { key: `announce-${Date.now()}`, kind, icon, title, text, source }, until: Date.now() + OVERRIDE_MS });
+  announce(
+    title: string,
+    text: string,
+    kind: TickerKind = 'announce',
+    source: string | null = null,
+    icon: IconName = 'sparkles',
+  ) {
+    this.override.set({
+      item: { key: `announce-${Date.now()}`, kind, icon, title, text, source },
+      until: Date.now() + OVERRIDE_MS,
+    });
     this.scheduleRotation();
   }
 
   /** معاينة رسالة من صفحة الإعدادات بشكلها وحركتها في الشريط */
   preview(category: MessageCategory, title: string, text: string, source: string | null) {
-    this.announce(title, text, CATEGORY_KIND[category] ?? 'announce', source, CATEGORY_ICONS[category] ?? 'sparkles');
+    this.announce(
+      title,
+      text,
+      CATEGORY_KIND[category] ?? 'announce',
+      source,
+      CATEGORY_ICONS[category] ?? 'sparkles',
+    );
   }
 
-  setPrefs(patch: Partial<WorkdayPrefs>) { this.prefs.update(p => ({ ...p, ...patch })); }
+  setPrefs(patch: Partial<WorkdayPrefs>) {
+    this.prefs.update((p) => ({ ...p, ...patch }));
+  }
   toggleMuted(category: MessageCategory) {
-    this.prefs.update(p => ({ ...p, muted: p.muted.includes(category) ? p.muted.filter(c => c !== category) : [...p.muted, category] }));
+    this.prefs.update((p) => ({
+      ...p,
+      muted: p.muted.includes(category)
+        ? p.muted.filter((c) => c !== category)
+        : [...p.muted, category],
+    }));
   }
 
   /* ---------------- مساعدات ---------------- */
@@ -307,43 +491,115 @@ export class WorkdayCompanion {
     if (round === this.lastHealthRound) return;
     const first = this.lastHealthRound === -1;
     this.lastHealthRound = round;
-    if (first) return;      // عند فتح الصفحة لا نبدأ بتذكير؛ ننتظر الدورة التالية
-    const health = this.messages().filter(m => m.category === MessageCategory.Health);
+    if (first) return; // عند فتح الصفحة لا نبدأ بتذكير؛ ننتظر الدورة التالية
+    const health = this.messages().filter((m) => m.category === MessageCategory.Health);
     const m = health.length ? health[round % health.length] : null;
-    const item = m ? this.fromMessage(m) : { key: 'health', kind: 'health' as const, icon: 'droplet' as const, title: 'استراحة قصيرة', text: 'اشرب كوب ماء وأرِح عينيك دقيقة.' };
-    this.override.set({ item: { ...item, key: `health-${round}` }, until: Date.now() + OVERRIDE_MS * 2 });
+    const item = m
+      ? this.fromMessage(m)
+      : {
+          key: 'health',
+          kind: 'health' as const,
+          icon: 'droplet' as const,
+          title: 'استراحة قصيرة',
+          text: 'اشرب كوب ماء وأرِح عينيك دقيقة.',
+        };
+    this.override.set({
+      item: { ...item, key: `health-${round}` },
+      until: Date.now() + OVERRIDE_MS * 2,
+    });
   }
 
   private fromMessage(m: TodayMessage): TickerItem {
-    return { key: `m-${m.id}`, kind: CATEGORY_KIND[m.category] ?? 'greeting', icon: CATEGORY_ICONS[m.category] ?? 'sparkles', title: m.title, text: m.message, source: m.source };
+    return {
+      key: `m-${m.id}`,
+      kind: CATEGORY_KIND[m.category] ?? 'greeting',
+      icon: CATEGORY_ICONS[m.category] ?? 'sparkles',
+      title: m.title,
+      text: m.message,
+      source: m.source,
+    };
   }
 
   private fromPhase(p: PrayerPhase): TickerItem {
     const name = PRAYER_LABEL[p.prayer];
     const key = `prayer-${p.prayer}-${p.kind}`;
     switch (p.kind) {
-      case 'soon': return { key, kind: 'prayer-soon', icon: 'mosque', title: `اقترب أذان ${name}`, text: 'تهيّأ للصلاة، وأنهِ ما بين يديك.', target: p.target, from: p.from };
-      case 'adhan': return { key, kind: 'adhan', icon: 'mosque', title: `حان الآن موعد أذان ${name}`, text: 'اللهم ربّ هذه الدعوة التامة والصلاة القائمة، آتِ محمداً الوسيلة والفضيلة.', source: 'رواه البخاري', target: p.target, from: p.from };
-      case 'iqama-wait': return { key, kind: 'iqama-wait', icon: 'hourglass', title: `إقامة صلاة ${name}`, text: 'الدعاء بين الأذان والإقامة لا يُردّ.', target: p.target, from: p.from };
-      case 'iqama': return { key, kind: 'iqama', icon: 'mosque', title: `أُقيمت صلاة ${name}`, text: 'تقبّل الله منا ومنكم.', target: p.target, from: p.from };
+      case 'soon':
+        return {
+          key,
+          kind: 'prayer-soon',
+          icon: 'mosque',
+          title: `اقترب أذان ${name}`,
+          text: 'تهيّأ للصلاة، وأنهِ ما بين يديك.',
+          target: p.target,
+          from: p.from,
+        };
+      case 'adhan':
+        return {
+          key,
+          kind: 'adhan',
+          icon: 'mosque',
+          title: `حان الآن موعد أذان ${name}`,
+          text: 'اللهم ربّ هذه الدعوة التامة والصلاة القائمة، آتِ محمداً الوسيلة والفضيلة.',
+          source: 'رواه البخاري',
+          target: p.target,
+          from: p.from,
+        };
+      case 'iqama-wait':
+        return {
+          key,
+          kind: 'iqama-wait',
+          icon: 'hourglass',
+          title: `إقامة صلاة ${name}`,
+          text: 'الدعاء بين الأذان والإقامة لا يُردّ.',
+          target: p.target,
+          from: p.from,
+        };
+      case 'iqama':
+        return {
+          key,
+          kind: 'iqama',
+          icon: 'mosque',
+          title: `أُقيمت صلاة ${name}`,
+          text: 'تقبّل الله منا ومنكم.',
+          target: p.target,
+          from: p.from,
+        };
     }
   }
 
   private fallback(period: WorkdayPeriod): TickerItem {
     const morning = untracked(() => this.minutes()) < 720;
     const name = this.firstName();
-    const greet = period === WorkdayPeriod.Friday ? 'جمعة مباركة' : morning ? 'صباح الخير' : 'مساء الخير';
-    return { key: `fallback-${period}`, kind: 'greeting', icon: morning ? 'sun' : 'moon', title: `${greet}${name ? ' يا ' + name : ''}`, text: 'نتمنى لك يوماً موفقاً.' };
+    const greet =
+      period === WorkdayPeriod.Friday ? 'جمعة مباركة' : morning ? 'صباح الخير' : 'مساء الخير';
+    return {
+      key: `fallback-${period}`,
+      kind: 'greeting',
+      icon: morning ? 'sun' : 'moon',
+      title: `${greet}${name ? ' يا ' + name : ''}`,
+      text: 'نتمنى لك يوماً موفقاً.',
+    };
   }
 
   private summaryText(day: MyDay): string {
     const t = day.tasks;
     const parts: string[] = [];
-    if (t.doneToday) parts.push(`أنجزت اليوم ${t.doneToday} ${t.doneToday === 1 ? 'مهمة' : 'مهام'}`);
+    if (t.doneToday)
+      parts.push(`أنجزت اليوم ${t.doneToday} ${t.doneToday === 1 ? 'مهمة' : 'مهام'}`);
     if (t.inReview) parts.push(`${t.inReview} بانتظار المراجعة`);
-    if (t.dueTomorrow) parts.push(`${t.dueTomorrow} ${t.dueTomorrow === 1 ? 'مهمة مستحقة' : 'مهام مستحقة'} في يوم العمل القادم`);
-    if (t.overdue) parts.push(`${t.overdue} ${t.overdue === 1 ? 'مهمة متأخرة تحتاج' : 'مهام متأخرة تحتاج'} انتباهك`);
-    if (!parts.length) return t.open ? `لديك ${t.open} ${t.open === 1 ? 'مهمة مفتوحة' : 'مهام مفتوحة'}، رتّب أولوياتها للغد.` : '';
+    if (t.dueTomorrow)
+      parts.push(
+        `${t.dueTomorrow} ${t.dueTomorrow === 1 ? 'مهمة مستحقة' : 'مهام مستحقة'} في يوم العمل القادم`,
+      );
+    if (t.overdue)
+      parts.push(
+        `${t.overdue} ${t.overdue === 1 ? 'مهمة متأخرة تحتاج' : 'مهام متأخرة تحتاج'} انتباهك`,
+      );
+    if (!parts.length)
+      return t.open
+        ? `لديك ${t.open} ${t.open === 1 ? 'مهمة مفتوحة' : 'مهام مفتوحة'}، رتّب أولوياتها للغد.`
+        : '';
     return parts.join('، ') + '.';
   }
 
@@ -352,12 +608,26 @@ export class WorkdayCompanion {
     if (!s) return null;
     const [y, m, d] = dateKey.split('-').map(Number);
     const p = s.calcMethodParams;
-    const ramadanIsha = this.isRamadan() && s.calcMethod === PrayerCalcMethod.UmmAlQura ? p.ishaMinutesAfterMaghribInRamadan : null;
+    const ramadanIsha =
+      this.isRamadan() && s.calcMethod === PrayerCalcMethod.UmmAlQura
+        ? p.ishaMinutesAfterMaghribInRamadan
+        : null;
     return computePrayerDay(y, m, d, {
-      latitude: s.latitude, longitude: s.longitude, utcOffsetMinutes: s.utcOffsetMinutes,
-      fajrAngle: p.fajrAngle, ishaAngle: p.ishaAngle, ishaMinutesAfterMaghrib: ramadanIsha ?? p.ishaMinutesAfterMaghrib,
+      latitude: s.latitude,
+      longitude: s.longitude,
+      utcOffsetMinutes: s.utcOffsetMinutes,
+      fajrAngle: p.fajrAngle,
+      ishaAngle: p.ishaAngle,
+      ishaMinutesAfterMaghrib: ramadanIsha ?? p.ishaMinutesAfterMaghrib,
       asrFactor: s.asrMethod,
-      adjust: { fajr: s.fajrAdjust, sunrise: s.sunriseAdjust, dhuhr: s.dhuhrAdjust, asr: s.asrAdjust, maghrib: s.maghribAdjust, isha: s.ishaAdjust }
+      adjust: {
+        fajr: s.fajrAdjust,
+        sunrise: s.sunriseAdjust,
+        dhuhr: s.dhuhrAdjust,
+        asr: s.asrAdjust,
+        maghrib: s.maghribAdjust,
+        isha: s.ishaAdjust,
+      },
     });
   }
 
@@ -375,10 +645,13 @@ export class WorkdayCompanion {
     const now = this.minutes();
     const next = nextPrayer(now, times);
     const keys: PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
-    return keys.map(k => ({
-      key: k, label: PRAYER_LABEL[k], adhan: times[k],
+    return keys.map((k) => ({
+      key: k,
+      label: PRAYER_LABEL[k],
+      adhan: times[k],
       iqama: (PRAYERS as readonly string[]).includes(k) ? times[k] + (iq[k] ?? 0) : null,
-      passed: times[k] <= now, next: next?.prayer === k
+      passed: times[k] <= now,
+      next: next?.prayer === k,
     }));
   });
 }
@@ -386,7 +659,9 @@ export class WorkdayCompanion {
 /** نغمة هادئة قصيرة (بلا ملف صوتي): نغمتان للاقتراب، ثلاث للأذان، واحدة طويلة للإقامة */
 function chime(kind: string) {
   try {
-    const AudioCtx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
     const notes = kind === 'adhan' ? [659, 784, 988] : kind === 'iqama' ? [784] : [587, 784];
@@ -405,5 +680,7 @@ function chime(kind: string) {
       osc.stop(t + len + 0.05);
     });
     setTimeout(() => ctx.close(), 3000);
-  } catch { /* المتصفح يمنع الصوت قبل أي تفاعل */ }
+  } catch {
+    /* المتصفح يمنع الصوت قبل أي تفاعل */
+  }
 }

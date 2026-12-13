@@ -26,10 +26,31 @@ export function localDateInput(d: Date = new Date()): string {
 export const DAY_MS = 86_400_000;
 
 /** أسماء الأشهر الميلادية بالتسمية المستعملة في سوريا (كانون الثاني … كانون الأول)، بترتيب Date.getMonth */
-export const AR_MONTHS: readonly string[] = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
+export const AR_MONTHS: readonly string[] = [
+  'كانون الثاني',
+  'شباط',
+  'آذار',
+  'نيسان',
+  'أيار',
+  'حزيران',
+  'تموز',
+  'آب',
+  'أيلول',
+  'تشرين الأول',
+  'تشرين الثاني',
+  'كانون الأول',
+];
 
 /** أسماء أيام الأسبوع المختصرة بدءاً من الأحد، بترتيب Date.getDay */
-export const AR_WEEKDAYS: readonly string[] = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+export const AR_WEEKDAYS: readonly string[] = [
+  'أحد',
+  'اثنين',
+  'ثلاثاء',
+  'أربعاء',
+  'خميس',
+  'جمعة',
+  'سبت',
+];
 
 /** تاريخ من الخادم (yyyy-MM-dd…) بصيغة yyyy/MM/dd كما وصل، بلا تحويل منطقة زمنية؛ القيمة الفارغة تصير `empty` */
 export function dayText(value: string | null | undefined, empty = '—'): string {

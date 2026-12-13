@@ -12,7 +12,14 @@ import { trackRequest } from '@shared/ui/track-request';
 import { StudyDrawingsService } from '../../data-access/study-drawings.service';
 import { StudyLookupsService } from '../../data-access/study-lookups.service';
 import {
-  BasisOption, DRAWING_KINDS, DrawingKind, ProjectDepartment, StudyDrawing, StudyDrawingInput, StudyProject, StudyTrack
+  BasisOption,
+  DRAWING_KINDS,
+  DrawingKind,
+  ProjectDepartment,
+  StudyDrawing,
+  StudyDrawingInput,
+  StudyProject,
+  StudyTrack,
 } from '../../data-access/studies.models';
 import { dateOnly } from '../../utils/document-meta';
 import { optional } from '../../utils/form-rows';
@@ -68,7 +75,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
         <app-form-actions [busy]="saving()" [disabled]="form.invalid || (!isArchitectural() && !form.controls.basedOnVersionId.value)" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
       </form>
     </app-modal>
-  `
+  `,
 })
 export class StudyDrawingFormDialog implements OnInit {
   private service = inject(StudyDrawingsService);
@@ -101,7 +108,7 @@ export class StudyDrawingFormDialog implements OnInit {
     drawingDate: [localDateInput(), Validators.required],
     description: [''],
     departmentId: [0],
-    basedOnVersionId: [0]
+    basedOnVersionId: [0],
   });
 
   private values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
@@ -113,8 +120,12 @@ export class StudyDrawingFormDialog implements OnInit {
     if (!d && this.orgWide() && this.regional()) this.limitToCoordination();
     if (!d) return;
     this.form.patchValue({
-      kind: d.kind, name: d.name, drawingNumber: d.drawingNumber, drawingDate: dateOnly(d.drawingDate), description: d.description ?? '',
-      basedOnVersionId: d.basedOnVersionId ?? 0
+      kind: d.kind,
+      name: d.name,
+      drawingNumber: d.drawingNumber,
+      drawingDate: dateOnly(d.drawingDate),
+      description: d.description ?? '',
+      basedOnVersionId: d.basedOnVersionId ?? 0,
     });
     this.form.controls.kind.disable();
   }
@@ -126,14 +137,23 @@ export class StudyDrawingFormDialog implements OnInit {
     const d = this.drawing();
     if (v.kind !== 1 && !v.basedOnVersionId) return;
     const body: StudyDrawingInput = {
-      projectId: this.project().id, kind: v.kind, name: v.name.trim(), drawingNumber: v.drawingNumber.trim(), drawingDate: v.drawingDate,
+      projectId: this.project().id,
+      kind: v.kind,
+      name: v.name.trim(),
+      drawingNumber: v.drawingNumber.trim(),
+      drawingDate: v.drawingDate,
       description: optional(v.description),
       basedOnVersionId: v.kind === 1 ? null : v.basedOnVersionId,
       // لا خانة حالة: تعديل المرفوض يعيده قيد الإعداد، وغيره يبقى على حالته (الإرسال للمراجعة بزر صفحة المخطط)
-      ...(d ? { ...(!this.regional() && d.status === 4 ? { status: 1 as const } : {}), rowVersion: d.rowVersion } : { departmentId: v.departmentId || null })
+      ...(d
+        ? {
+            ...(!this.regional() && d.status === 4 ? { status: 1 as const } : {}),
+            rowVersion: d.rowVersion,
+          }
+        : { departmentId: v.departmentId || null }),
     };
     const call = d ? this.service.update(d.id, body) : this.service.create(body);
-    trackRequest(call, this.saving, this.error, saved => this.saved.emit(saved));
+    trackRequest(call, this.saving, this.error, (saved) => this.saved.emit(saved));
   }
 
   /**
@@ -141,14 +161,20 @@ export class StudyDrawingFormDialog implements OnInit {
    * ويُختار القسم إن كان وحيداً. تعذّر التحميل أو لا رئيس = كل الأقسام، والخادم يرفض غير التنسيق والارتباط برسالة تشرح السبب.
    */
   private limitToCoordination() {
-    this.lookups.coordinationHeads(this.project().branchId).pipe(orEmpty(() => undefined)).subscribe(heads => {
-      const ids = new Set(heads.map(h => h.departmentId).filter((id): id is number => id != null));
-      const coordination = this.project().departments.filter(d => ids.has(d.departmentId));
-      if (!coordination.length) return;
-      this.issuers.set(coordination);
-      this.coordinationOnly.set(true);
-      const issuer = this.form.controls.departmentId;
-      if (!coordination.some(d => d.departmentId === issuer.value)) issuer.setValue(coordination[0].departmentId);
-    });
+    this.lookups
+      .coordinationHeads(this.project().branchId)
+      .pipe(orEmpty(() => undefined))
+      .subscribe((heads) => {
+        const ids = new Set(
+          heads.map((h) => h.departmentId).filter((id): id is number => id != null),
+        );
+        const coordination = this.project().departments.filter((d) => ids.has(d.departmentId));
+        if (!coordination.length) return;
+        this.issuers.set(coordination);
+        this.coordinationOnly.set(true);
+        const issuer = this.form.controls.departmentId;
+        if (!coordination.some((d) => d.departmentId === issuer.value))
+          issuer.setValue(coordination[0].departmentId);
+      });
   }
 }

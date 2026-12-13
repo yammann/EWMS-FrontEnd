@@ -6,8 +6,17 @@ import { StudyDiwanActionDialog } from './diwan-action-dialog';
 import { StudyDiwanFormDialog } from './diwan-form-dialog';
 
 const TRANSACTION = {
-  id: 4, transactionNumber: 'DWN-26-0001', responseId: 3, responseNumber: 'RSP-26-0001', stage: 1, rowVersion: 'v',
-  dispatchNumber: '7', dispatchDate: '2026-11-20', replyNumber: null, replyDate: null, notes: null
+  id: 4,
+  transactionNumber: 'DWN-26-0001',
+  responseId: 3,
+  responseNumber: 'RSP-26-0001',
+  stage: 1,
+  rowVersion: 'v',
+  dispatchNumber: '7',
+  dispatchDate: '2026-11-20',
+  replyNumber: null,
+  replyDate: null,
+  notes: null,
 } as unknown as StudyDiwanTransaction;
 
 function setup() {
@@ -29,9 +38,17 @@ describe('Diwan dialogs', () => {
     TestBed.inject(HttpTestingController).expectNone('/api/StudyDiwanTransactions/Update/4');
     dialog.form.controls.replyDate.setValue('2026-11-28');
     dialog.save();
-    const request = TestBed.inject(HttpTestingController).expectOne('/api/StudyDiwanTransactions/Update/4');
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      '/api/StudyDiwanTransactions/Update/4',
+    );
     expect(request.request.body).toEqual({
-      responseId: 3, dispatchNumber: '7', dispatchDate: '2026-11-20', replyNumber: '55', replyDate: '2026-11-28', notes: null, rowVersion: 'v'
+      responseId: 3,
+      dispatchNumber: '7',
+      dispatchDate: '2026-11-20',
+      replyNumber: '55',
+      replyDate: '2026-11-28',
+      notes: null,
+      rowVersion: 'v',
     });
     expect(request.request.body).not.toHaveProperty('centralDecision');
     request.flush(TRANSACTION);
@@ -73,7 +90,9 @@ describe('Diwan dialogs', () => {
     TestBed.inject(HttpTestingController).expectNone('/api/StudyDiwanTransactions/Refer/4');
     dialog.form.controls.choice.setValue(1);
     dialog.save();
-    const request = TestBed.inject(HttpTestingController).expectOne('/api/StudyDiwanTransactions/Refer/4');
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      '/api/StudyDiwanTransactions/Refer/4',
+    );
     expect(request.request.body).toEqual({ centralDecision: 1, note: null, rowVersion: 'v' });
     request.flush(TRANSACTION);
   });
@@ -87,10 +106,14 @@ describe('Diwan dialogs', () => {
     const dialog = fixture.componentInstance;
     dialog.form.controls.choice.setValue(1);
     dialog.save();
-    TestBed.inject(HttpTestingController).expectNone('/api/StudyDiwanTransactions/RequestRevision/4');
+    TestBed.inject(HttpTestingController).expectNone(
+      '/api/StudyDiwanTransactions/RequestRevision/4',
+    );
     dialog.form.controls.text.setValue('المدة');
     dialog.save();
-    const request = TestBed.inject(HttpTestingController).expectOne('/api/StudyDiwanTransactions/RequestRevision/4');
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      '/api/StudyDiwanTransactions/RequestRevision/4',
+    );
     expect(request.request.body).toEqual({ kind: 1, reason: 'المدة', rowVersion: 'v' });
     request.flush(TRANSACTION);
   });

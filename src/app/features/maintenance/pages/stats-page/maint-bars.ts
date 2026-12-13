@@ -17,13 +17,15 @@ import { MaintenanceCount } from '../../data-access/maintenance.models';
       </ul>
       @if (items().length > limit()) { <p class="more">و{{ items().length - limit() }} أخرى بأعداد أقل</p> }
     } @else { <p class="none">لا توجد بيانات</p> }`,
-  styleUrl: './maint-bars.scss'
+  styleUrl: './maint-bars.scss',
 })
 export class MaintBars {
   items = input.required<MaintenanceCount[]>();
   limit = input(8);
   shown = computed(() => this.items().slice(0, this.limit()));
-  max = computed(() => Math.max(1, ...this.items().map(i => i.count)));
+  max = computed(() => Math.max(1, ...this.items().map((i) => i.count)));
   private sum = computed(() => this.items().reduce((total, i) => total + i.count, 0) || 1);
-  percent(item: MaintenanceCount) { return Math.round(100 * item.count / this.sum()); }
+  percent(item: MaintenanceCount) {
+    return Math.round((100 * item.count) / this.sum());
+  }
 }

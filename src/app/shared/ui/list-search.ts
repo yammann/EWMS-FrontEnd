@@ -18,7 +18,8 @@ import { Icon } from './icon';
       }
     </div>
   `,
-  styles: [`
+  styles: [
+    `
     :host { display: block; margin: 0 0 16px; }
     .list-search { position: relative; display: flex; align-items: center; max-width: 460px; }
     .list-search > app-icon { position: absolute; inset-inline-start: 12px; color: var(--ink-400); pointer-events: none; }
@@ -27,7 +28,8 @@ import { Icon } from './icon';
     .clear { position: absolute; inset-inline-end: 6px; display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0;
       background: transparent; color: var(--ink-500); box-shadow: none; border-radius: 50%; }
     .clear:hover:not(:disabled) { background: var(--fill); transform: none; box-shadow: none; }
-  `]
+  `,
+  ],
 })
 export class ListSearch {
   value = input('');
@@ -35,5 +37,9 @@ export class ListSearch {
   label = input('');
   valueChange = output<string>();
 
-  clear(box: HTMLInputElement) { box.value = ''; this.valueChange.emit(''); box.focus(); }
+  clear(box: HTMLInputElement) {
+    box.value = '';
+    this.valueChange.emit('');
+    box.focus();
+  }
 }

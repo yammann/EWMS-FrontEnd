@@ -2,7 +2,12 @@ import { Injectable, inject } from '@angular/core';
 import { ApiService } from '@core/services/api.service';
 
 /** موقع في قوائم الاختيار (المحافظة يحسبها الخادم من الإحداثيات) */
-export interface SiteOption { id: number; name: string; governorateCode: string; governorateName: string; }
+export interface SiteOption {
+  id: number;
+  name: string;
+  governorateCode: string;
+  governorateName: string;
+}
 
 /**
  * سجل المواقع المشترك لقوائم الاختيار في الميزات الأخرى (رابط مهمة بموقع، موقع طلب دراسة…) —
@@ -13,5 +18,7 @@ export interface SiteOption { id: number; name: string; governorateCode: string;
 export class SiteLookupService {
   private api = inject(ApiService);
 
-  all() { return this.api.get<SiteOption[]>('/Sites/GetAll'); }
+  all() {
+    return this.api.get<SiteOption[]>('/Sites/GetAll');
+  }
 }

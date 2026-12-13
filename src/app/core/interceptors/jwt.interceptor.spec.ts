@@ -10,15 +10,25 @@ describe('jwtInterceptor', () => {
   let http: HttpClient, ctrl: HttpTestingController;
 
   beforeEach(() => {
-    auth.getToken.mockReset(); auth.clearSession.mockReset();
-    TestBed.configureTestingModule({ providers: [provideHttpClient(withInterceptors([jwtInterceptor])), provideHttpClientTesting(), { provide: AuthService, useValue: auth }] });
-    http = TestBed.inject(HttpClient); ctrl = TestBed.inject(HttpTestingController);
+    auth.getToken.mockReset();
+    auth.clearSession.mockReset();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([jwtInterceptor])),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: auth },
+      ],
+    });
+    http = TestBed.inject(HttpClient);
+    ctrl = TestBed.inject(HttpTestingController);
   });
 
   it('adds the bearer token to API calls only', () => {
     auth.getToken.mockReturnValue('abc');
     http.get('/api/Users/GetAll').subscribe();
-    expect(ctrl.expectOne('/api/Users/GetAll').request.headers.get('Authorization')).toBe('Bearer abc');
+    expect(ctrl.expectOne('/api/Users/GetAll').request.headers.get('Authorization')).toBe(
+      'Bearer abc',
+    );
     http.get('/maps/syria.json').subscribe();
     expect(ctrl.expectOne('/maps/syria.json').request.headers.has('Authorization')).toBe(false);
   });

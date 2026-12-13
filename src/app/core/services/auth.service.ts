@@ -35,7 +35,7 @@ export class AuthService {
 
   login(request: LoginRequest) {
     return this.api.post<AuthResponse>('/Auth/login', request).pipe(
-      tap(response => {
+      tap((response) => {
         const user: AuthUser = {
           email: response.email,
           fullName: response.fullName,
@@ -44,7 +44,7 @@ export class AuthService {
           departmentId: response.departmentId,
           officeId: response.officeId,
           expiresAt: response.expiresAt,
-          permissions: response.permissions ?? []
+          permissions: response.permissions ?? [],
         };
 
         this.token.set(response.token);
@@ -52,7 +52,7 @@ export class AuthService {
         writeJson(USER_KEY, user);
         this.currentUser.set(user);
         this.welcome.set(response.welcome ?? null);
-      })
+      }),
     );
   }
 
@@ -70,7 +70,9 @@ export class AuthService {
         writeJson(USER_KEY, updated);
         this.currentUser.set(updated);
       },
-      error: () => { /* تبقى الصلاحيات المحفوظة */ }
+      error: () => {
+        /* تبقى الصلاحيات المحفوظة */
+      },
     });
   }
 
@@ -78,7 +80,7 @@ export class AuthService {
   logout() {
     this.api.post('/Auth/logout', {}).subscribe({
       next: () => this.clearSession(),
-      error: () => this.clearSession()
+      error: () => this.clearSession(),
     });
   }
 
@@ -108,7 +110,7 @@ export class AuthService {
 
   /** تكفي واحدة من عدة صلاحيات */
   hasAnyPermission(permissions: readonly AppPermissionName[]): boolean {
-    return permissions.some(p => this.hasPermission(p));
+    return permissions.some((p) => this.hasPermission(p));
   }
 
   /** الجلسة المحفوظة (التخزين قد يكون محظوراً في التصفح الخاص: تبقى الجلسة في الذاكرة عندها) */

@@ -11,10 +11,26 @@ import { StudyActivityLog } from '../../data-access/studies.models';
 
 /** أيقونة كل إجراء (StudyLogAction) */
 const ACTION_ICONS: Record<number, IconName> = {
-  1: 'plus', 2: 'pencil', 3: 'forward', 4: 'checkmark', 5: 'xmark', 6: 'lock', 7: 'lock', 8: 'trash', 9: 'undo', 10: 'undo'
+  1: 'plus',
+  2: 'pencil',
+  3: 'forward',
+  4: 'checkmark',
+  5: 'xmark',
+  6: 'lock',
+  7: 'lock',
+  8: 'trash',
+  9: 'undo',
+  10: 'undo',
 };
 /** لون الشارة: اعتماد أخضر، رفض وحذف أحمر، إلغاء وإغلاق رمادي */
-const ACTION_TONES: Record<number, string> = { 4: 'ok', 5: 'bad', 8: 'bad', 6: 'mute', 7: 'mute', 10: 'ok' };
+const ACTION_TONES: Record<number, string> = {
+  4: 'ok',
+  5: 'bad',
+  8: 'bad',
+  6: 'mute',
+  7: 'mute',
+  10: 'ok',
+};
 
 /**
  * سجل الدراسة كلها (من الطلب حتى المشروع) مرتباً من الأحدث: كل سطر من فعل ومن فعله ومتى، مع التفاصيل
@@ -56,7 +72,8 @@ const ACTION_TONES: Record<number, string> = { 4: 'ok', 5: 'bad', 8: 'bad', 6: '
       }
     </section>
   `,
-  styles: [`
+  styles: [
+    `
     .log { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 2px; }
     li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--separator); }
     li:last-child { border-bottom: 0; }
@@ -68,7 +85,8 @@ const ACTION_TONES: Record<number, string> = { 4: 'ok', 5: 'bad', 8: 'bad', 6: '
     .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
     .tag { color: var(--ink-500); font-size: 11.5px; }
     .details { margin: 0; font-size: 13px; color: var(--ink-700); white-space: pre-line; overflow-wrap: anywhere; }
-  `]
+  `,
+  ],
 })
 export class StudyActivity {
   private service = inject(StudyDocumentsService);
@@ -85,7 +103,10 @@ export class StudyActivity {
   filter = input<((e: StudyActivityLog) => boolean) | null>(null);
 
   private all = signal<StudyActivityLog[]>([]);
-  rows = computed(() => { const f = this.filter(); return f ? this.all().filter(f) : this.all(); });
+  rows = computed(() => {
+    const f = this.filter();
+    return f ? this.all().filter(f) : this.all();
+  });
   loading = signal(false);
   error = signal('');
   pager = new Pagination(() => this.rows());
@@ -95,12 +116,15 @@ export class StudyActivity {
 
   constructor() {
     effect(() => {
-      this.requestId(); this.reloadKey();
+      this.requestId();
+      this.reloadKey();
       untracked(() => this.load());
     });
   }
 
   load() {
-    this.latest(this.service.activityLog(this.requestId()), this.loading, this.error, list => this.all.set(list));
+    this.latest(this.service.activityLog(this.requestId()), this.loading, this.error, (list) =>
+      this.all.set(list),
+    );
   }
 }

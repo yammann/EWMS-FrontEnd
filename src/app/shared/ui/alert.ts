@@ -14,7 +14,7 @@ import { Component, ElementRef, effect, input, output, untracked, viewChild } fr
         @if (retryLabel()) { <button type="button" class="btn btn-ghost btn-sm alert-action" (click)="retry.emit()">{{ retryLabel() }}</button> }
       </p>
     }`,
-  styles: [`:host { display: contents; } .alert-action { margin-inline-start: auto; flex: none; }`]
+  styles: [`:host { display: contents; } .alert-action { margin-inline-start: auto; flex: none; }`],
 })
 export class Alert {
   message = input<string | null | undefined>('');
@@ -26,7 +26,9 @@ export class Alert {
     effect(() => {
       if (!this.message()) return;
       // بعد رسم الشريط: أقل تمرير ممكن ليظهر (في نافذة تُمرَّر إلى رأسها حيث يقع الشريط)
-      untracked(() => setTimeout(() => this.box()?.nativeElement.scrollIntoView?.({ block: 'nearest' })));
+      untracked(() =>
+        setTimeout(() => this.box()?.nativeElement.scrollIntoView?.({ block: 'nearest' })),
+      );
     });
   }
 }

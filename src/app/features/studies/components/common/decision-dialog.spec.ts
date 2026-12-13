@@ -6,7 +6,9 @@ import { StudyDecisionDialog } from './decision-dialog';
 function setup(blocked: string | null) {
   const decide = vi.fn(() => of({}));
   TestBed.resetTestingModule();
-  TestBed.configureTestingModule({ providers: [{ provide: StudyApprovalsService, useValue: { decide } }] });
+  TestBed.configureTestingModule({
+    providers: [{ provide: StudyApprovalsService, useValue: { decide } }],
+  });
   const fixture = TestBed.createComponent(StudyDecisionDialog);
   fixture.componentRef.setInput('approval', { id: 7, signerRoleName: 'التخطيط وإدارة المشاريع' });
   fixture.componentRef.setInput('blocked', blocked);
@@ -20,8 +22,12 @@ describe('StudyDecisionDialog', () => {
     const c = fixture.componentInstance;
     expect(c.form.controls.decision.value).toBe(2);
     expect(c.valid()).toBe(true);
-    const radios = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[type=radio]')];
-    expect(radios.every(r => !r.disabled)).toBe(true);
+    const radios = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>(
+        'input[type=radio]',
+      ),
+    ];
+    expect(radios.every((r) => !r.disabled)).toBe(true);
   });
 
   it('when approving is blocked, shows the reason and leaves only rejection', () => {
@@ -31,7 +37,7 @@ describe('StudyDecisionDialog', () => {
     expect(el.querySelector('.alert-warning')?.textContent).toContain('أكمل جزء التخطيط');
     expect(c.form.controls.decision.value).toBe(4);
     const radios = [...el.querySelectorAll<HTMLInputElement>('input[type=radio]')];
-    expect(radios.filter(r => r.disabled).length).toBe(2);
+    expect(radios.filter((r) => r.disabled).length).toBe(2);
 
     c.form.controls.decision.setValue(2);
     expect(c.valid()).toBe(false);

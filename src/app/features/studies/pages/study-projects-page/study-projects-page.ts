@@ -14,7 +14,12 @@ import { latestRequest } from '@shared/ui/track-request';
 import { StudyProjectCard } from '../../components/project/project-card';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { StudyLookupsService } from '../../data-access/study-lookups.service';
-import { PROJECT_STATUSES, QUALITY_PHASES, StudyBranch, StudyProject } from '../../data-access/studies.models';
+import {
+  PROJECT_STATUSES,
+  QUALITY_PHASES,
+  StudyBranch,
+  StudyProject,
+} from '../../data-access/studies.models';
 import { ActivatedRoute } from '@angular/router';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { liveReload } from '@core/services/live-reload';
@@ -31,8 +36,13 @@ const PAGE_SIZE = 20;
   selector: 'app-study-projects-page',
   imports: [SearchSelect, SelectOption, PageHeader, Alert, EmptyState, Pager, StudyProjectCard],
   templateUrl: './study-projects-page.html',
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', '../../../../shared/styles/list-tools.scss'],
-  styles: [`
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/data-tools.scss',
+    '../../../../shared/styles/list-tools.scss',
+  ],
+  styles: [
+    `
     .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 14px; }
     .dim { opacity: .55; transition: opacity .15s; }
     .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12px; color: var(--ink-500); }
@@ -41,7 +51,8 @@ const PAGE_SIZE = 20;
     .k.s-closed { background: var(--brand-500); }
     .k.s-active { background: var(--info-500); }
     .k.s-late { background: var(--danger-500); }
-  `]
+  `,
+  ],
 })
 export class StudyProjectsPage {
   private service = inject(StudyProjectsService);
@@ -67,15 +78,28 @@ export class StudyProjectsPage {
   /** أفرع الدراسة المعروضة: لنظرة المؤسسة تُقصر على الفرع المختار إن وُجد، ويُلحق اسم الفرع بالاسم المكرّر فقط لتمييزه */
   studyBranchOptions = computed(() => {
     const branch = this.branchId();
-    const list = this.studyBranches().filter(b => !branch || b.branchId === branch);
-    const repeated = (name: string) => list.filter(b => b.name === name).length > 1;
-    return list.map(b => ({ id: b.id, label: repeated(b.name) ? `${b.name} — ${b.branchName}` : b.name }));
+    const list = this.studyBranches().filter((b) => !branch || b.branchId === branch);
+    const repeated = (name: string) => list.filter((b) => b.name === name).length > 1;
+    return list.map((b) => ({
+      id: b.id,
+      label: repeated(b.name) ? `${b.name} — ${b.branchName}` : b.name,
+    }));
   });
   /** فترة البدء المخطط للمشروع (yyyy-MM-dd) */
   from = signal('');
   to = signal('');
-  hasFilter = computed(() => !!(this.search().trim() || this.status() || this.qualityPhase() || this.branchId()
-    || this.studyBranchId() || this.from() || this.to()));
+  hasFilter = computed(
+    () =>
+      !!(
+        this.search().trim() ||
+        this.status() ||
+        this.qualityPhase() ||
+        this.branchId() ||
+        this.studyBranchId() ||
+        this.from() ||
+        this.to()
+      ),
+  );
 
   rows = signal<StudyProject[]>([]);
   total = signal(0);
@@ -88,34 +112,65 @@ export class StudyProjectsPage {
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload('studies', () => this.load());
-    this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => { this.page.set(1); this.load(); });
-    if (this.orgWide()) inject(LookupsService).branchOptions().pipe(orEmpty(() => undefined)).subscribe(b => this.branches.set(b));
-    inject(StudyLookupsService).studyBranches().pipe(orEmpty(() => undefined)).subscribe(b => this.studyBranches.set(b));
+    this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => {
+      this.page.set(1);
+      this.load();
+    });
+    if (this.orgWide())
+      inject(LookupsService)
+        .branchOptions()
+        .pipe(orEmpty(() => undefined))
+        .subscribe((b) => this.branches.set(b));
+    inject(StudyLookupsService)
+      .studyBranches()
+      .pipe(orEmpty(() => undefined))
+      .subscribe((b) => this.studyBranches.set(b));
     const quality = Number(inject(ActivatedRoute).snapshot.queryParamMap.get('quality'));
-    if (QUALITY_PHASES.some(q => q.value === quality)) this.qualityPhase.set(quality);
+    if (QUALITY_PHASES.some((q) => q.value === quality)) this.qualityPhase.set(quality);
     this.load();
   }
 
-  changed() { this.search$.next(); }
+  changed() {
+    this.search$.next();
+  }
   clear() {
-    this.search.set(''); this.status.set(0); this.qualityPhase.set(0); this.branchId.set(0);
-    this.studyBranchId.set(0); this.from.set(''); this.to.set('');
-    this.page.set(1); this.load();
+    this.search.set('');
+    this.status.set(0);
+    this.qualityPhase.set(0);
+    this.branchId.set(0);
+    this.studyBranchId.set(0);
+    this.from.set('');
+    this.to.set('');
+    this.page.set(1);
+    this.load();
   }
   /** تغيير الفرع يمسح فرع الدراسة إن لم يكن من أفرعه */
   setBranch(id: number) {
     this.branchId.set(id);
-    if (!this.studyBranchOptions().some(b => b.id === this.studyBranchId())) this.studyBranchId.set(0);
+    if (!this.studyBranchOptions().some((b) => b.id === this.studyBranchId()))
+      this.studyBranchId.set(0);
     this.changed();
   }
-  goTo(page: number) { this.page.set(page); this.load(); }
+  goTo(page: number) {
+    this.page.set(page);
+    this.load();
+  }
 
   load() {
     const filter = {
-      status: this.status() || null, qualityPhase: this.qualityPhase() || null, search: this.search().trim() || null,
-      branchId: this.branchId() || null, studyBranchId: this.studyBranchId() || null,
-      from: this.from() || null, to: this.to() || null, page: this.page(), pageSize: PAGE_SIZE
+      status: this.status() || null,
+      qualityPhase: this.qualityPhase() || null,
+      search: this.search().trim() || null,
+      branchId: this.branchId() || null,
+      studyBranchId: this.studyBranchId() || null,
+      from: this.from() || null,
+      to: this.to() || null,
+      page: this.page(),
+      pageSize: PAGE_SIZE,
     };
-    this.latest(this.service.list(filter), this.loading, this.error, r => { this.rows.set(r.items); this.total.set(r.totalCount); });
+    this.latest(this.service.list(filter), this.loading, this.error, (r) => {
+      this.rows.set(r.items);
+      this.total.set(r.totalCount);
+    });
   }
 }

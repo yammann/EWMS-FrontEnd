@@ -17,13 +17,13 @@ export const PALETTES: readonly PaletteOption[] = [
   { id: 'forest', label: 'أخضر الغابة', name: 'Forest', swatch: '#054239' },
   { id: 'wheat', label: 'القمح الذهبي', name: 'Golden Wheat', swatch: '#988561' },
   { id: 'charcoal', label: 'الفحمي', name: 'Charcoal', swatch: '#161616' },
-  { id: 'umber', label: 'الأحمر الترابي', name: 'Deep Umber', swatch: '#6b1f2a' }
+  { id: 'umber', label: 'الأحمر الترابي', name: 'Deep Umber', swatch: '#6b1f2a' },
 ];
 
 export const MODES: readonly { id: AppearanceMode; label: string }[] = [
   { id: 'system', label: 'تلقائي' },
   { id: 'light', label: 'فاتح' },
-  { id: 'dark', label: 'داكن' }
+  { id: 'dark', label: 'داكن' },
 ];
 
 /** نفس المفتاح والمنطق في public/theme-init.js (يطبّق المظهر قبل تحميل Angular فلا يومض اللون) */
@@ -41,14 +41,17 @@ export class ThemeService {
 
   private systemDark = signal(false);
   /** الوضع الداكن فعلياً (بعد حساب "تلقائي") */
-  readonly isDark = computed(() => this.mode() === 'dark' || (this.mode() === 'system' && this.systemDark()));
+  readonly isDark = computed(
+    () => this.mode() === 'dark' || (this.mode() === 'system' && this.systemDark()),
+  );
 
   constructor() {
     const saved = this.read();
     this.palette.set(saved.palette);
     this.mode.set(saved.mode);
 
-    const media = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
+    const media =
+      typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
     if (media) {
       this.systemDark.set(media.matches);
       const onChange = (e: MediaQueryListEvent) => this.systemDark.set(e.matches);
@@ -59,8 +62,14 @@ export class ThemeService {
     effect(() => this.apply(this.palette(), this.mode(), this.isDark()));
   }
 
-  setPalette(palette: Palette) { this.palette.set(palette); this.save(); }
-  setMode(mode: AppearanceMode) { this.mode.set(mode); this.save(); }
+  setPalette(palette: Palette) {
+    this.palette.set(palette);
+    this.save();
+  }
+  setMode(mode: AppearanceMode) {
+    this.mode.set(mode);
+    this.save();
+  }
 
   private apply(palette: Palette, mode: AppearanceMode, dark: boolean) {
     const root = document.documentElement;
@@ -76,8 +85,8 @@ export class ThemeService {
   private read(): { palette: Palette; mode: AppearanceMode } {
     const value = readJson(STORAGE_KEY) as { palette?: unknown; mode?: unknown } | null;
     return {
-      palette: PALETTES.find(p => p.id === value?.palette)?.id ?? DEFAULT.palette,
-      mode: MODES.find(m => m.id === value?.mode)?.id ?? DEFAULT.mode
+      palette: PALETTES.find((p) => p.id === value?.palette)?.id ?? DEFAULT.palette,
+      mode: MODES.find((m) => m.id === value?.mode)?.id ?? DEFAULT.mode,
     };
   }
 

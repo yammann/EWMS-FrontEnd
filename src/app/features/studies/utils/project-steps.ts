@@ -1,4 +1,11 @@
-import { StudyApproval, StudyDecision, StudyProject, StudyProjectStatus, StudyQualityPhase, StudyTrack } from '../data-access/studies.models';
+import {
+  StudyApproval,
+  StudyDecision,
+  StudyProject,
+  StudyProjectStatus,
+  StudyQualityPhase,
+  StudyTrack,
+} from '../data-access/studies.models';
 
 /** موقّعو اعتماد مخطط التنفيذ الزمني بحسب المسار (StudyRules في الخادم، 2026-12-10) */
 export function scheduleSigners(track: number | null | undefined): string {
@@ -16,13 +23,27 @@ const time = (v: string | null | undefined) => (v ? Date.parse(v) : NaN);
  * رفض المخطط القائم: المشروع في الخطوة 3 (بانتظار المخطط) وأحد موقّعي المخطط رفضه بعد اعتماد الجودة. يعيد السبب ومن رفض
  * (السطر المرفوض من الجولة السابقة يبقى في scheduleApprovals حتى يُعاد التأكيد؛ قد لا يصل لمن لا يرى المخطط فيُكتفى بالسبب).
  */
-export function scheduleRejection(p: Pick<StudyProject, 'qualityPhase' | 'qualityApprovedAt' | 'scheduleReturnedAt' | 'scheduleReturnReason' | 'scheduleApprovals'>):
-  { reason: string; at: string; signer: StudyApproval | null } | null {
-  if (p.qualityPhase !== StudyQualityPhase.QualityApproved || !p.scheduleReturnReason || !p.scheduleReturnedAt) return null;
+export function scheduleRejection(
+  p: Pick<
+    StudyProject,
+    | 'qualityPhase'
+    | 'qualityApprovedAt'
+    | 'scheduleReturnedAt'
+    | 'scheduleReturnReason'
+    | 'scheduleApprovals'
+  >,
+): { reason: string; at: string; signer: StudyApproval | null } | null {
+  if (
+    p.qualityPhase !== StudyQualityPhase.QualityApproved ||
+    !p.scheduleReturnReason ||
+    !p.scheduleReturnedAt
+  )
+    return null;
   if (p.qualityApprovedAt && time(p.qualityApprovedAt) > time(p.scheduleReturnedAt)) return null;
-  const signer = (p.scheduleApprovals ?? [])
-    .filter(a => a.decision === StudyDecision.Rejected)
-    .sort((a, b) => time(b.decidedAt) - time(a.decidedAt))[0] ?? null;
+  const signer =
+    (p.scheduleApprovals ?? [])
+      .filter((a) => a.decision === StudyDecision.Rejected)
+      .sort((a, b) => time(b.decidedAt) - time(a.decidedAt))[0] ?? null;
   return { reason: p.scheduleReturnReason, at: p.scheduleReturnedAt, signer };
 }
 
@@ -36,7 +57,9 @@ export function nextSigner(approvals: readonly StudyApproval[]): StudyApproval |
 }
 
 /** اعتمده ضبط الجودة وينتظر توقيع رئيس الفرع (2026-12-12): الخطوة 2 ومعها اعتماد الجودة */
-export function qualityAwaitingBranchHead(p: Pick<StudyProject, 'qualityPhase' | 'qualityApprovedAt'>): boolean {
+export function qualityAwaitingBranchHead(
+  p: Pick<StudyProject, 'qualityPhase' | 'qualityApprovedAt'>,
+): boolean {
   return p.qualityPhase === StudyQualityPhase.QualityControl && !!p.qualityApprovedAt;
 }
 
@@ -45,11 +68,19 @@ export function qualityAwaitingBranchHead(p: Pick<StudyProject, 'qualityPhase' |
  * يعيد السبب ووقته لملاحظة قسم الجودة.
  */
 export function qualityBranchHeadReturn(
-  p: Pick<StudyProject, 'qualityPhase' | 'qualityApprovedAt' | 'qualityReferredAt' | 'qualityBranchHeadReturnedAt' | 'qualityBranchHeadReturnReason'>
+  p: Pick<
+    StudyProject,
+    | 'qualityPhase'
+    | 'qualityApprovedAt'
+    | 'qualityReferredAt'
+    | 'qualityBranchHeadReturnedAt'
+    | 'qualityBranchHeadReturnReason'
+  >,
 ): { reason: string; at: string } | null {
   if (p.qualityPhase !== StudyQualityPhase.QualityControl || p.qualityApprovedAt) return null;
   if (!p.qualityBranchHeadReturnedAt || !p.qualityBranchHeadReturnReason) return null;
-  if (p.qualityReferredAt && !(time(p.qualityBranchHeadReturnedAt) > time(p.qualityReferredAt))) return null;
+  if (p.qualityReferredAt && !(time(p.qualityBranchHeadReturnedAt) > time(p.qualityReferredAt)))
+    return null;
   return { reason: p.qualityBranchHeadReturnReason, at: p.qualityBranchHeadReturnedAt };
 }
 
@@ -57,8 +88,18 @@ export function qualityBranchHeadReturn(
  * إعادة الجودة القائمة: المشروع في عمل الأقسام وأعاده ضبط الجودة بعد آخر إحالة. السبب لا يُمسح في الخادم (سجلّ)، فلا يكفي
  * وجوده: بعد جولة أُعيدت ثم اعتُمدت ورُفض تسليمها يعود المشروع إلى الخطوة 1 وليس ذلك إعادةً من الجودة (قاعدة السلسلة نفسها).
  */
-export function qualityReturnPending(p: Pick<StudyProject, 'qualityPhase' | 'qualityReturnReason' | 'qualityReturnedAt' | 'qualityReferredAt'>): boolean {
-  if (p.qualityPhase !== StudyQualityPhase.Execution || !p.qualityReturnReason || !p.qualityReturnedAt) return false;
+export function qualityReturnPending(
+  p: Pick<
+    StudyProject,
+    'qualityPhase' | 'qualityReturnReason' | 'qualityReturnedAt' | 'qualityReferredAt'
+  >,
+): boolean {
+  if (
+    p.qualityPhase !== StudyQualityPhase.Execution ||
+    !p.qualityReturnReason ||
+    !p.qualityReturnedAt
+  )
+    return false;
   return !p.qualityReferredAt || time(p.qualityReturnedAt) > time(p.qualityReferredAt);
 }
 
@@ -67,11 +108,20 @@ export function qualityReturnPending(p: Pick<StudyProject, 'qualityPhase' | 'qua
  * معلّق في الخطوة 1، وآخر سطر مرفوض من سطور التسليم لم تتبعه إحالة إلى الجودة. بعد إحالة جديدة لا يُذكر الرفض القديم.
  * لا يظهر لمن لا يرى سطور التواقيع (approvals فارغة له).
  */
-export function handoverRejection(p: Pick<StudyProject, 'status' | 'qualityPhase' | 'qualityReferredAt' | 'approvals'>): StudyApproval | null {
-  if (p.qualityPhase !== StudyQualityPhase.Execution || p.status === StudyProjectStatus.Completed || p.status === StudyProjectStatus.Cancelled) return null;
+export function handoverRejection(
+  p: Pick<StudyProject, 'status' | 'qualityPhase' | 'qualityReferredAt' | 'approvals'>,
+): StudyApproval | null {
+  if (
+    p.qualityPhase !== StudyQualityPhase.Execution ||
+    p.status === StudyProjectStatus.Completed ||
+    p.status === StudyProjectStatus.Cancelled
+  )
+    return null;
   const rejected = p.approvals
-    .filter(a => a.decision === StudyDecision.Rejected && a.decidedAt)
+    .filter((a) => a.decision === StudyDecision.Rejected && a.decidedAt)
     .sort((a, b) => time(b.decidedAt) - time(a.decidedAt))[0];
   if (!rejected) return null;
-  return p.qualityReferredAt && time(p.qualityReferredAt) > time(rejected.decidedAt) ? null : rejected;
+  return p.qualityReferredAt && time(p.qualityReferredAt) > time(rejected.decidedAt)
+    ? null
+    : rejected;
 }

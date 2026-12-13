@@ -2,10 +2,24 @@ import { Injectable } from '@angular/core';
 import { StudyChain } from './studies.models';
 
 /** صفحة تُعرض فيها السلسلة، ومعرّف سجلها في السلسلة (الطباعة والأرشفة والتسليم صفحتان للمشروع نفسه) */
-type ChainPage = 'requests' | 'assignments' | 'responses' | 'startOrders' | 'diwan' | 'project' | 'archive' | 'handover';
+type ChainPage =
+  | 'requests'
+  | 'assignments'
+  | 'responses'
+  | 'startOrders'
+  | 'diwan'
+  | 'project'
+  | 'archive'
+  | 'handover';
 const PAGE_ID: Record<ChainPage, (c: StudyChain) => number | null | undefined> = {
-  requests: c => c.requestId, assignments: c => c.assignmentId, responses: c => c.responseId, startOrders: c => c.startOrderId,
-  diwan: c => c.diwanId, project: c => c.projectId, archive: c => c.projectId, handover: c => c.projectId
+  requests: (c) => c.requestId,
+  assignments: (c) => c.assignmentId,
+  responses: (c) => c.responseId,
+  startOrders: (c) => c.startOrderId,
+  diwan: (c) => c.diwanId,
+  project: (c) => c.projectId,
+  archive: (c) => c.projectId,
+  handover: (c) => c.projectId,
 };
 
 /**
@@ -21,7 +35,9 @@ export class StudyChainMemory {
   private spot: { requestId: number; key: string } | null = null;
   private responseNumbers = new Map<number, string>();
 
-  remember(chain: StudyChain) { this.chain = chain; }
+  remember(chain: StudyChain) {
+    this.chain = chain;
+  }
 
   /** آخر سلسلة عُرضت إن كانت هذه الصفحة منها، وإلا null */
   chainFor(page: ChainPage, id: number): StudyChain | null {
@@ -29,10 +45,18 @@ export class StudyChainMemory {
     return c && id && PAGE_ID[page](c) === id ? c : null;
   }
 
-  leave(requestId: number, key: string) { this.spot = { requestId, key }; }
+  leave(requestId: number, key: string) {
+    this.spot = { requestId, key };
+  }
   /** الخطوة التي غادرها المستخدم في هذه الدراسة (null لدراسة أخرى) */
-  spotOf(requestId: number) { return this.spot?.requestId === requestId ? this.spot.key : null; }
+  spotOf(requestId: number) {
+    return this.spot?.requestId === requestId ? this.spot.key : null;
+  }
 
-  rememberResponseNumber(responseId: number, number: string) { this.responseNumbers.set(responseId, number); }
-  responseNumber(responseId: number | null | undefined) { return responseId ? this.responseNumbers.get(responseId) ?? null : null; }
+  rememberResponseNumber(responseId: number, number: string) {
+    this.responseNumbers.set(responseId, number);
+  }
+  responseNumber(responseId: number | null | undefined) {
+    return responseId ? (this.responseNumbers.get(responseId) ?? null) : null;
+  }
 }

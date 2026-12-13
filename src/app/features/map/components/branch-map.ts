@@ -27,10 +27,19 @@ let lastView: { branchId: number; focus: string | null } | null = null;
 let hiddenLayers = new Set<string>();
 
 /** طبقة الموقع في الخريطة المدمجة: عدد عناصرها فيه بوحدتها */
-export interface SiteLayerRef { key: string; kind: string; title: string; color: string; count: number; unit: string; }
+export interface SiteLayerRef {
+  key: string;
+  kind: string;
+  title: string;
+  color: string;
+  count: number;
+  unit: string;
+}
 
 /** موقع واحد مهما تعددت طبقاته: نقطة واحدة بألوان طبقاته */
-export interface MergedSite extends MapSite { layers: SiteLayerRef[]; }
+export interface MergedSite extends MapSite {
+  layers: SiteLayerRef[];
+}
 
 /** عدد عناصر الطبقة في الموقع (count من الخادم؛ والحقول القديمة احتياطاً) */
 const siteCount = (s: MapSite) => s.count ?? (s.installationsCount || s.entriesCount || 0);
@@ -45,7 +54,14 @@ export function mergeLayers(layers: readonly MapLayer[]): MergedSite[] {
     const color = layer.color || DEFAULT_LAYER_COLOR;
     for (const s of layer.sites) {
       const site = sites.get(s.id) ?? { ...s, layers: [] };
-      site.layers.push({ key: layer.key, kind: layer.kind, title: layer.title, color, count: siteCount(s), unit: layer.unit || '' });
+      site.layers.push({
+        key: layer.key,
+        kind: layer.kind,
+        title: layer.title,
+        color,
+        count: siteCount(s),
+        unit: layer.unit || '',
+      });
       sites.set(s.id, site);
     }
   }
@@ -54,11 +70,13 @@ export function mergeLayers(layers: readonly MapLayer[]): MergedSite[] {
 
 /** وصف طبقات موقع في سطر: «تركيبات الأجهزة (3) · المشاريع (2)» */
 export function describeLayers(site: MergedSite): string {
-  return site.layers.map(l => `${l.title} (${l.count})`).join(' · ');
+  return site.layers.map((l) => `${l.title} (${l.count})`).join(' · ');
 }
 
 /** عدد كل طبقة في مجموعة مواقع (للمحافظة): «تركيبات الأجهزة 40 · المشاريع 3» */
-export function layerTotals(sites: readonly MergedSite[]): { key: string; title: string; color: string; count: number }[] {
+export function layerTotals(
+  sites: readonly MergedSite[],
+): { key: string; title: string; color: string; count: number }[] {
   const totals = new Map<string, { key: string; title: string; color: string; count: number }>();
   for (const s of sites)
     for (const l of s.layers) {
@@ -80,9 +98,10 @@ export function layerTotals(sites: readonly MergedSite[]): { key: string; title:
  * أثناء السكرول بينما تصغر وتخفت تدريجياً حتى تنغلق.
  */
 @Component({
-  selector: 'app-branch-map', imports: [Alert, SearchSelect, SelectOption, Icon, RouterLink, SyriaSvgMap, PinnedMap],
+  selector: 'app-branch-map',
+  imports: [Alert, SearchSelect, SelectOption, Icon, RouterLink, SyriaSvgMap, PinnedMap],
   templateUrl: './branch-map.html',
-  styleUrl: './branch-map.scss'
+  styleUrl: './branch-map.scss',
 })
 export class BranchMapComponent {
   /** تحميل الصفحة: كل تحميل يلغي السابق (لا يستبدل ردٌّ متأخر النتيجةَ الأحدث) */
@@ -108,24 +127,32 @@ export class BranchMapComponent {
   layerColor = (l: MapLayer) => l.color || DEFAULT_LAYER_COLOR;
 
   /** المواقع الفريدة في الطبقات الظاهرة */
-  sites = computed(() => mergeLayers(this.layers().filter(l => !this.hidden().has(l.key))));
+  sites = computed(() => mergeLayers(this.layers().filter((l) => !this.hidden().has(l.key))));
 
   /** لكل محافظة: مواقعها، وعدد كل طبقة فيها */
   private govStats = computed(() => {
     const byGov = new Map<string, MergedSite[]>();
-    for (const s of this.sites()) if (s.governorateCode) byGov.set(s.governorateCode, [...(byGov.get(s.governorateCode) ?? []), s]);
+    for (const s of this.sites())
+      if (s.governorateCode)
+        byGov.set(s.governorateCode, [...(byGov.get(s.governorateCode) ?? []), s]);
     const stats = new Map<string, { sites: number; layers: ReturnType<typeof layerTotals> }>();
-    for (const [code, list] of byGov) stats.set(code, { sites: list.length, layers: layerTotals(list) });
+    for (const [code, list] of byGov)
+      stats.set(code, { sites: list.length, layers: layerTotals(list) });
     return stats;
   });
 
-  private maxSites = computed(() => Math.max(0, ...[...this.govStats().values()].map(c => c.sites)));
+  private maxSites = computed(() =>
+    Math.max(0, ...[...this.govStats().values()].map((c) => c.sites)),
+  );
 
   fillFor = computed(() => {
-    const stats = this.govStats(); const max = this.maxSites();
+    const stats = this.govStats();
+    const max = this.maxSites();
     return (code: string) => {
       const n = stats.get(code)?.sites ?? 0;
-      return n && max ? RAMP[Math.min(RAMP.length - 1, Math.ceil((n / max) * RAMP.length) - 1)] : EMPTY;
+      return n && max
+        ? RAMP[Math.min(RAMP.length - 1, Math.ceil((n / max) * RAMP.length) - 1)]
+        : EMPTY;
     };
   });
   subFor = computed(() => {
@@ -133,55 +160,78 @@ export class BranchMapComponent {
     return (code: string) => {
       const c = stats.get(code);
       if (!c) return 'لا توجد مواقع';
-      return [`${c.sites} موقع`, ...c.layers.map(l => `${l.title} ${l.count}`)].join(' · ');
+      return [`${c.sites} موقع`, ...c.layers.map((l) => `${l.title} ${l.count}`)].join(' · ');
     };
   });
-  badgeFor = computed(() => { const stats = this.govStats(); return (code: string) => stats.get(code)?.sites ?? 0; });
+  badgeFor = computed(() => {
+    const stats = this.govStats();
+    return (code: string) => stats.get(code)?.sites ?? 0;
+  });
 
   legend = computed(() => {
     const max = this.maxSites();
     if (!max) return [];
     const step = Math.max(1, Math.ceil(max / RAMP.length));
-    return RAMP.slice(0, Math.min(RAMP.length, max)).map((color, i) =>
-      ({ color, label: step === 1 ? `${i + 1}${i === RAMP.length - 1 ? '+' : ''}` : `${i * step + 1}–${(i + 1) * step}` }));
+    return RAMP.slice(0, Math.min(RAMP.length, max)).map((color, i) => ({
+      color,
+      label:
+        step === 1
+          ? `${i + 1}${i === RAMP.length - 1 ? '+' : ''}`
+          : `${i * step + 1}–${(i + 1) * step}`,
+    }));
   });
 
-  focusName = computed(() => this.features().find(f => f.properties.code === this.focus())?.properties.nameAr ?? '');
+  focusName = computed(
+    () => this.features().find((f) => f.properties.code === this.focus())?.properties.nameAr ?? '',
+  );
 
   sitesInFocus = computed<MergedSite[]>(() => {
     const code = this.focus();
-    return code ? this.sites().filter(s => s.governorateCode === code) : [];
+    return code ? this.sites().filter((s) => s.governorateCode === code) : [];
   });
 
-  points = computed<MapPoint[]>(() => this.sitesInFocus()
-    .filter(s => s.latitude != null && s.longitude != null)
-    .map(s => ({
-      id: s.id, latitude: s.latitude!, longitude: s.longitude!, label: s.name,
-      sub: `${s.governorateName} · ${describeLayers(s)}`,
-      colors: s.layers.map(l => l.color)
-    })));
+  points = computed<MapPoint[]>(() =>
+    this.sitesInFocus()
+      .filter((s) => s.latitude != null && s.longitude != null)
+      .map((s) => ({
+        id: s.id,
+        latitude: s.latitude!,
+        longitude: s.longitude!,
+        label: s.name,
+        sub: `${s.governorateName} · ${describeLayers(s)}`,
+        colors: s.layers.map((l) => l.color),
+      })),
+  );
 
   /** المحافظات التي فيها مواقع (جدول أسفل الخريطة في عرض سوريا) */
-  governorateRows = computed(() => this.features()
-    .map(f => ({ code: f.properties.code, name: f.properties.nameAr, ...(this.govStats().get(f.properties.code) ?? { sites: 0, layers: [] }) }))
-    .filter(r => r.sites > 0)
-    .sort((a, b) => b.sites - a.sites));
+  governorateRows = computed(() =>
+    this.features()
+      .map((f) => ({
+        code: f.properties.code,
+        name: f.properties.nameAr,
+        ...(this.govStats().get(f.properties.code) ?? { sites: 0, layers: [] }),
+      }))
+      .filter((r) => r.sites > 0)
+      .sort((a, b) => b.sites - a.sites),
+  );
 
   /** مواقع الطبقات الظاهرة التي لا تُرسم لأنها بلا إحداثيات (تنبيه بجانب مفتاح الطبقات) */
-  withoutCoordinates = computed(() => this.sites().filter(s => s.latitude == null || s.longitude == null).length);
+  withoutCoordinates = computed(
+    () => this.sites().filter((s) => s.latitude == null || s.longitude == null).length,
+  );
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload(['devices', 'map', 'studies'], () => this.refresh());
     this.service.mapBranches().subscribe({
-      next: list => {
+      next: (list) => {
         this.branches.set(list);
-        const saved = lastView && list.some(b => b.id === lastView!.branchId) ? lastView : null;
-        const first = list.find(b => b.hasMapData) ?? list[0];
+        const saved = lastView && list.some((b) => b.id === lastView!.branchId) ? lastView : null;
+        const first = list.find((b) => b.hasMapData) ?? list[0];
         if (saved) this.selectBranch(saved.branchId, saved.focus);
         else if (first) this.selectBranch(first.id);
       },
-      error: e => this.error.set(e.message)
+      error: (e) => this.error.set(e.message),
     });
   }
 
@@ -189,19 +239,27 @@ export class BranchMapComponent {
     this.branchId.set(id);
     this.focus.set(focus);
     lastView = { branchId: id, focus };
-    this.latest(this.service.branchMap(id), this.loading, this.error, map => { this.data.set(map); });
+    this.latest(this.service.branchMap(id), this.loading, this.error, (map) => {
+      this.data.set(map);
+    });
   }
 
   /** إعادة قراءة صامتة للفرع المعروض (التحديث اللحظي): بلا طبقة «جارٍ التحميل» فوق الخريطة، والفشل يُبقي الحالية */
   private refresh() {
     const id = this.branchId();
     if (!id) return;
-    this.service.branchMap(id).subscribe({ next: map => { if (this.branchId() === id) this.data.set(map); }, error: () => undefined });
+    this.service.branchMap(id).subscribe({
+      next: (map) => {
+        if (this.branchId() === id) this.data.set(map);
+      },
+      error: () => undefined,
+    });
   }
 
   toggleLayer(key: string) {
     const next = new Set(this.hidden());
-    if (next.has(key)) next.delete(key); else next.add(key);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
     hiddenLayers = next;
     this.hidden.set(next);
   }
@@ -218,7 +276,9 @@ export class BranchMapComponent {
    */
   openSite(id: number) {
     if (!this.auth.hasAnyPermission(SITE_PAGE_ACCESS)) {
-      this.toast.info('تفاصيل المواقع تحتاج صلاحية عرض المواقع أو توثيق الأجهزة أو سجلات طبقات الفرع أو عرض مشاريع الدراسات');
+      this.toast.info(
+        'تفاصيل المواقع تحتاج صلاحية عرض المواقع أو توثيق الأجهزة أو سجلات طبقات الفرع أو عرض مشاريع الدراسات',
+      );
       return;
     }
     this.router.navigate(['/devices/sites', id]);

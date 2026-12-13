@@ -5,7 +5,10 @@ import { BRANCHES_ROUTES } from '@features/branches/branches.routes';
 import { DASHBOARD_ROUTES } from '@features/dashboard/dashboard.routes';
 import { DEPARTMENTS_ROUTES } from '@features/departments/departments.routes';
 import { DEVICES_ROUTES } from '@features/devices/devices.routes';
-import { MAINTENANCE_PRINT_ROUTES, MAINTENANCE_ROUTES } from '@features/maintenance/maintenance.routes';
+import {
+  MAINTENANCE_PRINT_ROUTES,
+  MAINTENANCE_ROUTES,
+} from '@features/maintenance/maintenance.routes';
 import { MAP_LAYERS_ROUTES } from '@features/map-layers/map-layers.routes';
 import { NOTIFICATIONS_ROUTES } from '@features/notifications/notifications.routes';
 import { OFFICES_ROUTES } from '@features/offices/offices.routes';
@@ -34,7 +37,7 @@ export const routes: Routes = [
   {
     path: '',
     // الإطار (القائمة الجانبية والشريط العلوي) كسول أيضاً: لا يلزم صفحة الدخول ولا الطباعة، ويُجلب مع صفحته بالتوازي
-    loadComponent: () => import('@features/layout').then(m => m.MainLayout),
+    loadComponent: () => import('@features/layout').then((m) => m.MainLayout),
     canActivate: [authGuard],
     canActivateChild: [authGuard],
     children: [
@@ -56,8 +59,8 @@ export const routes: Routes = [
       ...USERS_ROUTES,
       ...ROLES_ROUTES,
       // الرسائل الترحيبية (في قسم «الإدارة» من القائمة؛ المسار /settings/… باقٍ)
-      ...SYSTEM_SETTINGS_ROUTES
-    ]
+      ...SYSTEM_SETTINGS_ROUTES,
+    ],
   },
-  { path: '**', redirectTo: 'login' }
+  { path: '**', redirectTo: 'login' },
 ];

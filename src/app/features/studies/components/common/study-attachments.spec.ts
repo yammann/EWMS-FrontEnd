@@ -5,8 +5,18 @@ import { StudyAttachment } from '../../data-access/studies.models';
 import { StudyAttachments } from './study-attachments';
 
 const file = (id: number): StudyAttachment => ({
-  id, ownerType: 8, ownerId: 3, attachmentTypeId: 1, attachmentTypeName: 'لوحة مخطط', fileName: `F-${id}.pdf`,
-  contentType: 'application/pdf', size: 1024, previewable: true, uploadedByName: 'مهندس', uploadedAt: '2026-12-10T08:00:00', canDelete: true
+  id,
+  ownerType: 8,
+  ownerId: 3,
+  attachmentTypeId: 1,
+  attachmentTypeName: 'لوحة مخطط',
+  fileName: `F-${id}.pdf`,
+  contentType: 'application/pdf',
+  size: 1024,
+  previewable: true,
+  uploadedByName: 'مهندس',
+  uploadedAt: '2026-12-10T08:00:00',
+  canDelete: true,
 });
 const KEEP = 'المخطط بانتظار المراجعة: لا يُحذف آخر ملف له.';
 

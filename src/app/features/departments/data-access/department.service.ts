@@ -11,8 +11,22 @@ export class DepartmentService {
   private lookups = inject(LookupsService);
 
   /** force = true يتجاوز التخزين المؤقت (زر «تحديث») */
-  getAll(force = false) { return this.lookups.departments(force); }
-  create(form: FormData) { return this.api.post<Department>('/Department/Create', form).pipe(tap(() => this.lookups.invalidate())); }
-  update(id: number, form: FormData) { return this.api.put<Department>(`/Department/Update/${id}`, form).pipe(tap(() => this.lookups.invalidate())); }
-  delete(id: number) { return this.api.delete<{ message: string }>(`/Department/Delete/${id}`).pipe(tap(() => this.lookups.invalidate())); }
+  getAll(force = false) {
+    return this.lookups.departments(force);
+  }
+  create(form: FormData) {
+    return this.api
+      .post<Department>('/Department/Create', form)
+      .pipe(tap(() => this.lookups.invalidate()));
+  }
+  update(id: number, form: FormData) {
+    return this.api
+      .put<Department>(`/Department/Update/${id}`, form)
+      .pipe(tap(() => this.lookups.invalidate()));
+  }
+  delete(id: number) {
+    return this.api
+      .delete<{ message: string }>(`/Department/Delete/${id}`)
+      .pipe(tap(() => this.lookups.invalidate()));
+  }
 }

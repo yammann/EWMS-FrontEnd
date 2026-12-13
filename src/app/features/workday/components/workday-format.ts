@@ -2,10 +2,23 @@
 const LOCALE = 'ar-SY';
 const digits = new Intl.NumberFormat(LOCALE, { useGrouping: false });
 const two = new Intl.NumberFormat(LOCALE, { minimumIntegerDigits: 2, useGrouping: false });
-const gregorian = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const gregorian = new Intl.DateTimeFormat(LOCALE, {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
 const hijri = (() => {
-  try { return new Intl.DateTimeFormat(`${LOCALE}-u-ca-islamic-umalqura`, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
-  catch { return null; }
+  try {
+    return new Intl.DateTimeFormat(`${LOCALE}-u-ca-islamic-umalqura`, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+  } catch {
+    return null;
+  }
 })();
 
 export const formatDigits = (n: number) => digits.format(n);
@@ -24,7 +37,9 @@ export function arabicAfter(minutes: number): string {
   const m = Math.max(0, Math.ceil(minutes));
   if (m < 60) return `${digits.format(m)} د`;
   const rest = m % 60;
-  return rest ? `${digits.format(Math.floor(m / 60))} س ${digits.format(rest)} د` : `${digits.format(m / 60)} س`;
+  return rest
+    ? `${digits.format(Math.floor(m / 60))} س ${digits.format(rest)} د`
+    : `${digits.format(m / 60)} س`;
 }
 
 /** orgNow بحقول UTC = التاريخ المحلي للمؤسسة */

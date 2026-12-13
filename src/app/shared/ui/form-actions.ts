@@ -6,7 +6,8 @@ import { ActionIcon, ActionKind } from './action-icon';
  * المحتوى الممرَّر (ملاحظة مثل «اختر الجهاز أولاً») يظهر قبل الزرين.
  */
 @Component({
-  selector: 'app-form-actions', imports: [ActionIcon],
+  selector: 'app-form-actions',
+  imports: [ActionIcon],
   template: `
     <footer class="modal-actions">
       <ng-content />
@@ -16,7 +17,7 @@ import { ActionIcon, ActionKind } from './action-icon';
         <span>{{ busy() ? busyLabel() : label() }}</span>
       </button>
     </footer>`,
-  styles: [`:host { display: contents; }`]
+  styles: [`:host { display: contents; }`],
 })
 export class FormActions {
   busy = input(false);

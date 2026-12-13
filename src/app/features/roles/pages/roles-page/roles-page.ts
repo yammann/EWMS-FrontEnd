@@ -15,7 +15,13 @@ import { RoleService } from '../../data-access/role.service';
 import { AuthService } from '@core/services/auth.service';
 import { AppPermission } from '@core/constants/access';
 import { Modal } from '@shared/ui/modal';
-import { PermissionSection, buildPermissionSections, matchRoles, roleStats, withSelection } from '../../utils/permission-tree';
+import {
+  PermissionSection,
+  buildPermissionSections,
+  matchRoles,
+  roleStats,
+  withSelection,
+} from '../../utils/permission-tree';
 import { Icon } from '@shared/ui/icon';
 import { FormActions } from '@shared/ui/form-actions';
 
@@ -27,9 +33,20 @@ type ModalType = 'create' | 'edit';
  */
 @Component({
   selector: 'app-roles-page',
-  imports: [FormActions, Icon, Alert, RowActions, StatTile, AdminHeader, CommonModule, ReactiveFormsModule, Modal, Pager],
+  imports: [
+    FormActions,
+    Icon,
+    Alert,
+    RowActions,
+    StatTile,
+    AdminHeader,
+    CommonModule,
+    ReactiveFormsModule,
+    Modal,
+    Pager,
+  ],
   templateUrl: './roles-page.html',
-  styleUrls: ['../../../../shared/styles/entity-cell.scss', './roles-page.scss']
+  styleUrls: ['../../../../shared/styles/entity-cell.scss', './roles-page.scss'],
 })
 export class RolesPage {
   pager = new Pagination(() => this.filteredRoles());
@@ -51,45 +68,63 @@ export class RolesPage {
   private matched = computed(() => matchRoles(this.roles(), this.search()));
   filteredRoles = computed(() => {
     const picked = this.pickedId();
-    if (picked !== null) return this.roles().filter(r => r.id === picked);
-    return this.search().trim() ? this.matched().map(m => m.role) : this.roles();
+    if (picked !== null) return this.roles().filter((r) => r.id === picked);
+    return this.search().trim() ? this.matched().map((m) => m.role) : this.roles();
   });
   /** اقتراحات تحت خانة البحث: المطابق فقط، حتى 8 */
-  suggestions = computed(() => this.pickedId() !== null ? [] : this.matched().slice(0, 8));
+  suggestions = computed(() => (this.pickedId() !== null ? [] : this.matched().slice(0, 8)));
 
   onSearchInput(value: string) {
-    this.pickedId.set(null); this.search.set(value);
-    this.suggestOpen.set(true); this.activeSuggestion.set(-1);
+    this.pickedId.set(null);
+    this.search.set(value);
+    this.suggestOpen.set(true);
+    this.activeSuggestion.set(-1);
   }
 
   pickSuggestion(role: Role) {
-    this.pickedId.set(role.id); this.search.set(role.name);
-    this.suggestOpen.set(false); this.activeSuggestion.set(-1);
+    this.pickedId.set(role.id);
+    this.search.set(role.name);
+    this.suggestOpen.set(false);
+    this.activeSuggestion.set(-1);
   }
 
-  clearSearch() { this.pickedId.set(null); this.search.set(''); this.suggestOpen.set(false); }
+  clearSearch() {
+    this.pickedId.set(null);
+    this.search.set('');
+    this.suggestOpen.set(false);
+  }
 
   onSearchKey(event: KeyboardEvent) {
     const list = this.suggestions();
-    if (event.key === 'Escape') { this.suggestOpen.set(false); return; }
+    if (event.key === 'Escape') {
+      this.suggestOpen.set(false);
+      return;
+    }
     if (!list.length) return;
-    if (event.key === 'ArrowDown') { event.preventDefault(); this.suggestOpen.set(true); this.activeSuggestion.set((this.activeSuggestion() + 1) % list.length); }
-    else if (event.key === 'ArrowUp') { event.preventDefault(); this.activeSuggestion.set((this.activeSuggestion() - 1 + list.length) % list.length); }
-    else if (event.key === 'Enter' && this.activeSuggestion() >= 0) { event.preventDefault(); this.pickSuggestion(list[this.activeSuggestion()].role); }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.suggestOpen.set(true);
+      this.activeSuggestion.set((this.activeSuggestion() + 1) % list.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.activeSuggestion.set((this.activeSuggestion() - 1 + list.length) % list.length);
+    } else if (event.key === 'Enter' && this.activeSuggestion() >= 0) {
+      event.preventDefault();
+      this.pickSuggestion(list[this.activeSuggestion()].role);
+    }
   }
   permissions = signal<Permission[]>([]);
   /** قائمة الصلاحيات لم تُحمَّل: الأدوار تظهر، ونافذة الدور تقول إن الصلاحيات غير متاحة الآن */
   permissionsMissing = signal(false);
 
-
   createForm = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
-    permissionIds: [[] as number[]]
+    permissionIds: [[] as number[]],
   });
 
   editForm = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
-    permissionIds: [[] as number[]]
+    permissionIds: [[] as number[]],
   });
 
   canCreate = computed(() => this.auth.hasPermission(AppPermission.CreateRole));
@@ -100,24 +135,40 @@ export class RolesPage {
     live: 'org',
     load: () => {
       this.permissionsMissing.set(false);
-      return forkJoin({ roles: this.roleService.getAll(), permissions: this.roleService.getPermissions().pipe(orEmpty(() => this.permissionsMissing.set(true))) })
-        .pipe(map(r => { this.permissions.set(r.permissions); return r.roles; }));
+      return forkJoin({
+        roles: this.roleService.getAll(),
+        permissions: this.roleService
+          .getPermissions()
+          .pipe(orEmpty(() => this.permissionsMissing.set(true))),
+      }).pipe(
+        map((r) => {
+          this.permissions.set(r.permissions);
+          return r.roles;
+        }),
+      );
     },
-    create: body => this.roleService.create(body),
+    create: (body) => this.roleService.create(body),
     update: (id, body) => this.roleService.update(id, body),
-    remove: role => this.roleService.delete(role.id),
+    remove: (role) => this.roleService.delete(role.id),
     can: { create: this.canCreate, edit: this.canEdit, delete: this.canDelete },
-    onOpen: role => {
+    onOpen: (role) => {
       this.collapseAllGroups();
       this.activeSectionKey.set('');
-      if (role) this.editForm.reset({ name: role.name, permissionIds: role.permissions?.map(p => p.id) ?? [] });
+      if (role)
+        this.editForm.reset({
+          name: role.name,
+          permissionIds: role.permissions?.map((p) => p.id) ?? [],
+        });
       else this.createForm.reset({ name: '', permissionIds: [] });
     },
     messages: {
-      saved: (_, mode) => mode === 'create' ? 'تم إنشاء الدور بنجاح' : 'تم تعديل الدور بنجاح',
-      deleted: 'تم حذف الدور بنجاح', plural: 'الأدوار', confirmLabel: 'تأكيد الحذف',
-      confirmDelete: role => `هل أنت متأكد من حذف الدور "${role.name}"؟ سيؤثر هذا على المستخدمين المرتبطين به.`
-    }
+      saved: (_, mode) => (mode === 'create' ? 'تم إنشاء الدور بنجاح' : 'تم تعديل الدور بنجاح'),
+      deleted: 'تم حذف الدور بنجاح',
+      plural: 'الأدوار',
+      confirmLabel: 'تأكيد الحذف',
+      confirmDelete: (role) =>
+        `هل أنت متأكد من حذف الدور "${role.name}"؟ سيؤثر هذا على المستخدمين المرتبطين به.`,
+    },
   });
 
   roles = this.crud.items;
@@ -130,7 +181,11 @@ export class RolesPage {
    */
   openClone(role: Role) {
     this.crud.openCreate();
-    if (this.crud.dialog()) this.createForm.reset({ name: `${role.name} - نسخة`, permissionIds: role.permissions?.map(p => p.id) ?? [] });
+    if (this.crud.dialog())
+      this.createForm.reset({
+        name: `${role.name} - نسخة`,
+        permissionIds: role.permissions?.map((p) => p.id) ?? [],
+      });
   }
 
   modalTitle(type: ModalType): string {
@@ -141,24 +196,30 @@ export class RolesPage {
    * مجموعات الصلاحيات القابلة للطي
    * ===================================================== */
   /** الأقسام الثابتة ← مجموعاتها ← صلاحياتها (ما لا ينتمي لمجموعة يظهر في قسم "أخرى") */
-  permissionSections = computed<PermissionSection[]>(() => buildPermissionSections(this.permissions()));
+  permissionSections = computed<PermissionSection[]>(() =>
+    buildPermissionSections(this.permissions()),
+  );
 
   /** القسم المعروض تحت العناوين الثابتة */
   private activeSectionKey = signal('');
   activeSection = computed(() => {
     const sections = this.permissionSections();
-    return sections.find(s => s.key === this.activeSectionKey()) ?? sections[0] ?? null;
+    return sections.find((s) => s.key === this.activeSectionKey()) ?? sections[0] ?? null;
   });
 
-  selectSection(key: string) { this.activeSectionKey.set(key); }
+  selectSection(key: string) {
+    this.activeSectionKey.set(key);
+  }
 
   /** المجموعات المفتوحة (الافتراضي: كلها مطوية) */
   private openGroups = signal<ReadonlySet<string>>(new Set());
 
-  isGroupOpen(key: string): boolean { return this.openGroups().has(key); }
+  isGroupOpen(key: string): boolean {
+    return this.openGroups().has(key);
+  }
 
   toggleGroupOpen(key: string) {
-    this.openGroups.update(set => {
+    this.openGroups.update((set) => {
       const next = new Set(set);
       next.has(key) ? next.delete(key) : next.add(key);
       return next;
@@ -166,23 +227,32 @@ export class RolesPage {
   }
 
   /** توسيع/طيّ مجموعات القسم المعروض */
-  expandAllGroups() { this.openGroups.set(new Set(this.activeSection()?.groups.map(g => g.key) ?? [])); }
-  collapseAllGroups() { this.openGroups.set(new Set()); }
+  expandAllGroups() {
+    this.openGroups.set(new Set(this.activeSection()?.groups.map((g) => g.key) ?? []));
+  }
+  collapseAllGroups() {
+    this.openGroups.set(new Set());
+  }
 
   /** عدد المختار من مجموعة أو قسم كامل */
   groupSelectedCount(modal: ModalType, group: { items: Permission[] }): number {
     const form = modal === 'create' ? this.createForm : this.editForm;
     const selected = new Set(form.value.permissionIds ?? []);
-    return group.items.filter(p => selected.has(p.id)).length;
+    return group.items.filter((p) => selected.has(p.id)).length;
   }
 
   /** تحديد/إلغاء كل صلاحيات المجموعة أو القسم (بدون المساس بالباقي) */
   toggleGroupSelection(modal: ModalType, group: { items: Permission[] }, event: Event) {
     const checked = (event.target as HTMLInputElement).checked;
     const form = modal === 'create' ? this.createForm : this.editForm;
-    form.patchValue({ permissionIds: withSelection(form.value.permissionIds ?? [], group.items.map(p => p.id), checked) });
+    form.patchValue({
+      permissionIds: withSelection(
+        form.value.permissionIds ?? [],
+        group.items.map((p) => p.id),
+        checked,
+      ),
+    });
   }
-
 
   /* =====================================================
    * Permission toggle (checkbox)
@@ -195,12 +265,14 @@ export class RolesPage {
   togglePermission(modal: ModalType, permissionId: number, event: Event) {
     const checked = (event.target as HTMLInputElement).checked;
     const form = modal === 'create' ? this.createForm : this.editForm;
-    form.patchValue({ permissionIds: withSelection(form.value.permissionIds ?? [], [permissionId], checked) });
+    form.patchValue({
+      permissionIds: withSelection(form.value.permissionIds ?? [], [permissionId], checked),
+    });
   }
 
   selectAllPermissions(modal: ModalType) {
     const form = modal === 'create' ? this.createForm : this.editForm;
-    const all = this.permissions().map(p => p.id);
+    const all = this.permissions().map((p) => p.id);
     form.patchValue({ permissionIds: all });
   }
 

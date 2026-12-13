@@ -11,7 +11,13 @@ import { EmployeeDashboardPage } from '../employee-dashboard/employee-dashboard'
 /** الصفحة الرئيسية: أوسع لوحة تسمح بها صلاحيات الدور (مؤسسة ← فرع ← قسم ← مكتب ← شخصية)، وإلا الملف الشخصي */
 @Component({
   selector: 'app-dashboard-home',
-  imports: [OverviewDashboardPage, BranchDashboardPage, DepartmentDashboardPage, OfficeDashboardPage, EmployeeDashboardPage],
+  imports: [
+    OverviewDashboardPage,
+    BranchDashboardPage,
+    DepartmentDashboardPage,
+    OfficeDashboardPage,
+    EmployeeDashboardPage,
+  ],
   template: `
     @switch (kind()) {
       @case ('overview') { <app-overview-dashboard /> }
@@ -19,7 +25,7 @@ import { EmployeeDashboardPage } from '../employee-dashboard/employee-dashboard'
       @case ('department') { <app-department-dashboard /> }
       @case ('office') { <app-office-dashboard /> }
       @case ('employee') { <app-employee-dashboard /> }
-    }`
+    }`,
 })
 export class DashboardHome {
   private auth = inject(AuthService);
@@ -38,6 +44,8 @@ export class DashboardHome {
 
   constructor() {
     // لا لوحة بلا صلاحية: يُحوَّل المستخدم إلى ملفه الشخصي (صفحة الهوية المتاحة لكل مسجّل)
-    effect(() => { if (this.kind() === 'none') this.router.navigateByUrl('/profile'); });
+    effect(() => {
+      if (this.kind() === 'none') this.router.navigateByUrl('/profile');
+    });
   }
 }

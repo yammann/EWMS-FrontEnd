@@ -16,13 +16,20 @@ import { StudyProjectsService } from './study-projects.service';
 describe('Central studies API contract', () => {
   let http: HttpTestingController;
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(withInterceptors([apiErrorInterceptor])), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
 
   it('keeps zero and drops empty query values', () => {
-    expect(query({ linkedDocument: 0, search: '', branchId: null, kind: undefined, page: 2 })).toBe('?linkedDocument=0&page=2');
+    expect(query({ linkedDocument: 0, search: '', branchId: null, kind: undefined, page: 2 })).toBe(
+      '?linkedDocument=0&page=2',
+    );
     expect(query({})).toBe('');
   });
 
@@ -46,7 +53,12 @@ describe('Central studies API contract', () => {
   it('uses one route shape for the four documents', () => {
     const service = TestBed.inject(StudyDocumentsService);
     service.list('requests', { status: 2, search: 'وزارة', page: 1, pageSize: 20 }).subscribe();
-    http.expectOne(r => r.url === '/api/StudyRequests/GetAll?status=2&search=%D9%88%D8%B2%D8%A7%D8%B1%D8%A9&page=1&pageSize=20')
+    http
+      .expectOne(
+        (r) =>
+          r.url ===
+          '/api/StudyRequests/GetAll?status=2&search=%D9%88%D8%B2%D8%A7%D8%B1%D8%A9&page=1&pageSize=20',
+      )
       .flush({ items: [], totalCount: 0, page: 1, pageSize: 20, totalPages: 0 });
 
     service.get('startOrders', 7).subscribe();
@@ -64,7 +76,9 @@ describe('Central studies API contract', () => {
     cancel.flush({});
 
     service.activityLog(1).subscribe();
-    http.expectOne('/api/StudyActivityLogs/ByRequest/1?page=1&pageSize=100').flush({ items: [], totalCount: 0, page: 1, pageSize: 100, totalPages: 0 });
+    http
+      .expectOne('/api/StudyActivityLogs/ByRequest/1?page=1&pageSize=100')
+      .flush({ items: [], totalCount: 0, page: 1, pageSize: 100, totalPages: 0 });
   });
 
   it('sends signature decisions with a trimmed note or null', () => {
@@ -78,12 +92,15 @@ describe('Central studies API contract', () => {
     approve.flush({});
 
     service.decide(13, { decision: 4, note: ' ناقص ' }).subscribe();
-    expect(http.expectOne('/api/StudyApprovals/Decide/13').request.body).toEqual({ decision: 4, note: 'ناقص' });
+    expect(http.expectOne('/api/StudyApprovals/Decide/13').request.body).toEqual({
+      decision: 4,
+      note: 'ناقص',
+    });
   });
 
   it('maps project, team, stage and task routes', () => {
     const service = TestBed.inject(StudyProjectsService);
-    service.reactivate(2).subscribe(project => {
+    service.reactivate(2).subscribe((project) => {
       expect(project.status).toBe(1);
       expect(project.canReactivate).toBe(false);
     });
@@ -100,7 +117,9 @@ describe('Central studies API contract', () => {
     expect(http.expectOne('/api/StudyProjects/Members/4/21').request.method).toBe('DELETE');
 
     service.reorderStages(2, [5, 3, 4]).subscribe();
-    expect(http.expectOne('/api/StudyStages/Reorder/2').request.body).toEqual({ stageIds: [5, 3, 4] });
+    expect(http.expectOne('/api/StudyStages/Reorder/2').request.body).toEqual({
+      stageIds: [5, 3, 4],
+    });
     service.closeStage(5).subscribe();
     expect(http.expectOne('/api/StudyStages/Close/5').request.method).toBe('PUT');
     // خطوة ضبط الجودة: الإحالة والاعتماد والإعادة بسبب، وقائمة عمل قسم الجودة
@@ -109,16 +128,23 @@ describe('Central studies API contract', () => {
     service.approveQuality(2).subscribe();
     expect(http.expectOne('/api/StudyProjects/QualityApprove/2').request.method).toBe('PUT');
     service.returnFromQuality(2, '  نقص في الكميات ').subscribe();
-    expect(http.expectOne('/api/StudyProjects/QualityReturn/2').request.body).toEqual({ reason: 'نقص في الكميات' });
+    expect(http.expectOne('/api/StudyProjects/QualityReturn/2').request.body).toEqual({
+      reason: 'نقص في الكميات',
+    });
     // توقيع رئيس الفرع على اعتماد الجودة (2026-12-12): الموافقة بلا جسم، والإعادة بسبب
     service.approveQualityAsBranchHead(2).subscribe();
     const branchHeadApprove = http.expectOne('/api/StudyProjects/QualityBranchHead/2/Approve');
     expect(branchHeadApprove.request.method).toBe('PUT');
     service.returnQualityAsBranchHead(2, ' التقرير ناقص  ').subscribe();
     const branchHeadReturn = http.expectOne('/api/StudyProjects/QualityBranchHead/2/Return');
-    expect([branchHeadReturn.request.method, branchHeadReturn.request.body]).toEqual(['PUT', { reason: 'التقرير ناقص' }]);
+    expect([branchHeadReturn.request.method, branchHeadReturn.request.body]).toEqual([
+      'PUT',
+      { reason: 'التقرير ناقص' },
+    ]);
     service.list({ qualityPhase: 2 }).subscribe();
-    http.expectOne('/api/StudyProjects/GetAll?qualityPhase=2').flush({ items: [], totalCount: 0, page: 1, pageSize: 20 });
+    http
+      .expectOne('/api/StudyProjects/GetAll?qualityPhase=2')
+      .flush({ items: [], totalCount: 0, page: 1, pageSize: 20 });
     // مخطط التنفيذ الزمني بعد الجودة: رفع كل ملف بنوعه في الاستعلام (ملف واحد باسم file)، ثم التأكيد والعرض التفاعلي ومعاينة PDF
     const pdf = new File(['%PDF-1.7'], 'مخطط.pdf', { type: 'application/pdf' });
     service.uploadSchedule(2, 1, pdf).subscribe();
@@ -131,7 +157,9 @@ describe('Central studies API contract', () => {
     service.scheduleTimeline(2).subscribe();
     expect(http.expectOne('/api/StudyProjects/Schedule/2/Timeline').request.method).toBe('GET');
     service.schedulePdf(2).subscribe();
-    expect(http.expectOne('/api/StudyProjects/Schedule/2/File?kind=1').request.responseType).toBe('blob');
+    expect(http.expectOne('/api/StudyProjects/Schedule/2/File?kind=1').request.responseType).toBe(
+      'blob',
+    );
     // الطباعة والأرشفة ثم التسليم (2026-12-05): طلب اعتماد الإنجاز حُذف من الخادم
     expect('requestCompletion' in service).toBe(false);
     service.archive(2).subscribe();
@@ -142,19 +170,30 @@ describe('Central studies API contract', () => {
     expect(confirm.request.body).toEqual({});
     // مرحلة العمل باسم يكتبه القسم (لا stageTypeId)
     service.createStage({ projectId: 2, name: 'التصميم المعماري', weight: 20 }).subscribe();
-    expect(http.expectOne('/api/StudyStages/Create').request.body).toEqual({ projectId: 2, name: 'التصميم المعماري', weight: 20 });
+    expect(http.expectOne('/api/StudyStages/Create').request.body).toEqual({
+      projectId: 2,
+      name: 'التصميم المعماري',
+      weight: 20,
+    });
 
     let result: { total: number; truncated: boolean; tasks: unknown[] } | undefined;
-    service.projectTasks(2).subscribe(r => result = r);
-    http.expectOne('/api/StudyTasks/ByProject/2').flush([], { headers: { 'X-Total-Count': '2500', 'X-Truncated': 'true' } });
+    service.projectTasks(2).subscribe((r) => (result = r));
+    http
+      .expectOne('/api/StudyTasks/ByProject/2')
+      .flush([], { headers: { 'X-Total-Count': '2500', 'X-Truncated': 'true' } });
     expect(result).toEqual({ tasks: [], total: 2500, truncated: true });
-    service.projectTasks(2).subscribe(r => result = r);
+    service.projectTasks(2).subscribe((r) => (result = r));
     http.expectOne('/api/StudyTasks/ByProject/2').flush([{ id: 1 }]);
     expect(result).toEqual({ tasks: [{ id: 1 }], total: 1, truncated: false });
     service.myTasks(false, 2, 10).subscribe();
-    http.expectOne('/api/StudyTasks/My?openOnly=false&page=2&pageSize=10').flush({ items: [], totalCount: 0, page: 2, pageSize: 10, totalPages: 0 });
+    http
+      .expectOne('/api/StudyTasks/My?openOnly=false&page=2&pageSize=10')
+      .flush({ items: [], totalCount: 0, page: 2, pageSize: 10, totalPages: 0 });
     service.updateProgress(8, { progress: 40, status: 2 }).subscribe();
-    expect(http.expectOne('/api/StudyTasks/Progress/8').request.body).toEqual({ progress: 40, status: 2 });
+    expect(http.expectOne('/api/StudyTasks/Progress/8').request.body).toEqual({
+      progress: 40,
+      status: 2,
+    });
   });
 
   it('lists, uploads (ids in the query, one file field) and deletes attachments', () => {
@@ -164,7 +203,9 @@ describe('Central studies API contract', () => {
 
     const file = new File(['x'], 'plan.pdf', { type: 'application/pdf' });
     service.upload(2, 5, 4, file).subscribe();
-    const upload = http.expectOne('/api/StudyAttachments/Upload?ownerType=2&ownerId=5&attachmentTypeId=4');
+    const upload = http.expectOne(
+      '/api/StudyAttachments/Upload?ownerType=2&ownerId=5&attachmentTypeId=4',
+    );
     expect(upload.request.method).toBe('POST');
     expect(upload.request.reportProgress).toBe(true);
     const form = upload.request.body as FormData;
@@ -207,10 +248,22 @@ describe('Central studies API contract', () => {
   });
 
   it('saves the planning part of a response on its own route and reads print data per document type', () => {
-    TestBed.inject(StudyDocumentsService).updateResponsePlanning(3, { requiredDays: 20, staffEstimates: [], logisticItems: [], rowVersion: 'AAA=' }).subscribe();
+    TestBed.inject(StudyDocumentsService)
+      .updateResponsePlanning(3, {
+        requiredDays: 20,
+        staffEstimates: [],
+        logisticItems: [],
+        rowVersion: 'AAA=',
+      })
+      .subscribe();
     const put = http.expectOne('/api/StudyResponses/UpdatePlanning/3');
     expect(put.request.method).toBe('PUT');
-    expect(put.request.body).toEqual({ requiredDays: 20, staffEstimates: [], logisticItems: [], rowVersion: 'AAA=' });
+    expect(put.request.body).toEqual({
+      requiredDays: 20,
+      staffEstimates: [],
+      logisticItems: [],
+      rowVersion: 'AAA=',
+    });
     put.flush({});
 
     const print = TestBed.inject(StudyPrintService);
@@ -220,14 +273,26 @@ describe('Central studies API contract', () => {
     http.expectOne('/api/StudyPrint/DesignApproval/2').flush({});
   });
 
-  const page = (items: { id: number }[], p: number, totalPages: number) => ({ items, totalCount: items.length, page: p, pageSize: 100, totalPages });
+  const page = (items: { id: number }[], p: number, totalPages: number) => ({
+    items,
+    totalCount: items.length,
+    page: p,
+    pageSize: 100,
+    totalPages,
+  });
 
   it('reads the whole study log by its root request, page by page', () => {
     let rows: { id: number }[] = [];
-    TestBed.inject(StudyDocumentsService).activityLog(4).subscribe(r => rows = r as unknown as { id: number }[]);
-    http.expectOne('/api/StudyActivityLogs/ByRequest/4?page=1&pageSize=100').flush(page([{ id: 3 }, { id: 2 }], 1, 2));
-    http.expectOne('/api/StudyActivityLogs/ByRequest/4?page=2&pageSize=100').flush(page([{ id: 1 }], 2, 2));
-    expect(rows.map(r => r.id)).toEqual([3, 2, 1]);
+    TestBed.inject(StudyDocumentsService)
+      .activityLog(4)
+      .subscribe((r) => (rows = r as unknown as { id: number }[]));
+    http
+      .expectOne('/api/StudyActivityLogs/ByRequest/4?page=1&pageSize=100')
+      .flush(page([{ id: 3 }, { id: 2 }], 1, 2));
+    http
+      .expectOne('/api/StudyActivityLogs/ByRequest/4?page=2&pageSize=100')
+      .flush(page([{ id: 1 }], 2, 2));
+    expect(rows.map((r) => r.id)).toEqual([3, 2, 1]);
 
     TestBed.inject(StudyProjectsService).activityLog(2).subscribe();
     http.expectOne('/api/StudyProjects/ActivityLog/2?page=1&pageSize=100').flush(page([], 1, 0));
@@ -235,8 +300,11 @@ describe('Central studies API contract', () => {
 
   it('stops collecting log pages at the cap', () => {
     TestBed.inject(StudyProjectsService).activityLog(9).subscribe();
-    for (let p = 1; p <= 10; p++) http.expectOne(`/api/StudyProjects/ActivityLog/9?page=${p}&pageSize=100`).flush(page([{ id: p }], p, 50));
-    http.expectNone(r => r.url.includes('ActivityLog/9?page=11'));
+    for (let p = 1; p <= 10; p++)
+      http
+        .expectOne(`/api/StudyProjects/ActivityLog/9?page=${p}&pageSize=100`)
+        .flush(page([{ id: p }], p, 50));
+    http.expectNone((r) => r.url.includes('ActivityLog/9?page=11'));
   });
 
   it('maps drawings, architectural versions and design approvals', () => {
@@ -248,7 +316,10 @@ describe('Central studies API contract', () => {
     service.createVersion(6, { versionDate: '2026-11-07' }).subscribe();
     expect(http.expectOne('/api/StudyDrawings/Versions/6').request.method).toBe('POST');
     service.review(6, { approve: false, note: ' أعد الحسابات ' }).subscribe();
-    expect(http.expectOne('/api/StudyDrawings/Review/6').request.body).toEqual({ approve: false, note: 'أعد الحسابات' });
+    expect(http.expectOne('/api/StudyDrawings/Review/6').request.body).toEqual({
+      approve: false,
+      note: 'أعد الحسابات',
+    });
     service.createDesignApproval({ versionId: 2, cdaDate: '2026-11-07' }).subscribe();
     expect(http.expectOne('/api/StudyDesignApprovals/Create').request.method).toBe('POST');
   });

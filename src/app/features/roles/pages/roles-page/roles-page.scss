@@ -7,9 +7,17 @@
 /* =========================================================
    Roles table (خاص بالصفحة)
    ========================================================= */
-.roles-table { min-width: 820px; --entity-min: 180px; --entity-bg: var(--purple-50); --entity-fg: var(--purple-500); --entity-name-max: 200px; }
+.roles-table {
+  min-width: 820px;
+  --entity-min: 180px;
+  --entity-bg: var(--purple-50);
+  --entity-fg: var(--purple-500);
+  --entity-name-max: 200px;
+}
 
-.roles-skeleton { grid-template-columns: 2.2fr 3fr 1fr 1fr; }
+.roles-skeleton {
+  grid-template-columns: 2.2fr 3fr 1fr 1fr;
+}
 
 /* =========================================================
    Permissions cell (بالجدول)
@@ -87,56 +95,177 @@
 
 /* عناوين أقسام الصلاحيات: ثابتة أعلى القائمة أثناء التمرير داخل النافذة */
 .perm-tabs {
-  position: sticky; top: 0; z-index: 2;
-  display: flex; flex-wrap: wrap; gap: 4px; padding: 4px;
-  border-radius: var(--radius-lg); background: var(--surface-alt); border: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
 }
 .perm-tab {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 34px; padding: 0 12px; background: transparent; color: var(--ink-600); font-weight: 700; font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  background: transparent;
+  color: var(--ink-600);
+  font-weight: 700;
+  font-size: 13px;
 }
-.perm-tab:hover:not(:disabled) { background: var(--fill); box-shadow: none; transform: none; }
-.perm-tab.on { background: var(--surface); color: var(--ink-900); box-shadow: var(--shadow-sm); }
+.perm-tab:hover:not(:disabled) {
+  background: var(--fill);
+  box-shadow: none;
+  transform: none;
+}
+.perm-tab.on {
+  background: var(--surface);
+  color: var(--ink-900);
+  box-shadow: var(--shadow-sm);
+}
 .perm-tab-count {
-  padding: 1px 7px; border-radius: var(--radius-full); background: var(--surface);
-  color: var(--ink-500); font-size: 11px; font-variant-numeric: tabular-nums;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--ink-500);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
-.perm-tab.on .perm-tab-count { background: var(--fill); }
-.perm-tab-count.has { background: var(--brand-100); color: var(--brand-700); }
+.perm-tab.on .perm-tab-count {
+  background: var(--fill);
+}
+.perm-tab-count.has {
+  background: var(--brand-100);
+  color: var(--brand-700);
+}
 
 /* جذر القسم المعروض: اسمه وعدد المختار وتحديد الكل */
-.perm-section-root { display: flex; align-items: center; gap: 8px; padding: 2px 14px 0 4px; }
-.perm-section-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; color: var(--ink-900); }
+.perm-section-root {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 14px 0 4px;
+}
+.perm-section-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-900);
+}
 
 /* مجموعات الصلاحيات القابلة للطي */
-.perm-groups { display: grid; gap: 8px; }
-.perm-group { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
-.perm-group.open { border-color: var(--border-strong); }
-.perm-group-head { display: flex; align-items: center; gap: 8px; padding-inline-end: 14px; }
+.perm-groups {
+  display: grid;
+  gap: 8px;
+}
+.perm-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+.perm-group.open {
+  border-color: var(--border-strong);
+}
+.perm-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline-end: 14px;
+}
 .perm-group-toggle {
-  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;
-  min-height: 46px; padding: 0 14px; border-radius: 0; background: transparent; color: var(--ink-900);
-  font-weight: 700; text-align: start;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-900);
+  font-weight: 700;
+  text-align: start;
 }
-.perm-group-toggle:hover:not(:disabled) { background: var(--fill); box-shadow: none; transform: none; }
-.perm-group-toggle .chevron { width: 16px; height: 16px; flex: none; color: var(--ink-500); transition: transform .2s ease; transform: rotate(90deg); }
-.perm-group.open .perm-group-toggle .chevron { transform: rotate(0); }
+.perm-group-toggle:hover:not(:disabled) {
+  background: var(--fill);
+  box-shadow: none;
+  transform: none;
+}
+.perm-group-toggle .chevron {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--ink-500);
+  transition: transform 0.2s ease;
+  transform: rotate(90deg);
+}
+.perm-group.open .perm-group-toggle .chevron {
+  transform: rotate(0);
+}
 /* داخل زر (ارتفاع سطره 1): بلا line-height تُقصّ نقاط الحروف العربية من أعلى النص */
-.perm-group-title { flex: 1; min-width: 0; font-size: 14px; line-height: 1.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.perm-group-count {
-  padding: 2px 10px; border-radius: var(--radius-full); background: var(--fill);
-  color: var(--ink-500); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+.perm-group-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.perm-group-count.has { background: var(--brand-100); color: var(--brand-700); }
-.perm-group-all { display: grid; place-items: center; cursor: pointer; }
-.perm-group-all input { width: 18px; height: 18px; accent-color: var(--brand-600); cursor: pointer; margin: 0; }
+.perm-group-count {
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.perm-group-count.has {
+  background: var(--brand-100);
+  color: var(--brand-700);
+}
+.perm-group-all {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.perm-group-all input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brand-600);
+  cursor: pointer;
+  margin: 0;
+}
 
 /* الطي المتحرك: grid-template-rows 0fr ↔ 1fr */
-.perm-group-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .22s ease; }
-.perm-group.open .perm-group-body { grid-template-rows: 1fr; }
-.perm-group-body > .permissions-grid { overflow: hidden; min-height: 0; }
-.perm-group.open .perm-group-body > .permissions-grid { padding: 4px 12px 12px; }
-@media (prefers-reduced-motion: reduce) { .perm-group-body, .perm-group-toggle .chevron { transition: none; } }
+.perm-group-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.22s ease;
+}
+.perm-group.open .perm-group-body {
+  grid-template-rows: 1fr;
+}
+.perm-group-body > .permissions-grid {
+  overflow: hidden;
+  min-height: 0;
+}
+.perm-group.open .perm-group-body > .permissions-grid {
+  padding: 4px 12px 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .perm-group-body,
+  .perm-group-toggle .chevron {
+    transition: none;
+  }
+}
 
 /* Permissions grid */
 .permissions-grid {
@@ -160,9 +289,9 @@
   cursor: pointer;
 
   transition:
-    background .15s ease,
-    border-color .15s ease,
-    box-shadow .15s ease;
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .permission-card:hover {
@@ -176,7 +305,7 @@
   box-shadow: 0 0 0 2px var(--brand-100);
 }
 
-.permission-card input[type="checkbox"] {
+.permission-card input[type='checkbox'] {
   position: absolute;
   opacity: 0;
   pointer-events: none;
@@ -224,12 +353,13 @@
   color: transparent;
 
   transition:
-    background .15s ease,
-    border-color .15s ease,
-    color .15s ease;
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
-.permission-check svg, .permission-check app-icon {
+.permission-check svg,
+.permission-check app-icon {
   width: 12px;
   height: 12px;
 }
@@ -241,30 +371,104 @@
 }
 
 /* Scrollbar صغير للـ permissions-grid */
-.permissions-grid::-webkit-scrollbar { width: 8px; }
-.permissions-grid::-webkit-scrollbar-track { background: transparent; }
+.permissions-grid::-webkit-scrollbar {
+  width: 8px;
+}
+.permissions-grid::-webkit-scrollbar-track {
+  background: transparent;
+}
 .permissions-grid::-webkit-scrollbar-thumb {
   background: var(--ink-200);
   border-radius: 4px;
 }
-.permissions-grid::-webkit-scrollbar-thumb:hover { background: var(--ink-300); }
+.permissions-grid::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-300);
+}
 
 /* =========================================================
    Responsive (خاص بالصفحة)
    ========================================================= */
 @media (max-width: 760px) {
-  .permissions-grid { grid-template-columns: 1fr; }
-  .permission-chips { display: none; }
+  .permissions-grid {
+    grid-template-columns: 1fr;
+  }
+  .permission-chips {
+    display: none;
+  }
 }
 /* بحث الأدوار */
-.roles-search { margin: 0 0 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.search-box { position: relative; flex: 1; max-width: 420px; min-width: 240px; }
-.roles-search input { width: 100%; }
-.suggest { position: absolute; z-index: 40; inset-inline: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; max-height: 340px; overflow: auto;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); }
-.suggest-head { padding: 4px 12px 6px; font-size: 11.5px; font-weight: 700; color: var(--ink-400); }
-.suggest button { width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 40px; padding: 8px 12px; text-align: start;
-  background: transparent; color: var(--ink-800); font-weight: 400; box-shadow: none; border-radius: var(--radius-md); }
-.suggest button:hover:not(:disabled), .suggest button.active { background: var(--fill); transform: none; box-shadow: none; }
-.suggest .s-name { font-size: 14px; font-weight: 800; line-height: 1.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.suggest small { flex: none; max-width: 55%; font-size: 11.5px; color: var(--ink-500); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.roles-search {
+  margin: 0 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.search-box {
+  position: relative;
+  flex: 1;
+  max-width: 420px;
+  min-width: 240px;
+}
+.roles-search input {
+  width: 100%;
+}
+.suggest {
+  position: absolute;
+  z-index: 40;
+  inset-inline: 0;
+  top: calc(100% + 6px);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  max-height: 340px;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+}
+.suggest-head {
+  padding: 4px 12px 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-400);
+}
+.suggest button {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 8px 12px;
+  text-align: start;
+  background: transparent;
+  color: var(--ink-800);
+  font-weight: 400;
+  box-shadow: none;
+  border-radius: var(--radius-md);
+}
+.suggest button:hover:not(:disabled),
+.suggest button.active {
+  background: var(--fill);
+  transform: none;
+  box-shadow: none;
+}
+.suggest .s-name {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.suggest small {
+  flex: none;
+  max-width: 55%;
+  font-size: 11.5px;
+  color: var(--ink-500);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

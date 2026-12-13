@@ -33,7 +33,7 @@ export function openDownloadLink(url: string) {
             [busy]="busy()" busyLabel="جارٍ تجهيز الرابط…" [disabled]="busy()" (click)="download()">
       {{ kind() ? 'تنزيل مخططات هذا النوع (ZIP)' : 'تنزيل كل المخططات (ZIP)' }}
     </button>
-  `
+  `,
 })
 export class StudyDrawingsZipButton {
   private service = inject(StudyDrawingsService);
@@ -50,12 +50,18 @@ export class StudyDrawingsZipButton {
     if (this.busy()) return;
     this.busy.set(true);
     this.service.zipLink(this.projectId(), this.kind()).subscribe({
-      next: link => {
+      next: (link) => {
         this.busy.set(false);
         openDownloadLink(link.url);
-        this.toast.success(`سيُنزَّل ${link.fileCount} ملفاً بحجم ${fileSize(link.totalSize)} في ملف واحد — تابع التقدّم في تنزيلات المتصفح`, 'download');
+        this.toast.success(
+          `سيُنزَّل ${link.fileCount} ملفاً بحجم ${fileSize(link.totalSize)} في ملف واحد — تابع التقدّم في تنزيلات المتصفح`,
+          'download',
+        );
       },
-      error: e => { this.busy.set(false); this.toast.error(errorMessage(e, 'تعذّر تجهيز ملف المخططات')); }
+      error: (e) => {
+        this.busy.set(false);
+        this.toast.error(errorMessage(e, 'تعذّر تجهيز ملف المخططات'));
+      },
     });
   }
 }

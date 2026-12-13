@@ -1,8 +1,18 @@
-import { Component, ElementRef, Injector, afterNextRender, computed, inject, input, model, viewChildren } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  model,
+  viewChildren,
+} from '@angular/core';
 
 /** الأسطر غير الفارغة بعد التشذيب — ما يُرسل للخادم */
 export function cleanLines(values: readonly string[]): string[] {
-  return values.map(v => v.trim()).filter(Boolean);
+  return values.map((v) => v.trim()).filter(Boolean);
 }
 
 /**
@@ -29,7 +39,8 @@ export function cleanLines(values: readonly string[]): string[] {
     </div>
     <small class="count" aria-live="polite">{{ filled() }} من {{ max() }}</small>
   `,
-  styles: [`
+  styles: [
+    `
     :host { display: grid; gap: 6px; }
     .lines { display: grid; gap: 6px; }
     .line { display: flex; align-items: center; gap: 6px; }
@@ -42,7 +53,8 @@ export function cleanLines(values: readonly string[]): string[] {
     .step:hover:not(:disabled) { background: var(--fill-strong); color: var(--brand-700); }
     .step:disabled { opacity: .4; cursor: default; }
     .count { color: var(--ink-500); font-size: 12px; justify-self: end; }
-  `]
+  `,
+  ],
 })
 export class LineList {
   /** القيم كما هي (قد تحتوي أسطراً فارغة) — ربط ثنائي: [(values)] */
@@ -78,16 +90,30 @@ export class LineList {
 
   remove(i: number) {
     const rows = this.rows();
-    if (rows.length === 1) { this.values.set(['']); this.focus(0); return; }
+    if (rows.length === 1) {
+      this.values.set(['']);
+      this.focus(0);
+      return;
+    }
     this.values.set(rows.filter((_, k) => k !== i));
     this.focus(Math.min(i, rows.length - 2));
   }
 
   key(e: KeyboardEvent, i: number, field: HTMLInputElement) {
-    if (e.key === 'Enter') { e.preventDefault(); this.addAfter(i); }
-    else if (e.key === 'Backspace' && field.value === '' && this.rows().length > 1) { e.preventDefault(); this.remove(i); this.focus(Math.max(0, i - 1)); }
-    else if (e.key === 'ArrowDown' && i < this.rows().length - 1) { e.preventDefault(); this.focus(i + 1); }
-    else if (e.key === 'ArrowUp' && i > 0) { e.preventDefault(); this.focus(i - 1); }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      this.addAfter(i);
+    } else if (e.key === 'Backspace' && field.value === '' && this.rows().length > 1) {
+      e.preventDefault();
+      this.remove(i);
+      this.focus(Math.max(0, i - 1));
+    } else if (e.key === 'ArrowDown' && i < this.rows().length - 1) {
+      e.preventDefault();
+      this.focus(i + 1);
+    } else if (e.key === 'ArrowUp' && i > 0) {
+      e.preventDefault();
+      this.focus(i - 1);
+    }
   }
 
   /** لصق عدة أسطر (من ملف أو رسالة): كل سطر بند، بعد السطر الحالي (أو مكانه إن كان فارغاً) وضمن الحد */
@@ -95,7 +121,11 @@ export class LineList {
     const text = e.clipboardData?.getData('text') ?? '';
     if (!/[\r\n]/.test(text)) return;
     e.preventDefault();
-    const pasted = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => l.slice(0, this.maxLength()));
+    const pasted = text
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((l) => l.slice(0, this.maxLength()));
     const rows = [...this.rows()];
     const replaceCurrent = field.value.trim() === '';
     const room = this.max() - rows.length + (replaceCurrent ? 1 : 0);
@@ -108,11 +138,14 @@ export class LineList {
 
   /** المؤشر في السطر بعد رسم القائمة الجديدة */
   private focus(i: number) {
-    afterNextRender(() => {
-      const input = this.fields()[i]?.nativeElement;
-      if (!input) return;
-      input.focus();
-      input.setSelectionRange(input.value.length, input.value.length);
-    }, { injector: this.injector });
+    afterNextRender(
+      () => {
+        const input = this.fields()[i]?.nativeElement;
+        if (!input) return;
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      },
+      { injector: this.injector },
+    );
   }
 }

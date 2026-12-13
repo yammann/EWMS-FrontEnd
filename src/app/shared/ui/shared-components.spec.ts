@@ -12,7 +12,8 @@ import { PageHeader } from './page-header';
 import { StatTile } from './stat-tile';
 import { iconFor } from './icon';
 
-@Component({ template: '' }) class Blank {}
+@Component({ template: '' })
+class Blank {}
 
 describe('shared components', () => {
   it('Alert renders only when there is a message', async () => {
@@ -21,11 +22,17 @@ describe('shared components', () => {
     expect(f.nativeElement.querySelector('.alert-error')).toBeNull();
     f.componentRef.setInput('message', 'تعذر الحفظ');
     await f.whenStable();
-    expect(f.nativeElement.querySelector('.alert.alert-error[role=alert]').textContent).toContain('تعذر الحفظ');
+    expect(f.nativeElement.querySelector('.alert.alert-error[role=alert]').textContent).toContain(
+      'تعذر الحفظ',
+    );
   });
 
   it('EmptyState projects content and adds the panel frame on request', async () => {
-    @Component({ imports: [EmptyState], template: '<app-empty-state panel>لا توجد بيانات</app-empty-state>' }) class Host {}
+    @Component({
+      imports: [EmptyState],
+      template: '<app-empty-state panel>لا توجد بيانات</app-empty-state>',
+    })
+    class Host {}
     const f = TestBed.createComponent(Host);
     await f.whenStable();
     const el = f.nativeElement.querySelector('.empty-state');
@@ -34,7 +41,12 @@ describe('shared components', () => {
   });
 
   it('PageHeader shows eyebrow/heading/subtitle and projected actions', async () => {
-    @Component({ imports: [PageHeader], template: '<app-page-header eyebrow="الإدارة" heading="الفروع" subtitle="وصف"><button>جديد</button></app-page-header>' }) class Host {}
+    @Component({
+      imports: [PageHeader],
+      template:
+        '<app-page-header eyebrow="الإدارة" heading="الفروع" subtitle="وصف"><button>جديد</button></app-page-header>',
+    })
+    class Host {}
     const f = TestBed.createComponent(Host);
     await f.whenStable();
     const root: HTMLElement = f.nativeElement;
@@ -48,24 +60,33 @@ describe('shared components', () => {
     const dismissed = vi.fn();
     @Component({
       imports: [FormActions],
-      template: '<app-form-actions [busy]="busy()" [disabled]="invalid()" label="حفظ" busyLabel="جارٍ…" (dismissed)="dismissed()" />'
-    }) class Host { busy = signal(false); invalid = signal(true); dismissed = dismissed; }
+      template:
+        '<app-form-actions [busy]="busy()" [disabled]="invalid()" label="حفظ" busyLabel="جارٍ…" (dismissed)="dismissed()" />',
+    })
+    class Host {
+      busy = signal(false);
+      invalid = signal(true);
+      dismissed = dismissed;
+    }
     const f = TestBed.createComponent(Host);
     await f.whenStable();
     const submit = () => f.nativeElement.querySelector('button[type=submit]') as HTMLButtonElement;
-    expect(submit().disabled).toBe(true);                    // غير صالح
-    f.componentInstance.invalid.set(false); await f.whenStable();
+    expect(submit().disabled).toBe(true); // غير صالح
+    f.componentInstance.invalid.set(false);
+    await f.whenStable();
     expect(submit().disabled).toBe(false);
     expect(submit().textContent).toBe('حفظ');
     expect(submit().querySelector('app-action-icon.pending')).toBeNull();
-    f.componentInstance.busy.set(true); await f.whenStable();
+    f.componentInstance.busy.set(true);
+    await f.whenStable();
     expect(submit().disabled).toBe(true);
     expect(submit().textContent).toBe('جارٍ…');
     expect(submit().querySelector('app-action-icon.pending')).not.toBeNull();
     (f.nativeElement.querySelector('button.ghost') as HTMLButtonElement).click();
     // الإلغاء معطّل أثناء الانشغال → لا يصدر
     expect(dismissed).not.toHaveBeenCalled();
-    f.componentInstance.busy.set(false); await f.whenStable();
+    f.componentInstance.busy.set(false);
+    await f.whenStable();
     expect(submit().querySelector('app-action-icon.complete')).toBeNull();
     (f.nativeElement.querySelector('button.ghost') as HTMLButtonElement).click();
     expect(dismissed).toHaveBeenCalledTimes(1);
@@ -74,8 +95,10 @@ describe('shared components', () => {
   it('FormActions shows projected notes inside the footer, before the buttons', async () => {
     @Component({
       imports: [FormActions],
-      template: '<app-form-actions label="تسجيل الطلب"><span class="note">اختر الجهاز أولاً</span></app-form-actions>'
-    }) class Host {}
+      template:
+        '<app-form-actions label="تسجيل الطلب"><span class="note">اختر الجهاز أولاً</span></app-form-actions>',
+    })
+    class Host {}
     const f = TestBed.createComponent(Host);
     await f.whenStable();
     const footer = f.nativeElement.querySelector('footer.modal-actions') as HTMLElement;
@@ -86,10 +109,14 @@ describe('shared components', () => {
   it('StatTile shows label, value, optional hint and its SVG icon', async () => {
     const f = TestBed.createComponent(StatTile);
     f.componentRef.setInput('icon', 'alarm');
-    f.componentRef.setInput('label', 'متأخرة'); f.componentRef.setInput('value', 7); f.componentRef.setInput('hint', 'تجاوزت الموعد');
+    f.componentRef.setInput('label', 'متأخرة');
+    f.componentRef.setInput('value', 7);
+    f.componentRef.setInput('hint', 'تجاوزت الموعد');
     await f.whenStable();
     const text = f.nativeElement.textContent;
-    expect(text).toContain('متأخرة'); expect(text).toContain('7'); expect(text).toContain('تجاوزت الموعد');
+    expect(text).toContain('متأخرة');
+    expect(text).toContain('7');
+    expect(text).toContain('تجاوزت الموعد');
     expect(f.nativeElement.querySelector('.stat-icon app-icon svg')).not.toBeNull();
   });
 
@@ -116,16 +143,21 @@ describe('format pipes', () => {
 });
 
 describe('NavHistory + BackButton', () => {
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [provideRouter([
-      { path: '', component: Blank },
-      { path: 'list', component: Blank },
-      { path: 'list/:id', component: Blank, data: { back: '/list' } }
-    ])]
-  }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: '', component: Blank },
+          { path: 'list', component: Blank },
+          { path: 'list/:id', component: Blank, data: { back: '/list' } },
+        ]),
+      ],
+    }),
+  );
 
   it('exposes the deepest route data.back as the fallback', async () => {
-    const nav = TestBed.inject(NavHistory); const router = TestBed.inject(Router);
+    const nav = TestBed.inject(NavHistory);
+    const router = TestBed.inject(Router);
     await router.navigateByUrl('/list/5');
     expect(nav.fallback()).toBe('/list');
     await router.navigateByUrl('/list');
@@ -133,14 +165,16 @@ describe('NavHistory + BackButton', () => {
   });
 
   it('goes to the fallback when the page was opened directly, else uses history', async () => {
-    const nav = TestBed.inject(NavHistory); const router = TestBed.inject(Router); const location = TestBed.inject(Location);
+    const nav = TestBed.inject(NavHistory);
+    const router = TestBed.inject(Router);
+    const location = TestBed.inject(Location);
     const back = vi.spyOn(location, 'back').mockImplementation(() => {});
-    await router.navigateByUrl('/list/5');                // أول تنقل: فتح مباشر
+    await router.navigateByUrl('/list/5'); // أول تنقل: فتح مباشر
     nav.back();
-    await new Promise(r => setTimeout(r, 20));
+    await new Promise((r) => setTimeout(r, 20));
     expect(back).not.toHaveBeenCalled();
     expect(router.url).toBe('/list');
-    await router.navigateByUrl('/list/6');                // الآن يوجد تاريخ داخل التطبيق
+    await router.navigateByUrl('/list/6'); // الآن يوجد تاريخ داخل التطبيق
     nav.back();
     expect(back).toHaveBeenCalledTimes(1);
   });

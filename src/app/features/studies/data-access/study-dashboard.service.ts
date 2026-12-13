@@ -6,5 +6,7 @@ import { StudyDashboard } from './studies.models';
 @Injectable({ providedIn: 'root' })
 export class StudyDashboardService {
   private api = inject(ApiService);
-  get() { return this.api.get<StudyDashboard>('/Dashboard/Studies'); }
+  get() {
+    return this.api.get<StudyDashboard>('/Dashboard/Studies');
+  }
 }

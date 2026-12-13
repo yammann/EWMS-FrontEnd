@@ -38,34 +38,52 @@ export class Pagination<T> {
   /** الصفحة الفعلية بعد القصّ إلى المتاح */
   readonly page = computed(() => Math.min(Math.max(1, this.requested()), this.pages()));
   readonly items = computed(() => {
-    const size = this.size(), start = (this.page() - 1) * size;
+    const size = this.size(),
+      start = (this.page() - 1) * size;
     return this.source().slice(start, start + size);
   });
 
-  constructor(private source: () => T[], options: PaginationOptions = {}) {
+  constructor(
+    private source: () => T[],
+    options: PaginationOptions = {},
+  ) {
     this.sizes = options.sizes ?? [10, 25, 50];
     this.pageSize.set(savedSize(options.size ?? this.sizes[0], this.sizes));
     if (options.urlKey) {
       const initial = Number(this.route.snapshot.queryParamMap.get(options.urlKey));
       if (initial >= 1) this.requested.set(Math.floor(initial));
       effect(() => {
-        if (this.total() === 0) return;            // أثناء التحميل لا نمسح الصفحة من الرابط
+        if (this.total() === 0) return; // أثناء التحميل لا نمسح الصفحة من الرابط
         const page = this.page();
         const current = Number(this.route.snapshot.queryParamMap.get(options.urlKey!)) || 1;
-        if (page !== current) this.router.navigate([], { queryParams: { [options.urlKey!]: page > 1 ? page : null }, queryParamsHandling: 'merge', replaceUrl: true });
+        if (page !== current)
+          this.router.navigate([], {
+            queryParams: { [options.urlKey!]: page > 1 ? page : null },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+          });
       });
     }
   }
 
   size = () => this.pageSize();
-  go(page: number) { this.requested.set(page); }
+  go(page: number) {
+    this.requested.set(page);
+  }
   setSize(size: number) {
-    this.pageSize.set(size); this.requested.set(1);
+    this.pageSize.set(size);
+    this.requested.set(1);
     storePageSize(size);
   }
-  reset() { this.requested.set(1); }
+  reset() {
+    this.requested.set(1);
+  }
 }
 
 /** حجم الصفحة المحفوظ للقوائم المقسَّمة من الخادم (نفس تفضيل المستخدم) */
-export function storedPageSize(fallback = 10, sizes = [10, 25, 50]): number { return savedSize(fallback, sizes); }
-export function storePageSize(size: number) { writeStored(SIZE_KEY, String(size)); }
+export function storedPageSize(fallback = 10, sizes = [10, 25, 50]): number {
+  return savedSize(fallback, sizes);
+}
+export function storePageSize(size: number) {
+  writeStored(SIZE_KEY, String(size));
+}

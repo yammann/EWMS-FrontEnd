@@ -21,9 +21,18 @@ import { liveReload } from '@core/services/live-reload';
  */
 @Component({
   selector: 'app-vacation-stats',
-  imports: [SearchSelect, SelectOption, Alert, RouterLink, StatTile, VacationRows, ActionsTable, CountBars],
+  imports: [
+    SearchSelect,
+    SelectOption,
+    Alert,
+    RouterLink,
+    StatTile,
+    VacationRows,
+    ActionsTable,
+    CountBars,
+  ],
   styleUrl: '../../../../shared/styles/dashboard-layout.scss',
-  templateUrl: './vacation-stats-page.html'
+  templateUrl: './vacation-stats-page.html',
 })
 export class VacationStatsPage {
   /** تحميل الصفحة: كل تحميل يلغي السابق (لا يستبدل ردٌّ متأخر النتيجةَ الأحدث) */
@@ -44,13 +53,23 @@ export class VacationStatsPage {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload(['vacations', 'org'], () => this.load());
     this.load();
-    if (this.isAdmin()) this.lookups.branchOptions().subscribe({ next: b => this.branches.set(b), error: () => {} });
-    inject(NotificationService).changes$.pipe(takeUntilDestroyed()).subscribe(() => this.load());
+    if (this.isAdmin())
+      this.lookups
+        .branchOptions()
+        .subscribe({ next: (b) => this.branches.set(b), error: () => {} });
+    inject(NotificationService)
+      .changes$.pipe(takeUntilDestroyed())
+      .subscribe(() => this.load());
   }
 
-  selectBranch(id: number) { this.branchId.set(id); this.load(); }
+  selectBranch(id: number) {
+    this.branchId.set(id);
+    this.load();
+  }
 
   load() {
-    this.latest(this.service.vacations(this.branchId() || null), this.loading, this.error, d => { this.data.set(d); });
+    this.latest(this.service.vacations(this.branchId() || null), this.loading, this.error, (d) => {
+      this.data.set(d);
+    });
   }
 }

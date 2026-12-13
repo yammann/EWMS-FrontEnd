@@ -9,7 +9,8 @@ import { FormActions } from './form-actions';
  * أيقونة حقل الاسم: `<app-icon nameIcon name="…" />` (تظهر في الإنشاء فقط، كما كان).
  */
 @Component({
-  selector: 'app-entity-form', imports: [ReactiveFormsModule, Alert, FormActions],
+  selector: 'app-entity-form',
+  imports: [ReactiveFormsModule, Alert, FormActions],
   template: `
     <form [formGroup]="form()" (ngSubmit)="submitted.emit()" class="form-stack">
       <app-alert [message]="error()" />
@@ -43,7 +44,7 @@ import { FormActions } from './form-actions';
       <app-form-actions [busy]="saving() === mode()" [disabled]="form().invalid"
         [label]="mode() === 'edit' ? 'حفظ التعديل' : createLabel()" [busyLabel]="mode() === 'edit' ? 'جارٍ الحفظ…' : 'جارٍ الإنشاء…'"
         (dismissed)="dismissed.emit()" />
-    </form>`
+    </form>`,
 })
 export class EntityForm {
   mode = input.required<'create' | 'edit'>();
@@ -64,5 +65,7 @@ export class EntityForm {
   submitted = output<void>();
   dismissed = output<void>();
 
-  protected get nameControl() { return this.form().controls['name']; }
+  protected get nameControl() {
+    return this.form().controls['name'];
+  }
 }

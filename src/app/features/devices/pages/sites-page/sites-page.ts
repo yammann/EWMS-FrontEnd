@@ -27,11 +27,32 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
  * تلقائياً من النقطة. الصلاحيات ViewSites/CreateSite/EditSite/DeleteSite؛ وعمود التركيبات لمن يرى الأجهزة (ضمن حدّه).
  */
 @Component({
-  selector: 'app-sites-page', imports: [SearchSelect, SelectOption, Icon, FormActions, PageHeader, EmptyState, Alert, ReactiveFormsModule, RouterLink, CoordinatePicker, Modal, DeviceHistory, Pager, RowActions],
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss'],
+  selector: 'app-sites-page',
+  imports: [
+    SearchSelect,
+    SelectOption,
+    Icon,
+    FormActions,
+    PageHeader,
+    EmptyState,
+    Alert,
+    ReactiveFormsModule,
+    RouterLink,
+    CoordinatePicker,
+    Modal,
+    DeviceHistory,
+    Pager,
+    RowActions,
+  ],
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/data-tools.scss',
+  ],
   templateUrl: './sites-page.html',
-  styles: [`td small { display: block; color: var(--ink-500); }
-    .nearby { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--warning-50); color: var(--warning-700); font-size: 13px; }`]
+  styles: [
+    `td small { display: block; color: var(--ink-500); }
+    .nearby { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--warning-50); color: var(--warning-700); font-size: 13px; }`,
+  ],
 })
 export class SitesPage {
   private service = inject(DeviceService);
@@ -52,8 +73,16 @@ export class SitesPage {
   filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     const governorate = this.governorate();
-    return this.crud.items().filter(s => (!governorate || s.governorateCode === governorate)
-      && (!q || [s.name, s.description, s.contactName, s.responsibleParty].some(f => (f ?? '').toLowerCase().includes(q))));
+    return this.crud
+      .items()
+      .filter(
+        (s) =>
+          (!governorate || s.governorateCode === governorate) &&
+          (!q ||
+            [s.name, s.description, s.contactName, s.responsibleParty].some((f) =>
+              (f ?? '').toLowerCase().includes(q),
+            )),
+      );
   });
 
   form = inject(FormBuilder).group({
@@ -63,8 +92,11 @@ export class SitesPage {
     latitude: [null as number | null, Validators.required],
     longitude: [null as number | null, Validators.required],
     contactName: ['', Validators.maxLength(100)],
-    contactPhone: ['', (c: { value: string | null }) => isValidPhone(c.value ?? '') ? null : { phone: true }],
-    responsibleParty: ['', Validators.maxLength(150)]
+    contactPhone: [
+      '',
+      (c: { value: string | null }) => (isValidPhone(c.value ?? '') ? null : { phone: true }),
+    ],
+    responsibleParty: ['', Validators.maxLength(150)],
   });
 
   setCoords(c: Coordinates) {
@@ -75,49 +107,77 @@ export class SitesPage {
   crud = new CrudPage<Site, SiteInput>({
     live: 'devices',
     load: () => this.service.sites(),
-    create: body => this.service.createSite(body),
+    create: (body) => this.service.createSite(body),
     // rowVersion كما وصل: يمنع محو تعديل مستخدم آخر بصمت
     update: (id, body, s) => this.service.updateSite(id, { ...body, rowVersion: s.rowVersion }),
-    remove: s => this.service.deleteSite(s.id),
-    can: { create: () => this.access().canCreate, edit: () => this.access().canEdit, delete: () => this.access().canDelete },
-    onOpen: s => {
+    remove: (s) => this.service.deleteSite(s.id),
+    can: {
+      create: () => this.access().canCreate,
+      edit: () => this.access().canEdit,
+      delete: () => this.access().canDelete,
+    },
+    onOpen: (s) => {
       this.form.reset({
-        name: s?.name ?? '', description: s?.description ?? '', latitude: s?.latitude ?? null, longitude: s?.longitude ?? null,
-        contactName: s?.contactName ?? '', contactPhone: s?.contactPhone ?? '', responsibleParty: s?.responsibleParty ?? ''
+        name: s?.name ?? '',
+        description: s?.description ?? '',
+        latitude: s?.latitude ?? null,
+        longitude: s?.longitude ?? null,
+        contactName: s?.contactName ?? '',
+        contactPhone: s?.contactPhone ?? '',
+        responsibleParty: s?.responsibleParty ?? '',
       });
       this.nearby.set([]);
       this.point$.next(null);
     },
     messages: {
-      saved: 'تم الحفظ', deleted: 'تم الحذف', plural: 'المواقع',
-      confirmDelete: s => `حذف الموقع «${s.name}» من السجل المشترك؟ لا يمكن حذف موقع عليه تركيبات أو بيانات لأي فرع.`
-    }
+      saved: 'تم الحفظ',
+      deleted: 'تم الحذف',
+      plural: 'المواقع',
+      confirmDelete: (s) =>
+        `حذف الموقع «${s.name}» من السجل المشترك؟ لا يمكن حذف موقع عليه تركيبات أو بيانات لأي فرع.`,
+    },
   });
   pager = new Pagination(() => this.filtered());
 
   constructor() {
-    inject(ActivatedRoute).queryParamMap.pipe(takeUntilDestroyed())
-      .subscribe(p => this.governorate.set(p.get('governorate') ?? ''));
+    inject(ActivatedRoute)
+      .queryParamMap.pipe(takeUntilDestroyed())
+      .subscribe((p) => this.governorate.set(p.get('governorate') ?? ''));
 
     // كل نقطة جديدة تلغي فحص السابقة؛ فشل الفحص لا يمنع الحفظ (تنبيه فقط)
-    this.point$.pipe(
-      debounceTime(300),
-      switchMap(p => p ? this.service.nearbySites(p.latitude, p.longitude, this.crud.dialog()?.item?.id ?? null).pipe(catchError(() => of([]))) : of([])),
-      takeUntilDestroyed()
-    ).subscribe(list => this.nearby.set(list));
+    this.point$
+      .pipe(
+        debounceTime(300),
+        switchMap((p) =>
+          p
+            ? this.service
+                .nearbySites(p.latitude, p.longitude, this.crud.dialog()?.item?.id ?? null)
+                .pipe(catchError(() => of([])))
+            : of([]),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((list) => this.nearby.set(list));
   }
 
   setGovernorate(code: string) {
-    this.router.navigate([], { queryParams: { governorate: code || null }, queryParamsHandling: 'merge' });
+    this.router.navigate([], {
+      queryParams: { governorate: code || null },
+      queryParamsHandling: 'merge',
+    });
   }
 
   save() {
     if (this.form.invalid) return;
     const v = this.form.getRawValue();
     this.crud.save({
-      name: (v.name ?? '').trim(), description: (v.description ?? '').trim(), latitude: v.latitude!, longitude: v.longitude!,
-      contactName: (v.contactName ?? '').trim(), contactPhone: normalizePhone(v.contactPhone ?? ''), responsibleParty: (v.responsibleParty ?? '').trim()
+      name: (v.name ?? '').trim(),
+      description: (v.description ?? '').trim(),
+      latitude: v.latitude!,
+      longitude: v.longitude!,
+      contactName: (v.contactName ?? '').trim(),
+      contactPhone: normalizePhone(v.contactPhone ?? ''),
+      responsibleParty: (v.responsibleParty ?? '').trim(),
     });
   }
-
 }

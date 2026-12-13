@@ -9,7 +9,11 @@ import { PageHeader } from '@shared/ui/page-header';
 import { Pager } from '@shared/ui/pager';
 import { RowActions } from '@shared/ui/row-actions';
 import { LayerFormDialog } from '../../components/layer-form-dialog';
-import { LayerInput, MapLayerDefinition, fieldTypeLabel } from '../../data-access/map-layers.models';
+import {
+  LayerInput,
+  MapLayerDefinition,
+  fieldTypeLabel,
+} from '../../data-access/map-layers.models';
 import { MapLayersService } from '../../data-access/map-layers.service';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
@@ -19,9 +23,22 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
  */
 @Component({
   selector: 'app-map-layers-page',
-  imports: [SearchSelect, SelectOption, PageHeader, Alert, EmptyState, Pager, RowActions, LayerFormDialog],
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', './map-layers-page.scss'],
-  templateUrl: './map-layers-page.html'
+  imports: [
+    SearchSelect,
+    SelectOption,
+    PageHeader,
+    Alert,
+    EmptyState,
+    Pager,
+    RowActions,
+    LayerFormDialog,
+  ],
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/data-tools.scss',
+    './map-layers-page.scss',
+  ],
+  templateUrl: './map-layers-page.html',
 })
 export class MapLayersPage {
   private service = inject(MapLayersService);
@@ -36,28 +53,43 @@ export class MapLayersPage {
   crud = new CrudPage<MapLayerDefinition, LayerInput>({
     live: 'map',
     load: () => this.service.layers(this.branchId()),
-    create: body => this.service.createLayer(body),
+    create: (body) => this.service.createLayer(body),
     // rowVersion كما وصل: يمنع محو تعديل مستخدم آخر بصمت
     update: (id, body, l) => this.service.updateLayer(id, { ...body, rowVersion: l.rowVersion }),
-    remove: l => this.service.deleteLayer(l.id),
-    can: { create: () => this.access().canCreateLayer, edit: () => this.access().canEditLayer, delete: () => this.access().canDeleteLayer },
+    remove: (l) => this.service.deleteLayer(l.id),
+    can: {
+      create: () => this.access().canCreateLayer,
+      edit: () => this.access().canEditLayer,
+      delete: () => this.access().canDeleteLayer,
+    },
     messages: {
-      saved: 'تم حفظ الطبقة', deleted: 'تم حذف الطبقة', plural: 'الطبقات',
-      confirmDelete: l => `حذف طبقة «${l.name}»؟ لا تُحذف طبقة عليها سجلات — عطّلها بدلاً من ذلك لإخفائها مع إبقاء سجلاتها.`
-    }
+      saved: 'تم حفظ الطبقة',
+      deleted: 'تم حذف الطبقة',
+      plural: 'الطبقات',
+      confirmDelete: (l) =>
+        `حذف طبقة «${l.name}»؟ لا تُحذف طبقة عليها سجلات — عطّلها بدلاً من ذلك لإخفائها مع إبقاء سجلاتها.`,
+    },
   });
 
   search = signal('');
   filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     const all = this.crud.items();
-    return q ? all.filter(l => [l.name, l.description, l.branchName, ...l.fields.map(f => f.label)].some(v => (v ?? '').toLowerCase().includes(q))) : all;
+    return q
+      ? all.filter((l) =>
+          [l.name, l.description, l.branchName, ...l.fields.map((f) => f.label)].some((v) =>
+            (v ?? '').toLowerCase().includes(q),
+          ),
+        )
+      : all;
   });
   pager = new Pagination(() => this.filtered());
 
   constructor() {
     if (this.access().canChooseBranch) {
-      this.lookups.branchOptions().subscribe({ next: list => this.branches.set(list), error: () => this.branches.set([]) });
+      this.lookups
+        .branchOptions()
+        .subscribe({ next: (list) => this.branches.set(list), error: () => this.branches.set([]) });
     }
   }
 
@@ -66,8 +98,12 @@ export class MapLayersPage {
     this.crud.reload(true);
   }
 
-  visibleFields(l: MapLayerDefinition) { return l.fields.filter(f => !f.isHidden); }
-  hiddenCount(l: MapLayerDefinition) { return l.fields.filter(f => f.isHidden).length; }
+  visibleFields(l: MapLayerDefinition) {
+    return l.fields.filter((f) => !f.isHidden);
+  }
+  hiddenCount(l: MapLayerDefinition) {
+    return l.fields.filter((f) => f.isHidden).length;
+  }
 
   /** ملخص فلتر طبقة بيانات النظام */
   filterSummary(l: MapLayerDefinition) {
@@ -77,7 +113,7 @@ export class MapLayersPage {
 
   /** تغيّر حقل من داخل النافذة (حذف/إخفاء/إعادة): تحديث الطبقة المفتوحة وإعادة قراءة القائمة بصمت */
   fieldChanged(layer: MapLayerDefinition) {
-    this.crud.dialog.update(d => d && { ...d, item: layer });
+    this.crud.dialog.update((d) => d && { ...d, item: layer });
     this.crud.reload();
   }
 }

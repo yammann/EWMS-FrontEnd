@@ -26,7 +26,8 @@ import { niceStep, millions } from '../../utils/chart-scale';
     } @else {
       <p class="empty-inline">{{ emptyText() }}</p>
     }`,
-  styles: [`
+  styles: [
+    `
     :host { display: block; }
     .chart { --label: 64px; display: grid; gap: 6px; }
     .plot { position: relative; display: grid; gap: 22px; padding-block: 8px; }
@@ -40,19 +41,25 @@ import { niceStep, millions } from '../../utils/chart-scale';
     .axis { position: relative; height: 16px; margin-left: var(--label); font-size: 11px; color: var(--ink-500); }
     .axis span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
     .empty-inline { margin: 0; padding: 18px; text-align: center; color: var(--ink-400); font-size: 13px; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
-  `]
+  `,
+  ],
 })
 export class StudyCostBars {
   items = input.required<{ key: number; name: string; value: number }[]>();
   /** نص القيمة الكاملة في التلميح */
-  full = input<(value: number) => string>(value => String(value));
+  full = input<(value: number) => string>((value) => String(value));
   emptyText = input('لا توجد بيانات');
   short = millions;
 
   sorted = computed(() => [...this.items()].sort((a, b) => b.value - a.value));
-  hasValues = computed(() => this.items().some(i => i.value > 0));
-  private step = computed(() => niceStep(Math.max(...this.items().map(i => i.value), 1), 4));
-  top = computed(() => Math.max(this.step(), Math.ceil(Math.max(...this.items().map(i => i.value), 1) / this.step()) * this.step()));
+  hasValues = computed(() => this.items().some((i) => i.value > 0));
+  private step = computed(() => niceStep(Math.max(...this.items().map((i) => i.value), 1), 4));
+  top = computed(() =>
+    Math.max(
+      this.step(),
+      Math.ceil(Math.max(...this.items().map((i) => i.value), 1) / this.step()) * this.step(),
+    ),
+  );
   ticks = computed(() => {
     const out: number[] = [];
     for (let t = 0; t <= this.top() + 1e-9; t += this.step()) out.push(t);

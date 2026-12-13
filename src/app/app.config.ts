@@ -18,8 +18,8 @@ export const appConfig: ApplicationConfig = {
       useFactory: () => {
         const toast = inject(ToastService);
         return () => toast.error('ليس لديك صلاحية لعرض هذه الصفحة');
-      }
+      },
     },
-    provideHttpClient(withInterceptors([jwtInterceptor, apiErrorInterceptor]))
-  ]
+    provideHttpClient(withInterceptors([jwtInterceptor, apiErrorInterceptor])),
+  ],
 };

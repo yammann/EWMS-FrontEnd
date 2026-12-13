@@ -14,12 +14,20 @@ import { UtcPipe } from '@shared/pipes/format.pipes';
 import { ago, dayLabel } from '../../utils/notification-time';
 
 type Tone = 'green' | 'blue' | 'orange' | 'purple' | 'red';
-interface Kind { icon: IconName; tone: Tone; }
+interface Kind {
+  icon: IconName;
+  tone: Tone;
+}
 
 /** أيقونة ولون الإشعار حسب نوعه */
 function kindOf(type: string): Kind {
-  if (type.startsWith('Vacation')) return { icon: 'beach', tone: type.includes('Rejected') || type === 'VacationCancelled' ? 'red' : 'green' };
-  if (type.startsWith('ToDo')) return { icon: 'note', tone: type.includes('Overdue') ? 'red' : 'purple' };
+  if (type.startsWith('Vacation'))
+    return {
+      icon: 'beach',
+      tone: type.includes('Rejected') || type === 'VacationCancelled' ? 'red' : 'green',
+    };
+  if (type.startsWith('ToDo'))
+    return { icon: 'note', tone: type.includes('Overdue') ? 'red' : 'purple' };
   if (type === 'TaskOverdue') return { icon: 'alarm', tone: 'red' };
   if (type === 'TaskDueSoon') return { icon: 'hourglass', tone: 'orange' };
   if (type === 'StudyApprovalRequested') return { icon: 'pencil', tone: 'orange' };
@@ -43,10 +51,10 @@ function kindOf(type: string): Kind {
  * التقسيم من الخادم (Notifications/Page)، والإشعار اللحظي يُضاف أعلى الصفحة الأولى.
  */
 @Component({
-  selector: 'app-notifications-page', imports: [Alert, DatePipe, UtcPipe, Pager, Icon],
+  selector: 'app-notifications-page',
+  imports: [Alert, DatePipe, UtcPipe, Pager, Icon],
   styleUrls: ['../../../../shared/styles/page-base.scss', './notifications-page.scss'],
   templateUrl: './notifications-page.html',
-  
 })
 export class NotificationsPage {
   /** تحميل الصفحة: كل تحميل يلغي السابق (لا يستبدل ردٌّ متأخر النتيجةَ الأحدث) */
@@ -60,7 +68,9 @@ export class NotificationsPage {
   page = signal(1);
   size = signal(storedPageSize(10, [10, 25, 50]));
   total = signal(0);
-  loading = signal(false); saving = signal(false); error = signal('');
+  loading = signal(false);
+  saving = signal(false);
+  error = signal('');
   unread = computed(() => this.service.unreadCount());
   desktopPermission = signal(this.service.desktopPermission());
 
@@ -80,49 +90,88 @@ export class NotificationsPage {
   constructor() {
     this.load();
     // الإشعار اللحظي يُضاف أعلى الصفحة الأولى (بغير الإخلال بالعدد المعروض)، وفي غيرها يُحدَّث العدد فقط
-    this.service.incoming$.pipe(takeUntilDestroyed()).subscribe(n => {
-      if (this.items().some(x => x.id === n.id)) return;
-      this.total.update(t => t + 1);
-      if (this.page() === 1) this.items.update(list => [n, ...list].slice(0, this.size()));
+    this.service.incoming$.pipe(takeUntilDestroyed()).subscribe((n) => {
+      if (this.items().some((x) => x.id === n.id)) return;
+      this.total.update((t) => t + 1);
+      if (this.page() === 1) this.items.update((list) => [n, ...list].slice(0, this.size()));
     });
   }
 
   enableDesktop() {
-    this.service.requestDesktopPermission().then(p => this.desktopPermission.set(p));
+    this.service.requestDesktopPermission().then((p) => this.desktopPermission.set(p));
   }
 
-  setFilter(unreadOnly: boolean) { this.unreadOnly.set(unreadOnly); this.page.set(1); this.load(); }
-  goTo(page: number) { this.page.set(page); this.load(); }
-  setSize(size: number) { this.size.set(size); storePageSize(size); this.page.set(1); this.load(); }
+  setFilter(unreadOnly: boolean) {
+    this.unreadOnly.set(unreadOnly);
+    this.page.set(1);
+    this.load();
+  }
+  goTo(page: number) {
+    this.page.set(page);
+    this.load();
+  }
+  setSize(size: number) {
+    this.size.set(size);
+    storePageSize(size);
+    this.page.set(1);
+    this.load();
+  }
 
   load() {
     this.service.refreshCount().subscribe({ error: () => {} });
-    this.latest(this.service.page(this.unreadOnly(), this.page(), this.size()), this.loading, this.error, r => {
-      // صفحة تجاوزت الأخيرة (بعد تعليم/حذف) ← نعود لآخر صفحة موجودة
-      if (!r.items.length && r.totalCount > 0 && this.page() > 1) { this.page.set(Math.max(1, r.totalPages)); this.load(); return; }
-      this.items.set(r.items); this.total.set(r.totalCount);
-    });
+    this.latest(
+      this.service.page(this.unreadOnly(), this.page(), this.size()),
+      this.loading,
+      this.error,
+      (r) => {
+        // صفحة تجاوزت الأخيرة (بعد تعليم/حذف) ← نعود لآخر صفحة موجودة
+        if (!r.items.length && r.totalCount > 0 && this.page() > 1) {
+          this.page.set(Math.max(1, r.totalPages));
+          this.load();
+          return;
+        }
+        this.items.set(r.items);
+        this.total.set(r.totalCount);
+      },
+    );
   }
 
   markRead(n: AppNotification, after?: () => void) {
-    if (n.isRead) { after?.(); return; }
+    if (n.isRead) {
+      after?.();
+      return;
+    }
     this.saving.set(true);
     this.service.markAsRead(n.id).subscribe({
       next: () => {
         this.saving.set(false);
-        if (this.unreadOnly()) this.load();                       // تخرج من «غير المقروءة»: أعد تحميل الصفحة
-        else this.items.update(list => list.map(x => x.id === n.id ? { ...x, isRead: true } : x));
+        if (this.unreadOnly())
+          this.load(); // تخرج من «غير المقروءة»: أعد تحميل الصفحة
+        else
+          this.items.update((list) =>
+            list.map((x) => (x.id === n.id ? { ...x, isRead: true } : x)),
+          );
         after?.();
       },
-      error: e => { this.saving.set(false); this.error.set(e.message); }
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(e.message);
+      },
     });
   }
 
   markAll() {
-    trackRequest(this.service.markAllAsRead(), this.saving, this.error, () => { this.page.set(1); this.load(); });
+    trackRequest(this.service.markAllAsRead(), this.saving, this.error, () => {
+      this.page.set(1);
+      this.load();
+    });
   }
 
   open(n: AppNotification) {
-    this.markRead(n, () => this.router.navigateByUrl(notificationRoute(n, this.auth.canReviewVacations(), p => this.auth.hasPermission(p))));
+    this.markRead(n, () =>
+      this.router.navigateByUrl(
+        notificationRoute(n, this.auth.canReviewVacations(), (p) => this.auth.hasPermission(p)),
+      ),
+    );
   }
 }

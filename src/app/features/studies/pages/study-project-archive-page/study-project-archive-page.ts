@@ -18,7 +18,11 @@ import { StudyAccess } from '../../data-access/study-access';
 import { responseNumberSignal } from '../../data-access/study-documents.service';
 import { StudyChainMemory } from '../../data-access/study-chain-memory';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
-import { StudyProjectArchive, StudyProjectStatus, StudyQualityPhase } from '../../data-access/studies.models';
+import {
+  StudyProjectArchive,
+  StudyProjectStatus,
+  StudyQualityPhase,
+} from '../../data-access/studies.models';
 import { HANDOVER_CONFIRMERS, scheduleSigners } from '../../utils/project-steps';
 import { StudyDrawingsZipButton } from '../../components/drawings/drawings-zip-button';
 import { StudyQualityReportFile } from '../../components/project/quality-report-file';
@@ -33,11 +37,26 @@ import { liveReload } from '@core/services/live-reload';
 @Component({
   selector: 'app-study-project-archive-page',
   imports: [
-    DatePipe, UtcPipe, ManagerNamePipe, RouterLink, ActionButton, Alert, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyArchiveDrawings,
-    StudyDrawingsZipButton, StudyQualityReportFile
+    DatePipe,
+    UtcPipe,
+    ManagerNamePipe,
+    RouterLink,
+    ActionButton,
+    Alert,
+    StudyPageSkeleton,
+    Icon,
+    StudyChainView,
+    StudyStatusChip,
+    StudyArchiveDrawings,
+    StudyDrawingsZipButton,
+    StudyQualityReportFile,
   ],
   templateUrl: './study-project-archive-page.html',
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss', './study-project-archive-page.scss']
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/list-tools.scss',
+    './study-project-archive-page.scss',
+  ],
 })
 export class StudyProjectArchivePage {
   private service = inject(StudyProjectsService);
@@ -53,7 +72,10 @@ export class StudyProjectArchivePage {
   id = signal(0);
   archive = signal<StudyProjectArchive | null>(null);
   /** السلسلة: من المستند متى حُمِّل، وقبله آخر سلسلة عُرضت إن كانت هذه الصفحة منها (فلا تختفي أثناء الانتقال بين خطواتها) */
-  chain = computed(() => { const a = this.archive(); return a ? a.chain ?? null : this.chainMemory.chainFor('archive', this.id()); });
+  chain = computed(() => {
+    const a = this.archive();
+    return a ? (a.chain ?? null) : this.chainMemory.chainFor('archive', this.id());
+  });
   loading = signal(false);
   error = signal('');
   confirming = signal(false);
@@ -67,15 +89,20 @@ export class StudyProjectArchivePage {
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload('studies', () => this.load(), { keys: () => [`StudyProject:${this.id()}`] });
-    inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
-      this.id.set(Number(p.get('id')));
-      this.archive.set(null); this.actionError.set('');
-      this.load();
-    });
+    inject(ActivatedRoute)
+      .paramMap.pipe(takeUntilDestroyed())
+      .subscribe((p) => {
+        this.id.set(Number(p.get('id')));
+        this.archive.set(null);
+        this.actionError.set('');
+        this.load();
+      });
   }
 
   load() {
-    this.latest(this.service.archive(this.id()), this.loading, this.error, a => this.archive.set(a));
+    this.latest(this.service.archive(this.id()), this.loading, this.error, (a) =>
+      this.archive.set(a),
+    );
   }
 
   /**
@@ -85,13 +112,29 @@ export class StudyProjectArchivePage {
   async confirmArchive(a: StudyProjectArchive) {
     const none = this.tally().drawings === 0 ? 'لا مخططات مرفوعة لهذا المشروع. ' : '';
     // الكود لاتيني داخل نص عربي: يُعزل اتجاهه (LRI…PDI) كي لا تنقلب مقاطعه (2-26-N-…)
-    if (!await this.confirm.ask(
-      `${none}تأكيد طباعة مخططات المشروع «⁦${a.code}⁩» وأرشفتها؟ بعد التأكيد تُقفل المخططات وملفاتها ومخطط التنفيذ الزمني، `
-        + `ثم يؤكد ${this.confirmers} التسليم.`,
-      'تمّت الطباعة', 'الطباعة والأرشفة', 'send') || this.id() !== a.projectId || this.confirming()) return;
-    trackRequest(this.service.confirmArchive(a.projectId), this.confirming, this.actionError, updated => {
-      this.archive.set(updated);
-      this.toast.success(`أُكّدت الطباعة والأرشفة — المشروع بانتظار تأكيد التسليم من ${this.confirmers}`, 'send');
-    });
+    if (
+      !(await this.confirm.ask(
+        `${none}تأكيد طباعة مخططات المشروع «⁦${a.code}⁩» وأرشفتها؟ بعد التأكيد تُقفل المخططات وملفاتها ومخطط التنفيذ الزمني، ` +
+          `ثم يؤكد ${this.confirmers} التسليم.`,
+        'تمّت الطباعة',
+        'الطباعة والأرشفة',
+        'send',
+      )) ||
+      this.id() !== a.projectId ||
+      this.confirming()
+    )
+      return;
+    trackRequest(
+      this.service.confirmArchive(a.projectId),
+      this.confirming,
+      this.actionError,
+      (updated) => {
+        this.archive.set(updated);
+        this.toast.success(
+          `أُكّدت الطباعة والأرشفة — المشروع بانتظار تأكيد التسليم من ${this.confirmers}`,
+          'send',
+        );
+      },
+    );
   }
 }

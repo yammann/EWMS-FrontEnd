@@ -16,7 +16,10 @@ import { StudyProjectsService } from '../../data-access/study-projects.service';
 import { ProjectDepartment, StudyEmployee, StudyProject } from '../../data-access/studies.models';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
-interface DepartmentOption { id: number; name: string; }
+interface DepartmentOption {
+  id: number;
+  name: string;
+}
 
 /**
  * فريق المشروع: الأقسام المشاركة (تضيفها إدارة المشاريع) ولكل قسم أعضاء يعيّنهم رئيسه من موظفي قسمه.
@@ -27,7 +30,8 @@ interface DepartmentOption { id: number; name: string; }
   selector: 'app-study-project-team-panel',
   imports: [SearchSelect, SelectOption, DatePipe, UtcPipe, FormsModule, Alert, Icon, Modal],
   templateUrl: './project-team-panel.html',
-  styles: [`
+  styles: [
+    `
     .departments { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
     .department { padding: 14px; border-radius: 14px; background: var(--fill); display: grid; gap: 10px; align-content: start; min-width: 0; }
     header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -40,7 +44,8 @@ interface DepartmentOption { id: number; name: string; }
     .who small { font-size: 12px; }
     .none { margin: 0; font-size: 13px; }
     .del { color: var(--danger-700); }
-  `]
+  `,
+  ],
 })
 export class StudyProjectTeamPanel {
   private service = inject(StudyProjectsService);
@@ -64,8 +69,8 @@ export class StudyProjectTeamPanel {
   pickedDepartment = 0;
   /** أقسام فرع المشروع التي لم تشارك بعد */
   departmentOptions = computed(() => {
-    const taken = new Set(this.project().departments.map(d => d.departmentId));
-    return this.allDepartments().filter(d => !taken.has(d.id));
+    const taken = new Set(this.project().departments.map((d) => d.departmentId));
+    return this.allDepartments().filter((d) => !taken.has(d.id));
   });
 
   addingTo = signal<ProjectDepartment | null>(null);
@@ -75,66 +80,119 @@ export class StudyProjectTeamPanel {
   roleTitle = '';
   memberOptions = computed(() => {
     const d = this.addingTo();
-    const taken = new Set(d?.members.map(m => m.userId));
-    return this.employees().filter(e => !taken.has(e.id));
+    const taken = new Set(d?.members.map((m) => m.userId));
+    return this.employees().filter((e) => !taken.has(e.id));
   });
 
   // ─────────── الأقسام ───────────
   openAddDepartment() {
-    this.pickedDepartment = 0; this.dialogError.set(''); this.addingDepartment.set(true);
+    this.pickedDepartment = 0;
+    this.dialogError.set('');
+    this.addingDepartment.set(true);
     if (this.departmentsLoaded()) return;
     const branchId = this.project().branchId;
     // قائمة أقسام الهيكل تحتاج ViewDepartments؛ من لا يملكها نستخرج أقسام فرعه من موظفيه (إن تيسّرت له قائمة الموظفين)
-    this.lookups.departments().pipe(
-      map(list => list.filter(d => d.branchId === branchId).map(d => ({ id: d.id, name: d.name }))),
-      orEmpty(() => undefined),
-      switchMap(list => list.length ? of(list) : this.fromEmployees(branchId))
-    ).subscribe(list => { this.allDepartments.set(list); this.departmentsLoaded.set(true); });
+    this.lookups
+      .departments()
+      .pipe(
+        map((list) =>
+          list.filter((d) => d.branchId === branchId).map((d) => ({ id: d.id, name: d.name })),
+        ),
+        orEmpty(() => undefined),
+        switchMap((list) => (list.length ? of(list) : this.fromEmployees(branchId))),
+      )
+      .subscribe((list) => {
+        this.allDepartments.set(list);
+        this.departmentsLoaded.set(true);
+      });
   }
 
   private fromEmployees(branchId: number): Observable<DepartmentOption[]> {
     return this.studyLookups.employees({ branchId }).pipe(
-      map(list => {
+      map((list) => {
         const seen = new Map<number, DepartmentOption>();
-        for (const e of list) if (e.departmentId && e.departmentName) seen.set(e.departmentId, { id: e.departmentId, name: e.departmentName });
+        for (const e of list)
+          if (e.departmentId && e.departmentName)
+            seen.set(e.departmentId, { id: e.departmentId, name: e.departmentName });
         return [...seen.values()];
       }),
-      orEmpty(() => undefined)
+      orEmpty(() => undefined),
     );
   }
 
   addDepartment() {
-    this.run(this.service.addDepartment(this.project().id, this.pickedDepartment), 'أُضيف القسم', () => this.addingDepartment.set(false), true);
+    this.run(
+      this.service.addDepartment(this.project().id, this.pickedDepartment),
+      'أُضيف القسم',
+      () => this.addingDepartment.set(false),
+      true,
+    );
   }
 
   async removeDepartment(d: ProjectDepartment) {
-    if (!await this.confirm.ask(`إزالة القسم «${d.departmentName}» من المشروع؟ لا يُزال قسم له مهام أو مخططات.`, 'إزالة')) return;
+    if (
+      !(await this.confirm.ask(
+        `إزالة القسم «${d.departmentName}» من المشروع؟ لا يُزال قسم له مهام أو مخططات.`,
+        'إزالة',
+      ))
+    )
+      return;
     this.run(this.service.removeDepartment(d.id), 'أُزيل القسم');
   }
 
   // ─────────── الأعضاء ───────────
   openAddMember(d: ProjectDepartment) {
-    this.pickedUser = 0; this.roleTitle = ''; this.dialogError.set(''); this.employeesLoaded.set(false); this.employees.set([]);
+    this.pickedUser = 0;
+    this.roleTitle = '';
+    this.dialogError.set('');
+    this.employeesLoaded.set(false);
+    this.employees.set([]);
     this.addingTo.set(d);
-    this.studyLookups.employees({ departmentId: d.departmentId }).pipe(orEmpty(() => this.dialogError.set('تعذّر تحميل موظفي القسم.')))
-      .subscribe(list => { this.employees.set(list); this.employeesLoaded.set(true); });
+    this.studyLookups
+      .employees({ departmentId: d.departmentId })
+      .pipe(orEmpty(() => this.dialogError.set('تعذّر تحميل موظفي القسم.')))
+      .subscribe((list) => {
+        this.employees.set(list);
+        this.employeesLoaded.set(true);
+      });
   }
 
   addMember() {
     const d = this.addingTo();
-    if (d) this.run(this.service.addMember(d.id, this.pickedUser, this.roleTitle), 'أُضيف العضو', () => this.addingTo.set(null), true);
+    if (d)
+      this.run(
+        this.service.addMember(d.id, this.pickedUser, this.roleTitle),
+        'أُضيف العضو',
+        () => this.addingTo.set(null),
+        true,
+      );
   }
 
   async removeMember(d: ProjectDepartment, userId: number, name: string) {
-    if (!await this.confirm.ask(`إزالة «${name}» من فريق ${d.departmentName}؟`, 'إزالة')) return;
+    if (!(await this.confirm.ask(`إزالة «${name}» من فريق ${d.departmentName}؟`, 'إزالة'))) return;
     this.run(this.service.removeMember(d.id, userId), 'أُزيل العضو');
   }
 
-  private run(call: Observable<StudyProject>, message: string, after?: () => void, inDialog = false) {
-    this.busy.set(true); this.error.set(''); this.dialogError.set('');
+  private run(
+    call: Observable<StudyProject>,
+    message: string,
+    after?: () => void,
+    inDialog = false,
+  ) {
+    this.busy.set(true);
+    this.error.set('');
+    this.dialogError.set('');
     call.subscribe({
-      next: p => { this.busy.set(false); after?.(); this.toast.success(message); this.updated.emit(p); },
-      error: e => { this.busy.set(false); (inDialog ? this.dialogError : this.error).set(e.message ?? 'تعذّر تنفيذ الإجراء'); }
+      next: (p) => {
+        this.busy.set(false);
+        after?.();
+        this.toast.success(message);
+        this.updated.emit(p);
+      },
+      error: (e) => {
+        this.busy.set(false);
+        (inDialog ? this.dialogError : this.error).set(e.message ?? 'تعذّر تنفيذ الإجراء');
+      },
     });
   }
 }

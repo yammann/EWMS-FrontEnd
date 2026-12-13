@@ -11,6 +11,10 @@ export class UiActivityService {
   /** توجد نافذة منبثقة مفتوحة الآن */
   readonly modalOpen = computed(() => this.modals() > 0);
 
-  modalOpened() { this.modals.update(n => n + 1); }
-  modalClosed() { this.modals.update(n => Math.max(0, n - 1)); }
+  modalOpened() {
+    this.modals.update((n) => n + 1);
+  }
+  modalClosed() {
+    this.modals.update((n) => Math.max(0, n - 1));
+  }
 }

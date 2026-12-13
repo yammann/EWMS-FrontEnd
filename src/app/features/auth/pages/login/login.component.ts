@@ -12,7 +12,7 @@ import { ActionButton } from '@shared/ui/action-button';
   selector: 'app-login',
   imports: [ActionButton, Icon, ReactiveFormsModule, Logo, Stamp],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.scss'
+  styleUrl: './login.component.scss',
 })
 export class LoginComponent {
   private fb = inject(FormBuilder);
@@ -24,7 +24,9 @@ export class LoginComponent {
   /** بعد تغيير كلمة المرور (كل الجلسات انتهت) */
   successMessage = signal<string | null>(
     inject(ActivatedRoute).snapshot.queryParamMap.get('notice') === 'password-changed'
-      ? 'تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.' : null);
+      ? 'تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.'
+      : null,
+  );
   showPassword = signal(false);
   currentYear = new Date().getFullYear();
 
@@ -35,12 +37,12 @@ export class LoginComponent {
     { code: 'SY04', x: '12%', y: '62%', r: '6deg', delay: '-4s' },
     { code: 'SY10', x: '84%', y: '66%', r: '-6deg', delay: '-6s' },
     { code: 'SY01', x: '31%', y: '10%', r: '-3deg', delay: '-3s' },
-    { code: 'SY09', x: '64%', y: '68%', r: '4deg', delay: '-5s' }
+    { code: 'SY09', x: '64%', y: '68%', r: '4deg', delay: '-5s' },
   ];
 
   form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required]
+    password: ['', Validators.required],
   });
 
   submit() {
@@ -53,26 +55,26 @@ export class LoginComponent {
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    this.auth.login({
-      Email: this.form.value.email!,
-      Password: this.form.value.password!
-    }).subscribe({
-      next: () => {
-        this.loading.set(false);
-        this.router.navigate([this.auth.hasAnyPermission(DASHBOARD_ACCESS) ? '/' : '/profile']);
-      },
-      error: (err) => {
-        this.loading.set(false);
-        this.errorMessage.set(
-          err?.error?.message ||
-          err?.message ||
-          'فشل تسجيل الدخول، تحقق من البيانات'
-        );
-      }
-    });
+    this.auth
+      .login({
+        Email: this.form.value.email!,
+        Password: this.form.value.password!,
+      })
+      .subscribe({
+        next: () => {
+          this.loading.set(false);
+          this.router.navigate([this.auth.hasAnyPermission(DASHBOARD_ACCESS) ? '/' : '/profile']);
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.errorMessage.set(
+            err?.error?.message || err?.message || 'فشل تسجيل الدخول، تحقق من البيانات',
+          );
+        },
+      });
   }
 
   togglePassword() {
-    this.showPassword.update(v => !v);
+    this.showPassword.update((v) => !v);
   }
 }

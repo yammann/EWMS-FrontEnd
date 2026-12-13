@@ -11,7 +11,13 @@ const uid = () => Date.now().toString().slice(-7) + Math.floor(Math.random() * 9
 
 // أكبر حجم صفحة متاح، كي تظهر السجلات الجديدة غالباً في الصفحة الأولى (ومع ذلك row() يتنقّل بين الصفحات)
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => { try { localStorage.setItem('ewms_page_size', '50'); } catch { /* */ } });
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('ewms_page_size', '50');
+    } catch {
+      /* */
+    }
+  });
 });
 
 /** النافذة المفتوحة إن وُجدت، وإلا الصفحة */
@@ -23,7 +29,11 @@ async function scope(page: Page): Promise<Locator> {
 /** يبدأ الإنشاء: زر «جديد» إن وُجد (النمط الموحّد)، وإلا فالنموذج ظاهر في الصفحة أصلاً */
 async function startCreate(page: Page, button: RegExp) {
   const b = page.locator('main').getByRole('button', { name: button }).first();
-  try { await b.waitFor({ state: 'visible', timeout: 5000 }); } catch { return; }   // لا زر: النموذج داخل الصفحة
+  try {
+    await b.waitFor({ state: 'visible', timeout: 5000 });
+  } catch {
+    return;
+  } // لا زر: النموذج داخل الصفحة
   await b.click();
 }
 
@@ -45,8 +55,14 @@ async function findRow(page: Page, text: string): Promise<Locator> {
   const deadline = Date.now() + 15_000;
   while (Date.now() < deadline) {
     if (await r.count()) return r;
-    const next = page.locator('app-pager').getByRole('button', { name: /التالي/ }).first();
-    if (await next.count() && await next.isEnabled()) { await next.click(); continue; }
+    const next = page
+      .locator('app-pager')
+      .getByRole('button', { name: /التالي/ })
+      .first();
+    if ((await next.count()) && (await next.isEnabled())) {
+      await next.click();
+      continue;
+    }
     // العودة للصفحة الأولى ثم الانتظار قليلاً (الجدول قد يكون قيد إعادة القراءة)
     const first = page.locator('app-pager').getByRole('button', { name: /^1$/ }).first();
     if (await first.count()) await first.click();
@@ -58,14 +74,21 @@ async function findRow(page: Page, text: string): Promise<Locator> {
 /** ينقر «حذف» في صف ثم يؤكّد (شريط داخلي أو نافذة تأكيد) */
 async function deleteRow(page: Page, text: string) {
   await (await findRow(page, text)).getByRole('button', { name: /^حذف/ }).first().click();
-  const confirmBtn = page.locator('.confirm-dialog button.danger, .alert-warning button.btn-danger').first();
+  const confirmBtn = page
+    .locator('.confirm-dialog button.danger, .alert-warning button.btn-danger')
+    .first();
   await expect(confirmBtn).toBeVisible();
   await confirmBtn.click();
   await expect(row(page, text)).toHaveCount(0);
 }
 
 async function editRow(page: Page, text: string) {
-  await (await findRow(page, text)).getByRole('button', { name: /^تعديل/ }).first().click();
+  await (
+    await findRow(page, text)
+  )
+    .getByRole('button', { name: /^تعديل/ })
+    .first()
+    .click();
 }
 
 /** يتحقق من ظهور صف (بعد التنقل بين الصفحات) */
@@ -78,7 +101,9 @@ async function expectRow(page: Page, text: string, contains?: string) {
 
 /** ينتظر أن تمتلئ قائمة منسدلة من الخادم (أكثر من خيار الإرشاد) */
 async function waitOptions(select: Locator, min = 2) {
-  await expect.poll(async () => select.locator('option').count(), { timeout: 10_000 }).toBeGreaterThanOrEqual(min);
+  await expect
+    .poll(async () => select.locator('option').count(), { timeout: 10_000 })
+    .toBeGreaterThanOrEqual(min);
 }
 
 /** رسالة خطأ مرئية (داخل نافذة، أو شريط، أو تنبيه عابر) */
@@ -100,7 +125,8 @@ async function closeDialogIfOpen(page: Page) {
 
 // ───────────────────────── أنواع الإجازات ─────────────────────────
 test('أنواع الإجازات: إضافة وتعديل وحذف', async ({ page }) => {
-  const name = 'e2e نوع ' + uid(), renamed = name + ' معدّل';
+  const name = 'e2e نوع ' + uid(),
+    renamed = name + ' معدّل';
   await page.goto('/vacation-types');
   await startCreate(page, /نوع جديد|نوع إجازة جديد/);
   await (await field(page, 'الاسم')).fill(name);
@@ -161,7 +187,9 @@ test('العطل: عطلة لعدة أيام تضيف يوماً لكل تاري
 });
 
 // ───────────────────────── كتالوج الأجهزة ─────────────────────────
-test('كتالوج الأجهزة: إضافة وتعديل وحذف، والاسم+الموديل المكرر يُرفض مع بقاء النموذج', async ({ page }) => {
+test('كتالوج الأجهزة: إضافة وتعديل وحذف، والاسم+الموديل المكرر يُرفض مع بقاء النموذج', async ({
+  page,
+}) => {
   const name = 'e2e جهاز ' + uid();
   await page.goto('/devices/catalog');
   await startCreate(page, /جهاز جديد/);
@@ -175,7 +203,7 @@ test('كتالوج الأجهزة: إضافة وتعديل وحذف، والاس
   await (await field(page, 'الموديل')).fill('M1');
   await submit(page);
   await expectError(page);
-  await expect(await field(page, 'اسم الجهاز')).toHaveValue(name);       // لم يضع ما أدخله المستخدم
+  await expect(await field(page, 'اسم الجهاز')).toHaveValue(name); // لم يضع ما أدخله المستخدم
   await closeDialogIfOpen(page);
 
   await editRow(page, name);
@@ -186,7 +214,9 @@ test('كتالوج الأجهزة: إضافة وتعديل وحذف، والاس
 });
 
 // ───────────────────────── المواقع ─────────────────────────
-test('المواقع: إضافة بإحداثيات (المحافظة من الخادم)، تعديل، حذف، والاسم المكرر يُرفض', async ({ page }) => {
+test('المواقع: إضافة بإحداثيات (المحافظة من الخادم)، تعديل، حذف، والاسم المكرر يُرفض', async ({
+  page,
+}) => {
   const name = 'e2e موقع ' + uid();
   await page.goto('/devices/sites');
   await startCreate(page, /موقع جديد/);
@@ -234,9 +264,13 @@ test('إعدادات الصيانة: نوع عطل إضافة وتعديل وح�
 });
 
 // ───────────────────────── الفروع / الأقسام / المكاتب ─────────────────────────
-test('الهيكل: فرع ← قسم ← مكتب (إضافة وتعديل)، ثم حذف بالعكس؛ واسم مكتب مكرر يُرفض', async ({ page }) => {
+test('الهيكل: فرع ← قسم ← مكتب (إضافة وتعديل)، ثم حذف بالعكس؛ واسم مكتب مكرر يُرفض', async ({
+  page,
+}) => {
   const id = uid();
-  const branch = 'e2e فرع ' + id, dept = 'e2e قسم ' + id, office = 'e2e مكتب ' + id;
+  const branch = 'e2e فرع ' + id,
+    dept = 'e2e قسم ' + id,
+    office = 'e2e مكتب ' + id;
 
   await page.goto('/branches');
   await startCreate(page, /فرع جديد/);
@@ -282,7 +316,8 @@ test('الهيكل: فرع ← قسم ← مكتب (إضافة وتعديل)، �
 // ───────────────────────── المستخدمون ─────────────────────────
 test('المستخدمون: إضافة بدور وتعديل الاسم وحذف', async ({ page }) => {
   const id = uid();
-  const name = 'e2e مستخدم ' + id, email = `e2e${id}@test.local`;
+  const name = 'e2e مستخدم ' + id,
+    email = `e2e${id}@test.local`;
   await page.goto('/users');
   await startCreate(page, /مستخدم جديد/);
   await (await field(page, 'الاسم الكامل')).fill(name);
@@ -290,7 +325,14 @@ test('المستخدمون: إضافة بدور وتعديل الاسم وحذف
   await (await field(page, 'كلمة المرور')).fill('E2e-' + id + 'x');
   const role = await field(page, 'الدور');
   await waitOptions(role);
-  const roleValue = await role.locator('option').evaluateAll(os => (os as HTMLOptionElement[]).find(o => o.value && !/SuperAdmin|مدير النظام/.test(o.textContent ?? ''))?.value);
+  const roleValue = await role
+    .locator('option')
+    .evaluateAll(
+      (os) =>
+        (os as HTMLOptionElement[]).find(
+          (o) => o.value && !/SuperAdmin|مدير النظام/.test(o.textContent ?? ''),
+        )?.value,
+    );
   await role.selectOption(roleValue!);
   await submit(page);
   await expectRow(page, email);
@@ -312,14 +354,16 @@ test('الأدوار: إضافة دور بصلاحية، نسخه، تعديل �
   const dlg = await scope(page);
   const card = dlg.locator('.permission-card').first();
   await expect(async () => {
-    if (!await card.isVisible()) await dlg.locator('.perm-group-toggle').first().click();
+    if (!(await card.isVisible())) await dlg.locator('.perm-group-toggle').first().click();
     await expect(card).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 10_000 });
   await card.click();
   await submit(page);
   await expectRow(page, name);
 
-  await row(page, name).getByRole('button', { name: /نسخ الدور/ }).click();
+  await row(page, name)
+    .getByRole('button', { name: /نسخ الدور/ })
+    .click();
   await expect(await field(page, 'اسم الدور')).toHaveValue(`${name} - نسخة`);
   await submit(page);
   await expectRow(page, `${name} - نسخة`);
@@ -337,8 +381,10 @@ test('الأدوار: إضافة دور بصلاحية، نسخه، تعديل �
 test('المواقع: كتابة الإحداثيين يدوياً تحدد النقطة والمحافظة', async ({ page }) => {
   await page.goto('/devices/sites');
   await startCreate(page, /موقع جديد/);
-  await (await field(page, 'خط العرض')).fill('33.5138'); await page.keyboard.press('Tab');
-  await (await field(page, 'خط الطول')).fill('36.2765'); await page.keyboard.press('Tab');
+  await (await field(page, 'خط العرض')).fill('33.5138');
+  await page.keyboard.press('Tab');
+  await (await field(page, 'خط الطول')).fill('36.2765');
+  await page.keyboard.press('Tab');
   // المحافظة تُعرض بعد أيقونة الموقع (SVG) في .gov
   await expect((await scope(page)).locator('.gov', { hasText: 'دمشق' })).toBeVisible();
   await closeDialogIfOpen(page);
@@ -347,7 +393,9 @@ test('المواقع: كتابة الإحداثيين يدوياً تحدد ال
 // خطأ قديم أُصلح (2026-10-10): [value] على <select> كان يُظهر الخيار الأول بدل القيمة الفعلية
 test('العطل: قائمة السنة تُظهر السنة المعروضة فعلاً', async ({ page }) => {
   await page.goto('/vacations/holidays');
-  await expect(page.getByRole('combobox', { name: 'السنة' })).toHaveValue(String(new Date().getFullYear()));
+  await expect(page.getByRole('combobox', { name: 'السنة' })).toHaveValue(
+    String(new Date().getFullYear()),
+  );
 });
 
 // ───────────────────────── صفحات الترقيم من الخادم ─────────────────────────
@@ -357,8 +405,12 @@ test('أجهزة الصيانة: إضافة جهاز برقم تسلسلي مؤ�
   await startCreate(page, /جهاز جديد/);
   await (await field(page, /^الرقم التسلسلي/)).fill(serial);
   await (await field(page, 'تأكيد الرقم التسلسلي')).fill(serial);
-  const type = await field(page, 'نوع الجهاز'); await waitOptions(type); await type.selectOption({ index: 1 });
-  const company = await field(page, 'الشركة المصنّعة'); await waitOptions(company); await company.selectOption({ index: 1 });
+  const type = await field(page, 'نوع الجهاز');
+  await waitOptions(type);
+  await type.selectOption({ index: 1 });
+  const company = await field(page, 'الشركة المصنّعة');
+  await waitOptions(company);
+  await company.selectOption({ index: 1 });
   await (await field(page, 'اسم الجهاز')).fill('e2e جهاز صيانة');
   await submit(page);
   await page.locator('main input[type=search]').first().fill(serial);
@@ -371,7 +423,10 @@ test('قطع الغيار: إضافة قطعة ثم حذفها (بلا حركا�
   await page.goto('/maintenance/parts');
   await startCreate(page, /قطعة جديدة/);
   const dept = await field(page, 'مخزون القسم');
-  if (await dept.count()) { await waitOptions(dept); await dept.selectOption({ index: 1 }); }
+  if (await dept.count()) {
+    await waitOptions(dept);
+    await dept.selectOption({ index: 1 });
+  }
   await (await field(page, 'اسم القطعة')).fill(name);
   await (await field(page, 'الوحدة')).fill('قطعة');
   await submit(page);

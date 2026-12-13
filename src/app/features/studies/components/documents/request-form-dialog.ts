@@ -15,7 +15,18 @@ import { trackRequest } from '@shared/ui/track-request';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
 import { StudyLookupsService } from '../../data-access/study-lookups.service';
 import { SiteLookupService, SiteOption } from '@core/services/site-lookup.service';
-import { StudyBranch, StudyDocumentStatus, StudyLookup, StudyRequest, StudyRequestInput, StudySubBeneficiary, URGENCIES, VERBAL_REQUEST_NUMBER, notVerbalPlaceholder, WORK_TYPES } from '../../data-access/studies.models';
+import {
+  StudyBranch,
+  StudyDocumentStatus,
+  StudyLookup,
+  StudyRequest,
+  StudyRequestInput,
+  StudySubBeneficiary,
+  URGENCIES,
+  VERBAL_REQUEST_NUMBER,
+  notVerbalPlaceholder,
+  WORK_TYPES,
+} from '../../data-access/studies.models';
 import { dateOnly } from '../../utils/document-meta';
 import { optional } from '../../utils/form-rows';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
@@ -23,7 +34,6 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 /** قيمة خيار النص القديم للجهة الفرعية (قبل جدول الجهات الفرعية) */
 const LEGACY_SUB = -1;
 type SubOption = Pick<StudySubBeneficiary, 'id' | 'mainBeneficiaryId' | 'name' | 'isActive'>;
-
 
 /**
  * طلب تجهيز الدراسة — رقمه يُدخل يدوياً من الديوان المركزي.
@@ -34,14 +44,16 @@ type SubOption = Pick<StudySubBeneficiary, 'id' | 'mainBeneficiaryId' | 'name' |
   selector: 'app-study-request-form-dialog',
   imports: [SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
   styleUrls: ['../../../../shared/styles/data-tools.scss', '../../styles/study-form.scss'],
-  styles: [`
+  styles: [
+    `
     .request-options { gap: 16px; }
     .check-inline { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-size: 13px; }
     .check-inline input { margin-top: 3px; }
     @media (max-width: 760px) { .request-branch { grid-column: 1 / -1; } }
     @media (max-width: 640px) { .request-options { grid-template-columns: minmax(0, 1fr); } }
-  `],
-  templateUrl: './request-form-dialog.html'
+  `,
+  ],
+  templateUrl: './request-form-dialog.html',
 })
 export class StudyRequestFormDialog implements OnInit {
   private service = inject(StudyDocumentsService);
@@ -68,27 +80,34 @@ export class StudyRequestFormDialog implements OnInit {
   /** الفعّالة، ويبقى فرع الطلب المحفوظ ظاهراً ولو عُطّل */
   studyBranchOptions = computed(() => {
     const current = this.request()?.studyBranchId;
-    return this.studyBranches().filter(b => b.isActive || b.id === current);
+    return this.studyBranches().filter((b) => b.isActive || b.id === current);
   });
   /** لنظرة المؤسسة قد تأتي أفرع دراسة من أكثر من فرع في النظام: يُذكر الفرع مع الاسم */
-  manySystemBranches = computed(() => new Set(this.studyBranchOptions().map(b => b.branchId)).size > 1);
+  manySystemBranches = computed(
+    () => new Set(this.studyBranchOptions().map((b) => b.branchId)).size > 1,
+  );
   /** قائمة مساعدة لم تُحمَّل (نقص صلاحية): يُقال في النموذج */
   missing = signal('');
   beneficiaries = signal<StudyLookup[]>([]);
-  activeBeneficiaries = computed(() => this.beneficiaries().filter(b => b.isActive && b.code?.trim()));
+  activeBeneficiaries = computed(() =>
+    this.beneficiaries().filter((b) => b.isActive && b.code?.trim()),
+  );
   beneficiariesLoading = signal(true);
   beneficiaryError = signal('');
   /** الجهة المحفوظة تبقى قابلة للاختيار بعد تعطيلها، ويُحفظ اسمها كما ورد في الطلب. */
   beneficiaryOptions = computed(() => {
-    const current = this.request(), options = this.activeBeneficiaries();
+    const current = this.request(),
+      options = this.activeBeneficiaries();
     if (!current?.mainBeneficiaryId) return options;
-    const configured = this.beneficiaries().find(b => b.id === current.mainBeneficiaryId);
+    const configured = this.beneficiaries().find((b) => b.id === current.mainBeneficiaryId);
     const saved: StudyLookup = {
-      id: current.mainBeneficiaryId, name: current.mainBeneficiary,
-      code: configured ? configured.code : current.entityCode, isActive: configured?.isActive ?? false
+      id: current.mainBeneficiaryId,
+      name: current.mainBeneficiary,
+      code: configured ? configured.code : current.entityCode,
+      isActive: configured?.isActive ?? false,
     };
-    return options.some(b => b.id === saved.id)
-      ? options.map(b => b.id === saved.id ? saved : b)
+    return options.some((b) => b.id === saved.id)
+      ? options.map((b) => (b.id === saved.id ? saved : b))
       : [saved, ...options];
   });
 
@@ -102,15 +121,27 @@ export class StudyRequestFormDialog implements OnInit {
   readonly legacySub = LEGACY_SUB;
   /** الجهة الفرعية المحفوظة تبقى قابلة للاختيار بعد تعطيلها، باسمها المحفوظ في الطلب */
   subOptions = computed<SubOption[]>(() => {
-    const r = this.request(), list: SubOption[] = this.subBeneficiaries();
+    const r = this.request(),
+      list: SubOption[] = this.subBeneficiaries();
     const savedId = r?.subBeneficiaryId;
-    if (!savedId || this.subMain() !== r.mainBeneficiaryId || list.some(s => s.id === savedId)) return list;
-    return [{ id: savedId, mainBeneficiaryId: r.mainBeneficiaryId, name: r.subBeneficiary ?? '', isActive: false }, ...list];
+    if (!savedId || this.subMain() !== r.mainBeneficiaryId || list.some((s) => s.id === savedId))
+      return list;
+    return [
+      {
+        id: savedId,
+        mainBeneficiaryId: r.mainBeneficiaryId,
+        name: r.subBeneficiary ?? '',
+        isActive: false,
+      },
+      ...list,
+    ];
   });
   /** نص قديم سبق جدول الجهات الفرعية: يُعرض خياراً ليبقى كما هو ما دامت الجهة الرئيسية نفسها */
   legacySubName = computed(() => {
     const r = this.request();
-    return r && !r.subBeneficiaryId && r.subBeneficiary && this.subMain() === r.mainBeneficiaryId ? r.subBeneficiary : null;
+    return r && !r.subBeneficiaryId && r.subBeneficiary && this.subMain() === r.mainBeneficiaryId
+      ? r.subBeneficiary
+      : null;
   });
 
   /** حقل الموقع يظهر لمن يقرأ سجل المواقع (AnySiteView: ومنهم كاتب الطلب)؛ بدونها يبقى موقع الطلب كما هو */
@@ -119,15 +150,25 @@ export class StudyRequestFormDialog implements OnInit {
   private governorate = signal('');
   /** مواقع المحافظة المختارة، ويبقى الموقع المحفوظ في الطلب ظاهراً ولو خرج من القائمة */
   siteOptions = computed(() => {
-    const code = this.governorate(), current = this.request()?.siteId;
-    return this.allSites().filter(s => s.governorateCode === code || s.id === current);
+    const code = this.governorate(),
+      current = this.request()?.siteId;
+    return this.allSites().filter((s) => s.governorateCode === code || s.id === current);
   });
 
   form = inject(FormBuilder).nonNullable.group({
     studyBranchId: [0, [Validators.required, Validators.min(1)]],
     /** طلب شفهي: لا رقم بعد، ويحفظ الخادم XXX */
     isVerbal: [false],
-    requestNumber: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(30), lettersAndDigits, notVerbalPlaceholder]],
+    requestNumber: [
+      '',
+      [
+        Validators.required,
+        Validators.pattern(/\S/),
+        Validators.maxLength(30),
+        lettersAndDigits,
+        notVerbalPlaceholder,
+      ],
+    ],
     requestDate: [localDateInput(), Validators.required],
     urgency: [2, Validators.required],
     workType: [1, Validators.required],
@@ -150,80 +191,109 @@ export class StudyRequestFormDialog implements OnInit {
     followerName: ['', Validators.maxLength(150)],
     /** رقم المتابع نص حر يقبل الرموز؛ الطول وحده حدّه */
     followerPhone: ['', Validators.maxLength(50)],
-    notes: ['', Validators.maxLength(2000)]
+    notes: ['', Validators.maxLength(2000)],
   });
 
   constructor() {
-    this.form.controls.mainBeneficiaryId.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.syncEntityCode());
+    this.form.controls.mainBeneficiaryId.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.syncEntityCode());
     // تغيير الجهة الرئيسية يفرّغ جهة فرعية من الجهة السابقة (الخادم يرفضها) ويحمّل جهات الجديدة
-    this.form.controls.mainBeneficiaryId.valueChanges.pipe(distinctUntilChanged(), takeUntilDestroyed()).subscribe(main => {
-      const sub = this.form.controls.subBeneficiaryId;
-      const picked = this.subOptions().find(s => s.id === sub.value);
-      if ((picked && picked.mainBeneficiaryId !== main) || (sub.value === LEGACY_SUB && main !== this.request()?.mainBeneficiaryId)) sub.setValue(0);
-      this.subReload.next(main);
-    });
-    this.subReload.pipe(
-      switchMap(main => {
-        this.subError.set('');
-        if (!main) { this.subLoading.set(false); return of({ main, list: [] as StudySubBeneficiary[] }); }
-        this.subLoading.set(true);
-        return this.studyLookups.subBeneficiaries({ mainBeneficiaryId: main, activeOnly: true }).pipe(
-          map(list => ({ main, list })),
-          catchError(() => {
-            this.subError.set('تعذّر تحميل الجهات الفرعية. أعد المحاولة.');
+    this.form.controls.mainBeneficiaryId.valueChanges
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((main) => {
+        const sub = this.form.controls.subBeneficiaryId;
+        const picked = this.subOptions().find((s) => s.id === sub.value);
+        if (
+          (picked && picked.mainBeneficiaryId !== main) ||
+          (sub.value === LEGACY_SUB && main !== this.request()?.mainBeneficiaryId)
+        )
+          sub.setValue(0);
+        this.subReload.next(main);
+      });
+    this.subReload
+      .pipe(
+        switchMap((main) => {
+          this.subError.set('');
+          if (!main) {
+            this.subLoading.set(false);
             return of({ main, list: [] as StudySubBeneficiary[] });
-          }));
-      }),
-      takeUntilDestroyed()
-    ).subscribe(({ main, list }) => {
-      this.subBeneficiaries.set(list);
-      this.subMain.set(main);
-      this.subLoading.set(false);
-    });
-    this.beneficiaryReload.pipe(
-      switchMap(() => {
-        this.beneficiariesLoading.set(true);
-        this.beneficiaryError.set('');
-        return this.studyLookups.lookup('beneficiaries', !this.request()).pipe(catchError(() => {
-          this.beneficiaryError.set('تعذّر تحميل الجهات المستفيدة. أعد المحاولة.');
-          return of([] as StudyLookup[]);
-        }));
-      }),
-      takeUntilDestroyed()
-    ).subscribe(list => {
-      this.beneficiaries.set(list);
-      this.syncEntityCode();
-      this.beneficiariesLoading.set(false);
-    });
+          }
+          this.subLoading.set(true);
+          return this.studyLookups
+            .subBeneficiaries({ mainBeneficiaryId: main, activeOnly: true })
+            .pipe(
+              map((list) => ({ main, list })),
+              catchError(() => {
+                this.subError.set('تعذّر تحميل الجهات الفرعية. أعد المحاولة.');
+                return of({ main, list: [] as StudySubBeneficiary[] });
+              }),
+            );
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe(({ main, list }) => {
+        this.subBeneficiaries.set(list);
+        this.subMain.set(main);
+        this.subLoading.set(false);
+      });
+    this.beneficiaryReload
+      .pipe(
+        switchMap(() => {
+          this.beneficiariesLoading.set(true);
+          this.beneficiaryError.set('');
+          return this.studyLookups.lookup('beneficiaries', !this.request()).pipe(
+            catchError(() => {
+              this.beneficiaryError.set('تعذّر تحميل الجهات المستفيدة. أعد المحاولة.');
+              return of([] as StudyLookup[]);
+            }),
+          );
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe((list) => {
+        this.beneficiaries.set(list);
+        this.syncEntityCode();
+        this.beneficiariesLoading.set(false);
+      });
   }
 
-  loadBeneficiaries() { this.beneficiaryReload.next(); }
+  loadBeneficiaries() {
+    this.beneficiaryReload.next();
+  }
 
-  loadSubBeneficiaries() { this.subReload.next(this.form.controls.mainBeneficiaryId.value); }
+  loadSubBeneficiaries() {
+    this.subReload.next(this.form.controls.mainBeneficiaryId.value);
+  }
 
   loadStudyBranches() {
     this.studyBranchesLoading.set(true);
     this.studyBranchError.set('');
     this.studyLookups.studyBranches(!this.request()).subscribe({
-      next: list => {
+      next: (list) => {
         this.studyBranches.set(list);
         this.studyBranchesLoading.set(false);
-        const control = this.form.controls.studyBranchId, options = this.studyBranchOptions();
+        const control = this.form.controls.studyBranchId,
+          options = this.studyBranchOptions();
         if (!control.value && options.length === 1) control.setValue(options[0].id);
       },
       error: () => {
         this.studyBranchError.set('تعذّر تحميل أفرع الدراسة. أعد المحاولة.');
         this.studyBranchesLoading.set(false);
-      }
+      },
     });
   }
 
   private syncEntityCode() {
-    const beneficiary = this.beneficiaryOptions().find(b => b.id === this.form.controls.mainBeneficiaryId.value);
+    const beneficiary = this.beneficiaryOptions().find(
+      (b) => b.id === this.form.controls.mainBeneficiaryId.value,
+    );
     this.form.controls.entityCode.setValue(beneficiary?.code?.trim() ?? '');
   }
 
-  private verbalWatch = this.form.controls.isVerbal.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.applyVerbal());
+  private verbalWatch = this.form.controls.isVerbal.valueChanges
+    .pipe(takeUntilDestroyed())
+    .subscribe(() => this.applyVerbal());
 
   /** الطلب الشفهي بلا رقم: يُعطَّل الحقل ويُعرض XXX فيه */
   private applyVerbal() {
@@ -236,14 +306,29 @@ export class StudyRequestFormDialog implements OnInit {
     const r = this.request();
     if (r) {
       this.form.reset({
-        studyBranchId: r.studyBranchId, isVerbal: !!r.isVerbal, requestNumber: r.isVerbal ? '' : r.requestNumber, requestDate: dateOnly(r.requestDate), urgency: r.urgency, workType: r.workType,
-        mainBeneficiaryId: r.mainBeneficiaryId ?? 0, entityCode: r.entityCode ?? '',
+        studyBranchId: r.studyBranchId,
+        isVerbal: !!r.isVerbal,
+        requestNumber: r.isVerbal ? '' : r.requestNumber,
+        requestDate: dateOnly(r.requestDate),
+        urgency: r.urgency,
+        workType: r.workType,
+        mainBeneficiaryId: r.mainBeneficiaryId ?? 0,
+        entityCode: r.entityCode ?? '',
         subBeneficiaryId: r.subBeneficiaryId ?? (r.subBeneficiary ? LEGACY_SUB : 0),
-        governorateCode: r.governorateCode, siteId: r.siteId ?? 0, area: r.area ?? '', cityOrVillage: r.cityOrVillage ?? '', propertyNature: r.propertyNature ?? '',
-        ministryArchiveNumber: r.ministryArchiveNumber ?? '', ministryArchiveDate: dateOnly(r.ministryArchiveDate),
-        adminArchiveNumber: r.adminArchiveNumber ?? '', adminArchiveDate: dateOnly(r.adminArchiveDate),
-        beneficiaryArchiveNumber: r.beneficiaryArchiveNumber ?? '', addedDate: dateOnly(r.addedDate),
-        followerName: r.followerName ?? '', followerPhone: r.followerPhone ?? '', notes: r.notes ?? ''
+        governorateCode: r.governorateCode,
+        siteId: r.siteId ?? 0,
+        area: r.area ?? '',
+        cityOrVillage: r.cityOrVillage ?? '',
+        propertyNature: r.propertyNature ?? '',
+        ministryArchiveNumber: r.ministryArchiveNumber ?? '',
+        ministryArchiveDate: dateOnly(r.ministryArchiveDate),
+        adminArchiveNumber: r.adminArchiveNumber ?? '',
+        adminArchiveDate: dateOnly(r.adminArchiveDate),
+        beneficiaryArchiveNumber: r.beneficiaryArchiveNumber ?? '',
+        addedDate: dateOnly(r.addedDate),
+        followerName: r.followerName ?? '',
+        followerPhone: r.followerPhone ?? '',
+        notes: r.notes ?? '',
       });
     }
     // فرع الدراسة يتغير في المسودة فقط
@@ -252,45 +337,69 @@ export class StudyRequestFormDialog implements OnInit {
     this.loadStudyBranches();
     this.loadBeneficiaries();
     this.governorate.set(this.form.controls.governorateCode.value);
-    this.form.controls.governorateCode.valueChanges.subscribe(code => {
+    this.form.controls.governorateCode.valueChanges.subscribe((code) => {
       this.governorate.set(code);
       // موقع من محافظة أخرى لا يصلح للمحافظة الجديدة
-      const site = this.allSites().find(s => s.id === this.form.controls.siteId.value);
+      const site = this.allSites().find((s) => s.id === this.form.controls.siteId.value);
       if (site && site.governorateCode !== code) this.form.controls.siteId.setValue(0);
     });
     if (this.canPickSite) {
-      this.siteLookup.all().pipe(orEmpty(() => this.missing.set('تعذّر تحميل المواقع — يبقى موقع الطلب كما هو.')))
-        .subscribe(list => this.allSites.set(list));
+      this.siteLookup
+        .all()
+        .pipe(orEmpty(() => this.missing.set('تعذّر تحميل المواقع — يبقى موقع الطلب كما هو.')))
+        .subscribe((list) => this.allSites.set(list));
     }
   }
 
   save() {
     this.form.markAllAsTouched();
-    if (this.form.invalid || this.saving() || this.beneficiariesLoading() || this.beneficiaryError()
-      || this.studyBranchesLoading() || this.studyBranchError()) return;
+    if (
+      this.form.invalid ||
+      this.saving() ||
+      this.beneficiariesLoading() ||
+      this.beneficiaryError() ||
+      this.studyBranchesLoading() ||
+      this.studyBranchError()
+    )
+      return;
     const v = this.form.getRawValue();
     const r = this.request();
-    const beneficiary = this.beneficiaryOptions().find(b => b.id === v.mainBeneficiaryId);
+    const beneficiary = this.beneficiaryOptions().find((b) => b.id === v.mainBeneficiaryId);
     if (!beneficiary?.code?.trim()) return;
     const body: StudyRequestInput = {
-      isVerbal: v.isVerbal, requestNumber: v.isVerbal ? VERBAL_REQUEST_NUMBER : v.requestNumber.trim(), requestDate: v.requestDate, urgency: v.urgency, workType: v.workType,
-      mainBeneficiaryId: beneficiary.id, mainBeneficiary: beneficiary.name,
+      isVerbal: v.isVerbal,
+      requestNumber: v.isVerbal ? VERBAL_REQUEST_NUMBER : v.requestNumber.trim(),
+      requestDate: v.requestDate,
+      urgency: v.urgency,
+      workType: v.workType,
+      mainBeneficiaryId: beneficiary.id,
+      mainBeneficiary: beneficiary.name,
       subBeneficiaryId: v.subBeneficiaryId > 0 ? v.subBeneficiaryId : null,
       // النص القديم يبقى إن أُعيد كما هو؛ اختيار جهة من القائمة أو «بلا جهة» يستبدله
       subBeneficiary: v.subBeneficiaryId === LEGACY_SUB ? this.legacySubName() : null,
       entityCode: beneficiary.code.trim(),
-      governorateCode: v.governorateCode, area: optional(v.area), cityOrVillage: optional(v.cityOrVillage), propertyNature: optional(v.propertyNature),
-      diwanRequestNumber: r?.diwanRequestNumber ?? null, ministryArchiveNumber: optional(v.ministryArchiveNumber), ministryArchiveDate: v.ministryArchiveDate || null,
-      adminArchiveNumber: optional(v.adminArchiveNumber), adminArchiveDate: v.adminArchiveDate || null,
-      beneficiaryArchiveNumber: optional(v.beneficiaryArchiveNumber), addedDate: v.addedDate || null,
-      followerName: optional(v.followerName), followerPhone: optional(v.followerPhone),
+      governorateCode: v.governorateCode,
+      area: optional(v.area),
+      cityOrVillage: optional(v.cityOrVillage),
+      propertyNature: optional(v.propertyNature),
+      diwanRequestNumber: r?.diwanRequestNumber ?? null,
+      ministryArchiveNumber: optional(v.ministryArchiveNumber),
+      ministryArchiveDate: v.ministryArchiveDate || null,
+      adminArchiveNumber: optional(v.adminArchiveNumber),
+      adminArchiveDate: v.adminArchiveDate || null,
+      beneficiaryArchiveNumber: optional(v.beneficiaryArchiveNumber),
+      addedDate: v.addedDate || null,
+      followerName: optional(v.followerName),
+      followerPhone: optional(v.followerPhone),
       notes: optional(v.notes),
       // بلا صلاحية المواقع لا يظهر الحقل: يبقى موقع الطلب القائم كما هو
-      siteId: this.canPickSite ? (v.siteId || null) : (r?.siteId ?? null),
+      siteId: this.canPickSite ? v.siteId || null : (r?.siteId ?? null),
       studyBranchId: v.studyBranchId,
-      rowVersion: r?.rowVersion ?? null
+      rowVersion: r?.rowVersion ?? null,
     };
-    const call = r ? this.service.update('requests', r.id, body) : this.service.create('requests', body);
-    trackRequest(call, this.saving, this.error, saved => this.saved.emit(saved));
+    const call = r
+      ? this.service.update('requests', r.id, body)
+      : this.service.create('requests', body);
+    trackRequest(call, this.saving, this.error, (saved) => this.saved.emit(saved));
   }
 }

@@ -5,18 +5,31 @@ export type TaskPriority = 'Low' | 'Normal' | 'High' | 'Urgent';
 export type TaskBoardMode = 'incoming' | 'outgoing' | 'scope';
 
 /** قيم الـ API الرقمية */
-export const TASK_STATUS_VALUE: Record<TaskStatus, number> = { Todo: 1, InProgress: 2, InReview: 4, Done: 3 };
-export const TASK_PRIORITY_VALUE: Record<TaskPriority, number> = { Low: 1, Normal: 2, High: 3, Urgent: 4 };
+export const TASK_STATUS_VALUE: Record<TaskStatus, number> = {
+  Todo: 1,
+  InProgress: 2,
+  InReview: 4,
+  Done: 3,
+};
+export const TASK_PRIORITY_VALUE: Record<TaskPriority, number> = {
+  Low: 1,
+  Normal: 2,
+  High: 3,
+  Urgent: 4,
+};
 
 export const TASK_STATUS_LABEL: Record<TaskStatus, string> = {
-  Todo: 'لم تُنفَّذ', InProgress: 'قيد التنفيذ', InReview: 'بانتظار المراجعة', Done: 'تم التنفيذ'
+  Todo: 'لم تُنفَّذ',
+  InProgress: 'قيد التنفيذ',
+  InReview: 'بانتظار المراجعة',
+  Done: 'تم التنفيذ',
 };
 
 /** المرفقات (قرار المستخدم 2026-10-07): تطابق TaskAttachmentRules في الباكاند — التحقق النهائي من محتوى الملف في الخادم */
 export const TASK_ATTACHMENTS = {
   maxFiles: 10,
   maxBytes: 10 * 1024 * 1024,
-  accept: '.pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.ppt,.pptx'
+  accept: '.pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.ppt,.pptx',
 } as const;
 
 /** نص تعذّر قبول ملف قبل رفعه (الحجم، أو الامتداد)، أو null إن كان مقبولاً */
@@ -24,10 +37,15 @@ export function attachmentProblem(file: File): string | null {
   if (file.size === 0) return `الملف «${file.name}» فارغ`;
   if (file.size > TASK_ATTACHMENTS.maxBytes) return `الملف «${file.name}» أكبر من 10MB`;
   const ext = file.name.toLowerCase().split('.').pop() ?? '';
-  return TASK_ATTACHMENTS.accept.split(',').includes('.' + ext) ? null : `الملف «${file.name}» نوعه غير مسموح (PDF أو صور أو Word أو Excel أو PowerPoint)`;
+  return TASK_ATTACHMENTS.accept.split(',').includes('.' + ext)
+    ? null
+    : `الملف «${file.name}» نوعه غير مسموح (PDF أو صور أو Word أو Excel أو PowerPoint)`;
 }
 export const TASK_PRIORITY_LABEL: Record<TaskPriority, string> = {
-  Low: 'منخفضة', Normal: 'عادية', High: 'مرتفعة', Urgent: 'عاجلة'
+  Low: 'منخفضة',
+  Normal: 'عادية',
+  High: 'مرتفعة',
+  Urgent: 'عاجلة',
 };
 
 export interface AssignedTaskCard {
@@ -66,7 +84,16 @@ export interface AssignedTaskCard {
 
 export interface AssignedTaskActivity {
   id: number;
-  type: 'Created' | 'StatusChanged' | 'Comment' | 'Delegated' | 'Edited' | 'Attached' | 'AttachmentRemoved' | 'Claimed' | 'Released';
+  type:
+    | 'Created'
+    | 'StatusChanged'
+    | 'Comment'
+    | 'Delegated'
+    | 'Edited'
+    | 'Attached'
+    | 'AttachmentRemoved'
+    | 'Claimed'
+    | 'Released';
   text: string;
   userName: string;
   createdAt: string;
@@ -104,7 +131,11 @@ export interface TaskAttachment {
   canDelete: boolean;
 }
 
-export interface ChecklistItem { id: number; text: string; isDone: boolean; }
+export interface ChecklistItem {
+  id: number;
+  text: string;
+  isDone: boolean;
+}
 
 export interface TaskTargetOption {
   id: number;
@@ -132,48 +163,118 @@ export interface TaskBoard {
 
 /** قالب مهمة شخصي */
 export interface TaskTemplate {
-  id: number; name: string; title: string; description: string;
-  priority: TaskPriority; priorityAr: string; defaultDueDays: number | null; items: string[];
+  id: number;
+  name: string;
+  title: string;
+  description: string;
+  priority: TaskPriority;
+  priorityAr: string;
+  defaultDueDays: number | null;
+  items: string[];
 }
 export interface SaveTemplateRequest {
-  name: string; title: string; description: string; priority: number; defaultDueDays: number | null; items: string[];
+  name: string;
+  title: string;
+  description: string;
+  priority: number;
+  defaultDueDays: number | null;
+  items: string[];
 }
 
 export type RecurrenceFrequency = 1 | 2 | 3;
-export const FREQUENCY_LABEL: Record<RecurrenceFrequency, string> = { 1: 'يومي', 2: 'أسبوعي', 3: 'شهري' };
+export const FREQUENCY_LABEL: Record<RecurrenceFrequency, string> = {
+  1: 'يومي',
+  2: 'أسبوعي',
+  3: 'شهري',
+};
 export const WEEK_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
 export interface TaskRecurrence {
-  id: number; templateId: number; templateName: string; taskTitle: string;
-  targetType: TaskTargetKind; targetTypeAr: string; targetId: number; targetName: string;
-  frequency: RecurrenceFrequency; scheduleAr: string; dayOfWeek: number | null; dayOfMonth: number | null; dueAfterDays: number | null;
-  startDate: string; endDate: string | null; isActive: boolean; nextRunDate: string | null;
-  lastRunAt: string | null; lastTaskId: number | null; lastError: string | null;
+  id: number;
+  templateId: number;
+  templateName: string;
+  taskTitle: string;
+  targetType: TaskTargetKind;
+  targetTypeAr: string;
+  targetId: number;
+  targetName: string;
+  frequency: RecurrenceFrequency;
+  scheduleAr: string;
+  dayOfWeek: number | null;
+  dayOfMonth: number | null;
+  dueAfterDays: number | null;
+  startDate: string;
+  endDate: string | null;
+  isActive: boolean;
+  nextRunDate: string | null;
+  lastRunAt: string | null;
+  lastTaskId: number | null;
+  lastError: string | null;
 }
 export interface SaveRecurrenceRequest {
-  templateId: number; targetType: TaskTargetKind; targetId: number; frequency: number;
-  dayOfWeek: number | null; dayOfMonth: number | null; dueAfterDays: number | null; startDate: string; endDate: string | null;
+  templateId: number;
+  targetType: TaskTargetKind;
+  targetId: number;
+  frequency: number;
+  dayOfWeek: number | null;
+  dayOfMonth: number | null;
+  dueAfterDays: number | null;
+  startDate: string;
+  endDate: string | null;
 }
 
 export type TaskLinkType = 'MaintenanceRequest' | 'Vacation' | 'Site';
-export const LINK_TYPE_LABEL: Record<TaskLinkType, string> = { MaintenanceRequest: 'طلب صيانة', Vacation: 'إجازة', Site: 'موقع' };
+export const LINK_TYPE_LABEL: Record<TaskLinkType, string> = {
+  MaintenanceRequest: 'طلب صيانة',
+  Vacation: 'إجازة',
+  Site: 'موقع',
+};
 export interface TaskLink {
-  id: number; entityType: TaskLinkType; entityTypeAr: string; entityId: number;
-  label: string; available: boolean; canRemove: boolean; createdByName: string;
+  id: number;
+  entityType: TaskLinkType;
+  entityTypeAr: string;
+  entityId: number;
+  label: string;
+  available: boolean;
+  canRemove: boolean;
+  createdByName: string;
 }
 
 export interface TaskStatsGroup {
-  targetType: TaskTargetKind; targetTypeAr: string; name: string; total: number; done: number; open: number;
-  overdue: number; onTimeRate: number | null; avgDays: number | null; returned: number;
+  targetType: TaskTargetKind;
+  targetTypeAr: string;
+  name: string;
+  total: number;
+  done: number;
+  open: number;
+  overdue: number;
+  onTimeRate: number | null;
+  avgDays: number | null;
+  returned: number;
 }
 export interface TaskStats {
-  from: string; to: string; total: number; open: number; inReview: number; done: number; overdue: number;
-  onTimeRate: number | null; avgDays: number | null; returnedTasks: number;
-  byTarget: TaskStatsGroup[]; byMonth: { month: string; created: number; done: number }[];
+  from: string;
+  to: string;
+  total: number;
+  open: number;
+  inReview: number;
+  done: number;
+  overdue: number;
+  onTimeRate: number | null;
+  avgDays: number | null;
+  returnedTasks: number;
+  byTarget: TaskStatsGroup[];
+  byMonth: { month: string; created: number; done: number }[];
 }
 
 export interface TaskExportFilter {
-  mode: TaskBoardMode; doneDays?: number; q?: string; priority?: string; overdueOnly?: boolean; dueFrom?: string; dueTo?: string;
+  mode: TaskBoardMode;
+  doneDays?: number;
+  q?: string;
+  priority?: string;
+  overdueOnly?: boolean;
+  dueFrom?: string;
+  dueTo?: string;
 }
 
 export interface CreateTaskRequest {

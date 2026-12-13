@@ -20,11 +20,22 @@ import { OfficeDashboardPage } from './pages/office-dashboard/office-dashboard';
 import { OverviewDashboardPage } from './pages/overview-dashboard/overview-dashboard';
 import { EmployeeDashboardPage } from './pages/employee-dashboard/employee-dashboard';
 
-const providers = [provideHttpClient(withInterceptors([apiErrorInterceptor])), provideHttpClientTesting(), provideRouter([])];
-const signIn = (permissions: string[]) => TestBed.inject(AuthService).currentUser.set({
-  email: 't@e.test', fullName: 'م', role: 'x', branchId: 1, departmentId: 2, officeId: 3,
-  expiresAt: new Date(Date.now() + 60_000).toISOString(), permissions
-});
+const providers = [
+  provideHttpClient(withInterceptors([apiErrorInterceptor])),
+  provideHttpClientTesting(),
+  provideRouter([]),
+];
+const signIn = (permissions: string[]) =>
+  TestBed.inject(AuthService).currentUser.set({
+    email: 't@e.test',
+    fullName: 'م',
+    role: 'x',
+    branchId: 1,
+    departmentId: 2,
+    officeId: 3,
+    expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    permissions,
+  });
 
 describe('Dashboard API contract', () => {
   it('reads each dashboard from its route, with or without a unit id', () => {
@@ -41,7 +52,7 @@ describe('Dashboard API contract', () => {
       [() => service.office(12), '/api/Dashboard/Office/12'],
       [() => service.me(), '/api/Dashboard/Me'],
       [() => service.vacations(null), '/api/Dashboard/Vacations'],
-      [() => service.vacations(4), '/api/Dashboard/Vacations?branchId=4']
+      [() => service.vacations(4), '/api/Dashboard/Vacations?branchId=4'],
     ];
     for (const [call, url] of calls) {
       (call() as { subscribe(): void }).subscribe();
@@ -62,11 +73,20 @@ describe('DashboardHome', () => {
 
   it('shows the widest dashboard the permissions allow', () => {
     const cases: [string[], string][] = [
-      [['ViewMyDashboard', 'ViewOfficeDashboard', 'ViewDepartmentDashboard', 'ViewBranchDashboard', 'ViewOrganizationDashboard'], 'overview'],
+      [
+        [
+          'ViewMyDashboard',
+          'ViewOfficeDashboard',
+          'ViewDepartmentDashboard',
+          'ViewBranchDashboard',
+          'ViewOrganizationDashboard',
+        ],
+        'overview',
+      ],
       [['ViewMyDashboard', 'ViewDepartmentDashboard', 'ViewBranchDashboard'], 'branch'],
       [['ViewOfficeDashboard', 'ViewDepartmentDashboard'], 'department'],
       [['ViewMyDashboard', 'ViewOfficeDashboard'], 'office'],
-      [['ViewMyDashboard'], 'employee']
+      [['ViewMyDashboard'], 'employee'],
     ];
     for (const [permissions, kind] of cases) {
       TestBed.resetTestingModule();
@@ -88,12 +108,14 @@ describe('unit dashboards (branch / department / office)', () => {
   const pages: { name: string; page: Type<UnitPage>; url: string }[] = [
     { name: 'branch', page: BranchDashboardPage, url: '/api/Dashboard/Branch' },
     { name: 'department', page: DepartmentDashboardPage, url: '/api/Dashboard/Department' },
-    { name: 'office', page: OfficeDashboardPage, url: '/api/Dashboard/Office' }
+    { name: 'office', page: OfficeDashboardPage, url: '/api/Dashboard/Office' },
   ];
 
   const open = (page: Type<UnitPage>, id: string | null, permissions: string[]) => {
     const params = new BehaviorSubject(convertToParamMap(id ? { id } : {}));
-    TestBed.configureTestingModule({ providers: [...providers, { provide: ActivatedRoute, useValue: { paramMap: params } }] });
+    TestBed.configureTestingModule({
+      providers: [...providers, { provide: ActivatedRoute, useValue: { paramMap: params } }],
+    });
     signIn(permissions);
     const instance = TestBed.createComponent(page).componentInstance;
     return { instance, params, http: TestBed.inject(HttpTestingController) };
@@ -122,7 +144,9 @@ describe('unit dashboards (branch / department / office)', () => {
         vi.advanceTimersByTime(RELOAD_QUIET_MS);
         http.expectOne(p.url).flush(null);
         http.verify();
-      } finally { vi.useRealTimers(); }
+      } finally {
+        vi.useRealTimers();
+      }
     });
   }
 });
@@ -130,7 +154,7 @@ describe('unit dashboards (branch / department / office)', () => {
 describe('organization and personal dashboards', () => {
   const pages = [
     { name: 'overview', page: OverviewDashboardPage, url: '/api/Dashboard/Overview' },
-    { name: 'employee', page: EmployeeDashboardPage, url: '/api/Dashboard/Me' }
+    { name: 'employee', page: EmployeeDashboardPage, url: '/api/Dashboard/Me' },
   ];
   for (const p of pages) {
     it(`${p.name}: loads on open and once after a burst of notifications`, () => {
@@ -146,11 +170,13 @@ describe('organization and personal dashboards', () => {
         vi.advanceTimersByTime(RELOAD_QUIET_MS / 2);
         notifications.incoming$.next({ id: 2 } as AppNotification);
         vi.advanceTimersByTime(RELOAD_QUIET_MS / 2);
-        http.expectNone(p.url);                                // ما زالت تصل
+        http.expectNone(p.url); // ما زالت تصل
         vi.advanceTimersByTime(RELOAD_QUIET_MS / 2);
         http.expectOne(p.url).flush(null);
         http.verify();
-      } finally { vi.useRealTimers(); }
+      } finally {
+        vi.useRealTimers();
+      }
     });
   }
 });
@@ -159,7 +185,10 @@ describe('dashboard widgets', () => {
   it('CountBars scales bars to the largest value and labels counts or days', async () => {
     TestBed.configureTestingModule({});
     const f = TestBed.createComponent(CountBars);
-    const items: DashboardCountItem[] = [{ label: 'سنوية', count: 3, days: 20 }, { label: 'مرضية', count: 6, days: 5 }];
+    const items: DashboardCountItem[] = [
+      { label: 'سنوية', count: 3, days: 20 },
+      { label: 'مرضية', count: 6, days: 5 },
+    ];
     f.componentRef.setInput('items', items);
     f.componentRef.setInput('unit', 'موظف');
     await f.whenStable();
@@ -177,14 +206,19 @@ describe('dashboard widgets', () => {
     f.componentRef.setInput('items', [{ label: 'لا شيء', count: 0, days: 0 }]);
     f.componentRef.setInput('mode', 'count');
     await f.whenStable();
-    expect(bars.percent({ label: 'لا شيء', count: 0, days: 0 })).toBe(0);   // لا قسمة على صفر
+    expect(bars.percent({ label: 'لا شيء', count: 0, days: 0 })).toBe(0); // لا قسمة على صفر
   });
 
   it('VacationRows marks an approved vacation that covers today as «now»', () => {
     TestBed.configureTestingModule({});
     const rows = TestBed.createComponent(VacationRows).componentInstance;
-    const day = (offset: number) => { const d = new Date(); d.setDate(d.getDate() + offset); return d.toISOString().slice(0, 10); };
-    const row = (status: string, start: number, end: number) => ({ status, startVac: day(start), endVac: day(end) }) as DashboardVacationRow;
+    const day = (offset: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return d.toISOString().slice(0, 10);
+    };
+    const row = (status: string, start: number, end: number) =>
+      ({ status, startVac: day(start), endVac: day(end) }) as DashboardVacationRow;
     expect(rows.isNow(row('Approved', -1, 1))).toBe(true);
     expect(rows.isNow(row('Approved', 2, 4))).toBe(false);
     expect(rows.isNow(row('PendingManager', -1, 1))).toBe(false);
@@ -193,7 +227,17 @@ describe('dashboard widgets', () => {
   it('ActionsTable colours each vacation action by its type', () => {
     TestBed.configureTestingModule({});
     const table = TestBed.createComponent(ActionsTable).componentInstance;
-    expect(['Approved', 'Forwarded', 'Rejected', 'Cancelled', 'Submitted', 'Unknown'].map(t => table.badgeClass(t)))
-      .toEqual(['status-active', 'status-completed', 'status-rejected', 'status-draft', 'status-pending', 'status-pending']);
+    expect(
+      ['Approved', 'Forwarded', 'Rejected', 'Cancelled', 'Submitted', 'Unknown'].map((t) =>
+        table.badgeClass(t),
+      ),
+    ).toEqual([
+      'status-active',
+      'status-completed',
+      'status-rejected',
+      'status-draft',
+      'status-pending',
+      'status-pending',
+    ]);
   });
 });

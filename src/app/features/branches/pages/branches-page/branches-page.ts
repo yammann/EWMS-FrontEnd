@@ -21,9 +21,21 @@ import { EmptyState } from '@shared/ui/empty-state';
 /** الفروع — النمط الموحّد لصفحات الإدارة (CrudPage) */
 @Component({
   selector: 'app-branches-page',
-  imports: [EmptyState, Icon, Alert, EntityForm, RowActions, StatTile, AdminHeader, CommonModule, ReactiveFormsModule, Modal, Pager],
+  imports: [
+    EmptyState,
+    Icon,
+    Alert,
+    EntityForm,
+    RowActions,
+    StatTile,
+    AdminHeader,
+    CommonModule,
+    ReactiveFormsModule,
+    Modal,
+    Pager,
+  ],
   templateUrl: './branches-page.html',
-  styleUrls: ['../../../../shared/styles/entity-cell.scss', './branches-page.scss']
+  styleUrls: ['../../../../shared/styles/entity-cell.scss', './branches-page.scss'],
 })
 export class BranchesPage {
   private branchService = inject(BranchService);
@@ -36,23 +48,26 @@ export class BranchesPage {
 
   form = inject(FormBuilder).group({
     name: ['', [Validators.required, Validators.minLength(2)]],
-    description: ['']
+    description: [''],
   });
 
   crud = new CrudPage<Branch, FormData>({
     live: 'org',
     load: () => this.branchService.getAll(),
-    create: body => this.branchService.create(body),
+    create: (body) => this.branchService.create(body),
     update: (id, body) => this.branchService.update(id, body),
-    remove: b => this.branchService.delete(b.id),
+    remove: (b) => this.branchService.delete(b.id),
     can: { create: this.canCreate, edit: this.canEdit, delete: this.canDelete },
-    onOpen: b => this.form.reset({ name: b?.name ?? '', description: b?.description ?? '' }),
+    onOpen: (b) => this.form.reset({ name: b?.name ?? '', description: b?.description ?? '' }),
     onRefresh: () => this.lookups.invalidate(),
     messages: {
-      saved: (_, mode) => mode === 'create' ? 'تم إنشاء الفرع بنجاح' : 'تم تعديل الفرع بنجاح',
-      deleted: 'تم حذف الفرع بنجاح', plural: 'الفروع', confirmLabel: 'تأكيد الحذف',
-      confirmDelete: b => `هل أنت متأكد من حذف الفرع "${b.name}"؟ لا يمكن التراجع عن هذا الإجراء.`
-    }
+      saved: (_, mode) => (mode === 'create' ? 'تم إنشاء الفرع بنجاح' : 'تم تعديل الفرع بنجاح'),
+      deleted: 'تم حذف الفرع بنجاح',
+      plural: 'الفروع',
+      confirmLabel: 'تأكيد الحذف',
+      confirmDelete: (b) =>
+        `هل أنت متأكد من حذف الفرع "${b.name}"؟ لا يمكن التراجع عن هذا الإجراء.`,
+    },
   });
 
   branches = this.crud.items;
@@ -62,18 +77,21 @@ export class BranchesPage {
     const branches = this.branches();
     return {
       total: branches.length,
-      withDescription: branches.filter(b => !!b.description).length,
-      withoutDescription: branches.filter(b => !b.description).length
+      withDescription: branches.filter((b) => !!b.description).length,
+      withoutDescription: branches.filter((b) => !b.description).length,
     };
   });
 
-  title(mode: CrudMode) { return mode === 'create' ? 'إنشاء فرع جديد' : 'تعديل الفرع'; }
+  title(mode: CrudMode) {
+    return mode === 'create' ? 'إنشاء فرع جديد' : 'تعديل الفرع';
+  }
 
   save() {
     if (this.form.invalid) return;
     const v = this.form.getRawValue();
     const f = new FormData();
-    f.append('Name', v.name ?? ''); f.append('Description', v.description ?? '');
+    f.append('Name', v.name ?? '');
+    f.append('Description', v.description ?? '');
     this.crud.save(f);
   }
 }

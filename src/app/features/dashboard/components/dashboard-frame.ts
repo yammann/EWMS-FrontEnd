@@ -8,7 +8,8 @@ import { BranchMapComponent } from '@features/map';
  * فتبقى أنماط اللوحة المحدّدة بالنطاق سارية لأن القوالب تُنشأ في سياق المكوّن الذي عرّفها.
  */
 @Component({
-  selector: 'app-dashboard-frame', imports: [NgTemplateOutlet, BranchMapComponent],
+  selector: 'app-dashboard-frame',
+  imports: [NgTemplateOutlet, BranchMapComponent],
   template: `
     @if (showMap()) {
       <app-branch-map>
@@ -19,7 +20,7 @@ import { BranchMapComponent } from '@features/map';
       <header class="page-header"><ng-container *ngTemplateOutlet="header()" /></header>
       <ng-container *ngTemplateOutlet="body()" />
     }`,
-  styles: [`:host { display: contents; }`]
+  styles: [`:host { display: contents; }`],
 })
 export class DashboardFrame {
   showMap = input(false);

@@ -6,7 +6,8 @@
 export function query(params: object, options: { dropZero?: boolean } = {}): string {
   const q = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
-    if (value === null || value === undefined || value === '' || (options.dropZero && value === 0)) continue;
+    if (value === null || value === undefined || value === '' || (options.dropZero && value === 0))
+      continue;
     q.set(key, String(value));
   }
   return q.size ? '?' + q : '';

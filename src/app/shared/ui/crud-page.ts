@@ -68,30 +68,51 @@ export class CrudPage<T extends { id: number }, B, R = unknown> {
   constructor(cfg: CrudPageConfig<T, B, R>) {
     this.cfg = cfg;
     // switchMap: إعادة قراءة جديدة تُلغي السابقة فلا يصل رد قديم بعد أحدث
-    this.trigger.pipe(
-      switchMap(() => {
-        this.loadingNow.set(true); this.loadError.set('');
-        return cfg.load().pipe(
-          catchError(e => { this.loadError.set(errorMessage(e, 'تعذر تحميل البيانات')); return EMPTY; }),
-          finalize(() => this.loadingNow.set(false))
-        );
-      }),
-      takeUntilDestroyed(inject(DestroyRef))
-    ).subscribe(list => { this.items.set(list); this.loaded.set(true); });
+    this.trigger
+      .pipe(
+        switchMap(() => {
+          this.loadingNow.set(true);
+          this.loadError.set('');
+          return cfg.load().pipe(
+            catchError((e) => {
+              this.loadError.set(errorMessage(e, 'تعذر تحميل البيانات'));
+              return EMPTY;
+            }),
+            finalize(() => this.loadingNow.set(false)),
+          );
+        }),
+        takeUntilDestroyed(inject(DestroyRef)),
+      )
+      .subscribe((list) => {
+        this.items.set(list);
+        this.loaded.set(true);
+      });
     if (cfg.immediate !== false) {
       this.loadingNow.set(true);
       queueMicrotask(() => this.trigger.next());
     }
     // ما لم يُحمَّل بعد (immediate: false وصفحته لم تطلب) لا يُحمَّل لحظياً؛ الإبطال كالتحديث اليدوي (تخزين القوائم المساعدة)
-    if (cfg.live) liveReload(cfg.live, () => { if (this.loaded()) { cfg.onRefresh?.(); this.trigger.next(); } });
+    if (cfg.live)
+      liveReload(cfg.live, () => {
+        if (this.loaded()) {
+          cfg.onRefresh?.();
+          this.trigger.next();
+        }
+      });
   }
 
   /** «تحديث» يدوي */
-  refresh() { this.cfg.onRefresh?.(); this.trigger.next(); }
+  refresh() {
+    this.cfg.onRefresh?.();
+    this.trigger.next();
+  }
 
   /** إعادة قراءة صامتة (بعد تغيير خارجي)؛ clear = مصدر مختلف (تبويب/سنة أخرى): تُفرَّغ القائمة ويظهر «جارٍ التحميل» */
   reload(clear = false) {
-    if (clear) { this.items.set([]); this.loaded.set(false); }
+    if (clear) {
+      this.items.set([]);
+      this.loaded.set(false);
+    }
     this.trigger.next();
   }
 
@@ -110,42 +131,62 @@ export class CrudPage<T extends { id: number }, B, R = unknown> {
   }
 
   /** الإغلاق ممنوع أثناء الحفظ */
-  close() { if (!this.saving()) this.dialog.set(null); }
+  close() {
+    if (!this.saving()) this.dialog.set(null);
+  }
 
   /** خطأ تحقق من جهة الصفحة قبل الإرسال (يظهر داخل النافذة) */
-  fail(message: string) { this.formError.set(message); }
+  fail(message: string) {
+    this.formError.set(message);
+  }
 
   save(body: B) {
     const d = this.dialog();
     if (!d || this.saving()) return;
-    const request = d.mode === 'create' ? this.cfg.create?.(body) : this.cfg.update?.(d.item!.id, body, d.item!);
+    const request =
+      d.mode === 'create' ? this.cfg.create?.(body) : this.cfg.update?.(d.item!.id, body, d.item!);
     if (!request) return;
-    this.saving.set(true); this.formError.set('');
+    this.saving.set(true);
+    this.formError.set('');
     request.subscribe({
-      next: result => {
+      next: (result) => {
         this.saving.set(false);
         this.dialog.set(null);
         const m = this.cfg.messages.saved;
         this.toast.success(typeof m === 'function' ? m(result, d.mode) : m, 'save');
         this.trigger.next();
       },
-      error: e => { this.saving.set(false); this.formError.set(errorMessage(e, 'تعذر الحفظ')); }
+      error: (e) => {
+        this.saving.set(false);
+        this.formError.set(errorMessage(e, 'تعذر الحفظ'));
+      },
     });
   }
 
   async remove(item: T) {
     if (this.cfg.can?.delete && !this.cfg.can.delete()) return this.deny('حذف');
     if (!this.cfg.remove || this.deletingId() !== null) return;
-    if (!await this.confirm.ask(this.cfg.messages.confirmDelete(item), this.cfg.messages.confirmLabel ?? 'حذف', undefined, 'delete')) return;
+    if (
+      !(await this.confirm.ask(
+        this.cfg.messages.confirmDelete(item),
+        this.cfg.messages.confirmLabel ?? 'حذف',
+        undefined,
+        'delete',
+      ))
+    )
+      return;
     this.deletingId.set(item.id);
     this.cfg.remove(item).subscribe({
       next: () => {
         this.deletingId.set(null);
-        this.items.update(list => list.filter(x => x.id !== item.id));
+        this.items.update((list) => list.filter((x) => x.id !== item.id));
         this.toast.success(this.cfg.messages.deleted, 'delete');
         if (this.dialog()?.item?.id === item.id) this.dialog.set(null);
       },
-      error: e => { this.deletingId.set(null); this.toast.error(errorMessage(e, 'تعذر الحذف')); }
+      error: (e) => {
+        this.deletingId.set(null);
+        this.toast.error(errorMessage(e, 'تعذر الحذف'));
+      },
     });
   }
 

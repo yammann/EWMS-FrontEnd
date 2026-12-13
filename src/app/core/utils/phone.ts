@@ -18,5 +18,7 @@ export function isValidPhone(value: string | null | undefined): boolean {
 /** للعرض: 0933 123 456 */
 export function formatPhone(value: string | null | undefined): string {
   const phone = normalizePhone(value);
-  return /^09\d{8}$/.test(phone) ? `${phone.slice(0, 4)} ${phone.slice(4, 7)} ${phone.slice(7)}` : phone;
+  return /^09\d{8}$/.test(phone)
+    ? `${phone.slice(0, 4)} ${phone.slice(4, 7)} ${phone.slice(7)}`
+    : phone;
 }

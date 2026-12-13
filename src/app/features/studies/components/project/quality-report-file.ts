@@ -71,7 +71,8 @@ export function qualityReportProblem(file: File): string | null {
     </div>
     <app-file-preview [file]="viewing()" [load]="blob" [save]="downloadViewing" (closed)="viewing.set(null)" />
   `,
-  styles: [`
+  styles: [
+    `
     :host { display: block; min-width: 0; }
     .report { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px;
       border-radius: 12px; background: var(--material, #fff); }
@@ -86,7 +87,8 @@ export function qualityReportProblem(file: File): string | null {
     .bar { height: 6px; border-radius: 3px; background: var(--fill-strong); overflow: hidden; margin-top: 4px; }
     .bar span { display: block; height: 100%; background: var(--brand-600); transition: width .2s; }
     @media (max-width: 640px) { .report { grid-template-columns: auto minmax(0, 1fr); } .actions { grid-column: 1 / -1; justify-content: flex-start; } }
-  `]
+  `,
+  ],
 })
 export class StudyQualityReportFile implements OnDestroy {
   private service = inject(StudyProjectsService);
@@ -113,7 +115,10 @@ export class StudyQualityReportFile implements OnDestroy {
   private upload: Subscription | null = null;
 
   blob = (id: number) => this.service.qualityReportBlob(id);
-  downloadViewing = () => { const r = this.report(); if (r) void this.download(r); };
+  downloadViewing = () => {
+    const r = this.report();
+    if (r) void this.download(r);
+  };
 
   picked(input: HTMLInputElement) {
     const file = input.files?.[0];
@@ -122,24 +127,45 @@ export class StudyQualityReportFile implements OnDestroy {
     if (!file || !task) return;
     this.error.set('');
     const problem = qualityReportProblem(file);
-    if (problem) { this.error.set(problem); return; }
+    if (problem) {
+      this.error.set(problem);
+      return;
+    }
     this.progress.set(0);
     this.upload = this.service.uploadQualityReport(task, file).subscribe({
-      next: event => {
+      next: (event) => {
         if (event.type === HttpEventType.UploadProgress)
-          this.progress.set(event.total ? Math.min(100, Math.round(100 * event.loaded / event.total)) : 0);
-        else if (event.type === HttpEventType.Response && event.body) this.uploaded.emit(event.body);
+          this.progress.set(
+            event.total ? Math.min(100, Math.round((100 * event.loaded) / event.total)) : 0,
+          );
+        else if (event.type === HttpEventType.Response && event.body)
+          this.uploaded.emit(event.body);
       },
-      error: e => { this.error.set(errorMessage(e, 'تعذّر رفع التقرير')); this.finish(); },
-      complete: () => this.finish()
+      error: (e) => {
+        this.error.set(errorMessage(e, 'تعذّر رفع التقرير'));
+        this.finish();
+      },
+      complete: () => this.finish(),
     });
   }
 
-  cancel() { this.upload?.unsubscribe(); this.finish(); }
+  cancel() {
+    this.upload?.unsubscribe();
+    this.finish();
+  }
 
-  private finish() { this.upload = null; this.progress.set(null); }
+  private finish() {
+    this.upload = null;
+    this.progress.set(null);
+  }
 
-  preview(r: StudyQualityReport) { this.viewing.set({ id: r.id, fileName: r.fileName, contentType: r.contentType || 'application/pdf' }); }
+  preview(r: StudyQualityReport) {
+    this.viewing.set({
+      id: r.id,
+      fileName: r.fileName,
+      contentType: r.contentType || 'application/pdf',
+    });
+  }
 
   /** يطبع من إطار مخفي؛ إن تعذّرت الطباعة البرمجية يُعرض في المعاينة ليُطبع من شريط العارض */
   async print(r: StudyQualityReport) {
@@ -168,7 +194,8 @@ export class StudyQualityReportFile implements OnDestroy {
     if (this.downloading()) return;
     this.downloading.set(true);
     try {
-      if (await this.service.downloadQualityReport(r) === 'saved') this.toast.success(`حُفظ «${r.fileName}»`);
+      if ((await this.service.downloadQualityReport(r)) === 'saved')
+        this.toast.success(`حُفظ «${r.fileName}»`);
     } catch (e) {
       this.toast.error(errorMessage(e, 'تعذّر تنزيل التقرير'));
     } finally {
@@ -176,5 +203,7 @@ export class StudyQualityReportFile implements OnDestroy {
     }
   }
 
-  ngOnDestroy() { this.upload?.unsubscribe(); }
+  ngOnDestroy() {
+    this.upload?.unsubscribe();
+  }
 }

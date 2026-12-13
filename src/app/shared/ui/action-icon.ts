@@ -1,7 +1,18 @@
 import { Component, input } from '@angular/core';
 import { ICON_SPRITE } from './icon-names';
 
-export type ActionKind = 'delete' | 'edit' | 'save' | 'send' | 'upload' | 'reactivate' | 'download' | 'search' | 'login' | 'refresh' | 'cancel';
+export type ActionKind =
+  | 'delete'
+  | 'edit'
+  | 'save'
+  | 'send'
+  | 'upload'
+  | 'reactivate'
+  | 'download'
+  | 'search'
+  | 'login'
+  | 'refresh'
+  | 'cancel';
 
 /** Decorative feedback inside a native button. The caller owns pending and successful outcomes. */
 @Component({
@@ -13,8 +24,8 @@ export type ActionKind = 'delete' | 'edit' | 'save' | 'send' | 'upload' | 'react
     '[style.width.px]': 'size()',
     '[style.height.px]': 'size()',
     '[class.pending]': 'busy() && !complete()',
-    '[class.complete]': 'complete()'
-  }
+    '[class.complete]': 'complete()',
+  },
 })
 export class ActionIcon {
   readonly kind = input.required<ActionKind>();

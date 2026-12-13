@@ -5,7 +5,8 @@ import { Icon, iconFor } from '@shared/ui/icon';
 
 /** آخر الإجراءات العامة (انضمام الموظفين) */
 @Component({
-  selector: 'app-activity-list', imports: [CommonModule, Icon],
+  selector: 'app-activity-list',
+  imports: [CommonModule, Icon],
   template: `
     @if (items().length) {
       <ol class="activity">
@@ -20,7 +21,8 @@ import { Icon, iconFor } from '@shared/ui/icon';
     } @else {
       <p class="empty-inline">لا توجد إجراءات بعد</p>
     }`,
-  styles: [`
+  styles: [
+    `
     .activity { list-style: none; margin: 0; padding: 0; display: grid; }
     .activity li { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 12px; padding: 11px 4px; border-bottom: 1px solid var(--ink-100); }
     .activity li:last-child { border-bottom: 0; }
@@ -30,7 +32,8 @@ import { Icon, iconFor } from '@shared/ui/icon';
     .a-text small { display: block; font-size: 11px; color: var(--ink-400); }
     .a-date { font-size: 12px; color: var(--ink-500); white-space: nowrap; font-variant-numeric: tabular-nums; }
     .empty-inline { margin: 0; padding: 18px; text-align: center; color: var(--ink-400); font-size: 13px; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
-  `]
+  `,
+  ],
 })
 export class ActivityList {
   iconFor = iconFor;

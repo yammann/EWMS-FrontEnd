@@ -20,7 +20,8 @@ import { liveReload } from '@core/services/live-reload';
 @Component({
   selector: 'app-profile-page',
   imports: [Icon, CommonModule, RouterLink, SignaturePanel, PasswordDialog],
-  templateUrl: './profile-page.html', styleUrl: '../../../../shared/styles/page-base.scss'
+  templateUrl: './profile-page.html',
+  styleUrl: '../../../../shared/styles/page-base.scss',
 })
 export class ProfilePage {
   private api = inject(ApiService);
@@ -44,8 +45,8 @@ export class ProfilePage {
   loadProfile() {
     this.profileError.set('');
     this.api.get<User>('/Auth/Me').subscribe({
-      next: value => this.profile.set(value),
-      error: e => this.profileError.set(e.message)
+      next: (value) => this.profile.set(value),
+      error: (e) => this.profileError.set(e.message),
     });
   }
 }

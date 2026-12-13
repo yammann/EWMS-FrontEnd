@@ -7,6 +7,10 @@ import { BranchMap, MapBranchOption } from './map.models';
 export class MapService {
   private api = inject(ApiService);
 
-  branchMap(branchId: number) { return this.api.get<BranchMap>(`/Map/Branch/${branchId}`); }
-  mapBranches() { return this.api.get<MapBranchOption[]>('/Map/Branches'); }
+  branchMap(branchId: number) {
+    return this.api.get<BranchMap>(`/Map/Branch/${branchId}`);
+  }
+  mapBranches() {
+    return this.api.get<MapBranchOption[]>('/Map/Branches');
+  }
 }

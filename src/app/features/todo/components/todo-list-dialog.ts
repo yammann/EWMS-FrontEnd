@@ -10,9 +10,11 @@ import { Icon, iconFor } from '@shared/ui/icon';
 
 /** نافذة إنشاء قائمة أو تعديلها: الاسم والوصف واللون والأيقونة (القيمة المحفوظة مفتاح من TODO_ICONS) */
 @Component({
-  selector: 'app-todo-list-dialog', imports: [Icon, FormActions, Alert, FormsModule, Modal],
+  selector: 'app-todo-list-dialog',
+  imports: [Icon, FormActions, Alert, FormsModule, Modal],
   templateUrl: './todo-list-dialog.html',
-  styles: [`
+  styles: [
+    `
     fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
     .swatches, .icons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .swatch { width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%; border: 3px solid transparent; box-shadow: none; }
@@ -22,7 +24,8 @@ import { Icon, iconFor } from '@shared/ui/icon';
     .ico app-icon { width: 19px; height: 19px; }
     .ico.on { background: var(--brand-50); color: var(--brand-700); outline: 2px solid var(--brand-600); }
     .ico:hover:not(:disabled) { transform: none; box-shadow: none; background: var(--fill-strong); }
-  `]
+  `,
+  ],
 })
 export class TodoListDialog implements OnInit {
   iconFor = iconFor;
@@ -35,19 +38,39 @@ export class TodoListDialog implements OnInit {
   limits = TODO_LIMITS;
   colors = TODO_COLORS;
   icons = TODO_ICONS;
-  name = ''; description = ''; color = ''; icon = '';
+  name = '';
+  description = '';
+  color = '';
+  icon = '';
   saving = signal(false);
   error = signal('');
 
   ngOnInit() {
     const l = this.list();
-    if (l) { this.name = l.name; this.description = l.description; this.color = l.color; this.icon = l.icon; }
+    if (l) {
+      this.name = l.name;
+      this.description = l.description;
+      this.color = l.color;
+      this.icon = l.icon;
+    }
   }
 
   save() {
     if (this.saving() || !this.name.trim()) return;
-    const body = { name: this.name.trim(), description: this.description.trim(), color: this.color, icon: this.icon.trim() };
+    const body = {
+      name: this.name.trim(),
+      description: this.description.trim(),
+      color: this.color,
+      icon: this.icon.trim(),
+    };
     const l = this.list();
-    trackRequest((l ? this.service.update(l.id, body) : this.service.create(body)), this.saving, this.error, saved => { this.saved.emit(saved); });
+    trackRequest(
+      l ? this.service.update(l.id, body) : this.service.create(body),
+      this.saving,
+      this.error,
+      (saved) => {
+        this.saved.emit(saved);
+      },
+    );
   }
 }

@@ -1,7 +1,10 @@
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 
 /** مرجع مختصر: معرّف واسم */
-export interface NamedRef { id: number; name: string; }
+export interface NamedRef {
+  id: number;
+  name: string;
+}
 
 /** قطعة غيار في مخزون قسم — الكمية والمتوسط يتغيّران بالحركات فقط */
 export interface SparePart {
@@ -84,7 +87,13 @@ export interface RequestParts {
   canIssue: boolean;
 }
 
-export interface SparePartUsage { sparePartId: number; name: string; unit: string; quantity: number; cost: number; }
+export interface SparePartUsage {
+  sparePartId: number;
+  name: string;
+  unit: string;
+  quantity: number;
+  cost: number;
+}
 
 export interface DeviceCost {
   deviceMaintenanceId: number;
@@ -108,8 +117,9 @@ export interface SparePartReport {
 
 /** يقبل رقماً بخانتين عشريتين على الأكثر */
 export function twoDecimals(value: number): boolean {
-  return Math.abs(Math.round(value * 100) - value * 100) < 1e-6;   // 0.1 × 100 ليست 10 تماماً في الفاصلة العائمة
+  return Math.abs(Math.round(value * 100) - value * 100) < 1e-6; // 0.1 × 100 ليست 10 تماماً في الفاصلة العائمة
 }
 
 /** مدقق حقل نموذج: فارغ أو رقم بخانتين عشريتين على الأكثر (نافذتا القطعة والحركة) */
-export const decimal2 = (c: AbstractControl<number | null>): ValidationErrors | null => c.value == null || twoDecimals(c.value) ? null : { decimals: true };
+export const decimal2 = (c: AbstractControl<number | null>): ValidationErrors | null =>
+  c.value == null || twoDecimals(c.value) ? null : { decimals: true };

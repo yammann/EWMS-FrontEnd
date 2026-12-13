@@ -10,10 +10,14 @@ import { NotificationService } from '@core/services/notification.service';
  */
 export function refreshDashboard(load: () => void): void {
   liveReload('org', load);
-  inject(NotificationService).changes$.pipe(takeUntilDestroyed()).subscribe(() => load());
+  inject(NotificationService)
+    .changes$.pipe(takeUntilDestroyed())
+    .subscribe(() => load());
 }
 
 /** لوحة وحدة من الرابط (/dashboard/<وحدة>/:id): بلا معرّف هي «لوحتي». يُستدعى في منشئ المكوّن */
 export function dashboardUnitId(changed: (id: number | null) => void): void {
-  inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(p => changed(p.get('id') ? Number(p.get('id')) : null));
+  inject(ActivatedRoute)
+    .paramMap.pipe(takeUntilDestroyed())
+    .subscribe((p) => changed(p.get('id') ? Number(p.get('id')) : null));
 }

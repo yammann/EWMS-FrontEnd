@@ -17,9 +17,16 @@ export interface ConfirmRequest {
 export class ConfirmService {
   readonly current = signal<ConfirmRequest | null>(null);
 
-  ask(message: string, confirmLabel = 'تأكيد', title = 'تأكيد الإجراء', action?: ActionKind): Promise<boolean> {
-    this.current()?.resolve(false);   // طلب جديد يلغي السابق
-    return new Promise(resolve => this.current.set({ message, confirmLabel, title, action, resolve }));
+  ask(
+    message: string,
+    confirmLabel = 'تأكيد',
+    title = 'تأكيد الإجراء',
+    action?: ActionKind,
+  ): Promise<boolean> {
+    this.current()?.resolve(false); // طلب جديد يلغي السابق
+    return new Promise((resolve) =>
+      this.current.set({ message, confirmLabel, title, action, resolve }),
+    );
   }
 
   answer(confirmed: boolean) {

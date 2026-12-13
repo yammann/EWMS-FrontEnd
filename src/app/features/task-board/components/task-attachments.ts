@@ -1,6 +1,10 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { AssignedTaskService } from '../data-access/assigned-task.service';
-import { TASK_ATTACHMENTS, TaskAttachment, attachmentProblem } from '../data-access/assigned-task.models';
+import {
+  TASK_ATTACHMENTS,
+  TaskAttachment,
+  attachmentProblem,
+} from '../data-access/assigned-task.models';
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { saveBlob } from '@core/utils/download';
 import { fileSize } from '@core/utils/file-size';
@@ -15,7 +19,8 @@ import { ActionButton } from '@shared/ui/action-button';
 export function fileIcon(contentType: string): IconName {
   if (contentType.startsWith('image/')) return 'photo';
   if (contentType.includes('sheet') || contentType.includes('excel')) return 'table';
-  if (contentType.includes('presentation') || contentType.includes('powerpoint')) return 'presentation';
+  if (contentType.includes('presentation') || contentType.includes('powerpoint'))
+    return 'presentation';
   return 'docText';
 }
 
@@ -26,9 +31,10 @@ export function fileIcon(contentType: string): IconName {
  * قائمة «readonly» (مرفقات الأصل) بلا حذف ولا رفع.
  */
 @Component({
-  selector: 'app-task-attachments', imports: [ActionButton, FilePreview, Icon, ActionIcon],
+  selector: 'app-task-attachments',
+  imports: [ActionButton, FilePreview, Icon, ActionIcon],
   templateUrl: './task-attachments.html',
-  styleUrl: './task-attachments.scss'
+  styleUrl: './task-attachments.scss',
 })
 export class TaskAttachments {
   private service = inject(AssignedTaskService);
@@ -64,29 +70,40 @@ export class TaskAttachments {
   }
 
   dropped(event: DragEvent) {
-    event.preventDefault(); this.over.set(false);
+    event.preventDefault();
+    this.over.set(false);
     if (this.canAttach() && !this.busy()) this.take([...(event.dataTransfer?.files ?? [])]);
   }
 
   private take(files: File[]) {
     this.problem.set('');
     if (!files.length) return;
-    if (files.length > this.remaining()) { this.problem.set(`المتاح ${this.remaining()} ملفات فقط (الحد ${this.max} للمهمة)`); return; }
-    const bad = files.map(attachmentProblem).find(p => p);
-    if (bad) { this.problem.set(bad); return; }
+    if (files.length > this.remaining()) {
+      this.problem.set(`المتاح ${this.remaining()} ملفات فقط (الحد ${this.max} للمهمة)`);
+      return;
+    }
+    const bad = files.map(attachmentProblem).find((p) => p);
+    if (bad) {
+      this.problem.set(bad);
+      return;
+    }
     this.upload.emit(files);
   }
 
   async remove(a: TaskAttachment) {
-    if (await this.confirm.ask(`حذف المرفق «${a.fileName}»؟`, 'حذف', 'تأكيد الإجراء', 'delete')) this.removed.emit(a);
+    if (await this.confirm.ask(`حذف المرفق «${a.fileName}»؟`, 'حذف', 'تأكيد الإجراء', 'delete'))
+      this.removed.emit(a);
   }
 
   /** صور وPDF تُعاين داخل نافذة، وغيرها (Office) يُنزَّل مباشرة */
   open(a: TaskAttachment) {
-    if (this.canPreview(a)) { this.current.set(a); return; }
+    if (this.canPreview(a)) {
+      this.current.set(a);
+      return;
+    }
     this.service.attachmentBlob(a.id).subscribe({
-      next: blob => saveBlob(new Blob([blob], { type: a.contentType }), a.fileName),
-      error: e => this.toast.error(errorMessage(e, 'تعذر تنزيل الملف'))
+      next: (blob) => saveBlob(new Blob([blob], { type: a.contentType }), a.fileName),
+      error: (e) => this.toast.error(errorMessage(e, 'تعذر تنزيل الملف')),
     });
   }
 }

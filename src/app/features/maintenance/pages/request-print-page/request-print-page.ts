@@ -14,7 +14,7 @@ import { Alert } from '@shared/ui/alert';
 export const PRINT_HEADER = {
   organization: 'الجمهورية العربية السورية',
   system: 'نظام إدارة سير العمل — EWMS',
-  fallbackUnit: 'قسم الصيانة'
+  fallbackUnit: 'قسم الصيانة',
 };
 
 type Kind = 'receipt' | 'delivery';
@@ -25,9 +25,10 @@ type Kind = 'receipt' | 'delivery';
  * الورقة بألوان ثابتة (ورق أبيض) بصرف النظر عن مظهر التطبيق.
  */
 @Component({
-  selector: 'app-maintenance-print', imports: [Alert, Icon, BackButton, UtcPipe, DatePipe, Logo],
+  selector: 'app-maintenance-print',
+  imports: [Alert, Icon, BackButton, UtcPipe, DatePipe, Logo],
   templateUrl: './request-print-page.html',
-  styleUrl: './request-print-page.scss'
+  styleUrl: './request-print-page.scss',
 })
 export class MaintenancePrintPage {
   private route = inject(ActivatedRoute);
@@ -42,23 +43,36 @@ export class MaintenancePrintPage {
 
   data = signal<MaintenancePrint | null>(null);
   error = signal('');
-  private kindParam = signal<Kind>(this.route.snapshot.paramMap.get('kind') === 'delivery' ? 'delivery' : 'receipt');
+  private kindParam = signal<Kind>(
+    this.route.snapshot.paramMap.get('kind') === 'delivery' ? 'delivery' : 'receipt',
+  );
   kind = computed(() => this.kindParam());
 
   constructor() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    inject(MaintenanceService).printData(id).subscribe({
-      next: d => this.data.set(d),
-      error: e => this.error.set(e.message)
-    });
+    inject(MaintenanceService)
+      .printData(id)
+      .subscribe({
+        next: (d) => this.data.set(d),
+        error: (e) => this.error.set(e.message),
+      });
   }
 
   setKind(kind: Kind) {
     this.kindParam.set(kind);
     // الرابط يتبع النوع المختار دون إضافة خطوة في سجل التصفح
-    this.location.replaceState(this.router.createUrlTree(['/maintenance/print', this.data()?.request.id ?? this.route.snapshot.paramMap.get('id'), kind]).toString());
+    this.location.replaceState(
+      this.router
+        .createUrlTree([
+          '/maintenance/print',
+          this.data()?.request.id ?? this.route.snapshot.paramMap.get('id'),
+          kind,
+        ])
+        .toString(),
+    );
   }
 
-  print() { window.print(); }
-
+  print() {
+    window.print();
+  }
 }

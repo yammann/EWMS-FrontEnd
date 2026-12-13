@@ -1,5 +1,14 @@
 import { DatePipe } from '@angular/common';
-import { Component, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { PRINT_HEADER } from '@core/constants/print';
@@ -23,9 +32,10 @@ const AXIS_W = 840;
  * صفحة خارج الإطار العام؛ الخادم يفحص عرض المشاريع وحدّ الفرع.
  */
 @Component({
-  selector: 'app-study-gantt-print', imports: [Alert, Icon, BackButton, DatePipe, Logo, StudyGantt],
+  selector: 'app-study-gantt-print',
+  imports: [Alert, Icon, BackButton, DatePipe, Logo, StudyGantt],
   templateUrl: './study-gantt-print-page.html',
-  styleUrl: './study-gantt-print-page.scss'
+  styleUrl: './study-gantt-print-page.scss',
 })
 export class StudyGanttPrintPage {
   private service = inject(StudyProjectsService);
@@ -50,12 +60,17 @@ export class StudyGanttPrintPage {
   constructor() {
     const id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
     forkJoin({ project: this.service.get(id), tasks: this.service.projectTasks(id) }).subscribe({
-      next: r => { this.project.set(r.project); this.tasks.set(r.tasks.tasks); this.truncated.set(r.tasks.truncated); },
-      error: e => this.error.set(e.message)
+      next: (r) => {
+        this.project.set(r.project);
+        this.tasks.set(r.tasks.tasks);
+        this.truncated.set(r.tasks.truncated);
+      },
+      error: (e) => this.error.set(e.message),
     });
     // القياس بعد رسم المخطط: المراحل وحدها لا تُصغَّر، ومع المهام يُصغَّر إلى أن يتسع الارتفاع المتاح
     effect(() => {
-      this.project(); this.withTasks();
+      this.project();
+      this.withTasks();
       untracked(() => setTimeout(() => this.fitHeight(), 150));
     });
   }
@@ -70,5 +85,7 @@ export class StudyGanttPrintPage {
     });
   }
 
-  print() { window.print(); }
+  print() {
+    window.print();
+  }
 }

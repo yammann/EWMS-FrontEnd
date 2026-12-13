@@ -41,7 +41,8 @@ import { DECISIONS, StudyApproval, StudyDecision } from '../../data-access/studi
       </form>
     </app-modal>
   `,
-  styles: [`
+  styles: [
+    `
     .choices { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
     .choices legend { margin-bottom: 8px; }
     .choice { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: var(--radius-full);
@@ -49,7 +50,8 @@ import { DECISIONS, StudyApproval, StudyDecision } from '../../data-access/studi
     .choice.on { border-color: var(--brand-600); background: var(--brand-50); }
     .choice.reject.on { border-color: var(--danger-500); background: var(--danger-100); }
     .hint-line { margin: 0; font-size: 12px; color: var(--ink-500); }
-  `]
+  `,
+  ],
 })
 export class StudyDecisionDialog implements OnInit {
   private service = inject(StudyApprovalsService);
@@ -68,24 +70,38 @@ export class StudyDecisionDialog implements OnInit {
 
   form = inject(FormBuilder).nonNullable.group({
     decision: [2 as StudyDecision, Validators.required],
-    note: ['', Validators.maxLength(1000)]
+    note: ['', Validators.maxLength(1000)],
   });
-  decision = toSignal(this.form.controls.decision.valueChanges, { initialValue: this.form.controls.decision.value });
+  decision = toSignal(this.form.controls.decision.valueChanges, {
+    initialValue: this.form.controls.decision.value,
+  });
   private note = toSignal(this.form.controls.note.valueChanges, { initialValue: '' });
 
-  needsNote = computed(() => DECISIONS.find(d => d.value === this.decision())?.needsNote ?? false);
-  noteLabel = computed(() => this.decision() === 4 ? 'سبب الرفض' : 'الملاحظات');
-  valid = computed(() => (!this.blocked() || this.decision() === 4) && (!this.needsNote() || !!this.note().trim()));
+  needsNote = computed(
+    () => DECISIONS.find((d) => d.value === this.decision())?.needsNote ?? false,
+  );
+  noteLabel = computed(() => (this.decision() === 4 ? 'سبب الرفض' : 'الملاحظات'));
+  valid = computed(
+    () => (!this.blocked() || this.decision() === 4) && (!this.needsNote() || !!this.note().trim()),
+  );
 
   /** مع المانع يبقى الرفض وحده، فيُختار مسبقاً */
-  ngOnInit() { if (this.blocked()) this.form.controls.decision.setValue(4); }
-  subheading = computed(() => [this.approval().signerRoleName, this.documentLabel()].filter(Boolean).join(' — '));
+  ngOnInit() {
+    if (this.blocked()) this.form.controls.decision.setValue(4);
+  }
+  subheading = computed(() =>
+    [this.approval().signerRoleName, this.documentLabel()].filter(Boolean).join(' — '),
+  );
 
   save() {
     this.form.markAllAsTouched();
     if (!this.valid() || this.saving()) return;
     const v = this.form.getRawValue();
-    trackRequest(this.service.decide(this.approval().id, { decision: v.decision, note: v.note }), this.saving, this.error,
-      result => this.decided.emit(result));
+    trackRequest(
+      this.service.decide(this.approval().id, { decision: v.decision, note: v.note }),
+      this.saving,
+      this.error,
+      (result) => this.decided.emit(result),
+    );
   }
 }

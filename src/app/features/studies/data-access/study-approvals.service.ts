@@ -11,8 +11,13 @@ export class StudyApprovalsService {
   private api = inject(ApiService);
 
   /** ما أستطيع التوقيع عليه الآن (صفتي وحدّها ودوري في الترتيب) */
-  pending() { return this.api.get<StudyApprovalQueueItem[]>('/StudyApprovals/Pending'); }
+  pending() {
+    return this.api.get<StudyApprovalQueueItem[]>('/StudyApprovals/Pending');
+  }
   decide(approvalId: number, body: StudyDecisionInput) {
-    return this.api.put<StudyApproval>(`/StudyApprovals/Decide/${approvalId}`, { decision: body.decision, note: body.note?.trim() || null });
+    return this.api.put<StudyApproval>(`/StudyApprovals/Decide/${approvalId}`, {
+      decision: body.decision,
+      note: body.note?.trim() || null,
+    });
   }
 }

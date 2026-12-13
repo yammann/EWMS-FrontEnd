@@ -7,8 +7,16 @@ import { allPages } from '../utils/all-pages';
 import { StudyChainMemory } from './study-chain-memory';
 import { query } from '@core/http/query';
 import {
-  STUDY_DOCUMENT_ROUTES, StudyActivityLog, StudyChain,
-  StudyDocumentFilter, StudyDocumentKind, StudyDocumentKinds, StudyRequest, StudyResponse, StudyResponsePlanningInput, StudyResponsePlanningOfficeDaysInput
+  STUDY_DOCUMENT_ROUTES,
+  StudyActivityLog,
+  StudyChain,
+  StudyDocumentFilter,
+  StudyDocumentKind,
+  StudyDocumentKinds,
+  StudyRequest,
+  StudyResponse,
+  StudyResponsePlanningInput,
+  StudyResponsePlanningOfficeDaysInput,
 } from './studies.models';
 
 type Item<K extends StudyDocumentKind> = StudyDocumentKinds[K]['item'];
@@ -24,9 +32,14 @@ export class StudyDocumentsService {
   private api = inject(ApiService);
   private chainMemory = inject(StudyChainMemory);
 
-  private base(kind: StudyDocumentKind) { return '/' + STUDY_DOCUMENT_ROUTES[kind]; }
+  private base(kind: StudyDocumentKind) {
+    return '/' + STUDY_DOCUMENT_ROUTES[kind];
+  }
 
-  list<K extends StudyDocumentKind>(kind: K, filter: StudyDocumentFilter = {}): Observable<PagedResult<Item<K>>> {
+  list<K extends StudyDocumentKind>(
+    kind: K,
+    filter: StudyDocumentFilter = {},
+  ): Observable<PagedResult<Item<K>>> {
     return this.api.get<PagedResult<Item<K>>>(`${this.base(kind)}/GetAll` + query(filter));
   }
   get<K extends StudyDocumentKind>(kind: K, id: number): Observable<Item<K>> {
@@ -46,17 +59,31 @@ export class StudyDocumentsService {
   }
 
   /** assignmentId: معاينة كود مسودة قائمة بعد تغيير تاريخها */
-  previewProjectCode(requestId: number, assignmentDate: string, adminArchiveNumber: string, assignmentId?: number) {
-    return this.api.get<{ projectCode: string }>(`/StudyAssignments/ProjectCode/${requestId}`
-      + query({ assignmentDate, adminArchiveNumber, assignmentId }));
+  previewProjectCode(
+    requestId: number,
+    assignmentDate: string,
+    adminArchiveNumber: string,
+    assignmentId?: number,
+  ) {
+    return this.api.get<{ projectCode: string }>(
+      `/StudyAssignments/ProjectCode/${requestId}` +
+        query({ assignmentDate, adminArchiveNumber, assignmentId }),
+    );
   }
   cancel<K extends StudyDocumentKind>(kind: K, id: number, reason: string): Observable<Item<K>> {
     return this.api.put<Item<K>>(`${this.base(kind)}/Cancel/${id}`, { reason: reason.trim() });
   }
 
   /** الرقم الرسمي لطلب شفهي: يحل محل XXX في الطلب وفي كود التكليف والمشروع، ما لم يُلغَ الطلب */
-  setOfficialNumber(id: number, requestNumber: string, rowVersion: string): Observable<StudyRequest> {
-    return this.api.put<StudyRequest>(`/StudyRequests/OfficialNumber/${id}`, { requestNumber: requestNumber.trim(), rowVersion });
+  setOfficialNumber(
+    id: number,
+    requestNumber: string,
+    rowVersion: string,
+  ): Observable<StudyRequest> {
+    return this.api.put<StudyRequest>(`/StudyRequests/OfficialNumber/${id}`, {
+      requestNumber: requestNumber.trim(),
+      rowVersion,
+    });
   }
 
   /** جزء التخطيط وإدارة المشاريع من الرد: يحفظه من يملك EditStudyResponsePlanning بعد توقيع القسم المتابع وقبل توقيع التخطيط */
@@ -65,7 +92,10 @@ export class StudyDocumentsService {
   }
 
   /** مدة مكتب التخطيط في الرد: يحفظها من يملك SetStudyPlanningOfficeDuration في نافذة جزء التخطيط (علم canEditPlanningOfficeDays) */
-  updateResponsePlanningOfficeDays(id: number, body: StudyResponsePlanningOfficeDaysInput): Observable<StudyResponse> {
+  updateResponsePlanningOfficeDays(
+    id: number,
+    body: StudyResponsePlanningOfficeDaysInput,
+  ): Observable<StudyResponse> {
     return this.api.put<StudyResponse>(`/StudyResponses/PlanningOfficeDays/${id}`, body);
   }
 
@@ -75,17 +105,25 @@ export class StudyDocumentsService {
    */
   responseNumberOf(chain: StudyChain | null | undefined): Observable<string | null> {
     if (!chain?.responseId) return of(null);
-    const id = chain.responseId, known = this.chainMemory.responseNumber(id);
+    const id = chain.responseId,
+      known = this.chainMemory.responseNumber(id);
     if (known) return of(known);
     return this.get('responses', id).pipe(
-      map(r => r.responseNumber || null),
-      tap(n => { if (n) this.chainMemory.rememberResponseNumber(id, n); }),
-      catchError(() => of(null)));
+      map((r) => r.responseNumber || null),
+      tap((n) => {
+        if (n) this.chainMemory.rememberResponseNumber(id, n);
+      }),
+      catchError(() => of(null)),
+    );
   }
 
   /** سجل الدراسة كلها (من الطلب حتى المشروع)، الأحدث أولاً. مُرقَّم في الخادم (100 للصفحة) فتُجمع صفحاته */
   activityLog(requestId: number) {
-    return allPages(page => this.api.get<PagedResult<StudyActivityLog>>(`/StudyActivityLogs/ByRequest/${requestId}?page=${page}&pageSize=100`));
+    return allPages((page) =>
+      this.api.get<PagedResult<StudyActivityLog>>(
+        `/StudyActivityLogs/ByRequest/${requestId}?page=${page}&pageSize=100`,
+      ),
+    );
   }
 }
 
@@ -93,7 +131,12 @@ export class StudyDocumentsService {
  * رقم إشعار الرد لسلسلة تتغيّر (صفحات المستند والمشروع): إشارة تتبع السلسلة، وكل سلسلة جديدة تلغي طلب السابقة
  * فلا يصل رقم سلسلة أخرى متأخراً (كان effect يشترك بلا إلغاء في أربع صفحات). يُستدعى في سياق الحقن (حقل في المكوّن).
  */
-export function responseNumberSignal(chain: () => StudyChain | null | undefined): Signal<string | null> {
+export function responseNumberSignal(
+  chain: () => StudyChain | null | undefined,
+): Signal<string | null> {
   const service = inject(StudyDocumentsService);
-  return toSignal(toObservable(computed(chain)).pipe(switchMap(c => service.responseNumberOf(c))), { initialValue: null });
+  return toSignal(
+    toObservable(computed(chain)).pipe(switchMap((c) => service.responseNumberOf(c))),
+    { initialValue: null },
+  );
 }

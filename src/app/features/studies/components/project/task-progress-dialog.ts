@@ -36,7 +36,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
         <app-form-actions [busy]="saving()" [disabled]="form.invalid" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
       </form>
     </app-modal>
-  `
+  `,
 })
 export class StudyTaskProgressDialog implements OnInit {
   private service = inject(StudyProjectsService);
@@ -51,14 +51,27 @@ export class StudyTaskProgressDialog implements OnInit {
 
   /** مهمة «رفع تقرير ضبط الجودة» بلا تقرير بعد: كل نسبة دون الإنجاز مسموحة، والإنجاز برفع التقرير فقط */
   needsReport = computed(() => !!this.task().isQualityReport && !this.task().qualityReport);
-  maxProgress = computed(() => this.needsReport() ? 99 : 100);
-  statusOptions = computed(() => this.needsReport() ? TASK_STATUSES.filter(s => s.value !== StudyTaskStatus.Done) : TASK_STATUSES);
+  maxProgress = computed(() => (this.needsReport() ? 99 : 100));
+  statusOptions = computed(() =>
+    this.needsReport()
+      ? TASK_STATUSES.filter((s) => s.value !== StudyTaskStatus.Done)
+      : TASK_STATUSES,
+  );
 
-  form = this.fb.nonNullable.group({
-    progress: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
-    status: [StudyTaskStatus.NotStarted as StudyTaskStatus]
-  }, { validators: group => this.reportRequired
-    && (Number(group.get('progress')?.value) >= 100 || group.get('status')?.value === StudyTaskStatus.Done) ? { needsReport: true } : null });
+  form = this.fb.nonNullable.group(
+    {
+      progress: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
+      status: [StudyTaskStatus.NotStarted as StudyTaskStatus],
+    },
+    {
+      validators: (group) =>
+        this.reportRequired &&
+        (Number(group.get('progress')?.value) >= 100 ||
+          group.get('status')?.value === StudyTaskStatus.Done)
+          ? { needsReport: true }
+          : null,
+    },
+  );
   /** يُضبط في ngOnInit: المدخل task لا يُقرأ عند إنشاء النموذج */
   private reportRequired = false;
 
@@ -70,12 +83,26 @@ export class StudyTaskProgressDialog implements OnInit {
   /** الحالة تتبع النسبة */
   sync() {
     const p = Number(this.form.controls.progress.value) || 0;
-    this.form.controls.status.setValue(p >= 100 ? StudyTaskStatus.Done : p > 0 ? StudyTaskStatus.InProgress : StudyTaskStatus.NotStarted);
+    this.form.controls.status.setValue(
+      p >= 100
+        ? StudyTaskStatus.Done
+        : p > 0
+          ? StudyTaskStatus.InProgress
+          : StudyTaskStatus.NotStarted,
+    );
   }
 
   save() {
     if (this.form.invalid || this.saving()) return;
     const v = this.form.getRawValue();
-    trackRequest(this.service.updateProgress(this.task().id, { progress: Number(v.progress), status: v.status }), this.saving, this.error, saved => this.saved.emit(saved));
+    trackRequest(
+      this.service.updateProgress(this.task().id, {
+        progress: Number(v.progress),
+        status: v.status,
+      }),
+      this.saving,
+      this.error,
+      (saved) => this.saved.emit(saved),
+    );
   }
 }

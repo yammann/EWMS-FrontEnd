@@ -33,19 +33,37 @@ import { StudyAccess } from '../../data-access/study-access';
 import { responseNumberSignal } from '../../data-access/study-documents.service';
 import { StudyChainMemory } from '../../data-access/study-chain-memory';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
-import { StageTask, StudyOwnerType, StudyProject, StudyQualityPhase, StudyStageStatus, StudyTrack } from '../../data-access/studies.models';
 import {
-  HANDOVER_CONFIRMERS, handoverRejection, qualityAwaitingBranchHead, qualityBranchHeadReturn, qualityReturnPending, scheduleRejection, scheduleSigners
+  StageTask,
+  StudyOwnerType,
+  StudyProject,
+  StudyQualityPhase,
+  StudyStageStatus,
+  StudyTrack,
+} from '../../data-access/studies.models';
+import {
+  HANDOVER_CONFIRMERS,
+  handoverRejection,
+  qualityAwaitingBranchHead,
+  qualityBranchHeadReturn,
+  qualityReturnPending,
+  scheduleRejection,
+  scheduleSigners,
 } from '../../utils/project-steps';
 import { ActionButton } from '@shared/ui/action-button';
 import { liveReload } from '@core/services/live-reload';
 import { dayText } from '@core/utils/format';
 
 type Tab = 'stages' | 'gantt' | 'schedule' | 'team' | 'drawings' | 'more';
-type Dialog = 'edit' | 'cancel' | 'qualityReturn' | 'qualityBranchHeadReturn' | 'scheduleReturn' | null;
+type Dialog =
+  'edit' | 'cancel' | 'qualityReturn' | 'qualityBranchHeadReturn' | 'scheduleReturn' | null;
 const TABS: { key: Tab; label: string }[] = [
-  { key: 'stages', label: 'المراحل والمهام' }, { key: 'gantt', label: 'المخطط الزمني' }, { key: 'schedule', label: 'مخطط التنفيذ' },
-  { key: 'team', label: 'الفريق' }, { key: 'drawings', label: 'المخططات' }, { key: 'more', label: 'التواقيع والمرفقات والسجل' }
+  { key: 'stages', label: 'المراحل والمهام' },
+  { key: 'gantt', label: 'المخطط الزمني' },
+  { key: 'schedule', label: 'مخطط التنفيذ' },
+  { key: 'team', label: 'الفريق' },
+  { key: 'drawings', label: 'المخططات' },
+  { key: 'more', label: 'التواقيع والمرفقات والسجل' },
 ];
 
 /**
@@ -57,13 +75,38 @@ const TABS: { key: Tab; label: string }[] = [
  */
 @Component({
   selector: 'app-study-project-page',
-  imports: [ActionButton, 
-    DatePipe, UtcPipe, ManagerNamePipe, RouterLink, ActionIcon, Alert, DeleteActionContent, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyProgress, StudyApprovalsPanel,
-    StudyProjectFormDialog, StudyProjectStagesPanel, StudyProjectTeamPanel, StudyProjectDrawingsPanel, StudyProjectSchedulePanel, StudyGantt, StudyReasonDialog,
-    StudyAttachments, StudyActivity, StudyQualityReportFile
+  imports: [
+    ActionButton,
+    DatePipe,
+    UtcPipe,
+    ManagerNamePipe,
+    RouterLink,
+    ActionIcon,
+    Alert,
+    DeleteActionContent,
+    StudyPageSkeleton,
+    Icon,
+    StudyChainView,
+    StudyStatusChip,
+    StudyProgress,
+    StudyApprovalsPanel,
+    StudyProjectFormDialog,
+    StudyProjectStagesPanel,
+    StudyProjectTeamPanel,
+    StudyProjectDrawingsPanel,
+    StudyProjectSchedulePanel,
+    StudyGantt,
+    StudyReasonDialog,
+    StudyAttachments,
+    StudyActivity,
+    StudyQualityReportFile,
   ],
   templateUrl: './study-project-page.html',
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss', './study-project-page.scss']
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/list-tools.scss',
+    './study-project-page.scss',
+  ],
 })
 export class StudyProjectPage {
   private service = inject(StudyProjectsService);
@@ -84,18 +127,29 @@ export class StudyProjectPage {
   id = signal(0);
   project = signal<StudyProject | null>(null);
   /** السلسلة: من المستند متى حُمِّل، وقبله آخر سلسلة عُرضت إن كانت هذه الصفحة منها (فلا تختفي أثناء الانتقال بين خطواتها) */
-  chain = computed(() => { const p = this.project(); return p ? p.chain ?? null : this.chainMemory.chainFor('project', this.id()); });
+  chain = computed(() => {
+    const p = this.project();
+    return p ? (p.chain ?? null) : this.chainMemory.chainFor('project', this.id());
+  });
   tasks = signal<StageTask[]>([]);
   /** العدد الكلي للمهام إن قطع الخادم الرد عند حدّه (2000)، وإلا null */
   tasksTruncated = signal<number | null>(null);
   loading = signal(false);
   error = signal('');
   pending = {
-    reactivate: signal(false), delete: signal(false), cancel: signal(false),
-    refer: signal(false), approve: signal(false), qualityReturn: signal(false), schedule: signal(false),
-    scheduleApprove: signal(false), scheduleReturn: signal(false), branchHeadApprove: signal(false), branchHeadReturn: signal(false)
+    reactivate: signal(false),
+    delete: signal(false),
+    cancel: signal(false),
+    refer: signal(false),
+    approve: signal(false),
+    qualityReturn: signal(false),
+    schedule: signal(false),
+    scheduleApprove: signal(false),
+    scheduleReturn: signal(false),
+    branchHeadApprove: signal(false),
+    branchHeadReturn: signal(false),
   };
-  busy = computed(() => Object.values(this.pending).some(p => p()));
+  busy = computed(() => Object.values(this.pending).some((p) => p()));
   /** لوحة مخطط التنفيذ (إن كان تبويبها مفتوحاً): لا يُؤكَّد المخطط أثناء رفع ملف */
   private schedulePanel = viewChild(StudyProjectSchedulePanel);
   scheduleUploading = computed(() => this.schedulePanel()?.uploading() ?? false);
@@ -109,36 +163,75 @@ export class StudyProjectPage {
   /** المخططات: لمن يملك عرضها، في المسارين (الفرع الجغرافي منذ 2026-12-05) */
   private showDrawings = computed(() => this.access().viewDrawings);
   /** مخطط التنفيذ الزمني: لمن يراه (الرؤية الكاملة) أو يرفعه — الخادم يحسبهما */
-  showSchedule = computed(() => { const p = this.project(); return !!p && (p.canViewSchedule || p.canUploadSchedule); });
-  visibleTabs = computed(() => TABS.filter(t => (t.key !== 'drawings' || this.showDrawings()) && (t.key !== 'schedule' || this.showSchedule())));
+  showSchedule = computed(() => {
+    const p = this.project();
+    return !!p && (p.canViewSchedule || p.canUploadSchedule);
+  });
+  visibleTabs = computed(() =>
+    TABS.filter(
+      (t) =>
+        (t.key !== 'drawings' || this.showDrawings()) &&
+        (t.key !== 'schedule' || this.showSchedule()),
+    ),
+  );
   /** خطوة الصفحة في السلسلة: تبويب مخطط التنفيذ خطوته، وما سواه المشروع */
-  chainPage = computed(() => this.activeTab() === 'schedule' ? 'schedule' as const : 'project' as const);
+  chainPage = computed(() =>
+    this.activeTab() === 'schedule' ? ('schedule' as const) : ('project' as const),
+  );
   activeTab = computed<Tab>(() => {
     const t = this.tab();
-    return (t === 'drawings' && !this.showDrawings()) || (t === 'schedule' && this.project() && !this.showSchedule()) ? 'stages' : t;
+    return (t === 'drawings' && !this.showDrawings()) ||
+      (t === 'schedule' && this.project() && !this.showSchedule())
+      ? 'stages'
+      : t;
   });
 
   /** يشرح لمن لا يرى المشروع كاملاً ما يُعرض له (مستوى الرؤية من الخادم، وتُمنح صلاحياته من صفحة الأدوار) */
   viewNote = computed(() => {
-    const what = { 2: 'مراحل قسمك ومهامها وفريق قسمك', 3: 'مهام مكتبك وموظفيه وفريق مكتبك، ومراحل قسمك' }[this.project()?.viewLevel as 2 | 3] ?? 'مراحل قسمك ومهامك وزملاء مكتبك';
+    const what =
+      { 2: 'مراحل قسمك ومهامها وفريق قسمك', 3: 'مهام مكتبك وموظفيه وفريق مكتبك، ومراحل قسمك' }[
+        this.project()?.viewLevel as 2 | 3
+      ] ?? 'مراحل قسمك ومهامك وزملاء مكتبك';
     return `تُعرض لك في هذا المشروع ${what} فقط. الرؤية الكاملة بصلاحية «رؤية المشروع كاملاً».`;
   });
 
   /** إعادة الجودة القائمة (أُعيد بعد آخر إحالة) ورفض تسليم قديم أعاده إلى الأقسام: ملاحظتان في عمل الأقسام */
-  qualityReturned = computed(() => { const p = this.project(); return !!p && qualityReturnPending(p); });
+  qualityReturned = computed(() => {
+    const p = this.project();
+    return !!p && qualityReturnPending(p);
+  });
   /** اعتمده ضبط الجودة وينتظر توقيع رئيس الفرع (2026-12-12): المراحل مقفلة */
-  awaitingBranchHead = computed(() => { const p = this.project(); return !!p && qualityAwaitingBranchHead(p); });
+  awaitingBranchHead = computed(() => {
+    const p = this.project();
+    return !!p && qualityAwaitingBranchHead(p);
+  });
   /** أعاد رئيس الفرع الاعتماد بعد آخر إحالة والمشروع عند الجودة بلا اعتماد: السبب ووقته */
-  branchHeadReturned = computed(() => { const p = this.project(); return p ? qualityBranchHeadReturn(p) : null; });
+  branchHeadReturned = computed(() => {
+    const p = this.project();
+    return p ? qualityBranchHeadReturn(p) : null;
+  });
   /** سطرا توقيع اعتماد الجودة (ضبط الجودة ثم رئيس الفرع) بترتيبهما */
-  qualityApprovals = computed(() => [...(this.project()?.qualityApprovals ?? [])].sort((a, b) => a.sortOrder - b.sortOrder));
-  readonly qualityApprovalsHint = 'يعتمد قسم ضبط الجودة بتوقيعه ثم يوقّع رئيس الفرع: توقيعه ينقل المشروع إلى مخطط التنفيذ الزمني، '
-    + 'وإعادته (بسبب) ترجعه إلى ضبط الجودة ليعتمد من جديد.';
+  qualityApprovals = computed(() =>
+    [...(this.project()?.qualityApprovals ?? [])].sort((a, b) => a.sortOrder - b.sortOrder),
+  );
+  readonly qualityApprovalsHint =
+    'يعتمد قسم ضبط الجودة بتوقيعه ثم يوقّع رئيس الفرع: توقيعه ينقل المشروع إلى مخطط التنفيذ الزمني، ' +
+    'وإعادته (بسبب) ترجعه إلى ضبط الجودة ليعتمد من جديد.';
   /** مرحلة «تقرير ضبط الجودة» الإلزامية مفتوحة: لا اعتماد للجودة حتى يُرفع التقرير وتُغلق المرحلة */
-  qualityReportOpen = computed(() => (this.project()?.stages ?? []).some(s => s.isQualityReport && s.status !== StudyStageStatus.Closed));
-  handoverRejected = computed(() => { const p = this.project(); return p ? handoverRejection(p) : null; });
+  qualityReportOpen = computed(() =>
+    (this.project()?.stages ?? []).some(
+      (s) => s.isQualityReport && s.status !== StudyStageStatus.Closed,
+    ),
+  );
+  handoverRejected = computed(() => {
+    const p = this.project();
+    return p ? handoverRejection(p) : null;
+  });
   /** رفض المخطط القائم (الخطوة 3): السبب ومن رفض */
-  scheduleReturned = computed(() => { const p = this.project(); return p ? scheduleRejection(p) : null; });
+  scheduleReturned = computed(() => {
+    const p = this.project();
+    return p ? scheduleRejection(p) : null;
+  });
   /** موقّعو المخطط بحسب المسار، ومن يؤكد التسليم (لنصوص الخطوات الأخيرة) */
   scheduleSigners = computed(() => scheduleSigners(this.project()?.track));
   readonly handoverConfirmers = HANDOVER_CONFIRMERS;
@@ -156,67 +249,133 @@ export class StudyProjectPage {
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload('studies', () => this.load(), { keys: () => [`StudyProject:${this.id()}`] });
-    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((p) => {
       this.id.set(Number(p.get('id')));
-      this.project.set(null); this.tasks.set([]); this.tasksTruncated.set(null);
+      this.project.set(null);
+      this.tasks.set([]);
+      this.tasksTruncated.set(null);
       this.load();
     });
-    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((p) => {
       const wanted = p.get('tab') as Tab | null;
-      this.tab.set(wanted && TABS.some(t => t.key === wanted) ? wanted : 'stages');
+      this.tab.set(wanted && TABS.some((t) => t.key === wanted) ? wanted : 'stages');
     });
   }
 
   setTab(tab: Tab) {
-    this.router.navigate([], { queryParams: { tab: tab === 'stages' ? null : tab }, queryParamsHandling: 'merge', replaceUrl: true });
+    this.router.navigate([], {
+      queryParams: { tab: tab === 'stages' ? null : tab },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   load() {
     const id = this.id();
-    this.latest(forkJoin({ project: this.service.get(id), tasks: this.service.projectTasks(id) }), this.loading, this.error, r => {
-      this.project.set(r.project); this.tasks.set(r.tasks.tasks); this.logVersion.update(v => v + 1);
-      this.tasksTruncated.set(r.tasks.truncated ? r.tasks.total : null);
-    });
+    this.latest(
+      forkJoin({ project: this.service.get(id), tasks: this.service.projectTasks(id) }),
+      this.loading,
+      this.error,
+      (r) => {
+        this.project.set(r.project);
+        this.tasks.set(r.tasks.tasks);
+        this.logVersion.update((v) => v + 1);
+        this.tasksTruncated.set(r.tasks.truncated ? r.tasks.total : null);
+      },
+    );
   }
 
   /** عملية على المراحل والمهام نجحت: يُعاد تحميل المشروع ومهامه */
-  reload() { this.load(); }
+  reload() {
+    this.load();
+  }
 
-  teamUpdated(p: StudyProject) { this.project.set(p); this.logVersion.update(v => v + 1); }
+  teamUpdated(p: StudyProject) {
+    this.project.set(p);
+    this.logVersion.update((v) => v + 1);
+  }
   /** رفع ملف المخطط أو تأكيده: تفاصيل المشروع المحدَّثة (الخطوة وأعلام المخطط تتغيّر) */
-  scheduleUpdated(p: StudyProject) { if (this.id() === p.id) { this.project.set(p); this.logVersion.update(v => v + 1); } }
-  decided() { this.toast.success('حُفظ القرار', 'save'); this.load(); }
+  scheduleUpdated(p: StudyProject) {
+    if (this.id() === p.id) {
+      this.project.set(p);
+      this.logVersion.update((v) => v + 1);
+    }
+  }
+  decided() {
+    this.toast.success('حُفظ القرار', 'save');
+    this.load();
+  }
 
-  edited(p: StudyProject) { this.dialog.set(null); this.project.set(p); this.toast.success('تم الحفظ', 'save'); this.logVersion.update(v => v + 1); }
+  edited(p: StudyProject) {
+    this.dialog.set(null);
+    this.project.set(p);
+    this.toast.success('تم الحفظ', 'save');
+    this.logVersion.update((v) => v + 1);
+  }
 
   /** نتيجة إجراء على المشروع: يُعرض المشروع المحدَّث ويُعاد تحميل مهامه وسجله */
   private updated(p: StudyProject, message: string, action?: ActionKind) {
     this.dialog.set(null);
     this.toast.success(message, action);
-    if (this.id() === p.id) { this.project.set(p); this.load(); }
+    if (this.id() === p.id) {
+      this.project.set(p);
+      this.load();
+    }
   }
 
   async referToQuality(p: StudyProject) {
-    if (!await this.confirm.ask(`إحالة المشروع «${p.code}» إلى ضبط الجودة؟ تُقفل مراحل العمل، ويصبح قسم ضبط الجودة مشاركاً ويضيف مراحله ومهامها.`,
-      'إحالة', undefined, 'send') || this.id() !== p.id) return;
-    this.run('refer', this.service.referToQuality(p.id), u => this.updated(u, 'أُحيل المشروع إلى ضبط الجودة', 'send'));
+    if (
+      !(await this.confirm.ask(
+        `إحالة المشروع «${p.code}» إلى ضبط الجودة؟ تُقفل مراحل العمل، ويصبح قسم ضبط الجودة مشاركاً ويضيف مراحله ومهامها.`,
+        'إحالة',
+        undefined,
+        'send',
+      )) ||
+      this.id() !== p.id
+    )
+      return;
+    this.run('refer', this.service.referToQuality(p.id), (u) =>
+      this.updated(u, 'أُحيل المشروع إلى ضبط الجودة', 'send'),
+    );
   }
 
   async approveQuality(p: StudyProject) {
-    if (!await this.confirm.ask(`اعتماد خطوة ضبط الجودة للمشروع «${p.code}» بتوقيعك؟ يُرسل بعدها لتوقيع رئيس الفرع، ولا تُعدَّل المراحل حتى يوقّعه أو يعيده.`,
-      'اعتماد', undefined, 'save') || this.id() !== p.id) return;
-    this.run('approve', this.service.approveQuality(p.id), u => this.updated(u, 'اعتُمدت خطوة ضبط الجودة وأُرسلت لتوقيع رئيس الفرع', 'save'));
+    if (
+      !(await this.confirm.ask(
+        `اعتماد خطوة ضبط الجودة للمشروع «${p.code}» بتوقيعك؟ يُرسل بعدها لتوقيع رئيس الفرع، ولا تُعدَّل المراحل حتى يوقّعه أو يعيده.`,
+        'اعتماد',
+        undefined,
+        'save',
+      )) ||
+      this.id() !== p.id
+    )
+      return;
+    this.run('approve', this.service.approveQuality(p.id), (u) =>
+      this.updated(u, 'اعتُمدت خطوة ضبط الجودة وأُرسلت لتوقيع رئيس الفرع', 'save'),
+    );
   }
 
   /** رئيس الفرع يوقّع اعتماد ضبط الجودة: ينتقل المشروع إلى مخطط التنفيذ الزمني (2026-12-12) */
   async approveQualityAsBranchHead(p: StudyProject) {
-    if (!await this.confirm.ask(`توقيع اعتماد ضبط الجودة للمشروع «⁦${p.code}⁩» بصفتك رئيس الفرع؟ ينتقل المشروع إلى مخطط التنفيذ الزمني ويُشعَر التخطيط وإدارة المشاريع.`,
-      'توقيع', undefined, 'save') || this.id() !== p.id) return;
-    this.run('branchHeadApprove', this.service.approveQualityAsBranchHead(p.id), u => this.updated(u, 'وُقِّع اعتماد ضبط الجودة', 'save'));
+    if (
+      !(await this.confirm.ask(
+        `توقيع اعتماد ضبط الجودة للمشروع «⁦${p.code}⁩» بصفتك رئيس الفرع؟ ينتقل المشروع إلى مخطط التنفيذ الزمني ويُشعَر التخطيط وإدارة المشاريع.`,
+        'توقيع',
+        undefined,
+        'save',
+      )) ||
+      this.id() !== p.id
+    )
+      return;
+    this.run('branchHeadApprove', this.service.approveQualityAsBranchHead(p.id), (u) =>
+      this.updated(u, 'وُقِّع اعتماد ضبط الجودة', 'save'),
+    );
   }
 
   returnQualityAsBranchHead(reason: string) {
-    this.run('branchHeadReturn', this.service.returnQualityAsBranchHead(this.id(), reason), u => this.updated(u, 'أُعيد الاعتماد إلى ضبط الجودة', 'reactivate'));
+    this.run('branchHeadReturn', this.service.returnQualityAsBranchHead(this.id(), reason), (u) =>
+      this.updated(u, 'أُعيد الاعتماد إلى ضبط الجودة', 'reactivate'),
+    );
   }
 
   /**
@@ -224,10 +383,19 @@ export class StudyProjectPage {
    * ليرى جدول التواقيع (الطباعة والأرشفة بعد اكتمالها).
    */
   async submitSchedule(p: StudyProject) {
-    if (!await this.confirm.ask(`تأكيد رفع مخطط التنفيذ الزمني للمشروع «⁦${p.code}⁩»؟ بعده يُعتمد بتواقيع ${scheduleSigners(p.track)}، `
-      + 'ولا يُستبدل ملف PDF أثناءها (يبقى إضافة XML ممكناً حتى تكتمل).',
-      'تأكيد', undefined, 'send') || this.id() !== p.id || this.scheduleUploading()) return;
-    this.run('schedule', this.service.submitSchedule(p.id), u => {
+    if (
+      !(await this.confirm.ask(
+        `تأكيد رفع مخطط التنفيذ الزمني للمشروع «⁦${p.code}⁩»؟ بعده يُعتمد بتواقيع ${scheduleSigners(p.track)}، ` +
+          'ولا يُستبدل ملف PDF أثناءها (يبقى إضافة XML ممكناً حتى تكتمل).',
+        'تأكيد',
+        undefined,
+        'send',
+      )) ||
+      this.id() !== p.id ||
+      this.scheduleUploading()
+    )
+      return;
+    this.run('schedule', this.service.submitSchedule(p.id), (u) => {
       this.updated(u, 'أُكّد مخطط التنفيذ الزمني وأُرسل لتواقيع الاعتماد', 'send');
       if (this.showSchedule()) this.setTab('schedule');
     });
@@ -235,26 +403,54 @@ export class StudyProjectPage {
 
   /** الموقّع الذي حان دوره يوافق على المخطط (اكتمال التواقيع = اعتماده وإشعار مكتب الطباعة) */
   async approveSchedule(p: StudyProject) {
-    if (!await this.confirm.ask(`اعتماد مخطط التنفيذ الزمني للمشروع «⁦${p.code}⁩» بتوقيعك؟`, 'اعتماد', undefined, 'save') || this.id() !== p.id) return;
-    this.run('scheduleApprove', this.service.approveSchedule(p.id), u => this.updated(u, 'وُقِّع اعتماد المخطط', 'save'));
+    if (
+      !(await this.confirm.ask(
+        `اعتماد مخطط التنفيذ الزمني للمشروع «⁦${p.code}⁩» بتوقيعك؟`,
+        'اعتماد',
+        undefined,
+        'save',
+      )) ||
+      this.id() !== p.id
+    )
+      return;
+    this.run('scheduleApprove', this.service.approveSchedule(p.id), (u) =>
+      this.updated(u, 'وُقِّع اعتماد المخطط', 'save'),
+    );
   }
 
   returnSchedule(reason: string) {
-    this.run('scheduleReturn', this.service.returnSchedule(this.id(), reason), u => this.updated(u, 'أُعيد المخطط إلى التخطيط وإدارة المشاريع', 'reactivate'));
+    this.run('scheduleReturn', this.service.returnSchedule(this.id(), reason), (u) =>
+      this.updated(u, 'أُعيد المخطط إلى التخطيط وإدارة المشاريع', 'reactivate'),
+    );
   }
 
   returnFromQuality(reason: string) {
-    this.run('qualityReturn', this.service.returnFromQuality(this.id(), reason), u => this.updated(u, 'أُعيد المشروع إلى الأقسام', 'reactivate'));
+    this.run('qualityReturn', this.service.returnFromQuality(this.id(), reason), (u) =>
+      this.updated(u, 'أُعيد المشروع إلى الأقسام', 'reactivate'),
+    );
   }
 
   cancelProject(reason: string) {
-    this.run('cancel', this.service.cancel(this.id(), reason), p => { this.project.set(p); this.dialog.set(null); this.toast.success('أُلغي المشروع'); this.logVersion.update(v => v + 1); });
+    this.run('cancel', this.service.cancel(this.id(), reason), (p) => {
+      this.project.set(p);
+      this.dialog.set(null);
+      this.toast.success('أُلغي المشروع');
+      this.logVersion.update((v) => v + 1);
+    });
   }
 
   async reactivateProject(project: StudyProject) {
-    if (!await this.confirm.ask(`إعادة تفعيل المشروع «${project.code}» وإعادته إلى حالة «جارٍ»؟`, 'إعادة تفعيل', undefined, 'reactivate')) return;
+    if (
+      !(await this.confirm.ask(
+        `إعادة تفعيل المشروع «${project.code}» وإعادته إلى حالة «جارٍ»؟`,
+        'إعادة تفعيل',
+        undefined,
+        'reactivate',
+      ))
+    )
+      return;
     if (this.id() !== project.id || this.busy()) return;
-    this.run('reactivate', this.service.reactivate(project.id), updated => {
+    this.run('reactivate', this.service.reactivate(project.id), (updated) => {
       this.toast.success('أُعيد تفعيل المشروع', 'reactivate');
       if (this.id() !== updated.id) return;
       this.project.set(updated);
@@ -264,8 +460,20 @@ export class StudyProjectPage {
 
   async remove() {
     const id = this.id();
-    if (!await this.confirm.ask(`حذف المشروع «${this.project()?.code}»؟ لا يُحذف مشروع له مهام أو مخططات أو مرفقات.`, 'حذف', undefined, 'delete') || this.id() !== id) return;
-    this.run('delete', this.service.remove(id), () => { this.toast.success('حُذف المشروع', 'delete'); this.router.navigate(['/studies/projects']); });
+    if (
+      !(await this.confirm.ask(
+        `حذف المشروع «${this.project()?.code}»؟ لا يُحذف مشروع له مهام أو مخططات أو مرفقات.`,
+        'حذف',
+        undefined,
+        'delete',
+      )) ||
+      this.id() !== id
+    )
+      return;
+    this.run('delete', this.service.remove(id), () => {
+      this.toast.success('حُذف المشروع', 'delete');
+      this.router.navigate(['/studies/projects']);
+    });
   }
 
   private run<T>(action: keyof typeof this.pending, call: Observable<T>, done: (value: T) => void) {

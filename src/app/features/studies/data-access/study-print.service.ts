@@ -6,5 +6,7 @@ import { STUDY_PRINT_ROUTES, StudyPrint, StudyPrintSegment } from './studies.mod
 @Injectable({ providedIn: 'root' })
 export class StudyPrintService {
   private api = inject(ApiService);
-  get(segment: StudyPrintSegment, id: number) { return this.api.get<StudyPrint>(`/StudyPrint/${STUDY_PRINT_ROUTES[segment]}/${id}`); }
+  get(segment: StudyPrintSegment, id: number) {
+    return this.api.get<StudyPrint>(`/StudyPrint/${STUDY_PRINT_ROUTES[segment]}/${id}`);
+  }
 }

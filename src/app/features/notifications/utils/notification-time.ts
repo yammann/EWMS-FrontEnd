@@ -7,7 +7,9 @@ function timeOf(iso: string): number {
 
 /** مجموعة الإشعار في الصفحة: اليوم / أمس / أقدم (بأيام المتصفح المحلية) */
 export function dayLabel(iso: string, now: Date = new Date()): string {
-  const days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(timeOf(iso)).setHours(0, 0, 0, 0)) / DAY_MS);
+  const days = Math.round(
+    (new Date(now).setHours(0, 0, 0, 0) - new Date(timeOf(iso)).setHours(0, 0, 0, 0)) / DAY_MS,
+  );
   return days <= 0 ? 'اليوم' : days === 1 ? 'أمس' : 'أقدم';
 }
 

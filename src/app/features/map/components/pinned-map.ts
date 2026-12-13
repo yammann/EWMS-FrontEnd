@@ -1,4 +1,12 @@
-import { Component, DestroyRef, ElementRef, afterNextRender, inject, input, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  inject,
+  input,
+  viewChild,
+} from '@angular/core';
 
 /**
  * خريطة مثبّتة في رأس الصفحة تنغلق تدريجياً بينما تنزلق الصفحة فوقها (لوحة المتابعة وصفحة الموقع):
@@ -12,7 +20,8 @@ import { Component, DestroyRef, ElementRef, afterNextRender, inject, input, view
     <div #pinned class="map-pinned"><ng-content select="[pinned]" /></div>
     <div #sheet class="map-sheet" [class.flat]="!hasPinned()"><ng-content /></div>
   `,
-  styles: [`
+  styles: [
+    `
     :host { display: block; position: relative; }
     /* الجزء المثبّت: يلتصق تحت النافبار، وينغلق حسب --p */
     .map-pinned {
@@ -45,7 +54,8 @@ import { Component, DestroyRef, ElementRef, afterNextRender, inject, input, view
     .map-sheet.flat { margin: 0; padding: 0; background: none; border-radius: 0; box-shadow: none; }
     @media (max-width: 760px) { .map-sheet { gap: 16px; } }
     @media (prefers-reduced-motion: reduce) { .map-pinned { transform: none; } }
-  `]
+  `,
+  ],
 })
 export class PinnedMap {
   private destroyRef = inject(DestroyRef);
@@ -54,22 +64,28 @@ export class PinnedMap {
 
   hasPinned = input(true);
 
-  constructor() { afterNextRender(() => this.trackCollapse()); }
+  constructor() {
+    afterNextRender(() => this.trackCollapse());
+  }
 
   /** مقدار انغلاق الخريطة (0 → 1) = نسبة ما غطّته الصفحة المنزلقة منها */
   private trackCollapse() {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const pin = this.pinned()?.nativeElement; const sheet = this.sheet()?.nativeElement;
+      const pin = this.pinned()?.nativeElement;
+      const sheet = this.sheet()?.nativeElement;
       if (!pin || !sheet || !pin.offsetHeight) return;
       // التصغير حول الحافة العليا لا يغيّر top، وoffsetHeight لا يتأثر بالـ transform — فلا توجد حلقة تغذية راجعة
-      const covered = pin.getBoundingClientRect().top + pin.offsetHeight - sheet.getBoundingClientRect().top;
+      const covered =
+        pin.getBoundingClientRect().top + pin.offsetHeight - sheet.getBoundingClientRect().top;
       const p = Math.min(1, Math.max(0, covered / pin.offsetHeight));
       pin.style.setProperty('--p', p.toFixed(3));
-      pin.classList.toggle('closing', p > .35);
+      pin.classList.toggle('closing', p > 0.35);
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
     addEventListener('scroll', schedule, { passive: true });
     addEventListener('resize', schedule);
     update();

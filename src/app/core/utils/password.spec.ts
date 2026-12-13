@@ -21,12 +21,15 @@ describe('password rules (mirror of PasswordRules)', () => {
   });
 
   it('lists each condition', () => {
-    expect(passwordChecks('abc').map(c => c.ok)).toEqual([false, true, false]);
-    expect(passwordChecks('abcdefg1').every(c => c.ok)).toBe(true);
+    expect(passwordChecks('abc').map((c) => c.ok)).toEqual([false, true, false]);
+    expect(passwordChecks('abcdefg1').every((c) => c.ok)).toBe(true);
   });
 
   it('validator reads the sibling email and allows empty when optional', () => {
-    const form = new FormGroup({ email: new FormControl('sami99@x.sy'), password: new FormControl('sami99', passwordValidator()) });
+    const form = new FormGroup({
+      email: new FormControl('sami99@x.sy'),
+      password: new FormControl('sami99', passwordValidator()),
+    });
     form.controls.password.setValue('sami9999');
     expect(form.controls.password.errors).toBeNull();
     form.controls.email.setValue('sami9999@x.sy');

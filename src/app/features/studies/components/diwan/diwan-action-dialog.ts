@@ -12,12 +12,24 @@ export type DiwanDialogMode = 'refer' | 'revision';
 const OPTIONS: Record<DiwanDialogMode, { value: 1 | 2; label: string; hint: string }[]> = {
   refer: [
     { value: 1, label: 'موافقة مركزية', hint: 'تُحال إلى مدير المشاريع لإصدار أمر البدء.' },
-    { value: 2, label: 'رفض مركزي', hint: 'تُحال إلى مدير المشاريع ليختار تعديل الرد. سبب الرفض إلزامي.' }
+    {
+      value: 2,
+      label: 'رفض مركزي',
+      hint: 'تُحال إلى مدير المشاريع ليختار تعديل الرد. سبب الرفض إلزامي.',
+    },
   ],
   revision: [
-    { value: 1, label: 'تعديل تخطيطي', hint: 'المدة والكوادر والموارد: تعدّله وتوقّعه أنت ثم يوقّع رئيس الفرع، ويبقى توقيع القسم المتابع.' },
-    { value: 2, label: 'تعديل فني', hint: 'يعود الرد إلى القسم المتابع، ثم يمر بتوقيعه وتوقيع التخطيط ثم رئيس الفرع.' }
-  ]
+    {
+      value: 1,
+      label: 'تعديل تخطيطي',
+      hint: 'المدة والكوادر والموارد: تعدّله وتوقّعه أنت ثم يوقّع رئيس الفرع، ويبقى توقيع القسم المتابع.',
+    },
+    {
+      value: 2,
+      label: 'تعديل فني',
+      hint: 'يعود الرد إلى القسم المتابع، ثم يمر بتوقيعه وتوقيع التخطيط ثم رئيس الفرع.',
+    },
+  ],
 };
 
 /** قرار رئيس الفرع (إحالة بموافقة أو رفض)، أو اختيار مدير المشاريع لنوع التعديل بعد الرفض المركزي */
@@ -25,12 +37,14 @@ const OPTIONS: Record<DiwanDialogMode, { value: 1 | 2; label: string; hint: stri
   selector: 'app-study-diwan-action-dialog',
   imports: [ReactiveFormsModule, Modal, Alert, FormActions],
   styleUrls: ['../../../../shared/styles/data-tools.scss', '../../styles/study-form.scss'],
-  styles: [`
+  styles: [
+    `
     .choice { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
     .choice input { margin-top: 3px; }
     .choice span { display: grid; gap: 2px; }
     fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
-  `],
+  `,
+  ],
   template: `
     <app-modal [heading]="mode() === 'refer' ? 'إحالة إلى مدير المشاريع' : 'تعديل الرد بعد الرفض المركزي'"
                [subheading]="transaction().transactionNumber + ' — ' + transaction().responseNumber" [busy]="saving()" (closed)="closed.emit()">
@@ -54,7 +68,7 @@ const OPTIONS: Record<DiwanDialogMode, { value: 1 | 2; label: string; hint: stri
         <app-form-actions [busy]="saving()" [disabled]="form.invalid" [label]="mode() === 'refer' ? 'إحالة' : 'تأكيد'" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
       </form>
     </app-modal>
-  `
+  `,
 })
 export class StudyDiwanActionDialog implements OnInit {
   private service = inject(StudyDiwanService);
@@ -71,7 +85,7 @@ export class StudyDiwanActionDialog implements OnInit {
   /** بلا اختيار مسبق: القرار لا يُتّخذ بنقرة */
   form = inject(FormBuilder).nonNullable.group({
     choice: [0 as 0 | 1 | 2, [Validators.required, Validators.min(1)]],
-    text: ['']
+    text: [''],
   });
 
   ngOnInit() {
@@ -79,11 +93,18 @@ export class StudyDiwanActionDialog implements OnInit {
     this.applyTextRule();
   }
 
-  textRequired() { return this.mode() === 'revision' || this.form.controls.choice.value === StudyDiwanDecision.Rejected; }
+  textRequired() {
+    return (
+      this.mode() === 'revision' || this.form.controls.choice.value === StudyDiwanDecision.Rejected
+    );
+  }
 
   private applyTextRule() {
     const text = this.form.controls.text;
-    text.setValidators([Validators.maxLength(1000), ...(this.textRequired() ? [Validators.required, Validators.pattern(/\S/)] : [])]);
+    text.setValidators([
+      Validators.maxLength(1000),
+      ...(this.textRequired() ? [Validators.required, Validators.pattern(/\S/)] : []),
+    ]);
     text.updateValueAndValidity();
   }
 
@@ -92,9 +113,10 @@ export class StudyDiwanActionDialog implements OnInit {
     if (this.form.invalid || this.saving()) return;
     const { choice, text } = this.form.getRawValue();
     const t = this.transaction();
-    const call = this.mode() === 'refer'
-      ? this.service.refer(t.id, choice as 1 | 2, text, t.rowVersion)
-      : this.service.requestRevision(t.id, choice as 1 | 2, text, t.rowVersion);
-    trackRequest(call, this.saving, this.error, saved => this.saved.emit(saved));
+    const call =
+      this.mode() === 'refer'
+        ? this.service.refer(t.id, choice as 1 | 2, text, t.rowVersion)
+        : this.service.requestRevision(t.id, choice as 1 | 2, text, t.rowVersion);
+    trackRequest(call, this.saving, this.error, (saved) => this.saved.emit(saved));
   }
 }

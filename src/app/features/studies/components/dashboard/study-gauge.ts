@@ -11,7 +11,8 @@ import { Component, computed, input } from '@angular/core';
         <strong class="g-value">{{ value() }}</strong>
       </div>
     </article>`,
-  styles: [`
+  styles: [
+    `
     :host { display: block; min-width: 0; }
     .gauge { height: 100%; box-sizing: border-box; display: grid; justify-items: center; align-content: start; gap: 14px; text-align: center; padding: 16px 12px 18px; }
     .g-label { font-size: 13px; font-weight: 700; color: var(--ink-800); line-height: 1.5; }
@@ -23,7 +24,8 @@ import { Component, computed, input } from '@angular/core';
       mask: radial-gradient(circle at 50% 100%, transparent 45.5%, black 46%);
     }
     .g-value { position: absolute; inset-inline: 0; bottom: 2px; font-size: 30px; font-weight: 300; line-height: 1; color: var(--ink-700); font-variant-numeric: tabular-nums; }
-  `]
+  `,
+  ],
 })
 export class StudyGauge {
   label = input.required<string>();
@@ -35,7 +37,7 @@ export class StudyGauge {
   /** حصة من 0 إلى 1؛ القيمة الصغيرة غير الصفرية تبقى ظاهرة */
   share = computed(() => {
     const s = this.max() ? Math.min(1, this.value() / this.max()) : 0;
-    return s > 0 ? Math.max(s, .015) : 0;
+    return s > 0 ? Math.max(s, 0.015) : 0;
   });
   tip = computed(() => `${this.label()}: ${this.value()}`);
 }

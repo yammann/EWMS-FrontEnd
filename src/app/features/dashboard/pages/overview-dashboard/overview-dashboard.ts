@@ -17,7 +17,7 @@ import { refreshDashboard } from '../../utils/dashboard-refresh';
   selector: 'app-overview-dashboard',
   imports: [DashboardFrame, EmptyState, Alert, RouterLink, StatTile, ActivityList],
   styleUrl: '../../../../shared/styles/dashboard-layout.scss',
-  templateUrl: './overview-dashboard.html'
+  templateUrl: './overview-dashboard.html',
 })
 export class OverviewDashboardPage {
   /** تحميل الصفحة: كل تحميل يلغي السابق (لا يستبدل ردٌّ متأخر النتيجةَ الأحدث) */
@@ -30,13 +30,14 @@ export class OverviewDashboardPage {
   loading = signal(false);
   error = signal('');
 
-
   constructor() {
     refreshDashboard(() => this.load());
     this.load();
   }
 
   load() {
-    this.latest(this.service.overview(), this.loading, this.error, d => { this.data.set(d); });
+    this.latest(this.service.overview(), this.loading, this.error, (d) => {
+      this.data.set(d);
+    });
   }
 }

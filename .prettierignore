@@ -1,0 +1,4 @@
+# قوالب Angular: التنسيق الآلي يغيّر المسافات حول كتل @if/@for وداخل النصوص (يتغيّر الناتج المعروض)،
+# فلا تُنسَّق آلياً حتى يُتحقق منها بمقارنة اللقطات (e2e/visual-parity.spec.ts). والقوالب المضمّنة في TS
+# محمية بـ embeddedLanguageFormatting: off في .prettierrc.
+*.html

@@ -10,16 +10,25 @@ import { Icon } from '@shared/ui/icon';
 import { ToastService } from '@shared/ui/toast.service';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyAttachmentsService } from '../../data-access/study-attachments.service';
-import { DrawingKind, StudyArchiveDrawing, StudyAttachment } from '../../data-access/studies.models';
+import {
+  DrawingKind,
+  StudyArchiveDrawing,
+  StudyAttachment,
+} from '../../data-access/studies.models';
 import { FilePrinter } from '../../utils/print-file';
 import { studyFileIcon } from '../common/study-attachments';
 import { StudyStatusChip } from '../common/study-status-chip';
 
 /** عدد ملفات المخططات: ما يُطبع من المتصفح (PDF والصور) وما يُنزَّل (DWG وOffice والمضغوط…) */
 export function archiveTally(drawings: readonly StudyArchiveDrawing[]) {
-  const files = drawings.flatMap(d => d.files);
-  const printable = files.filter(f => f.previewable).length;
-  return { drawings: drawings.length, files: files.length, printable, downloadOnly: files.length - printable };
+  const files = drawings.flatMap((d) => d.files);
+  const printable = files.filter((f) => f.previewable).length;
+  return {
+    drawings: drawings.length,
+    files: files.length,
+    printable,
+    downloadOnly: files.length - printable,
+  };
 }
 
 /**
@@ -32,7 +41,8 @@ export function archiveTally(drawings: readonly StudyArchiveDrawing[]) {
   selector: 'app-study-archive-drawings',
   imports: [ActionButton, DatePipe, RouterLink, FilePreview, Icon, StudyStatusChip],
   templateUrl: './archive-drawings.html',
-  styles: [`
+  styles: [
+    `
     :host { display: block; min-width: 0; }
     .empty { margin: 0; }
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; }
@@ -72,7 +82,8 @@ export function archiveTally(drawings: readonly StudyArchiveDrawing[]) {
       .files li { grid-template-columns: auto minmax(0, 1fr); }
       .file-actions { grid-column: 1 / -1; justify-content: flex-start; }
     }
-  `]
+  `,
+  ],
 })
 export class StudyArchiveDrawings implements OnDestroy {
   private attachments = inject(StudyAttachmentsService);
@@ -100,7 +111,10 @@ export class StudyArchiveDrawings implements OnDestroy {
     }
     return [...counts.values()].sort((a, b) => a.value - b.value);
   });
-  shown = computed(() => { const k = this.kind(); return k ? this.drawings().filter(d => d.kind === k) : this.drawings(); });
+  shown = computed(() => {
+    const k = this.kind();
+    return k ? this.drawings().filter((d) => d.kind === k) : this.drawings();
+  });
   tally = computed(() => archiveTally(this.drawings()));
 
   /** الملف الذي يُجهَّز للطباعة الآن، وما أُرسل للطباعة في هذه الجلسة */
@@ -111,7 +125,10 @@ export class StudyArchiveDrawings implements OnDestroy {
 
   viewing = signal<StudyAttachment | null>(null);
   previewBlob = (id: number) => this.attachments.previewBlob(id);
-  downloadViewing = () => { const v = this.viewing(); if (v) void this.download(v); };
+  downloadViewing = () => {
+    const v = this.viewing();
+    if (v) void this.download(v);
+  };
 
   /** يجلب الملف ويطبعه من إطار مخفي؛ إن تعذّرت الطباعة البرمجية يُعرض في المعاينة ليُطبع من شريط العارض */
   async print(f: StudyAttachment) {
@@ -127,7 +144,7 @@ export class StudyArchiveDrawings implements OnDestroy {
       }
       try {
         await this.printer.print(blob);
-        this.printed.update(s => new Set(s).add(f.id));
+        this.printed.update((s) => new Set(s).add(f.id));
       } catch {
         this.viewing.set(f);
         this.toast.info('تعذّرت الطباعة المباشرة في هذا المتصفح: اطبع الملف من شريط المعاينة.');
@@ -141,24 +158,37 @@ export class StudyArchiveDrawings implements OnDestroy {
     if (this.downloads.has(f.id)) return;
     const abort = new AbortController();
     this.downloads.set(f.id, abort);
-    this.downloading.update(d => ({ ...d, [f.id]: null }));
+    this.downloading.update((d) => ({ ...d, [f.id]: null }));
     try {
-      const result = await this.attachments.download(f, (received, total) => {
-        if (total) this.downloading.update(d => ({ ...d, [f.id]: Math.min(100, Math.round(100 * received / total)) }));
-      }, abort.signal);
+      const result = await this.attachments.download(
+        f,
+        (received, total) => {
+          if (total)
+            this.downloading.update((d) => ({
+              ...d,
+              [f.id]: Math.min(100, Math.round((100 * received) / total)),
+            }));
+        },
+        abort.signal,
+      );
       if (result === 'saved') this.toast.success(`حُفظ «${f.fileName}»`);
     } catch (e) {
       this.toast.error(errorMessage(e, 'تعذر تنزيل الملف'));
     } finally {
       this.downloads.delete(f.id);
-      this.downloading.update(d => { const { [f.id]: _gone, ...rest } = d; return rest; });
+      this.downloading.update((d) => {
+        const { [f.id]: _gone, ...rest } = d;
+        return rest;
+      });
     }
   }
 
-  cancelDownload(id: number) { this.downloads.get(id)?.abort(); }
+  cancelDownload(id: number) {
+    this.downloads.get(id)?.abort();
+  }
 
   ngOnDestroy() {
-    this.downloads.forEach(c => c.abort());
+    this.downloads.forEach((c) => c.abort());
     this.printer.release();
   }
 }

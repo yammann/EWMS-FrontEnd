@@ -1,4 +1,13 @@
-import { Component, ElementRef, OnDestroy, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  afterNextRender,
+  inject,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { UiActivityService } from '@core/services/ui-activity.service';
 import { Icon } from './icon';
 
@@ -9,7 +18,8 @@ let idSeq = 0;
 /** هل توجد نافذة مفتوحة؟ (للعناصر غير المنبثقة التي تستمع لـ Esc مثل لوحة تفاصيل المهمة) */
 export const hasOpenModal = () => openStack.length > 0;
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), .ss-trigger:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), .ss-trigger:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * نافذة منبثقة موحّدة: خلفية، عنوان، زر إغلاق، Esc، إغلاق بالنقر خارجها، حبس التركيز داخلها،
@@ -24,7 +34,8 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([t
  * }
  */
 @Component({
-  selector: 'app-modal', imports: [Icon],
+  selector: 'app-modal',
+  imports: [Icon],
   template: `
     <div class="modal-backdrop" [class.confirm-backdrop]="panelClass() === 'confirm-dialog'" (click)="requestClose()">
       <div #panel [class]="panelClass()" [class.modal-lg]="size() === 'lg'" [attr.role]="role()" aria-modal="true"
@@ -46,7 +57,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([t
       </div>
     </div>`,
   styles: [`.modal-sub { margin: 4px 0 0; font-size: 12px; color: var(--ink-500); }`],
-  host: { '(document:keydown.escape)': 'onEscape($event)' }
+  host: { '(document:keydown.escape)': 'onEscape($event)' },
 })
 export class Modal implements OnDestroy {
   heading = input('');
@@ -76,9 +87,12 @@ export class Modal implements OnDestroy {
     afterNextRender(() => {
       const panel = this.panel().nativeElement;
       // الأولوية: [autofocus] ← أول حقل إدخال ← أول عنصر قابل للتركيز (مثل زر في نافذة التأكيد)
-      const first = panel.querySelector<HTMLElement>('[autofocus]')
-        ?? panel.querySelector<HTMLElement>('input:not([disabled]):not([type="hidden"]), .ss-trigger:not([disabled]), textarea:not([disabled])')
-        ?? panel.querySelector<HTMLElement>(FOCUSABLE);
+      const first =
+        panel.querySelector<HTMLElement>('[autofocus]') ??
+        panel.querySelector<HTMLElement>(
+          'input:not([disabled]):not([type="hidden"]), .ss-trigger:not([disabled]), textarea:not([disabled])',
+        ) ??
+        panel.querySelector<HTMLElement>(FOCUSABLE);
       (first ?? panel).focus();
     });
   }
@@ -102,11 +116,19 @@ export class Modal implements OnDestroy {
 
   /** يبقي Tab داخل النافذة */
   protected trapFocus(event: Event) {
-    const items = [...this.panel().nativeElement.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(el => el.offsetParent !== null);
+    const items = [...this.panel().nativeElement.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+      (el) => el.offsetParent !== null,
+    );
     if (!items.length) return;
-    const first = items[0], last = items[items.length - 1];
+    const first = items[0],
+      last = items[items.length - 1];
     const backwards = (event as KeyboardEvent).shiftKey;
-    if (backwards && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!backwards && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    if (backwards && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!backwards && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 }

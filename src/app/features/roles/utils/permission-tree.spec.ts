@@ -2,26 +2,32 @@ import { Permission, Role } from '@core/models/ewms.models';
 import { PermissionSectionDef } from './permission-sections';
 import { buildPermissionSections, matchRoles, roleStats, withSelection } from './permission-tree';
 
-const perm = (id: number, name: string, description = ''): Permission => ({ id, name, description } as Permission);
-const role = (id: number, name: string, permissions: Permission[] = []): Role => ({ id, name, permissions } as Role);
+const perm = (id: number, name: string, description = ''): Permission =>
+  ({ id, name, description }) as Permission;
+const role = (id: number, name: string, permissions: Permission[] = []): Role =>
+  ({ id, name, permissions }) as Role;
 
 describe('buildPermissionSections', () => {
   const defs: PermissionSectionDef[] = [
-    { key: 'a', title: 'أ', groups: [{ key: 'g1', title: 'مجموعة', names: ['ViewX', 'EditX', 'Missing'] }] },
-    { key: 'b', title: 'ب', groups: [{ key: 'g2', title: 'فارغة', names: ['Nothing'] }] }
+    {
+      key: 'a',
+      title: 'أ',
+      groups: [{ key: 'g1', title: 'مجموعة', names: ['ViewX', 'EditX', 'Missing'] }],
+    },
+    { key: 'b', title: 'ب', groups: [{ key: 'g2', title: 'فارغة', names: ['Nothing'] }] },
   ];
 
   it('keeps only existing permissions, drops empty groups and sections', () => {
     const tree = buildPermissionSections([perm(1, 'ViewX'), perm(2, 'EditX')], defs);
-    expect(tree.map(s => s.key)).toEqual(['a']);
-    expect(tree[0].groups[0].items.map(p => p.name)).toEqual(['ViewX', 'EditX']);
+    expect(tree.map((s) => s.key)).toEqual(['a']);
+    expect(tree[0].groups[0].items.map((p) => p.name)).toEqual(['ViewX', 'EditX']);
     expect(tree[0].items).toHaveLength(2);
   });
 
   it('puts permissions that belong to no group in «أخرى» so they never get lost', () => {
     const tree = buildPermissionSections([perm(1, 'ViewX'), perm(9, 'BrandNew')], defs);
     expect(tree.at(-1)).toMatchObject({ key: 'others', title: 'أخرى' });
-    expect(tree.at(-1)!.items.map(p => p.name)).toEqual(['BrandNew']);
+    expect(tree.at(-1)!.items.map((p) => p.name)).toEqual(['BrandNew']);
   });
 });
 
@@ -29,7 +35,7 @@ describe('matchRoles', () => {
   const roles = [
     role(1, 'رئيس قسم الصيانة', [perm(1, 'ViewMaintenanceRequests', 'عرض طلبات الصيانة')]),
     role(2, 'موظف الديوان', [perm(2, 'ApproveVacationFinal', 'اعتماد نهائي للإجازات')]),
-    role(3, 'مدير', [])
+    role(3, 'مدير', []),
   ];
 
   it('returns nothing for an empty query', () => {
@@ -38,16 +44,16 @@ describe('matchRoles', () => {
 
   it('matches by role name first, ignoring hamza and ta marbuta', () => {
     const m = matchRoles(roles, 'ديوان');
-    expect(m.map(x => x.role.id)).toEqual([2]);
+    expect(m.map((x) => x.role.id)).toEqual([2]);
     expect(m[0].byName).toBe(true);
-    expect(matchRoles(roles, 'الصيانه').map(x => x.role.id)).toEqual([1]);
+    expect(matchRoles(roles, 'الصيانه').map((x) => x.role.id)).toEqual([1]);
   });
 
   it('falls back to roles holding a matching permission (name or Arabic description) when no role name matches', () => {
     const m = matchRoles(roles, 'اعتماد');
-    expect(m.map(x => x.role.id)).toEqual([2]);
+    expect(m.map((x) => x.role.id)).toEqual([2]);
     expect(m[0]).toMatchObject({ byName: false, via: 'ApproveVacationFinal' });
-    expect(matchRoles(roles, 'ApproveVacationFinal').map(x => x.role.id)).toEqual([2]);
+    expect(matchRoles(roles, 'ApproveVacationFinal').map((x) => x.role.id)).toEqual([2]);
   });
 });
 

@@ -18,42 +18,63 @@ describe('toApiError', () => {
     expect(toApiError(err(400, { message: 'الاسم مستخدم' })).message).toBe('الاسم مستخدم');
   });
   it('joins validation errors (array and dictionary shapes)', () => {
-    expect(toApiError(err(400, { errors: [{ message: 'أ' }, { message: 'ب' }] })).message).toBe('أ، ب');
-    expect(toApiError(err(400, { errors: { Name: ['مطلوب'], Description: ['مطلوب أيضاً'] } })).message).toBe('مطلوب، مطلوب أيضاً');
+    expect(toApiError(err(400, { errors: [{ message: 'أ' }, { message: 'ب' }] })).message).toBe(
+      'أ، ب',
+    );
+    expect(
+      toApiError(err(400, { errors: { Name: ['مطلوب'], Description: ['مطلوب أيضاً'] } })).message,
+    ).toBe('مطلوب، مطلوب أيضاً');
   });
 });
 
 describe('apiErrorInterceptor', () => {
-  let api: ApiService; let http: HttpTestingController;
+  let api: ApiService;
+  let http: HttpTestingController;
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(withInterceptors([apiErrorInterceptor])), provideHttpClientTesting()] });
-    api = TestBed.inject(ApiService); http = TestBed.inject(HttpTestingController);
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    api = TestBed.inject(ApiService);
+    http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
   it('turns /api failures into { status, message }', () => {
     let caught: unknown;
-    api.get('/X').subscribe({ error: e => caught = e });
+    api.get('/X').subscribe({ error: (e) => (caught = e) });
     http.expectOne('/api/X').flush({ message: 'فشل' }, { status: 404, statusText: 'Not Found' });
     expect(caught).toEqual({ status: 404, message: 'فشل' });
   });
 });
 
 describe('LookupsService', () => {
-  let lookups: LookupsService; let http: HttpTestingController; let permissions: string[];
+  let lookups: LookupsService;
+  let http: HttpTestingController;
+  let permissions: string[];
   beforeEach(() => {
     permissions = ['ViewBranches'];
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: { hasPermission: (p: string) => permissions.includes(p) } }]
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: AuthService,
+          useValue: { hasPermission: (p: string) => permissions.includes(p) },
+        },
+      ],
     });
-    lookups = TestBed.inject(LookupsService); http = TestBed.inject(HttpTestingController);
+    lookups = TestBed.inject(LookupsService);
+    http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
 
   it('fetches once and reuses the cache until invalidated or forced', () => {
     const seen: unknown[] = [];
-    lookups.branches().subscribe(b => seen.push(b));
+    lookups.branches().subscribe((b) => seen.push(b));
     http.expectOne('/api/Branches/GetAll').flush([{ id: 1, name: 'أ', description: '' }]);
-    lookups.branches().subscribe(b => seen.push(b));      // من التخزين: بلا طلب
+    lookups.branches().subscribe((b) => seen.push(b)); // من التخزين: بلا طلب
     http.expectNone('/api/Branches/GetAll');
     expect(seen.length).toBe(2);
 
@@ -61,7 +82,7 @@ describe('LookupsService', () => {
     lookups.branches().subscribe();
     http.expectOne('/api/Branches/GetAll').flush([]);
 
-    lookups.branches(true).subscribe();                   // force يتجاوز التخزين
+    lookups.branches(true).subscribe(); // force يتجاوز التخزين
     http.expectOne('/api/Branches/GetAll').flush([]);
   });
 
@@ -75,10 +96,12 @@ describe('LookupsService', () => {
   it('derives branch options from departments when the user cannot view branches', () => {
     permissions = [];
     let result: { id: number; name: string }[] = [];
-    lookups.branchOptions().subscribe(b => result = b);
+    lookups.branchOptions().subscribe((b) => (result = b));
     http.expectOne('/api/Department/GetAll').flush([
-      { id: 1, name: 'ق1', branchId: 5, branchName: 'فرع5' }, { id: 2, name: 'ق2', branchId: 5, branchName: 'فرع5' }, { id: 3, name: 'ق3', branchId: 6, branchName: 'فرع6' }
+      { id: 1, name: 'ق1', branchId: 5, branchName: 'فرع5' },
+      { id: 2, name: 'ق2', branchId: 5, branchName: 'فرع5' },
+      { id: 3, name: 'ق3', branchId: 6, branchName: 'فرع6' },
     ]);
-    expect(result.map(b => b.id)).toEqual([5, 6]);
+    expect(result.map((b) => b.id)).toEqual([5, 6]);
   });
 });

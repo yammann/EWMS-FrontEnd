@@ -6,11 +6,18 @@ import { StudyOfficialNumberDialog } from './official-number-dialog';
 
 describe('StudyOfficialNumberDialog', () => {
   it('sends the official number and refuses XXX or symbols', () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     const fixture = TestBed.createComponent(StudyOfficialNumberDialog);
-    fixture.componentRef.setInput('request', { id: 10, mainBeneficiary: 'الجهة', rowVersion: 'v' } as StudyRequest);
+    fixture.componentRef.setInput('request', {
+      id: 10,
+      mainBeneficiary: 'الجهة',
+      rowVersion: 'v',
+    } as StudyRequest);
     fixture.detectChanges();
-    const dialog = fixture.componentInstance, http = TestBed.inject(HttpTestingController);
+    const dialog = fixture.componentInstance,
+      http = TestBed.inject(HttpTestingController);
     for (const bad of ['xxx', '15.2']) {
       dialog.form.controls.requestNumber.setValue(bad);
       dialog.save();

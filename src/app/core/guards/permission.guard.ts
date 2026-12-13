@@ -10,14 +10,16 @@ export const PERMISSION_DENIED_NOTICE = new InjectionToken<() => void>('permissi
  * data.permission: صلاحية واحدة. data.anyPermission: تكفي واحدة من عدة صلاحيات
  * (مثل مراجعة الإجازات: الموافقة الأولى أو الاعتماد النهائي). الباكاند يطبّق حدّ كل صلاحية على السجلات.
  */
-export const permissionGuard: CanActivateFn = route => {
+export const permissionGuard: CanActivateFn = (route) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   if (!auth.isAuthenticated()) return router.createUrlTree(['/login']);
   const permission = route.data['permission'] as AppPermissionName | undefined;
   const anyPermission = route.data['anyPermission'] as readonly AppPermissionName[] | undefined;
-  const allowed = anyPermission ? auth.hasAnyPermission(anyPermission)
-    : permission ? auth.hasPermission(permission)
+  const allowed = anyPermission
+    ? auth.hasAnyPermission(anyPermission)
+    : permission
+      ? auth.hasPermission(permission)
       : false;
   if (allowed) return true;
 

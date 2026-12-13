@@ -1,4 +1,13 @@
-import { Component, DestroyRef, effect, inject, input, output, signal, untracked } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Observable } from 'rxjs';
 import { saveBlob } from '@core/utils/download';
@@ -6,10 +15,15 @@ import { errorMessage } from './error-message';
 import { Modal } from './modal';
 
 /** ما تحتاجه المعاينة من أي مرفق (مهمة، إجازة، دراسة، ملف طبقة) */
-export interface PreviewFile { id: number; fileName: string; contentType: string; }
+export interface PreviewFile {
+  id: number;
+  fileName: string;
+  contentType: string;
+}
 
 /** الصيغ التي تُعرض داخل الصفحة: PDF وصور فقط؛ ما عداها يُنزَّل */
-export const isPreviewable = (contentType: string) => contentType === 'application/pdf' || contentType.startsWith('image/');
+export const isPreviewable = (contentType: string) =>
+  contentType === 'application/pdf' || contentType.startsWith('image/');
 
 /**
  * معاينة مرفق داخل نافذة: `<app-file-preview [file]="current()" [load]="blob" (closed)="current.set(null)" />`.
@@ -18,7 +32,8 @@ export const isPreviewable = (contentType: string) => contentType === 'applicati
  * - «تنزيل» يحفظ المحتوى المعروض، أو يستدعي `save` إن مُرّر (تنزيل تدفقاً إلى القرص مثلاً).
  */
 @Component({
-  selector: 'app-file-preview', imports: [Modal],
+  selector: 'app-file-preview',
+  imports: [Modal],
   template: `
     @if (file(); as f) {
       <app-modal [heading]="f.fileName" size="lg" (closed)="closed.emit()">
@@ -34,12 +49,14 @@ export const isPreviewable = (contentType: string) => contentType === 'applicati
         </footer>
       </app-modal>
     }`,
-  styles: [`
+  styles: [
+    `
     .viewer { display: grid; place-items: center; min-height: 320px; }
     .viewer iframe { width: 100%; height: 70vh; border: 0; border-radius: var(--radius-md); background: #fff; } /* raw-color-ok: ورق ملف PDF */
     .viewer img { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: var(--radius-md); }
     .muted { margin: 0; color: var(--ink-500); font-size: 13px; }
-  `]
+  `,
+  ],
 })
 export class FilePreview {
   private sanitizer = inject(DomSanitizer);
@@ -58,20 +75,22 @@ export class FilePreview {
   private objectUrl: string | null = null;
 
   constructor() {
-    effect(onCleanup => {
+    effect((onCleanup) => {
       const f = this.file();
       const load = this.load();
       untracked(() => this.release());
       if (!f) return;
-      const sub = untracked(() => load(f.id).subscribe({
-        next: data => {
-          const blob = new Blob([data], { type: f.contentType });
-          this.objectUrl = URL.createObjectURL(blob);
-          this.content.set(blob);
-          this.safeUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(this.objectUrl));
-        },
-        error: e => this.error.set(errorMessage(e, 'تعذر فتح الملف'))
-      }));
+      const sub = untracked(() =>
+        load(f.id).subscribe({
+          next: (data) => {
+            const blob = new Blob([data], { type: f.contentType });
+            this.objectUrl = URL.createObjectURL(blob);
+            this.content.set(blob);
+            this.safeUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(this.objectUrl));
+          },
+          error: (e) => this.error.set(errorMessage(e, 'تعذر فتح الملف')),
+        }),
+      );
       onCleanup(() => sub.unsubscribe());
     });
     inject(DestroyRef).onDestroy(() => this.release());
@@ -79,14 +98,20 @@ export class FilePreview {
 
   protected download() {
     const save = this.save();
-    if (save) { save(); return; }
-    const blob = this.content(), f = this.file();
+    if (save) {
+      save();
+      return;
+    }
+    const blob = this.content(),
+      f = this.file();
     if (blob && f) saveBlob(blob, f.fileName);
   }
 
   private release() {
     if (this.objectUrl) URL.revokeObjectURL(this.objectUrl);
     this.objectUrl = null;
-    this.content.set(null); this.safeUrl.set(null); this.error.set('');
+    this.content.set(null);
+    this.safeUrl.set(null);
+    this.error.set('');
   }
 }

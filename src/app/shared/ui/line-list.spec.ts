@@ -9,7 +9,8 @@ describe('LineList (بنود بنمط وينبوكس)', () => {
     fixture.detectChanges();
     return fixture;
   };
-  const inputs = (f: ReturnType<typeof create>) => [...(f.nativeElement as HTMLElement).querySelectorAll('input')] as HTMLInputElement[];
+  const inputs = (f: ReturnType<typeof create>) =>
+    [...(f.nativeElement as HTMLElement).querySelectorAll('input')] as HTMLInputElement[];
 
   it('always shows at least one empty row', () => {
     const f = create([]);
@@ -40,7 +41,12 @@ describe('LineList (بنود بنمط وينبوكس)', () => {
   it('pasting several lines spreads them over rows within the limit', () => {
     const f = create(['أول', ''], 4);
     const field = inputs(f)[1];
-    const event = { clipboardData: { getData: () => 'ب\r\n\r\nج\nد\nه' }, preventDefault: () => { /* */ } } as unknown as ClipboardEvent;
+    const event = {
+      clipboardData: { getData: () => 'ب\r\n\r\nج\nد\nه' },
+      preventDefault: () => {
+        /* */
+      },
+    } as unknown as ClipboardEvent;
     f.componentInstance.paste(event, 1, field);
     expect(f.componentInstance.values()).toEqual(['أول', 'ب', 'ج', 'د']);
   });

@@ -32,10 +32,30 @@ import { liveReload } from '@core/services/live-reload';
  * والتركيبات وأنواع الأجهزة بصلاحيات الأجهزة، ومشاريع الدراسات بـ ViewStudyProjects، ومعلومات الفروع بسجلات الطبقات.
  */
 @Component({
-  selector: 'app-site-details-page', imports: [Icon, EmptyState, Alert, RouterLink, StatTile, SyriaSvgMap, PinnedMap, CopyText, DevicePassword, InstallStatus, DeviceHistory, LinkedTasks, SiteEntriesPanel, SiteStudiesPanel, Pager],
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', './site-details-page.scss'],
+  selector: 'app-site-details-page',
+  imports: [
+    Icon,
+    EmptyState,
+    Alert,
+    RouterLink,
+    StatTile,
+    SyriaSvgMap,
+    PinnedMap,
+    CopyText,
+    DevicePassword,
+    InstallStatus,
+    DeviceHistory,
+    LinkedTasks,
+    SiteEntriesPanel,
+    SiteStudiesPanel,
+    Pager,
+  ],
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/data-tools.scss',
+    './site-details-page.scss',
+  ],
   templateUrl: './site-details-page.html',
-  
 })
 export class SiteDetailsPage {
   pager = new Pagination(() => this.installations());
@@ -67,55 +87,107 @@ export class SiteDetailsPage {
   nearby = computed(() => {
     const s = this.site();
     if (!s?.governorateCode) return [];
-    return this.allSites().filter(o => o.id !== s.id && o.governorateCode === s.governorateCode && o.latitude != null && o.longitude != null);
+    return this.allSites().filter(
+      (o) =>
+        o.id !== s.id &&
+        o.governorateCode === s.governorateCode &&
+        o.latitude != null &&
+        o.longitude != null,
+    );
   });
 
   points = computed<MapPoint[]>(() => {
     const s = this.site();
     if (!s || s.latitude == null || s.longitude == null) return [];
     return [
-      ...this.nearby().map(n => ({ id: n.id, latitude: n.latitude!, longitude: n.longitude!, label: n.name, sub: n.governorateName })),
-      { id: s.id, latitude: s.latitude, longitude: s.longitude, label: s.name, sub: 'الموقع الحالي', selected: true }
+      ...this.nearby().map((n) => ({
+        id: n.id,
+        latitude: n.latitude!,
+        longitude: n.longitude!,
+        label: n.name,
+        sub: n.governorateName,
+      })),
+      {
+        id: s.id,
+        latitude: s.latitude,
+        longitude: s.longitude,
+        label: s.name,
+        sub: 'الموقع الحالي',
+        selected: true,
+      },
     ];
   });
 
   /** الخريطة المثبّتة في رأس الصفحة تحتاج إحداثيات الموقع */
-  hasMap = computed(() => { const s = this.site(); return !!s && s.latitude != null && s.longitude != null; });
+  hasMap = computed(() => {
+    const s = this.site();
+    return !!s && s.latitude != null && s.longitude != null;
+  });
 
-  governorateSites = computed(() => this.allSites().filter(s => s.governorateCode === this.site()?.governorateCode));
+  governorateSites = computed(() =>
+    this.allSites().filter((s) => s.governorateCode === this.site()?.governorateCode),
+  );
 
   deviceTypes = computed(() => {
     const byDevice = new Map<number, { name: string; model: string; count: number }>();
     for (const i of this.installations()) {
       const t = byDevice.get(i.deviceId) ?? { name: i.deviceName, model: i.deviceModel, count: 0 };
-      t.count++; byDevice.set(i.deviceId, t);
+      t.count++;
+      byDevice.set(i.deviceId, t);
     }
     return [...byDevice.values()].sort((a, b) => b.count - a.count);
   });
 
-  uniqueIps = computed(() => new Set(this.installations().map(i => i.ip.trim())).size);
-  duplicateCount = computed(() => this.installations().filter(i => i.duplicateIp).length);
+  uniqueIps = computed(() => new Set(this.installations().map((i) => i.ip.trim())).size);
+  duplicateCount = computed(() => this.installations().filter((i) => i.duplicateIp).length);
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
-    liveReload(['devices', 'map', 'studies'], () => { const id = this.site()?.id; if (id) this.load(id); }, { keys: () => (this.site() ? [`Site:${this.site()!.id}`] : []) });
-    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(params => this.load(Number(params.get('id'))));
+    liveReload(
+      ['devices', 'map', 'studies'],
+      () => {
+        const id = this.site()?.id;
+        if (id) this.load(id);
+      },
+      { keys: () => (this.site() ? [`Site:${this.site()!.id}`] : []) },
+    );
+    this.route.paramMap
+      .pipe(takeUntilDestroyed())
+      .subscribe((params) => this.load(Number(params.get('id'))));
   }
 
   private load(id: number) {
     // التركيبات لمن يرى الأجهزة فقط (وضمن قسمه/فرعه)؛ من يملك صلاحيات المواقع وحدها يرى بيانات الموقع
     const installations = this.access().canView
       ? this.service.installations({ siteId: id, pageSize: 200 })
-      : of<PagedResult<DeviceSite>>({ items: [], totalCount: 0, page: 1, pageSize: 200, totalPages: 0 });
-    this.loading.set(true); this.error.set(''); forkJoin({ site: this.service.site(id), installations, sites: this.service.sites() }).subscribe({
-      next: r => { this.site.set(r.site); this.installations.set(r.installations.items); this.total.set(r.installations.totalCount); this.allSites.set(r.sites); this.loading.set(false); },
-      error: e => { this.site.set(null); this.loading.set(false); this.error.set(e.message); }
-    });
+      : of<PagedResult<DeviceSite>>({
+          items: [],
+          totalCount: 0,
+          page: 1,
+          pageSize: 200,
+          totalPages: 0,
+        });
+    this.loading.set(true);
+    this.error.set('');
+    forkJoin({ site: this.service.site(id), installations, sites: this.service.sites() }).subscribe(
+      {
+        next: (r) => {
+          this.site.set(r.site);
+          this.installations.set(r.installations.items);
+          this.total.set(r.installations.totalCount);
+          this.allSites.set(r.sites);
+          this.loading.set(false);
+        },
+        error: (e) => {
+          this.site.set(null);
+          this.loading.set(false);
+          this.error.set(e.message);
+        },
+      },
+    );
   }
 
   openSite(id: number) {
     if (id !== this.site()?.id) this.router.navigate(['/devices/sites', id]);
   }
-
-
 }

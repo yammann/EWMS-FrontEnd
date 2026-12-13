@@ -11,7 +11,7 @@ import { governorateName } from '@core/constants/governorates';
 @Component({
   selector: 'app-place-search',
   templateUrl: './place-search.html',
-  styleUrl: './place-search.scss'
+  styleUrl: './place-search.scss',
 })
 export class PlaceSearch {
   private places = inject(PlacesService);
@@ -36,7 +36,10 @@ export class PlaceSearch {
     return index && this.query().trim() ? index.search(this.query(), 8) : [];
   });
 
-  onFocus() { this.ensureLoaded(); if (this.query().trim()) this.open.set(true); }
+  onFocus() {
+    this.ensureLoaded();
+    if (this.query().trim()) this.open.set(true);
+  }
 
   onInput(value: string) {
     this.query.set(value);
@@ -47,25 +50,42 @@ export class PlaceSearch {
 
   private ensureLoaded() {
     if (this.index() || this.loading()) return;
-    this.loading.set(true); this.error.set('');
+    this.loading.set(true);
+    this.error.set('');
     this.places.index().subscribe({
-      next: index => { this.index.set(index); this.loading.set(false); },
-      error: () => { this.loading.set(false); this.error.set('تعذّر تحميل أسماء الأماكن — تحقق من الاتصال وحاول مجدداً'); }
+      next: (index) => {
+        this.index.set(index);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loading.set(false);
+        this.error.set('تعذّر تحميل أسماء الأماكن — تحقق من الاتصال وحاول مجدداً');
+      },
     });
   }
 
   onKey(event: KeyboardEvent) {
     const count = this.results().length;
-    if (event.key === 'ArrowDown' && count) { event.preventDefault(); this.open.set(true); this.active.set((this.active() + 1) % count); }
-    else if (event.key === 'ArrowUp' && count) { event.preventDefault(); this.active.set((this.active() - 1 + count) % count); }
-    else if (event.key === 'Enter') {
+    if (event.key === 'ArrowDown' && count) {
+      event.preventDefault();
+      this.open.set(true);
+      this.active.set((this.active() + 1) % count);
+    } else if (event.key === 'ArrowUp' && count) {
+      event.preventDefault();
+      this.active.set((this.active() - 1 + count) % count);
+    } else if (event.key === 'Enter') {
       event.preventDefault(); // لا يُرسل Enter النموذج من حقل البحث
       if (this.open() && count) this.choose(this.results()[this.active() >= 0 ? this.active() : 0]);
+    } else if (event.key === 'Escape' && this.open()) {
+      event.stopPropagation();
+      this.close();
     }
-    else if (event.key === 'Escape' && this.open()) { event.stopPropagation(); this.close(); }
   }
 
-  close() { this.open.set(false); this.active.set(-1); }
+  close() {
+    this.open.set(false);
+    this.active.set(-1);
+  }
 
   choose(place: Place) {
     this.query.set(place.nameAr || place.nameEn);

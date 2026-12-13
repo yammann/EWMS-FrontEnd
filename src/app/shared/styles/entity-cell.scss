@@ -24,7 +24,11 @@
   font-weight: 800;
 }
 
-.entity-details { display: flex; flex-direction: column; min-width: 0; }
+.entity-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
 .entity-details strong {
   max-width: var(--entity-name-max, 260px);
   overflow: hidden;

@@ -13,15 +13,19 @@ export function passwordChecks(password: string | null | undefined) {
   return [
     { label: `${PASSWORD_MIN_LENGTH} أحرف على الأقل`, ok: value.length >= PASSWORD_MIN_LENGTH },
     { label: 'حرف واحد على الأقل', ok: /\p{L}/u.test(value) },
-    { label: 'رقم واحد على الأقل', ok: /\p{Nd}/u.test(value) }
+    { label: 'رقم واحد على الأقل', ok: /\p{Nd}/u.test(value) },
   ];
 }
 
 /** سبب رفض كلمة المرور بالعربية (نفس رسائل الخادم)، أو null إن كانت مقبولة */
-export function passwordProblem(password: string | null | undefined, email?: string | null): string | null {
+export function passwordProblem(
+  password: string | null | undefined,
+  email?: string | null,
+): string | null {
   const value = password ?? '';
   if (!value) return 'كلمة المرور مطلوبة';
-  if (value.length < PASSWORD_MIN_LENGTH) return `كلمة المرور ${PASSWORD_MIN_LENGTH} أحرف على الأقل`;
+  if (value.length < PASSWORD_MIN_LENGTH)
+    return `كلمة المرور ${PASSWORD_MIN_LENGTH} أحرف على الأقل`;
   if (!/\p{L}/u.test(value)) return 'كلمة المرور يجب أن تحتوي حرفاً واحداً على الأقل';
   if (!/\p{Nd}/u.test(value)) return 'كلمة المرور يجب أن تحتوي رقماً واحداً على الأقل';
   const address = (email ?? '').trim().toLowerCase();

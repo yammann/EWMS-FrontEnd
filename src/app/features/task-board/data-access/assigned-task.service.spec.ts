@@ -10,8 +10,11 @@ describe('Task board API contract', () => {
   let service: AssignedTaskService;
   let http: HttpTestingController;
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
-    service = TestBed.inject(AssignedTaskService); http = TestBed.inject(HttpTestingController);
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(AssignedTaskService);
+    http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
 
@@ -34,18 +37,18 @@ describe('Task board API contract', () => {
   });
 
   it('uploads attachments one file per request, in order', () => {
-    const a = new File(['a'], 'a.pdf'), b = new File(['b'], 'b.png');
+    const a = new File(['a'], 'a.pdf'),
+      b = new File(['b'], 'b.png');
     const progress: number[] = [];
-    service.attachSequentially(5, [a, b], done => progress.push(done)).subscribe();
+    service.attachSequentially(5, [a, b], (done) => progress.push(done)).subscribe();
     http.expectOne('/api/AssignedTasks/Attachments/5').flush({});
     http.expectOne('/api/AssignedTasks/Attachments/5').flush({});
     expect(progress).toEqual([1, 2]);
   });
 
-
   it('builds the export url from the active filters only', () => {
     service.exportExcel({ mode: 'scope', doneDays: 90, q: 'جرد', overdueOnly: true }).subscribe();
-    const req = http.expectOne(r => r.urlWithParams.startsWith('/api/AssignedTasks/Export?'));
+    const req = http.expectOne((r) => r.urlWithParams.startsWith('/api/AssignedTasks/Export?'));
     const query = new URLSearchParams(req.request.urlWithParams.split('?')[1]);
     expect(query.get('mode')).toBe('scope');
     expect(query.get('doneDays')).toBe('90');
@@ -58,7 +61,11 @@ describe('Task board API contract', () => {
   it('posts a link by reference or by id, and reads linked tasks of a record', () => {
     service.addLink(4, 'MaintenanceRequest', 'MR-2026-00012').subscribe();
     const add = http.expectOne('/api/AssignedTasks/Links/4');
-    expect(add.request.body).toEqual({ entityType: 'MaintenanceRequest', reference: 'MR-2026-00012', entityId: null });
+    expect(add.request.body).toEqual({
+      entityType: 'MaintenanceRequest',
+      reference: 'MR-2026-00012',
+      entityId: null,
+    });
     add.flush([]);
     service.byLink('Site', 9).subscribe();
     http.expectOne('/api/AssignedTasks/ByLink?entityType=Site&entityId=9').flush([]);
@@ -72,7 +79,17 @@ describe('Task board API contract', () => {
   });
 
   it('sends the numeric priority and checklist when creating from a template', () => {
-    service.create({ title: 'ت', description: '', priority: 3, dueDate: null, targetId: 4, parentTaskId: null, checklistItems: ['أ', 'ب'] }).subscribe();
+    service
+      .create({
+        title: 'ت',
+        description: '',
+        priority: 3,
+        dueDate: null,
+        targetId: 4,
+        parentTaskId: null,
+        checklistItems: ['أ', 'ب'],
+      })
+      .subscribe();
     const req = http.expectOne('/api/AssignedTasks/Create');
     expect(req.request.body.checklistItems).toEqual(['أ', 'ب']);
     req.flush({});
@@ -84,14 +101,27 @@ describe('Task board API contract', () => {
   });
 
   it('creates a delegated subtask with its parent id', () => {
-    service.create({ title: 'ت', description: '', priority: 3, dueDate: null, targetId: 4, parentTaskId: 9 }).subscribe();
+    service
+      .create({
+        title: 'ت',
+        description: '',
+        priority: 3,
+        dueDate: null,
+        targetId: 4,
+        parentTaskId: 9,
+      })
+      .subscribe();
     const req = http.expectOne('/api/AssignedTasks/Create');
     expect(req.request.body.parentTaskId).toBe(9);
     req.flush({});
   });
 
   it('deep-links task notifications to the board with the task open', () => {
-    const n = { relatedEntityType: 'AssignedTask', relatedEntityId: 12, type: 'TaskAssigned' } as AppNotification;
+    const n = {
+      relatedEntityType: 'AssignedTask',
+      relatedEntityId: 12,
+      type: 'TaskAssigned',
+    } as AppNotification;
     expect(notificationRoute(n, false)).toBe('/task-board?task=12');
   });
 });

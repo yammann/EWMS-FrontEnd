@@ -31,7 +31,11 @@ export interface MapLayer {
   sitesWithoutCoordinates: number;
 }
 
-export interface MapBranchOption { id: number; name: string; hasMapData: boolean; }
+export interface MapBranchOption {
+  id: number;
+  name: string;
+  hasMapData: boolean;
+}
 
 /** خريطة الفرع: طبقات تُبنى من بياناته — layers فارغة إن لم تكن له بيانات بعد */
 export interface BranchMap {

@@ -6,7 +6,9 @@ describe('safe browser storage', () => {
   it('reads and writes through localStorage', () => {
     const data = new Map<string, string>();
     vi.stubGlobal('localStorage', {
-      getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => data.set(k, v), removeItem: (k: string) => data.delete(k)
+      getItem: (k: string) => data.get(k) ?? null,
+      setItem: (k: string, v: string) => data.set(k, v),
+      removeItem: (k: string) => data.delete(k),
     });
     writeStored('a', '1');
     expect(readStored('a')).toBe('1');
@@ -23,7 +25,9 @@ describe('safe browser storage', () => {
   });
 
   it('never throws when storage is blocked (private mode)', () => {
-    const blocked = () => { throw new DOMException('blocked', 'SecurityError'); };
+    const blocked = () => {
+      throw new DOMException('blocked', 'SecurityError');
+    };
     vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked, removeItem: blocked });
     expect(readStored('a')).toBeNull();
     expect(readJson('a')).toBeNull();

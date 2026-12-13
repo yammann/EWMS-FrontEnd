@@ -17,7 +17,7 @@ import { dashboardUnitId, refreshDashboard } from '../../utils/dashboard-refresh
   selector: 'app-department-dashboard',
   imports: [DashboardFrame, EmptyState, Alert, RouterLink, StatTile, ActivityList],
   styleUrl: '../../../../shared/styles/dashboard-layout.scss',
-  templateUrl: './department-dashboard.html'
+  templateUrl: './department-dashboard.html',
 })
 export class DepartmentDashboardPage {
   /** تحميل الصفحة: كل تحميل يلغي السابق (لا يستبدل ردٌّ متأخر النتيجةَ الأحدث) */
@@ -33,19 +33,29 @@ export class DepartmentDashboardPage {
   private id: number | null = null;
 
   /** يتصفح الهيكل من مستوى المؤسسة (يبدأ مسار التنقل بالمؤسسة) */
-  seesOrganization() { return this.auth.hasPermission(AppPermission.ViewOrganizationDashboard); }
+  seesOrganization() {
+    return this.auth.hasPermission(AppPermission.ViewOrganizationDashboard);
+  }
   /** يتصفح القسم من لوحة فرعه (المسار يبدأ بالفرع) */
-  isBranchPosition() { return this.auth.hasPermission(AppPermission.ViewBranchDashboard); }
+  isBranchPosition() {
+    return this.auth.hasPermission(AppPermission.ViewBranchDashboard);
+  }
 
   /** خريطة فرعه في لوحتي: لمن يملك ViewBranchMap (مدير النظام يراها في لوحة المؤسسة) */
   showMap = computed(() => this.isOwn() && this.auth.hasPermission(AppPermission.ViewBranchMap));
 
   constructor() {
     refreshDashboard(() => this.load());
-    dashboardUnitId(id => { this.id = id; this.isOwn.set(id === null); this.load(); });
+    dashboardUnitId((id) => {
+      this.id = id;
+      this.isOwn.set(id === null);
+      this.load();
+    });
   }
 
   load() {
-    this.latest(this.service.department(this.id), this.loading, this.error, d => { this.data.set(d); });
+    this.latest(this.service.department(this.id), this.loading, this.error, (d) => {
+      this.data.set(d);
+    });
   }
 }

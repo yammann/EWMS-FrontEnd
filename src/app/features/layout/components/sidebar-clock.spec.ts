@@ -4,7 +4,7 @@ import { SidebarClock } from './sidebar-clock';
 describe('SidebarClock — ساعة رأس القائمة', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 10, 23, 22, 3, 58, 400));   // الاثنين، العاشرة وثلاث دقائق مساءً
+    vi.setSystemTime(new Date(2026, 10, 23, 22, 3, 58, 400)); // الاثنين، العاشرة وثلاث دقائق مساءً
   });
   afterEach(() => vi.useRealTimers());
 
@@ -29,11 +29,13 @@ describe('SidebarClock — ساعة رأس القائمة', () => {
     const el: HTMLElement = f.nativeElement;
     expect(sec(el)).toBeCloseTo(58 / 59);
 
-    vi.advanceTimersByTime(600); f.detectChanges();                 // 22:03:59
+    vi.advanceTimersByTime(600);
+    f.detectChanges(); // 22:03:59
     expect(sec(el)).toBe(1);
     expect(el.classList).not.toContain('new-minute');
 
-    vi.advanceTimersByTime(1000); f.detectChanges();                // 22:04:00
+    vi.advanceTimersByTime(1000);
+    f.detectChanges(); // 22:04:00
     expect(sec(el)).toBe(0);
     expect(el.classList).toContain('new-minute');
     expect(el.querySelector('.hm')?.textContent).toBe('١٠:٠٤');

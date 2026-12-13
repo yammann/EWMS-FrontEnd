@@ -1,4 +1,13 @@
-import { AR_MONTHS, AR_WEEKDAYS, DAY_MS, dayText, localDateInput, money, qty, utcDate } from './format';
+import {
+  AR_MONTHS,
+  AR_WEEKDAYS,
+  DAY_MS,
+  dayText,
+  localDateInput,
+  money,
+  qty,
+  utcDate,
+} from './format';
 
 describe('format helpers', () => {
   it('utcDate appends Z only when the value has no timezone', () => {

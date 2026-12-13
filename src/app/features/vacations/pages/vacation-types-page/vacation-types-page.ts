@@ -20,9 +20,20 @@ type TypeBody = { name: string; description: string; isPaid: boolean };
 /** أنواع الإجازات — النمط الموحّد لصفحات الإدارة (CrudPage): نافذة للإضافة والتعديل، تأكيد للحذف */
 @Component({
   selector: 'app-vacation-types',
-  imports: [SearchSelect, SelectOption, PageHeader, EmptyState, Alert, ReactiveFormsModule, Pager, Modal, FormActions, RowActions],
+  imports: [
+    SearchSelect,
+    SelectOption,
+    PageHeader,
+    EmptyState,
+    Alert,
+    ReactiveFormsModule,
+    Pager,
+    Modal,
+    FormActions,
+    RowActions,
+  ],
   styleUrl: '../../../../shared/styles/page-base.scss',
-  templateUrl: './vacation-types-page.html'
+  templateUrl: './vacation-types-page.html',
 })
 export class VacationTypesPage {
   private auth = inject(AuthService);
@@ -32,27 +43,38 @@ export class VacationTypesPage {
   can = computed(() => ({
     create: this.auth.hasPermission(AppPermission.CreateVacationType),
     edit: this.auth.hasPermission(AppPermission.EditVacationType),
-    delete: this.auth.hasPermission(AppPermission.DeleteVacationType)
+    delete: this.auth.hasPermission(AppPermission.DeleteVacationType),
   }));
 
   form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
     description: ['', Validators.maxLength(500)],
-    isPaid: [true]
+    isPaid: [true],
   });
 
   crud = new CrudPage<VacationType, TypeBody>({
     live: 'vacations',
     load: () => this.service.types(),
-    create: body => this.service.createType(body),
+    create: (body) => this.service.createType(body),
     update: (id, body) => this.service.updateType(id, body),
-    remove: v => this.service.deleteType(v.id),
-    can: { create: () => this.can().create, edit: () => this.can().edit, delete: () => this.can().delete },
-    onOpen: v => this.form.reset({ name: v?.name ?? '', description: v?.description ?? '', isPaid: v?.isPaid ?? true }),
+    remove: (v) => this.service.deleteType(v.id),
+    can: {
+      create: () => this.can().create,
+      edit: () => this.can().edit,
+      delete: () => this.can().delete,
+    },
+    onOpen: (v) =>
+      this.form.reset({
+        name: v?.name ?? '',
+        description: v?.description ?? '',
+        isPaid: v?.isPaid ?? true,
+      }),
     messages: {
-      saved: 'تم حفظ نوع الإجازة', deleted: 'تم حذف النوع', plural: 'أنواع الإجازات',
-      confirmDelete: v => `حذف نوع الإجازة «${v.name}»؟ لا يمكن حذف نوع مستخدم في طلبات إجازة.`
-    }
+      saved: 'تم حفظ نوع الإجازة',
+      deleted: 'تم حذف النوع',
+      plural: 'أنواع الإجازات',
+      confirmDelete: (v) => `حذف نوع الإجازة «${v.name}»؟ لا يمكن حذف نوع مستخدم في طلبات إجازة.`,
+    },
   });
 
   pager = new Pagination(() => this.crud.items());

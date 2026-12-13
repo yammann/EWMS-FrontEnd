@@ -1,12 +1,33 @@
-import { finalStageConfirm, formatHours, isFinalStage, nowLocalInput, stageLabel, toLocalInput } from './maintenance.models';
+import {
+  finalStageConfirm,
+  formatHours,
+  isFinalStage,
+  nowLocalInput,
+  stageLabel,
+  toLocalInput,
+} from './maintenance.models';
 import { twoDecimals } from './spare-part.models';
 
 describe('maintenance model helpers', () => {
   it('names each stage and treats only «delivered» and «not repairable» as final', () => {
-    expect([1, 2, 3, 4, 5].map(stageLabel)).toEqual(['جديد', 'قيد العمل', 'جاهز للتسليم', 'مُسلَّم', 'غير قابل للصيانة']);
+    expect([1, 2, 3, 4, 5].map(stageLabel)).toEqual([
+      'جديد',
+      'قيد العمل',
+      'جاهز للتسليم',
+      'مُسلَّم',
+      'غير قابل للصيانة',
+    ]);
     expect(stageLabel(9)).toBe('—');
     expect(stageLabel(null)).toBe('—');
-    expect([1, 2, 3, 4, 5, null, undefined].map(isFinalStage)).toEqual([false, false, false, true, true, false, false]);
+    expect([1, 2, 3, 4, 5, null, undefined].map(isFinalStage)).toEqual([
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+    ]);
   });
 
   it('warns that a final status locks the request, naming the request and the status', () => {
@@ -23,15 +44,17 @@ describe('maintenance model helpers', () => {
 
     vi.useFakeTimers();
     try {
-      const at = new Date(2026, 10, 25, 9, 7, 45);   // وقت محلي
+      const at = new Date(2026, 10, 25, 9, 7, 45); // وقت محلي
       vi.setSystemTime(at);
       expect(nowLocalInput()).toBe('2026-11-25T09:07');
-    } finally { vi.useRealTimers(); }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('formats durations in minutes, hours, or days and hours', () => {
     expect(formatHours(null)).toBe('—');
-    expect(formatHours(0)).toBe('1 دقيقة');              // لا «0 دقيقة»
+    expect(formatHours(0)).toBe('1 دقيقة'); // لا «0 دقيقة»
     expect(formatHours(0.25)).toBe('15 دقيقة');
     expect(formatHours(3.46)).toBe('3.5 ساعة');
     expect(formatHours(24)).toBe('1 يوم');

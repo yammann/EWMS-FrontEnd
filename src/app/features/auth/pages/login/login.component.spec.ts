@@ -9,25 +9,38 @@ import { LoginComponent } from './login.component';
 async function open(notice: string | null = null) {
   TestBed.configureTestingModule({
     providers: [
-      provideHttpClient(withInterceptors([apiErrorInterceptor])), provideHttpClientTesting(), provideRouter([]),
-      { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(notice ? { notice } : {}) } } }
-    ]
+      provideHttpClient(withInterceptors([apiErrorInterceptor])),
+      provideHttpClientTesting(),
+      provideRouter([]),
+      {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { queryParamMap: convertToParamMap(notice ? { notice } : {}) } },
+      },
+    ],
   });
   const fixture = TestBed.createComponent(LoginComponent);
   await fixture.whenStable();
   const http = TestBed.inject(HttpTestingController);
   // طوابع الخلفية (ملفات SVG محلية) — ليست موضوع الاختبار
-  http.match(r => r.url.startsWith('stamps/')).forEach(r => r.flush('<svg></svg>'));
+  http.match((r) => r.url.startsWith('stamps/')).forEach((r) => r.flush('<svg></svg>'));
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const root = fixture.nativeElement as HTMLElement;
   const button = () => root.querySelector('button[type=submit]') as HTMLButtonElement;
-  const fill = (email: string, password: string) => fixture.componentInstance.form.setValue({ email, password });
+  const fill = (email: string, password: string) =>
+    fixture.componentInstance.form.setValue({ email, password });
   return { fixture, login: fixture.componentInstance, http, navigate, root, button, fill };
 }
 
 const response = {
-  token: 'jwt', email: 'rana@ewms.test', fullName: 'رنا', role: 'Employee', branchId: 1, departmentId: 2, officeId: null,
-  expiresAt: new Date(Date.now() + 3_600_000).toISOString(), permissions: ['ViewMyDashboard']
+  token: 'jwt',
+  email: 'rana@ewms.test',
+  fullName: 'رنا',
+  role: 'Employee',
+  branchId: 1,
+  departmentId: 2,
+  officeId: null,
+  expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+  permissions: ['ViewMyDashboard'],
 };
 
 describe('LoginComponent', () => {
@@ -75,14 +88,21 @@ describe('LoginComponent', () => {
     const { fixture, login, http, navigate, root, fill } = await open();
     fill('rana@ewms.test', 'wrong');
     login.submit();
-    http.expectOne('/api/Auth/login').flush({ message: 'البريد الإلكتروني أو كلمة المرور غير صحيحة' }, { status: 401, statusText: 'Unauthorized' });
+    http
+      .expectOne('/api/Auth/login')
+      .flush(
+        { message: 'البريد الإلكتروني أو كلمة المرور غير صحيحة' },
+        { status: 401, statusText: 'Unauthorized' },
+      );
     await fixture.whenStable();
     expect(login.errorMessage()).toBe('البريد الإلكتروني أو كلمة المرور غير صحيحة');
     expect(login.loading()).toBe(false);
     expect(root.textContent).toContain('غير صحيحة');
 
     login.submit();
-    http.expectOne('/api/Auth/login').flush({ message: 'الحساب مقفل مؤقتاً حتى 10:30' }, { status: 423, statusText: 'Locked' });
+    http
+      .expectOne('/api/Auth/login')
+      .flush({ message: 'الحساب مقفل مؤقتاً حتى 10:30' }, { status: 423, statusText: 'Locked' });
     expect(login.errorMessage()).toBe('الحساب مقفل مؤقتاً حتى 10:30');
     expect(navigate).not.toHaveBeenCalled();
   });

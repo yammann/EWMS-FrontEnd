@@ -21,7 +21,8 @@ import { DashboardCountItem } from '../data-access/dashboard.models';
     } @else {
       <p class="empty-inline">{{ emptyText() }}</p>
     }`,
-  styles: [`
+  styles: [
+    `
     .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
     .bar-row { display: grid; grid-template-columns: minmax(110px, 200px) 1fr 90px; align-items: center; gap: 14px; padding: 6px 8px; border-radius: var(--radius-sm); }
     .bar-row:hover { background: var(--surface-alt); }
@@ -31,7 +32,8 @@ import { DashboardCountItem } from '../data-access/dashboard.models';
     .bar-value { font-size: 13px; font-weight: 800; color: var(--ink-900); white-space: nowrap; text-align: left; font-variant-numeric: tabular-nums; }
     .bar-value small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-400); }
     .empty-inline { margin: 0; padding: 18px; text-align: center; color: var(--ink-400); font-size: 13px; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
-  `]
+  `,
+  ],
 })
 export class CountBars {
   items = input.required<DashboardCountItem[]>();
@@ -39,9 +41,15 @@ export class CountBars {
   mode = input<'count' | 'days'>('count');
   unit = input('');
   emptyText = input('لا توجد بيانات');
-  translate = input<(label: string) => string>(label => label);
-  private max = computed(() => Math.max(1, ...this.items().map(i => this.value(i))));
-  private value(i: DashboardCountItem) { return this.mode() === 'days' ? i.days : i.count; }
-  percent(i: DashboardCountItem) { return (this.value(i) / this.max()) * 100; }
-  valueText(i: DashboardCountItem) { return `${this.value(i)} ${this.mode() === 'days' ? 'يوم' : this.unit()}`.trim(); }
+  translate = input<(label: string) => string>((label) => label);
+  private max = computed(() => Math.max(1, ...this.items().map((i) => this.value(i))));
+  private value(i: DashboardCountItem) {
+    return this.mode() === 'days' ? i.days : i.count;
+  }
+  percent(i: DashboardCountItem) {
+    return (this.value(i) / this.max()) * 100;
+  }
+  valueText(i: DashboardCountItem) {
+    return `${this.value(i)} ${this.mode() === 'days' ? 'يوم' : this.unit()}`.trim();
+  }
 }

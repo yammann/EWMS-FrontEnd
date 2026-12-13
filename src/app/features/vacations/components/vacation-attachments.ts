@@ -10,9 +10,10 @@ import { Icon } from '@shared/ui/icon';
  * المعاينة والتنزيل في `app-file-preview`.
  */
 @Component({
-  selector: 'app-vacation-attachments', imports: [Icon, FilePreview],
+  selector: 'app-vacation-attachments',
+  imports: [Icon, FilePreview],
   templateUrl: './vacation-attachments.html',
-  styleUrl: './vacation-attachments.scss'
+  styleUrl: './vacation-attachments.scss',
 })
 export class VacationAttachments {
   private service = inject(VacationService);

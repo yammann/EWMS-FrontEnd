@@ -26,9 +26,24 @@ import { EmptyState } from '@shared/ui/empty-state';
 /** الأقسام — النمط الموحّد لصفحات الإدارة (CrudPage) */
 @Component({
   selector: 'app-departments-page',
-  imports: [EmptyState, SearchSelect, SelectOption, Icon, Alert, EntityForm, RowActions, StatTile, AdminHeader, CommonModule, ReactiveFormsModule, Modal, Pager, ListSearch],
+  imports: [
+    EmptyState,
+    SearchSelect,
+    SelectOption,
+    Icon,
+    Alert,
+    EntityForm,
+    RowActions,
+    StatTile,
+    AdminHeader,
+    CommonModule,
+    ReactiveFormsModule,
+    Modal,
+    Pager,
+    ListSearch,
+  ],
   templateUrl: './departments-page.html',
-  styleUrls: ['../../../../shared/styles/entity-cell.scss', './departments-page.scss']
+  styleUrls: ['../../../../shared/styles/entity-cell.scss', './departments-page.scss'],
 })
 export class DepartmentsPage {
   private departmentService = inject(DepartmentService);
@@ -44,13 +59,15 @@ export class DepartmentsPage {
   branchesMissing = signal(false);
   branchList = computed<Branch[]>(() => {
     const d = this.crud.dialog();
-    return this.branches().length || d?.mode !== 'edit' || !d.item ? this.branches() : [{ id: d.item.branchId, name: d.item.branchName, description: '' }];
+    return this.branches().length || d?.mode !== 'edit' || !d.item
+      ? this.branches()
+      : [{ id: d.item.branchId, name: d.item.branchName, description: '' }];
   });
 
   form = inject(FormBuilder).group({
     name: ['', [Validators.required, Validators.minLength(2)]],
     description: [''],
-    branchId: ['', Validators.required]
+    branchId: ['', Validators.required],
   });
 
   crud = new CrudPage<Department, FormData>({
@@ -58,20 +75,35 @@ export class DepartmentsPage {
     // الأقسام + قائمة الفروع للنموذج (الفروع من التخزين المشترك إن كانت حديثة)
     load: () => {
       this.branchesMissing.set(false);
-      return forkJoin({ departments: this.departmentService.getAll(), branches: this.lookups.branchOptions().pipe(orEmpty(() => this.branchesMissing.set(true))) })
-        .pipe(map(r => { this.branches.set(r.branches); return r.departments; }));
+      return forkJoin({
+        departments: this.departmentService.getAll(),
+        branches: this.lookups.branchOptions().pipe(orEmpty(() => this.branchesMissing.set(true))),
+      }).pipe(
+        map((r) => {
+          this.branches.set(r.branches);
+          return r.departments;
+        }),
+      );
     },
-    create: body => this.departmentService.create(body),
+    create: (body) => this.departmentService.create(body),
     update: (id, body) => this.departmentService.update(id, body),
-    remove: d => this.departmentService.delete(d.id),
+    remove: (d) => this.departmentService.delete(d.id),
     can: { create: this.canCreate, edit: this.canEdit, delete: this.canDelete },
-    onOpen: d => this.form.reset({ name: d?.name ?? '', description: d?.description ?? '', branchId: d ? String(d.branchId) : '' }),
+    onOpen: (d) =>
+      this.form.reset({
+        name: d?.name ?? '',
+        description: d?.description ?? '',
+        branchId: d ? String(d.branchId) : '',
+      }),
     onRefresh: () => this.lookups.invalidate(),
     messages: {
-      saved: (_, mode) => mode === 'create' ? 'تم إنشاء القسم بنجاح' : 'تم تعديل القسم بنجاح',
-      deleted: 'تم حذف القسم بنجاح', plural: 'الأقسام', confirmLabel: 'تأكيد الحذف',
-      confirmDelete: d => `هل أنت متأكد من حذف القسم "${d.name}"؟ لا يمكن التراجع عن هذا الإجراء.`
-    }
+      saved: (_, mode) => (mode === 'create' ? 'تم إنشاء القسم بنجاح' : 'تم تعديل القسم بنجاح'),
+      deleted: 'تم حذف القسم بنجاح',
+      plural: 'الأقسام',
+      confirmLabel: 'تأكيد الحذف',
+      confirmDelete: (d) =>
+        `هل أنت متأكد من حذف القسم "${d.name}"؟ لا يمكن التراجع عن هذا الإجراء.`,
+    },
   });
 
   departments = this.crud.items;
@@ -79,32 +111,39 @@ export class DepartmentsPage {
   /** البحث باسم القسم أو وصفه أو فرعه */
   filtered = computed(() => {
     const match = searchMatcher(this.search());
-    return this.departments().filter(d => match(d.name, d.description, d.branchName));
+    return this.departments().filter((d) => match(d.name, d.description, d.branchName));
   });
   pager = new Pagination(() => this.filtered());
-  setSearch(text: string) { this.search.set(text); this.pager.reset(); }
+  setSearch(text: string) {
+    this.search.set(text);
+    this.pager.reset();
+  }
 
   stats = computed(() => {
     const departments = this.departments();
     return {
       total: departments.length,
-      withDescription: departments.filter(d => !!d.description).length,
-      branchesCovered: new Set(departments.map(d => d.branchId)).size,
-      totalBranches: this.branches().length
+      withDescription: departments.filter((d) => !!d.description).length,
+      branchesCovered: new Set(departments.map((d) => d.branchId)).size,
+      totalBranches: this.branches().length,
     };
   });
 
-  title(mode: CrudMode) { return mode === 'create' ? 'إنشاء قسم جديد' : 'تعديل القسم'; }
+  title(mode: CrudMode) {
+    return mode === 'create' ? 'إنشاء قسم جديد' : 'تعديل القسم';
+  }
 
   save() {
     if (this.form.invalid) return;
     const v = this.form.getRawValue();
     const f = new FormData();
-    f.append('Name', v.name ?? ''); f.append('Description', v.description ?? ''); f.append('BranchId', v.branchId ?? '');
+    f.append('Name', v.name ?? '');
+    f.append('Description', v.description ?? '');
+    f.append('BranchId', v.branchId ?? '');
     this.crud.save(f);
   }
 
   branchName(branchId: number): string {
-    return this.branches().find(b => b.id === branchId)?.name ?? 'غير محدد';
+    return this.branches().find((b) => b.id === branchId)?.name ?? 'غير محدد';
   }
 }

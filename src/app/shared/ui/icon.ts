@@ -17,13 +17,38 @@ const NAMES: ReadonlySet<string> = new Set(ICON_NAMES);
  * تبقى القيمة كما هي وتُعرض بالأيقونة المقابلة. أداة الاختيار تعرض الأيقونات وتحفظ المفتاح نفسه.
  */
 const STORED: Record<string, IconName> = {
-  '📋': 'clipboard', '📦': 'box', '🧾': 'docText', '📊': 'chart', '🛠️': 'hammer', '🛠': 'hammer', '💻': 'laptop', '🚚': 'truck',
-  '🔧': 'wrench', '📁': 'folder', '🧮': 'calculator', '🗂️': 'stack', '🗂': 'stack', '📞': 'phone', '📝': 'note', '📌': 'pin',
-  '🏠': 'home', '💼': 'briefcase', '🛒': 'cart', '📚': 'book', '✈️': 'airplane', '✈': 'airplane', '💡': 'lightbulb', '🎯': 'target', '👤': 'user'
+  '📋': 'clipboard',
+  '📦': 'box',
+  '🧾': 'docText',
+  '📊': 'chart',
+  '🛠️': 'hammer',
+  '🛠': 'hammer',
+  '💻': 'laptop',
+  '🚚': 'truck',
+  '🔧': 'wrench',
+  '📁': 'folder',
+  '🧮': 'calculator',
+  '🗂️': 'stack',
+  '🗂': 'stack',
+  '📞': 'phone',
+  '📝': 'note',
+  '📌': 'pin',
+  '🏠': 'home',
+  '💼': 'briefcase',
+  '🛒': 'cart',
+  '📚': 'book',
+  '✈️': 'airplane',
+  '✈': 'airplane',
+  '💡': 'lightbulb',
+  '🎯': 'target',
+  '👤': 'user',
 };
 
 /** أيقونة قيمة مخزّنة (Emoji قديم أو اسم أيقونة)، وإلا الافتراضية */
-export function iconFor(value: string | null | undefined, fallback: IconName = 'clipboard'): IconName {
+export function iconFor(
+  value: string | null | undefined,
+  fallback: IconName = 'clipboard',
+): IconName {
   if (!value) return fallback;
   if (NAMES.has(value)) return value as IconName;
   return STORED[value] ?? fallback;
@@ -36,8 +61,10 @@ export function iconFor(value: string | null | undefined, fallback: IconName = '
 @Component({
   selector: 'app-icon',
   template: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" [attr.stroke-width]="weight()" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use [attr.href]="href()" /></svg>`,
-  styles: [`:host { display: inline-grid; width: 18px; height: 18px; flex: none; vertical-align: -0.2em; } svg { width: 100%; height: 100%; }`],
-  host: { '[style.width.px]': 'size()', '[style.height.px]': 'size()' }
+  styles: [
+    `:host { display: inline-grid; width: 18px; height: 18px; flex: none; vertical-align: -0.2em; } svg { width: 100%; height: 100%; }`,
+  ],
+  host: { '[style.width.px]': 'size()', '[style.height.px]': 'size()' },
 })
 export class Icon {
   name = input.required<IconName>();

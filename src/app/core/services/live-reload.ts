@@ -9,16 +9,16 @@ import { UiActivityService } from '@core/services/ui-activity.service';
  * (أي مجال جديد يُضاف في الطرفين). كل كيان في قاعدة البيانات ينتمي إلى واحد منها (اختبار DataChangeBroadcastTests).
  */
 export type LiveTopic =
-  | 'org'          // الفروع والأقسام والمكاتب والمستخدمون والأدوار والتواقيع
-  | 'vacations'    // الإجازات وأنواعها والعطل
-  | 'settings'     // الرسائل الترحيبية وإعدادات الدوام
-  | 'devices'      // المواقع والأجهزة والتركيبات
-  | 'maintenance'  // طلبات الصيانة ومهامها وقطع الغيار وجداولها المساعدة
-  | 'map'          // طبقات الفروع وسجلاتها
-  | 'tasks'        // لوحة المهام والقوالب والتكرار
-  | 'todo'         // مفكرتي
-  | 'studies'      // الدراسات المركزية كلها
-  | 'reports';     // سجل التصدير
+  | 'org' // الفروع والأقسام والمكاتب والمستخدمون والأدوار والتواقيع
+  | 'vacations' // الإجازات وأنواعها والعطل
+  | 'settings' // الرسائل الترحيبية وإعدادات الدوام
+  | 'devices' // المواقع والأجهزة والتركيبات
+  | 'maintenance' // طلبات الصيانة ومهامها وقطع الغيار وجداولها المساعدة
+  | 'map' // طبقات الفروع وسجلاتها
+  | 'tasks' // لوحة المهام والقوالب والتكرار
+  | 'todo' // مفكرتي
+  | 'studies' // الدراسات المركزية كلها
+  | 'reports'; // سجل التصدير
 
 /** هدوء قصير يجمع تغييرات متتابعة (عدة طلبات حفظ من مستخدم آخر) في تحميل واحد */
 export const LIVE_QUIET_MS = 400;
@@ -42,12 +42,18 @@ export interface LiveReloadOptions {
 }
 
 /** هل يخص التغيير ما تعرضه الصفحة؟ */
-export function changeConcerns(change: DataChange, topics: readonly string[], keys: readonly string[] | undefined): boolean {
+export function changeConcerns(
+  change: DataChange,
+  topics: readonly string[],
+  keys: readonly string[] | undefined,
+): boolean {
   if (change.topics.includes(ALL_TOPICS)) return true;
-  if (!change.topics.some(t => topics.includes(t))) return false;
+  if (!change.topics.some((t) => topics.includes(t))) return false;
   if (!keys?.length || !change.keys) return true;
   const changed = change.keys;
-  return keys.some(k => k.includes(':') ? changed.includes(k) : changed.some(c => c.startsWith(k + ':')));
+  return keys.some((k) =>
+    k.includes(':') ? changed.includes(k) : changed.some((c) => c.startsWith(k + ':')),
+  );
 }
 
 /**
@@ -60,39 +66,61 @@ export function changeConcerns(change: DataChange, topics: readonly string[], ke
  * - التحميل صامت من جهة الصفحة: يجب أن يُبقي البيانات الحالية ظاهرة ولا يفرّغ النماذج (load التي تعيد القائمة فقط).
  * - صفحات CrudPage تمرّر `live` في إعداداتها بدل هذا.
  */
-export function liveReload(topics: LiveTopic | readonly LiveTopic[], reload: () => void, options: LiveReloadOptions = {}) {
+export function liveReload(
+  topics: LiveTopic | readonly LiveTopic[],
+  reload: () => void,
+  options: LiveReloadOptions = {},
+) {
   const list: readonly string[] = typeof topics === 'string' ? [topics] : topics;
   const destroyRef = inject(DestroyRef);
   const service = inject(NotificationService);
   const activity = inject(UiActivityService);
   let pending = false;
 
-  const blocked = () => (typeof document !== 'undefined' && (document.hidden || dragging()))
-    || activity.modalOpen() || !!options.pausedWhile?.();
+  const blocked = () =>
+    (typeof document !== 'undefined' && (document.hidden || dragging())) ||
+    activity.modalOpen() ||
+    !!options.pausedWhile?.();
   const run = () => {
-    if (blocked()) { pending = true; return; }
+    if (blocked()) {
+      pending = true;
+      return;
+    }
     pending = false;
     reload();
   };
 
   destroyRef.onDestroy(service.watch(list));
-  service.dataChanged$.pipe(
-    filter(c => changeConcerns(c, list, options.keys?.())),
-    debounceTime(LIVE_QUIET_MS),
-    takeUntilDestroyed(destroyRef)
-  ).subscribe(run);
+  service.dataChanged$
+    .pipe(
+      filter((c) => changeConcerns(c, list, options.keys?.())),
+      debounceTime(LIVE_QUIET_MS),
+      takeUntilDestroyed(destroyRef),
+    )
+    .subscribe(run);
 
   // زوال ما أجّل التحميل: إغلاق النافذة، أو حالة الصفحة الخاصة
   effect(() => {
     if (activity.modalOpen() || options.pausedWhile?.()) return;
-    untracked(() => { if (pending) run(); });
+    untracked(() => {
+      if (pending) run();
+    });
   });
 
   if (typeof document !== 'undefined') {
     // العودة إلى التبويب المخفي، أو الإفلات بعد سحب (CDK لا يتيح إشارة عامة للسحب فيُعرف من معاينته في body)
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const onVisible = () => { if (pending && !document.hidden) run(); };
-    const onDrop = () => { if (pending) { clearTimeout(timer); timer = setTimeout(() => { if (pending) run(); }, AFTER_DROP_MS); } };
+    const onVisible = () => {
+      if (pending && !document.hidden) run();
+    };
+    const onDrop = () => {
+      if (pending) {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          if (pending) run();
+        }, AFTER_DROP_MS);
+      }
+    };
     document.addEventListener('visibilitychange', onVisible);
     document.addEventListener('pointerup', onDrop, true);
     destroyRef.onDestroy(() => {

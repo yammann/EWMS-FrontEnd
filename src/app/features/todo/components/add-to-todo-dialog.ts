@@ -10,7 +10,8 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
 /** إضافة مهمة من لوحة المهام إلى إحدى قوائم مفكرتي كبند مرتبط بها (تُظهر حالتها وتفتحها) */
 @Component({
-  selector: 'app-add-to-todo-dialog', imports: [SearchSelect, SelectOption, FormActions, Alert, FormsModule, Modal],
+  selector: 'app-add-to-todo-dialog',
+  imports: [SearchSelect, SelectOption, FormActions, Alert, FormsModule, Modal],
   template: `
     <app-modal heading="أضف إلى مفكرتي" [subheading]="taskTitle()" [busy]="saving()" (closed)="closed.emit()">
       <form (ngSubmit)="save()">
@@ -29,7 +30,9 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
         <app-form-actions [action]="null" [busy]="saving()" [disabled]="!listId" label="إضافة" busyLabel="جارٍ الإضافة…" (dismissed)="closed.emit()" />
       </form>
     </app-modal>`,
-  styles: [`.note { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--ink-50); font-size: 12px; color: var(--ink-600); } .muted { margin: 0; color: var(--ink-500); }`]
+  styles: [
+    `.note { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--ink-50); font-size: 12px; color: var(--ink-600); } .muted { margin: 0; color: var(--ink-500); }`,
+  ],
 })
 export class AddToTodoDialog implements OnInit {
   private service = inject(ToDoService);
@@ -40,7 +43,7 @@ export class AddToTodoDialog implements OnInit {
   closed = output<void>();
 
   all = signal<ToDoList[]>([]);
-  lists = computed(() => this.all().filter(l => !l.isArchived));
+  lists = computed(() => this.all().filter((l) => !l.isArchived));
   loading = signal(true);
   saving = signal(false);
   error = signal('');
@@ -48,13 +51,22 @@ export class AddToTodoDialog implements OnInit {
 
   ngOnInit() {
     this.service.lists().subscribe({
-      next: l => { this.all.set(l); this.listId = this.lists()[0]?.id ?? 0; this.loading.set(false); },
-      error: e => { this.error.set(e.message); this.loading.set(false); }
+      next: (l) => {
+        this.all.set(l);
+        this.listId = this.lists()[0]?.id ?? 0;
+        this.loading.set(false);
+      },
+      error: (e) => {
+        this.error.set(e.message);
+        this.loading.set(false);
+      },
     });
   }
 
   save() {
     if (this.saving() || !this.listId) return;
-    trackRequest(this.service.addTask(this.listId, this.taskId()), this.saving, this.error, l => { this.done.emit(l); });
+    trackRequest(this.service.addTask(this.listId, this.taskId()), this.saving, this.error, (l) => {
+      this.done.emit(l);
+    });
   }
 }

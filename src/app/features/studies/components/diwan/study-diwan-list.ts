@@ -10,7 +10,11 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { latestRequest } from '@shared/ui/track-request';
 import { StudyStatusChip } from '../common/study-status-chip';
 import { StudyDiwanService } from '../../data-access/study-diwan.service';
-import { DIWAN_STAGES, StudyDiwanStage, StudyDiwanTransaction } from '../../data-access/studies.models';
+import {
+  DIWAN_STAGES,
+  StudyDiwanStage,
+  StudyDiwanTransaction,
+} from '../../data-access/studies.models';
 import { liveReload } from '@core/services/live-reload';
 
 const PAGE_SIZE = 20;
@@ -20,21 +24,39 @@ const PAGE_SIZE = 20;
  */
 @Component({
   selector: 'app-study-diwan-list',
-  imports: [SearchSelect, SelectOption, DatePipe, RouterLink, Alert, EmptyState, Pager, StudyStatusChip],
+  imports: [
+    SearchSelect,
+    SelectOption,
+    DatePipe,
+    RouterLink,
+    Alert,
+    EmptyState,
+    Pager,
+    StudyStatusChip,
+  ],
   templateUrl: './study-diwan-list.html',
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', '../../../../shared/styles/list-tools.scss'],
-  styles: [`
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/data-tools.scss',
+    '../../../../shared/styles/list-tools.scss',
+  ],
+  styles: [
+    `
     :host { display: grid; gap: 16px; }
     .dim { opacity: .55; transition: opacity .15s; }
     td small { display: block; color: var(--ink-500); font-size: 12px; }
-  `]
+  `,
+  ],
 })
 export class StudyDiwanList {
   private service = inject(StudyDiwanService);
   private latest = latestRequest();
 
   pageSize = PAGE_SIZE;
-  stages = Object.entries(DIWAN_STAGES).map(([value, label]) => ({ value: Number(value) as StudyDiwanStage, label }));
+  stages = Object.entries(DIWAN_STAGES).map(([value, label]) => ({
+    value: Number(value) as StudyDiwanStage,
+    label,
+  }));
   stage = signal<StudyDiwanStage | 0>(0);
   search = signal('');
   rows = signal<StudyDiwanTransaction[]>([]);
@@ -48,16 +70,35 @@ export class StudyDiwanList {
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload('studies', () => this.load());
-    this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => { this.page.set(1); this.load(); });
+    this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => {
+      this.page.set(1);
+      this.load();
+    });
     this.load();
   }
 
-  changed() { this.search$.next(); }
-  setStage(value: string) { this.stage.set(Number(value) as StudyDiwanStage | 0); this.changed(); }
-  goTo(page: number) { this.page.set(page); this.load(); }
+  changed() {
+    this.search$.next();
+  }
+  setStage(value: string) {
+    this.stage.set(Number(value) as StudyDiwanStage | 0);
+    this.changed();
+  }
+  goTo(page: number) {
+    this.page.set(page);
+    this.load();
+  }
 
   load() {
-    const call = this.service.list({ diwanStage: this.stage() || null, search: this.search().trim() || null, page: this.page(), pageSize: PAGE_SIZE });
-    this.latest(call, this.loading, this.error, r => { this.rows.set(r.items); this.total.set(r.totalCount); });
+    const call = this.service.list({
+      diwanStage: this.stage() || null,
+      search: this.search().trim() || null,
+      page: this.page(),
+      pageSize: PAGE_SIZE,
+    });
+    this.latest(call, this.loading, this.error, (r) => {
+      this.rows.set(r.items);
+      this.total.set(r.totalCount);
+    });
   }
 }

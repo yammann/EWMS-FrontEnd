@@ -10,8 +10,12 @@ import { RequestPart, SparePart } from '../data-access/spare-part.models';
 import { SparePartStockDialog } from './spare-part-stock-dialog';
 import { RequestPartsPanel } from './request-parts-panel';
 
-const part = (over: Partial<SparePart> = {}) => ({ id: 3, name: 'فلتر', unit: 'قطعة', quantity: 10, averageCost: 5, ...over }) as SparePart;
-const providers = [provideHttpClient(withInterceptors([apiErrorInterceptor])), provideHttpClientTesting()];
+const part = (over: Partial<SparePart> = {}) =>
+  ({ id: 3, name: 'فلتر', unit: 'قطعة', quantity: 10, averageCost: 5, ...over }) as SparePart;
+const providers = [
+  provideHttpClient(withInterceptors([apiErrorInterceptor])),
+  provideHttpClientTesting(),
+];
 
 describe('SparePartStockDialog', () => {
   const open = (mode: 'receive' | 'adjust', p = part()) => {
@@ -29,19 +33,24 @@ describe('SparePartStockDialog', () => {
     expect(dialog.valid()).toBe(false);
     dialog.form.patchValue({ quantity: 10, unitCost: 7 });
     expect(dialog.valid()).toBe(true);
-    expect(dialog.newAverage()).toBe(6);                       // (10×5 + 10×7) ÷ 20
+    expect(dialog.newAverage()).toBe(6); // (10×5 + 10×7) ÷ 20
 
     dialog.form.patchValue({ date: '2999-01-01' });
     expect(dialog.valid()).toBe(false);
     dialog.form.patchValue({ date: localDateInput(), quantity: 0 });
     expect(dialog.valid()).toBe(false);
     dialog.form.patchValue({ quantity: 2.555 });
-    expect(dialog.valid()).toBe(false);                        // أكثر من خانتين عشريتين
+    expect(dialog.valid()).toBe(false); // أكثر من خانتين عشريتين
 
     dialog.form.patchValue({ quantity: 4, unitCost: 2.5, note: ' مورد المدينة ' });
     dialog.save();
     const req = http.expectOne('/api/SpareParts/Receive/3');
-    expect(req.request.body).toEqual({ quantity: 4, unitCost: 2.5, date: localDateInput(), source: 'مورد المدينة' });
+    expect(req.request.body).toEqual({
+      quantity: 4,
+      unitCost: 2.5,
+      date: localDateInput(),
+      source: 'مورد المدينة',
+    });
     req.flush(part({ quantity: 14 }));
   });
 
@@ -49,16 +58,19 @@ describe('SparePartStockDialog', () => {
     const { dialog, http } = open('adjust');
     expect(dialog.form.controls.quantity.value).toBe(10);
     expect(dialog.delta()).toBe(0);
-    expect(dialog.valid()).toBe(false);                        // لا فرق
+    expect(dialog.valid()).toBe(false); // لا فرق
 
     dialog.form.patchValue({ quantity: 8 });
     expect(dialog.delta()).toBe(-2);
     expect(dialog.deltaText()).toBe('-2');
-    expect(dialog.valid()).toBe(false);                        // بلا سبب
+    expect(dialog.valid()).toBe(false); // بلا سبب
     dialog.form.patchValue({ note: 'جرد' });
     expect(dialog.valid()).toBe(true);
     dialog.save();
-    expect(http.expectOne('/api/SpareParts/Adjust/3').request.body).toEqual({ delta: -2, reason: 'جرد' });
+    expect(http.expectOne('/api/SpareParts/Adjust/3').request.body).toEqual({
+      delta: -2,
+      reason: 'جرد',
+    });
   });
 
   it('adjust as damaged: subtracts the entered quantity and never below zero stock', () => {
@@ -81,7 +93,9 @@ describe('RequestPartsPanel', () => {
     fixture.componentRef.setInput('request', request);
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne('/api/SpareParts/Request/5').flush({ items: [], total: 0, deviceLifetimeCost: 0, canIssue: true });
+    http
+      .expectOne('/api/SpareParts/Request/5')
+      .flush({ items: [], total: 0, deviceLifetimeCost: 0, canIssue: true });
     return { fixture, panel: fixture.componentInstance, http };
   };
   afterEach(() => TestBed.inject(HttpTestingController).verify());
@@ -90,7 +104,7 @@ describe('RequestPartsPanel', () => {
     const { panel, http } = open();
     panel.openIssue();
     http.expectOne('/api/SpareParts/Request/5/Available').flush([part({ quantity: 2 })]);
-    expect(panel.quantityError()).toBe('');                    // لا قطعة مختارة
+    expect(panel.quantityError()).toBe(''); // لا قطعة مختارة
     panel.select(part({ quantity: 2 }));
     panel.quantity.set(3);
     expect(panel.quantityError()).toBe('المتوفر 2 قطعة فقط');

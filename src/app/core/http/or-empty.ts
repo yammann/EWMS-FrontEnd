@@ -6,5 +6,8 @@ import { OperatorFunction, catchError, of } from 'rxjs';
  * (403 لقائمة الأدوار مثلاً) يُفشل forkJoin كله فتظهر الصفحة فارغة كأن لا بيانات (2026-10-13).
  */
 export function orEmpty<T>(onMissing: () => void): OperatorFunction<T[], T[]> {
-  return catchError(() => { onMissing(); return of([] as T[]); });
+  return catchError(() => {
+    onMissing();
+    return of([] as T[]);
+  });
 }

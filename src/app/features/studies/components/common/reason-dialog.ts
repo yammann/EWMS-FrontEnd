@@ -24,7 +24,7 @@ import { Modal } from '@shared/ui/modal';
         <app-form-actions [action]="null" [busy]="busy()" [disabled]="!reason().trim()" [label]="confirmLabel()" busyLabel="جارٍ التنفيذ…" (dismissed)="closed.emit()" />
       </form>
     </app-modal>
-  `
+  `,
 })
 export class StudyReasonDialog {
   heading = input.required<string>();

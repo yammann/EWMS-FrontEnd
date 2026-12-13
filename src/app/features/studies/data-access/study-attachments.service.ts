@@ -21,27 +21,48 @@ export class StudyAttachmentsService {
   private auth = inject(AuthService);
 
   list(ownerType: StudyOwnerType, ownerId: number) {
-    return this.api.get<StudyAttachment[]>('/StudyAttachments/ByOwner' + query({ ownerType, ownerId }));
+    return this.api.get<StudyAttachment[]>(
+      '/StudyAttachments/ByOwner' + query({ ownerType, ownerId }),
+    );
   }
 
   /** ملف واحد لكل طلب — يُرجع أحداث HTTP لعرض شريط التقدّم؛ آخر حدث (Response) فيه المرفق المحفوظ */
-  upload(ownerType: StudyOwnerType, ownerId: number, attachmentTypeId: number, file: File): Observable<HttpEvent<StudyAttachment>> {
+  upload(
+    ownerType: StudyOwnerType,
+    ownerId: number,
+    attachmentTypeId: number,
+    file: File,
+  ): Observable<HttpEvent<StudyAttachment>> {
     const form = new FormData();
     form.append('file', file, file.name);
     return this.http.post<StudyAttachment>(
-      `${environment.apiUrl}/StudyAttachments/Upload` + query({ ownerType, ownerId, attachmentTypeId }), form,
-      { reportProgress: true, observe: 'events' });
+      `${environment.apiUrl}/StudyAttachments/Upload` +
+        query({ ownerType, ownerId, attachmentTypeId }),
+      form,
+      { reportProgress: true, observe: 'events' },
+    );
   }
 
-  remove(id: number) { return this.api.delete<{ message: string }>(`/StudyAttachments/Delete/${id}`); }
+  remove(id: number) {
+    return this.api.delete<{ message: string }>(`/StudyAttachments/Delete/${id}`);
+  }
 
   /** محتوى صورة أو PDF للمعاينة داخل نافذة */
-  previewBlob(id: number) { return this.api.getBlob(`/StudyAttachments/Get/${id}`); }
+  previewBlob(id: number) {
+    return this.api.getBlob(`/StudyAttachments/Get/${id}`);
+  }
 
   /** تنزيل ملف تدفقاً (يصلح لملف بحجم 1GB) */
-  download(a: StudyAttachment, onProgress?: (received: number, total: number | null) => void, signal?: AbortSignal): Promise<StreamDownloadResult> {
+  download(
+    a: StudyAttachment,
+    onProgress?: (received: number, total: number | null) => void,
+    signal?: AbortSignal,
+  ): Promise<StreamDownloadResult> {
     return streamDownload(`${environment.apiUrl}/StudyAttachments/Get/${a.id}?download=true`, {
-      fileName: a.fileName, token: this.auth.getToken(), signal, onProgress
+      fileName: a.fileName,
+      token: this.auth.getToken(),
+      signal,
+      onProgress,
     });
   }
 }

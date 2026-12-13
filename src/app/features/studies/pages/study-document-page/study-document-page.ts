@@ -18,24 +18,41 @@ import { AppPermission } from '@core/constants/access';
 import { AuthService } from '@core/services/auth.service';
 import { StudyActivity } from '../../components/common/study-activity';
 import { StudyApprovalsPanel } from '../../components/common/approvals-panel';
-import { AssignmentParent, StudyAssignmentFormDialog } from '../../components/documents/assignment-form-dialog';
+import {
+  AssignmentParent,
+  StudyAssignmentFormDialog,
+} from '../../components/documents/assignment-form-dialog';
 import { StudyAttachments } from '../../components/common/study-attachments';
 import { StudyProjectFormDialog } from '../../components/project/project-form-dialog';
 import { StudyOfficialNumberDialog } from '../../components/documents/official-number-dialog';
 import { StudyReasonDialog } from '../../components/common/reason-dialog';
 import { StudyRequestFormDialog } from '../../components/documents/request-form-dialog';
-import { ResponseParent, StudyResponseFormDialog } from '../../components/documents/response-form-dialog';
+import {
+  ResponseParent,
+  StudyResponseFormDialog,
+} from '../../components/documents/response-form-dialog';
 import { StudyResponsePlanningDialog } from '../../components/documents/response-planning-dialog';
 import { StudyResponseOfficeDaysDialog } from '../../components/documents/response-office-days-dialog';
-import { StartOrderParent, StudyStartOrderFormDialog } from '../../components/documents/start-order-form-dialog';
+import {
+  StartOrderParent,
+  StudyStartOrderFormDialog,
+} from '../../components/documents/start-order-form-dialog';
 import { StudyChainView } from '../../components/chain/study-chain';
 import { StudyDiwanFormDialog } from '../../components/diwan/diwan-form-dialog';
 import { StudyStatusChip } from '../../components/common/study-status-chip';
 import { StudyAccess } from '../../data-access/study-access';
-import { StudyDocumentsService, responseNumberSignal } from '../../data-access/study-documents.service';
+import {
+  StudyDocumentsService,
+  responseNumberSignal,
+} from '../../data-access/study-documents.service';
 import { StudyChainMemory } from '../../data-access/study-chain-memory';
 import {
-  StudyAssignment, StudyDocumentKind, StudyRecommendation, StudyRequest, StudyResponse, StudyStartOrder
+  StudyAssignment,
+  StudyDocumentKind,
+  StudyRecommendation,
+  StudyRequest,
+  StudyResponse,
+  StudyStartOrder,
 } from '../../data-access/studies.models';
 import { AnyStudyDocument, DOCUMENT_META, documentNumber } from '../../utils/document-meta';
 import { responseMoney, syrianEquivalent } from '../../utils/response-pricing';
@@ -45,11 +62,15 @@ import { liveReload } from '@core/services/live-reload';
 
 /** اسم كيان كل نوع مستند في الخادم — مفتاحه في البث اللحظي «Type:Id» (المستندات التالية في السلسلة تحمله سلفاً لها) */
 const DOCUMENT_ENTITY: Record<StudyDocumentKind, string> = {
-  requests: 'StudyRequest', assignments: 'StudyAssignment', responses: 'StudyAssignmentResponse', startOrders: 'StudyStartOrder'
+  requests: 'StudyRequest',
+  assignments: 'StudyAssignment',
+  responses: 'StudyAssignmentResponse',
+  startOrders: 'StudyStartOrder',
 };
 
 /** نافذة مفتوحة: تعديل المستند نفسه أو إصدار التالي في السلسلة */
-type Dialog = 'edit' | 'planning' | 'officeDays' | 'next' | 'cancel' | 'project' | 'officialNumber' | null;
+type Dialog =
+  'edit' | 'planning' | 'officeDays' | 'next' | 'cancel' | 'project' | 'officialNumber' | null;
 
 /**
  * صفحة مستند دراسة (طلب، تكليف، رد، أمر بدء) — نوعه من بيانات المسار.
@@ -58,13 +79,39 @@ type Dialog = 'edit' | 'planning' | 'officeDays' | 'next' | 'cancel' | 'project'
  */
 @Component({
   selector: 'app-study-document-page',
-  imports: [ActionButton, 
-    DatePipe, UtcPipe, ManagerNamePipe, RouterLink, ActionIcon, Alert, DeleteActionContent, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyApprovalsPanel, StudyReasonDialog,
-    StudyRequestFormDialog, StudyAssignmentFormDialog, StudyResponseFormDialog, StudyStartOrderFormDialog,
-    StudyAttachments, StudyActivity, StudyResponsePlanningDialog, StudyResponseOfficeDaysDialog, StudyProjectFormDialog, StudyDiwanFormDialog, StudyOfficialNumberDialog
+  imports: [
+    ActionButton,
+    DatePipe,
+    UtcPipe,
+    ManagerNamePipe,
+    RouterLink,
+    ActionIcon,
+    Alert,
+    DeleteActionContent,
+    StudyPageSkeleton,
+    Icon,
+    StudyChainView,
+    StudyStatusChip,
+    StudyApprovalsPanel,
+    StudyReasonDialog,
+    StudyRequestFormDialog,
+    StudyAssignmentFormDialog,
+    StudyResponseFormDialog,
+    StudyStartOrderFormDialog,
+    StudyAttachments,
+    StudyActivity,
+    StudyResponsePlanningDialog,
+    StudyResponseOfficeDaysDialog,
+    StudyProjectFormDialog,
+    StudyDiwanFormDialog,
+    StudyOfficialNumberDialog,
   ],
   templateUrl: './study-document-page.html',
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss', './study-document-page.scss']
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/list-tools.scss',
+    './study-document-page.scss',
+  ],
 })
 export class StudyDocumentPage {
   private service = inject(StudyDocumentsService);
@@ -77,13 +124,18 @@ export class StudyDocumentPage {
   /** صلاحية عرض سجل الدراسة */
   access = inject(StudyAccess).can;
 
-  kind = signal<StudyDocumentKind>(inject(ActivatedRoute).snapshot.data['kind'] as StudyDocumentKind);
+  kind = signal<StudyDocumentKind>(
+    inject(ActivatedRoute).snapshot.data['kind'] as StudyDocumentKind,
+  );
   meta = computed(() => DOCUMENT_META[this.kind()]);
   id = signal(0);
 
   doc = signal<AnyStudyDocument | null>(null);
   /** السلسلة: من المستند متى حُمِّل، وقبله آخر سلسلة عُرضت إن كانت هذه الصفحة منها (فلا تختفي أثناء الانتقال بين خطواتها) */
-  chain = computed(() => { const d = this.doc(); return d ? d.chain ?? null : this.chainMemory.chainFor(this.kind(), this.id()); });
+  chain = computed(() => {
+    const d = this.doc();
+    return d ? (d.chain ?? null) : this.chainMemory.chainFor(this.kind(), this.id());
+  });
   loading = signal(false);
   error = signal('');
   pending = { submit: signal(false), delete: signal(false), cancel: signal(false) };
@@ -97,21 +149,40 @@ export class StudyDocumentPage {
   notAvailable = StudyRecommendation.NotAvailable;
 
   /** رقم الرد RSP لبطاقة «إشعار الرد» في السلسلة */
-  private chainResponseNumber = responseNumberSignal(() => this.kind() === 'responses' ? null : this.doc()?.chain);
-  responseNumber = computed(() => this.kind() === 'responses' ? this.response()?.responseNumber ?? null : this.chainResponseNumber());
-  number = computed(() => { const d = this.doc(); return d ? documentNumber(this.kind(), d) : ''; });
-  request = computed(() => this.kind() === 'requests' ? this.doc() as StudyRequest | null : null);
-  assignment = computed(() => this.kind() === 'assignments' ? this.doc() as StudyAssignment | null : null);
-  response = computed(() => this.kind() === 'responses' ? this.doc() as StudyResponse | null : null);
+  private chainResponseNumber = responseNumberSignal(() =>
+    this.kind() === 'responses' ? null : this.doc()?.chain,
+  );
+  responseNumber = computed(() =>
+    this.kind() === 'responses'
+      ? (this.response()?.responseNumber ?? null)
+      : this.chainResponseNumber(),
+  );
+  number = computed(() => {
+    const d = this.doc();
+    return d ? documentNumber(this.kind(), d) : '';
+  });
+  request = computed(() =>
+    this.kind() === 'requests' ? (this.doc() as StudyRequest | null) : null,
+  );
+  assignment = computed(() =>
+    this.kind() === 'assignments' ? (this.doc() as StudyAssignment | null) : null,
+  );
+  response = computed(() =>
+    this.kind() === 'responses' ? (this.doc() as StudyResponse | null) : null,
+  );
   /** إشعار الرد لا يُرسل للاعتماد وجزء القسم المتابع ناقص (الخادم يرفضه أيضاً) */
   submitBlocked = computed(() => !!this.response()?.followingPartMissing?.length);
-  startOrder = computed(() => this.kind() === 'startOrders' ? this.doc() as StudyStartOrder | null : null);
+  startOrder = computed(() =>
+    this.kind() === 'startOrders' ? (this.doc() as StudyStartOrder | null) : null,
+  );
 
   /** الطلب الجذر للدراسة: سجلها واحد لكل السلسلة */
   rootRequestId = computed(() => {
     const d = this.doc();
     if (!d) return 0;
-    return this.kind() === 'requests' ? d.id : (d as StudyAssignment | StudyResponse | StudyStartOrder).requestId;
+    return this.kind() === 'requests'
+      ? d.id
+      : (d as StudyAssignment | StudyResponse | StudyStartOrder).requestId;
   });
   /** رفع مرفقات المستند وحذفها: صلاحية تعديله، وأن لا يكون ملغى (والخادم يتحقق مجدداً) */
   canAttach = computed(() => {
@@ -126,18 +197,23 @@ export class StudyDocumentPage {
   logKey = computed(() => [this.logVersion(), this.doc()]);
 
   /** زر الإرسال: الطلب بلا موقّعين فيُعتمد فوراً */
-  submitLabel = computed(() => this.kind() === 'requests' ? 'تسجيل نهائي' : 'إرسال للاعتماد');
+  submitLabel = computed(() => (this.kind() === 'requests' ? 'تسجيل نهائي' : 'إرسال للاعتماد'));
 
   /** أين وصل المستند وإلى أين يتجه (مسودة، بانتظار توقيع فلان، معتمد وانتقل إلى كذا) */
-  route = computed(() => { const d = this.doc(); return d ? routeNote(this.kind(), d as RouteDoc) : null; });
+  route = computed(() => {
+    const d = this.doc();
+    return d ? routeNote(this.kind(), d as RouteDoc) : null;
+  });
 
   /** إصدار المستند التالي في السلسلة (من علم الخادم) */
   next = computed<{ label: string } | null>(() => {
-    const r = this.request(), a = this.assignment();
+    const r = this.request(),
+      a = this.assignment();
     if (r?.canCreateAssignment) return { label: 'إصدار تكليف داخلي' };
     if (this.response()?.canCreateDiwanTransaction) return { label: 'تسجيل الصادر إلى الديوان' };
     if (a?.canCreateResponse) return { label: 'كتابة إشعار الرد' };
-    if (this.startOrder()?.canCreateProject && this.access().createProject) return { label: 'إنشاء مشروع' };
+    if (this.startOrder()?.canCreateProject && this.access().createProject)
+      return { label: 'إنشاء مشروع' };
     return null;
   });
 
@@ -149,85 +225,163 @@ export class StudyDocumentPage {
       a.needsTechnicalEvaluation && 'التقييم الفني الأولي وقابلية التنفيذ',
       a.needsResourceEstimate && 'تقدير الموارد والكوادر الهندسية والمدة',
       a.needsPreliminaryBudget && 'الميزانية التقديرية المبدئية للمشروع',
-      a.needsFinalRecommendation && 'التوصية الفنية النهائية للقسم'
+      a.needsFinalRecommendation && 'التوصية الفنية النهائية للقسم',
     ].filter(Boolean) as string[];
   });
 
   // ─────────── آباء النماذج: من المستند الحالي (للتعديل) أو له (لإصدار التالي) ───────────
   assignmentParent = computed<AssignmentParent | null>(() => {
-    const r = this.request(), a = this.assignment();
-    if (r) return { requestId: r.id, requestNumber: r.requestNumber, mainBeneficiary: r.mainBeneficiary, branchId: r.branchId, adminArchiveNumber: r.adminArchiveNumber, track: r.track };
-    if (a) return { requestId: a.requestId, requestNumber: a.requestNumber, mainBeneficiary: a.mainBeneficiary, branchId: a.branchId, adminArchiveNumber: null, track: a.chain?.track };
+    const r = this.request(),
+      a = this.assignment();
+    if (r)
+      return {
+        requestId: r.id,
+        requestNumber: r.requestNumber,
+        mainBeneficiary: r.mainBeneficiary,
+        branchId: r.branchId,
+        adminArchiveNumber: r.adminArchiveNumber,
+        track: r.track,
+      };
+    if (a)
+      return {
+        requestId: a.requestId,
+        requestNumber: a.requestNumber,
+        mainBeneficiary: a.mainBeneficiary,
+        branchId: a.branchId,
+        adminArchiveNumber: null,
+        track: a.chain?.track,
+      };
     return null;
   });
   responseParent = computed<ResponseParent | null>(() => {
-    const a = this.assignment(), s = this.response();
-    if (a) return { assignmentId: a.id, assignmentNumber: a.assignmentNumber, followingDepartmentName: a.followingDepartmentName, branchId: a.branchId };
-    if (s) return { assignmentId: s.assignmentId, assignmentNumber: s.assignmentNumber, followingDepartmentName: s.followingDepartmentName, branchId: s.branchId };
+    const a = this.assignment(),
+      s = this.response();
+    if (a)
+      return {
+        assignmentId: a.id,
+        assignmentNumber: a.assignmentNumber,
+        followingDepartmentName: a.followingDepartmentName,
+        branchId: a.branchId,
+      };
+    if (s)
+      return {
+        assignmentId: s.assignmentId,
+        assignmentNumber: s.assignmentNumber,
+        followingDepartmentName: s.followingDepartmentName,
+        branchId: s.branchId,
+      };
     return null;
   });
   startOrderParent = computed<StartOrderParent | null>(() => {
     const o = this.startOrder();
     // أمر البدء يُنشأ من صفحة معاملة الديوان؛ هنا تعديله فقط
     // الفرع الجغرافي: القسم المختص مثبّت على قسم التكليف المتابع (التنسيق والارتباط)، وهو القسم المختص المحفوظ
-    return o ? {
-      branchId: o.branchId, proposedManagerUserId: null, diwanNumber: o.diwanTransactionNumber ?? undefined,
-      track: o.chain?.track, followingDepartmentId: o.competentDepartmentId
-    } : null;
+    return o
+      ? {
+          branchId: o.branchId,
+          proposedManagerUserId: null,
+          diwanNumber: o.diwanTransactionNumber ?? undefined,
+          track: o.chain?.track,
+          followingDepartmentId: o.competentDepartmentId,
+        }
+      : null;
   });
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
-    liveReload('studies', () => this.load(), { keys: () => [`${DOCUMENT_ENTITY[this.kind()]}:${this.id()}`] });
-    inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
-      this.id.set(Number(p.get('id')));
-      this.doc.set(null);
-      this.dialog.set(null);
-      this.load();
+    liveReload('studies', () => this.load(), {
+      keys: () => [`${DOCUMENT_ENTITY[this.kind()]}:${this.id()}`],
     });
+    inject(ActivatedRoute)
+      .paramMap.pipe(takeUntilDestroyed())
+      .subscribe((p) => {
+        this.id.set(Number(p.get('id')));
+        this.doc.set(null);
+        this.dialog.set(null);
+        this.load();
+      });
   }
 
   load() {
-    this.latest(this.service.get(this.kind(), this.id()) as Observable<AnyStudyDocument>, this.loading, this.error, d => this.doc.set(d));
+    this.latest(
+      this.service.get(this.kind(), this.id()) as Observable<AnyStudyDocument>,
+      this.loading,
+      this.error,
+      (d) => this.doc.set(d),
+    );
   }
 
   async submit() {
     const kind = this.kind();
     const id = this.id();
     const action = kind === 'requests' ? 'save' : 'send';
-    const message = kind === 'requests'
-      ? `تسجيل الطلب نهائياً؟ يصبح معتمداً ولا يُعدَّل بعدها، ويمكن إصدار التكليف له${this.request()?.track === 2 ? ' (قسمه المتابع التنسيق والارتباط)' : ''}.`
-      : 'إرسال المستند للاعتماد؟ لا يُعدَّل أثناء التوقيع، ويُعاد إليك إن رُفض.';
-    if (!await this.confirm.ask(message, this.submitLabel(), undefined, action) || this.kind() !== kind || this.id() !== id) return;
-    this.run('submit', this.service.submit(kind, id) as Observable<AnyStudyDocument>, d => {
+    const message =
+      kind === 'requests'
+        ? `تسجيل الطلب نهائياً؟ يصبح معتمداً ولا يُعدَّل بعدها، ويمكن إصدار التكليف له${this.request()?.track === 2 ? ' (قسمه المتابع التنسيق والارتباط)' : ''}.`
+        : 'إرسال المستند للاعتماد؟ لا يُعدَّل أثناء التوقيع، ويُعاد إليك إن رُفض.';
+    if (
+      !(await this.confirm.ask(message, this.submitLabel(), undefined, action)) ||
+      this.kind() !== kind ||
+      this.id() !== id
+    )
+      return;
+    this.run('submit', this.service.submit(kind, id) as Observable<AnyStudyDocument>, (d) => {
       this.doc.set(d);
-      this.toast.success(kind === 'requests' ? 'سُجّل الطلب نهائياً — الخطوة التالية: إصدار التكليف الداخلي' :'أُرسل المستند للاعتماد — انظر «أين وصل» أعلى الصفحة', action);
+      this.toast.success(
+        kind === 'requests'
+          ? 'سُجّل الطلب نهائياً — الخطوة التالية: إصدار التكليف الداخلي'
+          : 'أُرسل المستند للاعتماد — انظر «أين وصل» أعلى الصفحة',
+        action,
+      );
     });
   }
 
   cancelDocument(reason: string) {
-    this.run('cancel', this.service.cancel(this.kind(), this.id(), reason) as Observable<AnyStudyDocument>, d => {
-      this.doc.set(d); this.dialog.set(null); this.toast.success('أُلغي المستند — يبقى في الأرشيف');
-    });
+    this.run(
+      'cancel',
+      this.service.cancel(this.kind(), this.id(), reason) as Observable<AnyStudyDocument>,
+      (d) => {
+        this.doc.set(d);
+        this.dialog.set(null);
+        this.toast.success('أُلغي المستند — يبقى في الأرشيف');
+      },
+    );
   }
 
   async remove() {
     const kind = this.kind();
     const id = this.id();
-    if (!await this.confirm.ask(`حذف المسودة «${this.number()}»؟ لا يمكن التراجع.`, 'حذف', undefined, 'delete') || this.kind() !== kind || this.id() !== id) return;
+    if (
+      !(await this.confirm.ask(
+        `حذف المسودة «${this.number()}»؟ لا يمكن التراجع.`,
+        'حذف',
+        undefined,
+        'delete',
+      )) ||
+      this.kind() !== kind ||
+      this.id() !== id
+    )
+      return;
     this.run('delete', this.service.remove(kind, id), () => {
       this.toast.success('حُذفت المسودة', 'delete');
-      this.router.navigate(['/studies/documents'], { queryParams: { type: kind === 'requests' ? null : kind } });
+      this.router.navigate(['/studies/documents'], {
+        queryParams: { type: kind === 'requests' ? null : kind },
+      });
     });
   }
 
   officialNumberSet(d: StudyRequest) {
-    this.dialog.set(null); this.doc.set(d);
+    this.dialog.set(null);
+    this.doc.set(d);
     this.toast.success('سُجّل الرقم الرسمي للطلب', 'save');
   }
 
   /** حُفظ المستند نفسه بعد التعديل */
-  edited(d: AnyStudyDocument) { this.dialog.set(null); this.doc.set(d); this.toast.success('تم الحفظ', 'save'); }
+  edited(d: AnyStudyDocument) {
+    this.dialog.set(null);
+    this.doc.set(d);
+    this.toast.success('تم الحفظ', 'save');
+  }
 
   /** أُنشئ المشروع من أمر البدء: إلى صفحته */
   projectCreated(id: number) {
@@ -251,7 +405,10 @@ export class StudyDocumentPage {
   }
 
   /** تغيّر سطر توقيع: يُعاد تحميل المستند (قد تتغيّر حالته وأعلامه) */
-  decided() { this.toast.success('حُفظ القرار'); this.load(); }
+  decided() {
+    this.toast.success('حُفظ القرار');
+    this.load();
+  }
 
   private run<T>(action: keyof typeof this.pending, call: Observable<T>, done: (value: T) => void) {
     if (!this.busy()) trackRequest(call, this.pending[action], this.actionError, done);

@@ -9,7 +9,7 @@ describe('Place search', () => {
 
   it('ships a few thousand Syrian places, each with a governorate', () => {
     expect(data.places.length).toBeGreaterThan(5000);
-    expect(data.places.every(p => /^SY\d\d$/.test(p[5]))).toBe(true);
+    expect(data.places.every((p) => /^SY\d\d$/.test(p[5]))).toBe(true);
   });
 
   it('normalizes hamza, ta marbuta, alef maqsura, diacritics and the definite article', () => {

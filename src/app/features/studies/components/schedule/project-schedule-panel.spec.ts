@@ -27,7 +27,9 @@ describe('scheduleFileProblem (فحص ملف المخطط قبل الرفع)', (
 
   it('caps the XML at the server limit but leaves the PDF uncapped', () => {
     expect(scheduleFileProblem(Xml, file('a.xml', MAX_SCHEDULE_XML_BYTES))).toBeNull();
-    expect(scheduleFileProblem(Xml, file('a.xml', MAX_SCHEDULE_XML_BYTES + 1))).toContain('50 ميغابايت');
+    expect(scheduleFileProblem(Xml, file('a.xml', MAX_SCHEDULE_XML_BYTES + 1))).toContain(
+      '50 ميغابايت',
+    );
     expect(scheduleFileProblem(Pdf, file('a.pdf', MAX_SCHEDULE_XML_BYTES + 1))).toBeNull();
   });
 });

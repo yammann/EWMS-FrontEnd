@@ -1,6 +1,16 @@
 import { HttpEventType } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
-import { Component, OnDestroy, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { fileSize } from '@core/utils/file-size';
@@ -16,7 +26,12 @@ import { latestRequest } from '@shared/ui/track-request';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import {
-  StudyProject, StudyProjectStatus, StudyQualityPhase, StudyScheduleFile, StudyScheduleFileKind, StudyScheduleTimeline
+  StudyProject,
+  StudyProjectStatus,
+  StudyQualityPhase,
+  StudyScheduleFile,
+  StudyScheduleFileKind,
+  StudyScheduleTimeline,
 } from '../../data-access/studies.models';
 import { nextSigner, scheduleRejection, scheduleSigners } from '../../utils/project-steps';
 import { StudyApprovalsPanel } from '../common/approvals-panel';
@@ -25,13 +40,28 @@ import { ExecutionScheduleGantt } from './execution-schedule-gantt';
 /** حدّ ملف XML في الخادم (StudyScheduleRules.MaxXmlBytes)؛ PDF بلا سقف */
 export const MAX_SCHEDULE_XML_BYTES = 50 * 1024 * 1024;
 
-interface Slot { kind: StudyScheduleFileKind; title: string; hint: string; accept: string; icon: 'docText' | 'chart'; }
+interface Slot {
+  kind: StudyScheduleFileKind;
+  title: string;
+  hint: string;
+  accept: string;
+  icon: 'docText' | 'chart';
+}
 const SLOTS: readonly Slot[] = [
-  { kind: StudyScheduleFileKind.Pdf, title: 'المخطط بصيغة PDF', hint: 'مطلوب — للعرض والطباعة كما صدر من برنامج الجدولة', accept: '.pdf,application/pdf', icon: 'docText' },
   {
-    kind: StudyScheduleFileKind.Xml, title: 'ملف XML (اختياري)', accept: '.xml,text/xml,application/xml', icon: 'chart',
-    hint: 'من Primavera P6 (File ← Export ← XML) أو MS Project (حفظ باسم ← XML)؛ يُعرض تفاعلياً هنا'
-  }
+    kind: StudyScheduleFileKind.Pdf,
+    title: 'المخطط بصيغة PDF',
+    hint: 'مطلوب — للعرض والطباعة كما صدر من برنامج الجدولة',
+    accept: '.pdf,application/pdf',
+    icon: 'docText',
+  },
+  {
+    kind: StudyScheduleFileKind.Xml,
+    title: 'ملف XML (اختياري)',
+    accept: '.xml,text/xml,application/xml',
+    icon: 'chart',
+    hint: 'من Primavera P6 (File ← Export ← XML) أو MS Project (حفظ باسم ← XML)؛ يُعرض تفاعلياً هنا',
+  },
 ];
 
 /** فحص سريع قبل الرفع (الخادم يفحص المحتوى نفسه): الامتداد والحجم */
@@ -39,8 +69,10 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
   const ext = file.name.toLowerCase().split('.').pop();
   if (file.size === 0) return 'الملف فارغ';
   if (kind === StudyScheduleFileKind.Pdf && ext !== 'pdf') return 'اختر ملف PDF';
-  if (kind === StudyScheduleFileKind.Xml && ext !== 'xml') return 'اختر ملف XML مصدَّراً من Primavera P6 أو MS Project';
-  if (kind === StudyScheduleFileKind.Xml && file.size > MAX_SCHEDULE_XML_BYTES) return 'ملف XML أكبر من 50 ميغابايت — صدّره دون مرفقات أو ملاحظات طويلة';
+  if (kind === StudyScheduleFileKind.Xml && ext !== 'xml')
+    return 'اختر ملف XML مصدَّراً من Primavera P6 أو MS Project';
+  if (kind === StudyScheduleFileKind.Xml && file.size > MAX_SCHEDULE_XML_BYTES)
+    return 'ملف XML أكبر من 50 ميغابايت — صدّره دون مرفقات أو ملاحظات طويلة';
   return null;
 }
 
@@ -56,9 +88,21 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
  */
 @Component({
   selector: 'app-study-project-schedule-panel',
-  imports: [ActionButton, ActionIcon, Alert, DatePipe, UtcPipe, FilePreview, Icon, RouterLink, ExecutionScheduleGantt, StudyApprovalsPanel],
+  imports: [
+    ActionButton,
+    ActionIcon,
+    Alert,
+    DatePipe,
+    UtcPipe,
+    FilePreview,
+    Icon,
+    RouterLink,
+    ExecutionScheduleGantt,
+    StudyApprovalsPanel,
+  ],
   templateUrl: './project-schedule-panel.html',
-  styles: [`
+  styles: [
+    `
     /* عنصر الشبكة في الصفحة هو المضيف لا .panel: بلا min-width: 0 يمدّ عرضُ المخطط الصفحةَ بدل أن يُمرَّر داخله */
     :host { display: grid; gap: 22px; min-width: 0; }
     @media (max-width: 760px) { :host { gap: 16px; } }
@@ -77,7 +121,8 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
     .bar span { display: block; height: 100%; background: var(--brand-600); transition: width .2s; }
     .count { font-weight: 400; color: var(--ink-500); font-size: 14px; }
     @media (max-width: 640px) { .slot { grid-template-columns: auto minmax(0, 1fr); } .slot-actions { grid-column: 1 / -1; justify-content: flex-start; } }
-  `]
+  `,
+  ],
 })
 export class StudyProjectSchedulePanel implements OnDestroy {
   private service = inject(StudyProjectsService);
@@ -95,17 +140,26 @@ export class StudyProjectSchedulePanel implements OnDestroy {
   size = fileSize;
 
   phase = computed(() => this.project().qualityPhase);
-  fileOf = (kind: StudyScheduleFileKind) => this.project().scheduleFiles.find(f => f.kind === kind) ?? null;
+  fileOf = (kind: StudyScheduleFileKind) =>
+    this.project().scheduleFiles.find((f) => f.kind === kind) ?? null;
   xml = computed(() => this.fileOf(StudyScheduleFileKind.Xml));
 
   /** تواقيع اعتماد المخطط (آخر جولة) وموقّعوها بحسب المسار */
-  approvals = computed(() => [...(this.project().scheduleApprovals ?? [])].sort((a, b) => a.sortOrder - b.sortOrder));
+  approvals = computed(() =>
+    [...(this.project().scheduleApprovals ?? [])].sort((a, b) => a.sortOrder - b.sortOrder),
+  );
   signers = computed(() => scheduleSigners(this.project().track));
-  approvalsHint = computed(() => `تُوقَّع بالترتيب: ${this.signers()}. اكتمالها يعتمد المخطط ويُشعر مكتب الطباعة والأرشفة، `
-    + 'وأي رفض (بسبب) يعيده إلى التخطيط ليستبدل الملف ويؤكد من جديد فتبدأ التواقيع من أولها.');
+  approvalsHint = computed(
+    () =>
+      `تُوقَّع بالترتيب: ${this.signers()}. اكتمالها يعتمد المخطط ويُشعر مكتب الطباعة والأرشفة، ` +
+      'وأي رفض (بسبب) يعيده إلى التخطيط ليستبدل الملف ويؤكد من جديد فتبدأ التواقيع من أولها.',
+  );
   /** اكتملت تواقيع المخطط (الخطوة 4 مع scheduleApprovedAt، أو ما بعدها) */
-  approved = computed(() => this.phase() === StudyQualityPhase.Archived
-    || (this.phase() === StudyQualityPhase.ScheduleUploaded && !!this.project().scheduleApprovedAt));
+  approved = computed(
+    () =>
+      this.phase() === StudyQualityPhase.Archived ||
+      (this.phase() === StudyQualityPhase.ScheduleUploaded && !!this.project().scheduleApprovedAt),
+  );
   /** رُفض المخطط وعاد إلى الخطوة 3 */
   rejection = computed(() => scheduleRejection(this.project()));
   /** الخطوة 4 قبل اكتمال التواقيع: يُقبل ملف XML وحده (قيد الخادم)، فلا يُعرض استبدال PDF */
@@ -116,26 +170,45 @@ export class StudyProjectSchedulePanel implements OnDestroy {
   canOpenArchive = computed(() => this.access().viewArchive);
 
   stateText = computed(() => {
-    const p = this.project(), hasXml = !!this.xml();
+    const p = this.project(),
+      hasXml = !!this.xml();
     const by = p.scheduleSubmittedByName ? ' — ' + p.scheduleSubmittedByName : '';
     const approvedBy = p.scheduleApprovedByName ? ` (آخر موقّع: ${p.scheduleApprovedByName})` : '';
     if (p.qualityPhase === StudyQualityPhase.Archived)
-      return `اعتُمد المخطط بكامل تواقيعه${approvedBy}، وطُبعت المخططات وأُرشفت. `
-        + (p.status === StudyProjectStatus.Completed ? 'سُلِّم المشروع.' : 'المشروع بانتظار تأكيد التسليم، فلا تُستبدل الملفات.');
+      return (
+        `اعتُمد المخطط بكامل تواقيعه${approvedBy}، وطُبعت المخططات وأُرشفت. ` +
+        (p.status === StudyProjectStatus.Completed
+          ? 'سُلِّم المشروع.'
+          : 'المشروع بانتظار تأكيد التسليم، فلا تُستبدل الملفات.')
+      );
     if (p.qualityPhase === StudyQualityPhase.ScheduleUploaded) {
-      if (p.scheduleApprovedAt) return `اعتُمد المخطط بكامل تواقيعه${approvedBy}. الخطوة التالية: الطباعة والأرشفة، ولا تُستبدل الملفات بعد الاعتماد.`;
+      if (p.scheduleApprovedAt)
+        return `اعتُمد المخطط بكامل تواقيعه${approvedBy}. الخطوة التالية: الطباعة والأرشفة، ولا تُستبدل الملفات بعد الاعتماد.`;
       const n = nextSigner(this.approvals());
-      return `أُكّد مخطط التنفيذ الزمني${by}، وهو قيد تواقيع الاعتماد${n ? `: بانتظار توقيع «${n.signerRoleName}»` : ''}.`
-        + (p.canUploadSchedule ? ' يمكن إضافة ملف XML أو استبداله حتى تكتمل التواقيع.' : '');
+      return (
+        `أُكّد مخطط التنفيذ الزمني${by}، وهو قيد تواقيع الاعتماد${n ? `: بانتظار توقيع «${n.signerRoleName}»` : ''}.` +
+        (p.canUploadSchedule ? ' يمكن إضافة ملف XML أو استبداله حتى تكتمل التواقيع.' : '')
+      );
     }
     if (p.qualityPhase === StudyQualityPhase.QualityApproved) {
       const r = this.rejection();
-      const returned = r ? `أُعيد المخطط${r.signer ? ` — ${r.signer.signerRoleName}${r.signer.signerName ? ` (${r.signer.signerName})` : ''}` : ''}: «${r.reason}». ` : '';
-      return returned + (p.canSubmitSchedule
-        ? (hasXml ? 'رُفع الملفان: راجعهما ثم أكّد رفع المخطط لتبدأ تواقيع اعتماده.'
-          : 'رُفع ملف PDF: أكّد رفع المخطط لتبدأ تواقيع اعتماده، أو أضف أولاً ملف XML (اختياري) للعرض التفاعلي.')
-        : p.canUploadSchedule ? (r ? 'استبدل الملف ثم أكّد الرفع من جديد.' : 'اعتمد ضبط الجودة المشروع: ارفع المخطط بصيغة PDF (وملف XML اختياري من Primavera P6 أو MS Project)، ثم أكّد الرفع.')
-        : r ? 'ينتظر استبدال المخطط من التخطيط وإدارة المشاريع.' : 'اعتمد ضبط الجودة المشروع، وينتظر رفع مخطط التنفيذ الزمني من التخطيط وإدارة المشاريع.');
+      const returned = r
+        ? `أُعيد المخطط${r.signer ? ` — ${r.signer.signerRoleName}${r.signer.signerName ? ` (${r.signer.signerName})` : ''}` : ''}: «${r.reason}». `
+        : '';
+      return (
+        returned +
+        (p.canSubmitSchedule
+          ? hasXml
+            ? 'رُفع الملفان: راجعهما ثم أكّد رفع المخطط لتبدأ تواقيع اعتماده.'
+            : 'رُفع ملف PDF: أكّد رفع المخطط لتبدأ تواقيع اعتماده، أو أضف أولاً ملف XML (اختياري) للعرض التفاعلي.'
+          : p.canUploadSchedule
+            ? r
+              ? 'استبدل الملف ثم أكّد الرفع من جديد.'
+              : 'اعتمد ضبط الجودة المشروع: ارفع المخطط بصيغة PDF (وملف XML اختياري من Primavera P6 أو MS Project)، ثم أكّد الرفع.'
+            : r
+              ? 'ينتظر استبدال المخطط من التخطيط وإدارة المشاريع.'
+              : 'اعتمد ضبط الجودة المشروع، وينتظر رفع مخطط التنفيذ الزمني من التخطيط وإدارة المشاريع.')
+      );
     }
     return 'يُرفع مخطط التنفيذ الزمني بعد اعتماد ضبط الجودة المشروع.';
   });
@@ -155,22 +228,34 @@ export class StudyProjectSchedulePanel implements OnDestroy {
 
   viewing = signal<PreviewFile | null>(null);
   pdfBlob = () => this.service.schedulePdf(this.project().id);
-  downloadViewing = () => { const f = this.fileOf(StudyScheduleFileKind.Pdf); if (f) void this.download(f); };
+  downloadViewing = () => {
+    const f = this.fileOf(StudyScheduleFileKind.Pdf);
+    if (f) void this.download(f);
+  };
 
   constructor() {
     // يُقرأ المخطط من جديد كلما تغيّر ملف XML (رفع أو استبدال)
     let shown = '';
     effect(() => {
-      const x = this.xml(), id = this.project().id;
+      const x = this.xml(),
+        id = this.project().id;
       const key = x ? `${id}:${x.id}:${x.uploadedAt}:${x.size}` : '';
       if (key === shown) return;
       shown = key;
-      untracked(() => { this.timeline.set(null); if (x) this.loadTimeline(); });
+      untracked(() => {
+        this.timeline.set(null);
+        if (x) this.loadTimeline();
+      });
     });
   }
 
   loadTimeline() {
-    this.latest(this.service.scheduleTimeline(this.project().id), this.timelineLoading, this.timelineError, t => this.timeline.set(t));
+    this.latest(
+      this.service.scheduleTimeline(this.project().id),
+      this.timelineLoading,
+      this.timelineError,
+      (t) => this.timeline.set(t),
+    );
   }
 
   picked(kind: StudyScheduleFileKind, input: HTMLInputElement) {
@@ -179,37 +264,58 @@ export class StudyProjectSchedulePanel implements OnDestroy {
     if (!file) return;
     this.error.set('');
     const problem = scheduleFileProblem(kind, file);
-    if (problem) { this.error.set(problem); return; }
-    this.progress.update(p => ({ ...p, [kind]: 0 }));
+    if (problem) {
+      this.error.set(problem);
+      return;
+    }
+    this.progress.update((p) => ({ ...p, [kind]: 0 }));
     const sub = this.service.uploadSchedule(this.project().id, kind, file).subscribe({
-      next: event => {
+      next: (event) => {
         if (event.type === HttpEventType.UploadProgress)
-          this.progress.update(p => ({ ...p, [kind]: event.total ? Math.min(100, Math.round(100 * event.loaded / event.total)) : 0 }));
+          this.progress.update((p) => ({
+            ...p,
+            [kind]: event.total ? Math.min(100, Math.round((100 * event.loaded) / event.total)) : 0,
+          }));
         else if (event.type === HttpEventType.Response && event.body) {
-          this.toast.success(kind === StudyScheduleFileKind.Pdf ? 'رُفع ملف PDF' : 'رُفع ملف XML', 'save');
+          this.toast.success(
+            kind === StudyScheduleFileKind.Pdf ? 'رُفع ملف PDF' : 'رُفع ملف XML',
+            'save',
+          );
           this.updated.emit(event.body);
         }
       },
-      error: e => { this.error.set(errorMessage(e, 'تعذر رفع الملف')); this.finish(kind); },
-      complete: () => this.finish(kind)
+      error: (e) => {
+        this.error.set(errorMessage(e, 'تعذر رفع الملف'));
+        this.finish(kind);
+      },
+      complete: () => this.finish(kind),
     });
     this.uploads.set(kind, sub);
   }
 
-  cancelUpload(kind: StudyScheduleFileKind) { this.uploads.get(kind)?.unsubscribe(); this.finish(kind); }
+  cancelUpload(kind: StudyScheduleFileKind) {
+    this.uploads.get(kind)?.unsubscribe();
+    this.finish(kind);
+  }
 
   private finish(kind: StudyScheduleFileKind) {
     this.uploads.delete(kind);
-    this.progress.update(p => { const { [kind]: _done, ...rest } = p; return rest; });
+    this.progress.update((p) => {
+      const { [kind]: _done, ...rest } = p;
+      return rest;
+    });
   }
 
-  preview(f: StudyScheduleFile) { this.viewing.set({ id: f.id, fileName: f.fileName, contentType: f.contentType }); }
+  preview(f: StudyScheduleFile) {
+    this.viewing.set({ id: f.id, fileName: f.fileName, contentType: f.contentType });
+  }
 
   async download(f: StudyScheduleFile) {
     if (this.downloading() != null) return;
     this.downloading.set(f.kind);
     try {
-      if (await this.service.downloadScheduleFile(this.project().id, f) === 'saved') this.toast.success(`حُفظ «${f.fileName}»`);
+      if ((await this.service.downloadScheduleFile(this.project().id, f)) === 'saved')
+        this.toast.success(`حُفظ «${f.fileName}»`);
     } catch (e) {
       this.toast.error(errorMessage(e, 'تعذر تنزيل الملف'));
     } finally {
@@ -217,5 +323,7 @@ export class StudyProjectSchedulePanel implements OnDestroy {
     }
   }
 
-  ngOnDestroy() { this.uploads.forEach(s => s.unsubscribe()); }
+  ngOnDestroy() {
+    this.uploads.forEach((s) => s.unsubscribe());
+  }
 }

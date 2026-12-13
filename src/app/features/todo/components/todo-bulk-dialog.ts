@@ -9,7 +9,8 @@ import { FormActions } from '@shared/ui/form-actions';
 
 /** إضافة عدة بنود دفعة واحدة: كل سطر بند (يناسب لصق نص منسوخ من رسالة أو محضر) */
 @Component({
-  selector: 'app-todo-bulk-dialog', imports: [FormActions, Alert, FormsModule, Modal],
+  selector: 'app-todo-bulk-dialog',
+  imports: [FormActions, Alert, FormsModule, Modal],
   template: `
     <app-modal heading="إضافة عدة بنود" subheading="كل سطر بند جديد" [busy]="saving()" (closed)="closed.emit()">
       <form (ngSubmit)="save()">
@@ -26,7 +27,7 @@ import { FormActions } from '@shared/ui/form-actions';
           [label]="'إضافة ' + titles().length + ' بنداً'" busyLabel="جارٍ الإضافة…" (dismissed)="closed.emit()" />
       </form>
     </app-modal>`,
-  styles: [`.form-hint.warn { color: var(--danger-600); }`]
+  styles: [`.form-hint.warn { color: var(--danger-600); }`],
 })
 export class TodoBulkDialog implements OnInit {
   private service = inject(ToDoService);
@@ -42,15 +43,29 @@ export class TodoBulkDialog implements OnInit {
   saving = signal(false);
   error = signal('');
 
-  titles = computed(() => this.text().split(/\r?\n/).map(t => t.trim()).filter(Boolean));
-  long = computed(() => this.titles().filter(t => t.length > TODO_LIMITS.titleLength));
+  titles = computed(() =>
+    this.text()
+      .split(/\r?\n/)
+      .map((t) => t.trim())
+      .filter(Boolean),
+  );
+  long = computed(() => this.titles().filter((t) => t.length > TODO_LIMITS.titleLength));
   tooMany = computed(() => this.titles().length > TODO_LIMITS.bulk);
   room = computed(() => Math.max(0, TODO_LIMITS.maxItems - this.list().itemsTotal));
 
-  ngOnInit() { this.text.set(this.initialText()); }
+  ngOnInit() {
+    this.text.set(this.initialText());
+  }
 
   save() {
     if (this.saving() || !this.titles().length) return;
-    trackRequest(this.service.bulkAdd(this.list().id, this.titles()), this.saving, this.error, l => { this.saved.emit(l); });
+    trackRequest(
+      this.service.bulkAdd(this.list().id, this.titles()),
+      this.saving,
+      this.error,
+      (l) => {
+        this.saved.emit(l);
+      },
+    );
   }
 }

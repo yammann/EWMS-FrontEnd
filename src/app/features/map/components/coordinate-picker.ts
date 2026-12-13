@@ -5,14 +5,18 @@ import { PlaceSearch } from './place-search';
 import { Place } from '@core/utils/places';
 import { Icon } from '@shared/ui/icon';
 
-export interface Coordinates { latitude: number; longitude: number; }
+export interface Coordinates {
+  latitude: number;
+  longitude: number;
+}
 
 /**
  * اختيار الإحداثيات على خريطة سوريا (بدون إنترنت): اختر المحافظة أولاً ثم انقر على المكان بدقة،
  * أو ابحث باسم المكان (مدينة/بلدة/قرية/حي) فتقفز الخريطة إليه، أو اكتب الإحداثيات يدوياً. يُستخدم في نموذج الموقع.
  */
 @Component({
-  selector: 'app-coordinate-picker', imports: [Icon, SyriaSvgMap, PlaceSearch],
+  selector: 'app-coordinate-picker',
+  imports: [Icon, SyriaSvgMap, PlaceSearch],
   template: `
     <div class="picker">
       <app-place-search (selected)="onPlace($event)" />
@@ -31,14 +35,16 @@ export interface Coordinates { latitude: number; longitude: number; }
         <span class="gov">@if (governorate()) { <app-icon name="mappin" [size]="14" /> {{ governorate() }} } @else { {{ latitude() != null ? 'خارج حدود المحافظات' : 'لم تُحدَّد النقطة بعد' }} }</span>
       </div>
     </div>`,
-  styles: [`
+  styles: [
+    `
     .picker { display: grid; gap: 8px; }
     .hint-bar { display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 12px; color: var(--ink-600); }
     .hint-bar em { font-style: normal; color: var(--ink-400); }
     .picker-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
     .picker-bar label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--ink-600); flex: 1; min-width: 130px; }
     .gov { font-size: 12px; font-weight: 700; color: var(--brand-700); padding-bottom: 10px; }
-  `]
+  `,
+  ],
 })
 export class CoordinatePicker {
   latitude = input<number | null>(null);
@@ -50,20 +56,29 @@ export class CoordinatePicker {
   private typed: { lat: number | null; lng: number | null } = { lat: null, lng: null };
   focus = signal<string | null>(null);
 
-  private current = computed(() => governorateOf(this.latitude(), this.longitude(), this.features()));
+  private current = computed(() =>
+    governorateOf(this.latitude(), this.longitude(), this.features()),
+  );
   governorate = computed(() => this.current()?.properties.nameAr ?? '');
-  focusName = computed(() => this.features().find(f => f.properties.code === this.focus())?.properties.nameAr ?? '');
+  focusName = computed(
+    () => this.features().find((f) => f.properties.code === this.focus())?.properties.nameAr ?? '',
+  );
 
   points = computed<MapPoint[]>(() => {
     const [lat, lng] = [this.latitude(), this.longitude()];
-    return lat == null || lng == null ? [] : [{ id: 0, latitude: lat, longitude: lng, label: 'النقطة المحددة', selected: true }];
+    return lat == null || lng == null
+      ? []
+      : [{ id: 0, latitude: lat, longitude: lng, label: 'النقطة المحددة', selected: true }];
   });
 
   constructor() {
     // عند فتح نموذج تعديل (أو إدخال يدوي) نعرض محافظة النقطة مباشرة
     effect(() => {
       const code = this.current()?.properties.code;
-      if (code) untracked(() => { if (!this.focus()) this.focus.set(code); });
+      if (code)
+        untracked(() => {
+          if (!this.focus()) this.focus.set(code);
+        });
     });
   }
 
@@ -77,8 +92,8 @@ export class CoordinatePicker {
     const value = Number(raw);
     if (!raw || Number.isNaN(value)) return;
     this.typed[which] = value;
-    const lat = which === 'lat' ? value : this.latitude() ?? this.typed.lat;
-    const lng = which === 'lng' ? value : this.longitude() ?? this.typed.lng;
+    const lat = which === 'lat' ? value : (this.latitude() ?? this.typed.lat);
+    const lng = which === 'lng' ? value : (this.longitude() ?? this.typed.lng);
     if (lat != null && lng != null) this.picked.emit({ latitude: lat, longitude: lng });
   }
 }

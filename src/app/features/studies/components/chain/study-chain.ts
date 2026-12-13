@@ -1,5 +1,17 @@
 import {
-  Component, DestroyRef, ElementRef, afterNextRender, afterRenderEffect, computed, effect, inject, input, signal, untracked, viewChild, viewChildren
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  afterRenderEffect,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+  viewChildren,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Icon } from '@shared/ui/icon';
@@ -12,16 +24,27 @@ type StepTone = 'done' | 'wait' | 'bad' | 'off' | 'missing';
 
 /** أيقونة كل خطوة (StudyStepIcon) */
 const STEP_ICONS: Record<ChainStep['key'], StudyStepIconName> = {
-  requests: 'request', assignments: 'assignment', responses: 'response', diwan: 'diwan', startOrders: 'start',
-  project: 'project', quality: 'quality', schedule: 'schedule', archive: 'archive', handover: 'handover'
+  requests: 'request',
+  assignments: 'assignment',
+  responses: 'response',
+  diwan: 'diwan',
+  startOrders: 'start',
+  project: 'project',
+  quality: 'quality',
+  schedule: 'schedule',
+  archive: 'archive',
+  handover: 'handover',
 };
 
 /** العجلة: تكبير الخطوة في الوسط، وعمق القوس (بُعد الخطوة عن القارئ بحسب بعدها عن الوسط)، ومنظوره (perspective في الأنماط) */
-const GROW = 0.2, DEPTH = 45, PERSPECTIVE = 1200;
+const GROW = 0.2,
+  DEPTH = 45,
+  PERSPECTIVE = 1200;
 /** بُعد دائرة الخطوة الطرفية عن حافة اللوحة: يتسع لعنوانها، والباقي للخط الممتد إلى الحافة */
 const EDGE = 72;
 /** نابض الدوران: صلابة وتخميد يعطيان تباطؤاً ثم ارتداداً خفيفاً قبل الاستقرار */
-const STIFFNESS = 60, DAMPING = 11;
+const STIFFNESS = 60,
+  DAMPING = 11;
 const smooth = (f: number) => f * f * (3 - 2 * f);
 
 /**
@@ -90,7 +113,7 @@ const smooth = (f: number) => f * f * (3 - 2 * f);
         </ol>
       </div>
   `,
-  styleUrl: './study-chain.scss'
+  styleUrl: './study-chain.scss',
 })
 export class StudyChainView {
   chain = input.required<StudyChain>();
@@ -115,14 +138,18 @@ export class StudyChainView {
   });
   /** خطوة الصفحة المفتوحة — العجلة تتوسطها؛ صفحة ليست في السلسلة: الجارية */
   home = computed(() => {
-    const at = this.steps().findIndex(s => s.key === this.current());
+    const at = this.steps().findIndex((s) => s.key === this.current());
     return at >= 0 ? at : this.running();
   });
   /** الخطوة التي في الوسط الآن (تتبدّل أثناء الدوران)، والتي تتجه إليها العجلة */
   centered = signal(0);
   aimed = signal(0);
   /** فهارس الوصلات: وصلة بين كل خطوتين متتاليتين */
-  segments = computed(() => this.steps().slice(1).map((_, i) => i));
+  segments = computed(() =>
+    this.steps()
+      .slice(1)
+      .map((_, i) => i),
+  );
 
   // حالة الدوران (خارج الإشارات: تتغير كل إطار)
   private pos = 0;
@@ -136,17 +163,21 @@ export class StudyChainView {
   private started = false;
   private lastHome = -1;
   private timers: ReturnType<typeof setTimeout>[] = [];
-  private reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private reduce =
+    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor() {
     // بعد كل رسم يتغير فيه عدد الخطوات أو خطوة الصفحة: أول مرة تدور العجلة من البداية، وبعدها تتجه إلى خطوة الصفحة الجديدة
     afterRenderEffect(() => {
       const home = this.home();
-      this.items(); this.segs();
+      this.items();
+      this.segs();
       untracked(() => {
         this.layout();
-        if (!this.started) { this.started = true; this.enter(home); }
-        else if (home !== this.lastHome) this.go(home);
+        if (!this.started) {
+          this.started = true;
+          this.enter(home);
+        } else if (home !== this.lastHome) this.go(home);
         this.lastHome = home;
         this.render();
       });
@@ -154,13 +185,17 @@ export class StudyChainView {
     afterNextRender(() => {
       const stage = this.stage()?.nativeElement;
       if (!stage || typeof ResizeObserver !== 'function') return;
-      const observer = new ResizeObserver(() => { this.layout(); this.render(); });
+      const observer = new ResizeObserver(() => {
+        this.layout();
+        this.render();
+      });
       observer.observe(stage);
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
     // السلسلة ورقم الرد للصفحة التالية، والخطوة التي في الوسط عند المغادرة لتبدأ منها عجلتها
     effect(() => {
-      const c = this.chain(), number = this.responseNumber();
+      const c = this.chain(),
+        number = this.responseNumber();
       untracked(() => {
         this.memory.remember(c);
         if (c.responseId && number) this.memory.rememberResponseNumber(c.responseId, number);
@@ -178,14 +213,28 @@ export class StudyChainView {
   /** حالة الخطوة لشكلها: done منجزة، wait جارية أو بانتظار، bad مرفوضة، off ملغاة، missing لم تصدر */
   tone(step: ChainStep): StepTone {
     if (!step.number && step.status === null) return 'missing';
-    switch (step.status) { case 3: return 'done'; case 4: return 'bad'; case 5: return 'off'; default: return 'wait'; }
+    switch (step.status) {
+      case 3:
+        return 'done';
+      case 4:
+        return 'bad';
+      case 5:
+        return 'off';
+      default:
+        return 'wait';
+    }
   }
   /** دائرة الخطوة (وحالتها إن لم يكن لها رقم) رابط صفحتها متى بلغتها الدراسة، إلا إن كانت الصفحة المفتوحة نفسها */
-  opens(step: ChainStep) { return !!step.link && !this.here(step) && this.tone(step) !== 'missing'; }
+  opens(step: ChainStep) {
+    return !!step.link && !this.here(step) && this.tone(step) !== 'missing';
+  }
   /** رابط الخطوة هو الصفحة المفتوحة (ضبط الجودة في صفحة المشروع: مراحله فيها) */
   here(step: ChainStep) {
-    const at = this.steps().find(s => s.key === this.current());
-    return step.key === this.current() || (!!at && at.link === step.link && at.query?.['tab'] === step.query?.['tab']);
+    const at = this.steps().find((s) => s.key === this.current());
+    return (
+      step.key === this.current() ||
+      (!!at && at.link === step.link && at.query?.['tab'] === step.query?.['tab'])
+    );
   }
   /** الخط بعد الخطوة i صلب إن وُجدت التالية */
   linked(i: number) {
@@ -193,9 +242,13 @@ export class StudyChainView {
     return !!next && this.tone(next) !== 'missing';
   }
   /** وممتلئ بلون العلامة إن اكتملت الخطوة i */
-  filled(i: number) { return this.linked(i) && this.tone(this.steps()[i]) === 'done'; }
+  filled(i: number) {
+    return this.linked(i) && this.tone(this.steps()[i]) === 'done';
+  }
 
-  iconOf(step: ChainStep): StudyStepIconName { return STEP_ICONS[step.key]; }
+  iconOf(step: ChainStep): StudyStepIconName {
+    return STEP_ICONS[step.key];
+  }
 
   // ───────────── العجلة ─────────────
 
@@ -216,7 +269,8 @@ export class StudyChainView {
     const step = this.steps()[i];
     if (step && this.opens(step)) {
       const url = this.router.createUrlTree([step.link], { queryParams: step.query ?? {} });
-      if (event.ctrlKey || event.metaKey || event.shiftKey) window.open(this.router.serializeUrl(url), '_blank');
+      if (event.ctrlKey || event.metaKey || event.shiftKey)
+        window.open(this.router.serializeUrl(url), '_blank');
       else void this.router.navigateByUrl(url);
       return;
     }
@@ -226,12 +280,21 @@ export class StudyChainView {
   /** الأسهم في اتجاه القراءة (اليسار = الخطوة التالية)، وHome/End لأول السلسلة وآخرها */
   onKey(event: KeyboardEvent) {
     const step = ({ ArrowLeft: 1, ArrowRight: -1 } as Record<string, number>)[event.key];
-    if (step) { event.preventDefault(); this.go(this.target + step); }
-    else if (event.key === 'Home') { event.preventDefault(); this.go(0); }
-    else if (event.key === 'End') { event.preventDefault(); this.go(this.steps().length - 1); }
+    if (step) {
+      event.preventDefault();
+      this.go(this.target + step);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      this.go(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      this.go(this.steps().length - 1);
+    }
   }
 
-  playIcon(i: number) { if (!this.reduce) this.icons()[i]?.play(); }
+  playIcon(i: number) {
+    if (!this.reduce) this.icons()[i]?.play();
+  }
 
   /** خمس خطوات (ثلاث تحت 640px) بمسافات متساوية، الطرفيتان على بعد EDGE من الحافتين؛ وعرض كل خطوة = المسافة بين خطوتين */
   private layout() {
@@ -249,19 +312,32 @@ export class StudyChainView {
    * والقادم من خارجها تدور عجلته من أول الدراسة
    */
   private enter(home: number) {
-    const from = this.steps().findIndex(s => s.key === this.memory.spotOf(this.chain().requestId));
-    if (from < 0) { this.spin(home); return; }
-    this.pos = this.target = from; this.vel = 0;
-    this.aimed.set(from); this.centered.set(from);
-    if (from === home) { this.land(home); return; }
+    const from = this.steps().findIndex(
+      (s) => s.key === this.memory.spotOf(this.chain().requestId),
+    );
+    if (from < 0) {
+      this.spin(home);
+      return;
+    }
+    this.pos = this.target = from;
+    this.vel = 0;
+    this.aimed.set(from);
+    this.centered.set(from);
+    if (from === home) {
+      this.land(home);
+      return;
+    }
     this.go(home);
   }
 
   /** الدوران عند الفتح: من أول الدراسة إلى خطوة الصفحة (أو هزّة قصيرة إن كانت في البداية)؛ بلا حركة: تقف عليها مباشرة */
   private spin(run: number) {
     if (this.reduce || typeof requestAnimationFrame !== 'function') {
-      this.pos = this.target = run; this.vel = 0; this.landed = true;
-      this.aimed.set(run); this.centered.set(run);
+      this.pos = this.target = run;
+      this.vel = 0;
+      this.landed = true;
+      this.aimed.set(run);
+      this.centered.set(run);
       return;
     }
     this.pos = this.target = run >= 2 ? 0 : run + 1.4;
@@ -272,12 +348,14 @@ export class StudyChainView {
 
   private animate() {
     if (this.reduce || typeof requestAnimationFrame !== 'function') {
-      this.pos = this.target; this.vel = 0; this.render();
+      this.pos = this.target;
+      this.vel = 0;
+      this.render();
       return;
     }
     if (this.frame) return;
     this.last = performance.now();
-    this.frame = requestAnimationFrame(t => this.tickFrame(t));
+    this.frame = requestAnimationFrame((t) => this.tickFrame(t));
   }
 
   /** إطار حركة: نابض مخمّد بالزمن الفعلي مقسّماً إلى خطوات ≤ 8ms (المدة نفسها على الأجهزة البطيئة)، ويتوقف حين تستقر */
@@ -296,16 +374,21 @@ export class StudyChainView {
       this.land(Math.round(this.target));
     }
     const settled = Math.abs(this.target - this.pos) < 0.0005 && Math.abs(this.vel) < 0.0005;
-    if (settled) { this.pos = this.target; this.vel = 0; }
+    if (settled) {
+      this.pos = this.target;
+      this.vel = 0;
+    }
     this.render();
-    this.frame = settled ? 0 : requestAnimationFrame(t => this.tickFrame(t));
+    this.frame = settled ? 0 : requestAnimationFrame((t) => this.tickFrame(t));
   }
 
   /** قفزة الاستقرار على الخطوة التي وقفت عليها العجلة، ثم حركة أيقونتها */
   private land(i: number) {
     const dot = this.items()[i]?.nativeElement.querySelector<HTMLElement>('.dot');
     if (!dot) return;
-    this.items().forEach(ref => ref.nativeElement.querySelector('.dot')?.classList.remove('land'));
+    this.items().forEach((ref) =>
+      ref.nativeElement.querySelector('.dot')?.classList.remove('land'),
+    );
     void dot.getBoundingClientRect();
     dot.classList.add('land');
     this.timers.push(setTimeout(() => this.playIcon(i), 120));
@@ -313,7 +396,8 @@ export class StudyChainView {
 
   /** شفافية الخطوة بحسب بعدها عن الوسط: الخمس ظاهرة، وما بعدها يتلاشى سريعاً وهو يدخل أو يخرج من طرف العجلة */
   private fade(d: number) {
-    const a = Math.abs(d), side = this.side;
+    const a = Math.abs(d),
+      side = this.side;
     return a <= side ? 1 - a * 0.16 : Math.max(0, (1 - side * 0.16) * (1 - (a - side) / 0.6));
   }
 
@@ -323,9 +407,12 @@ export class StudyChainView {
    */
   private render() {
     const slot = this.slot;
-    const z = (d: number) => -DEPTH * d * d, x = (d: number) => -d * slot * (PERSPECTIVE - z(d)) / PERSPECTIVE;
+    const z = (d: number) => -DEPTH * d * d,
+      x = (d: number) => (-d * slot * (PERSPECTIVE - z(d))) / PERSPECTIVE;
     this.items().forEach((ref, i) => {
-      const el = ref.nativeElement, d = i - this.pos, opacity = this.fade(d);
+      const el = ref.nativeElement,
+        d = i - this.pos,
+        opacity = this.fade(d);
       const scale = 1 + GROW * smooth(Math.max(0, 1 - Math.abs(d)));
       el.style.transform = `translate3d(${x(d)}px, 0, ${z(d)}px) scale(${scale})`;
       el.style.opacity = String(opacity);
@@ -335,8 +422,11 @@ export class StudyChainView {
     // الوصلة من الخطوة i إلى i+1: طولها وميلها من موقعي الدائرتين على القوس، وتظهر بشفافية أقرب طرفيها إلى الوسط
     // (فوصلة الطرفية إلى خطوة مخفية تمتد إلى الحافة وتذوب فيها)
     this.segs().forEach((ref, i) => {
-      const el = ref.nativeElement, d = i - this.pos;
-      const dx = x(d) - x(d + 1), dz = z(d + 1) - z(d), length = Math.hypot(dx, dz);
+      const el = ref.nativeElement,
+        d = i - this.pos;
+      const dx = x(d) - x(d + 1),
+        dz = z(d + 1) - z(d),
+        length = Math.hypot(dx, dz);
       el.style.width = `${length}px`;
       el.style.left = `calc(50% - ${length}px)`;
       el.style.transform = `translate3d(${x(d)}px, 0, ${z(d)}px) rotateY(${Math.atan2(dz, dx)}rad)`;
@@ -348,6 +438,9 @@ export class StudyChainView {
   steps = computed(() => {
     const c = this.chain();
     // رقم الرد: من الصفحة بعد جلبه، أو مما حفظته صفحة سابقة من الدراسة نفسها
-    return chainSteps(c, this.responseNumber() ?? (c.responseId ? this.memory.responseNumber(c.responseId) : null));
+    return chainSteps(
+      c,
+      this.responseNumber() ?? (c.responseId ? this.memory.responseNumber(c.responseId) : null),
+    );
   });
 }

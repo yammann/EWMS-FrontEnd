@@ -2,12 +2,21 @@ import { WELCOME_DEFAULT_TITLE, WELCOME_NAME_TOKEN, welcomeAsSeen } from './welc
 
 describe('welcomeAsSeen (معاينة الرسالة الترحيبية)', () => {
   it('replaces the name token in both title and message', () => {
-    const seen = welcomeAsSeen({ title: `صباح الخير ${WELCOME_NAME_TOKEN}`, message: `أهلاً ${WELCOME_NAME_TOKEN}، يوماً موفقاً` }, 'سارة أحمد');
+    const seen = welcomeAsSeen(
+      {
+        title: `صباح الخير ${WELCOME_NAME_TOKEN}`,
+        message: `أهلاً ${WELCOME_NAME_TOKEN}، يوماً موفقاً`,
+      },
+      'سارة أحمد',
+    );
     expect(seen).toEqual({ title: 'صباح الخير سارة أحمد', message: 'أهلاً سارة أحمد، يوماً موفقاً' });
   });
 
   it('replaces every occurrence and trims the user name', () => {
-    const seen = welcomeAsSeen({ title: 't', message: `${WELCOME_NAME_TOKEN} و${WELCOME_NAME_TOKEN}` }, '  خالد  ');
+    const seen = welcomeAsSeen(
+      { title: 't', message: `${WELCOME_NAME_TOKEN} و${WELCOME_NAME_TOKEN}` },
+      '  خالد  ',
+    );
     expect(seen.message).toBe('خالد وخالد');
   });
 
@@ -17,6 +26,9 @@ describe('welcomeAsSeen (معاينة الرسالة الترحيبية)', () =>
   });
 
   it('leaves text without the token untouched', () => {
-    expect(welcomeAsSeen({ title: 'عنوان', message: 'نص بلا اسم' }, 'س')).toEqual({ title: 'عنوان', message: 'نص بلا اسم' });
+    expect(welcomeAsSeen({ title: 'عنوان', message: 'نص بلا اسم' }, 'س')).toEqual({
+      title: 'عنوان',
+      message: 'نص بلا اسم',
+    });
   });
 });

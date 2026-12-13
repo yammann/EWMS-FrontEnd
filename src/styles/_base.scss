@@ -1,10 +1,18 @@
 /* =========================================================
    الأساس: إعادة الضبط، الخط، تخطيط الصفحات
    ========================================================= */
-* { box-sizing: border-box; }
-html, body { min-height: 100%; margin: 0; }
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+}
 
 body {
   direction: rtl;
@@ -16,18 +24,40 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  transition: background-color .3s var(--ease), color .3s var(--ease);
+  transition:
+    background-color 0.3s var(--ease),
+    color 0.3s var(--ease);
 }
 
-h1, h2, h3, h4 { margin: 0; color: var(--ink-900); font-weight: 700; letter-spacing: -.01em; line-height: 1.3; }
-p { margin: 0; }
-button, input, textarea, select { font: inherit; }
-a { color: inherit; text-decoration: none; }
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  color: var(--ink-900);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+p {
+  margin: 0;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
 
 /* روابط داخل الجداول وقوائم البيانات والنصوص (رقم مستند، كود مشروع…): لون الثيم وخط سفلي منقّط يوضح أنها قابلة للضغط،
    ويصير الخط متصلاً مع خلفية خفيفة عند التأشير — طلب المستخدم 2026-12-12. الأزرار والشارات المرسومة كروابط مستثناة. */
 :is(td, dd, p, .route-text) a[href]:not(.btn, .icon-btn, .t-chip, .open-link),
-a.cell-link, button.cell-link {
+a.cell-link,
+button.cell-link {
   color: var(--brand-700);
   text-decoration: underline dotted;
   text-decoration-color: var(--brand-300);
@@ -35,28 +65,50 @@ a.cell-link, button.cell-link {
   text-underline-offset: 4px;
   border-radius: 4px;
   cursor: pointer;
-  transition: color .15s var(--ease), background-color .15s var(--ease), text-decoration-color .15s var(--ease);
+  transition:
+    color 0.15s var(--ease),
+    background-color 0.15s var(--ease),
+    text-decoration-color 0.15s var(--ease);
 }
 :is(td, dd, p, .route-text) a[href]:not(.btn, .icon-btn, .t-chip, .open-link):hover,
-a.cell-link:hover, button.cell-link:hover:not(:disabled) {
+a.cell-link:hover,
+button.cell-link:hover:not(:disabled) {
   color: var(--brand-800);
   text-decoration-style: solid;
   text-decoration-color: currentColor;
   background: var(--brand-50);
   box-shadow: 0 0 0 3px var(--brand-50);
 }
-svg { display: block; }
-::selection { background: var(--brand-200); }
+svg {
+  display: block;
+}
+::selection {
+  background: var(--brand-200);
+}
 
 /* صفحات الطباعة (نموذج الإجازة، التقارير، إيصالات الصيانة): ورق أبيض خلف الورقة ولو فُعّلت «رسومات الخلفية» */
-@media print { html, body { background: #fff !important; } }
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+}
 
-:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 6px; }
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
 
 /* شريط التمرير الرفيع (macOS) */
-* { scrollbar-width: thin; scrollbar-color: var(--ink-300) transparent; }
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-300) transparent;
+}
 /* صفحات خطوات الدراسة: مكان شريط التمرير محجوز، فلا ينزاح العرض بين التحميل واكتماله */
-html:has(.chain-panel) { scrollbar-gutter: stable; }
+html:has(.chain-panel) {
+  scrollbar-gutter: stable;
+}
 
 /* =========================================================
    تخطيط الصفحة (مشترك بين كل الصفحات)
@@ -84,7 +136,9 @@ html:has(.chain-panel) { scrollbar-gutter: stable; }
   margin-bottom: 2px;
 }
 
-.page-title { min-width: 0; }
+.page-title {
+  min-width: 0;
+}
 
 .eyebrow {
   display: inline-flex;
@@ -109,7 +163,7 @@ html:has(.chain-panel) { scrollbar-gutter: stable; }
   font-size: clamp(26px, 3.2vw, 34px);
   font-weight: 700;
   line-height: 1.25;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
 }
 
 .page-header p {
@@ -127,15 +181,23 @@ html:has(.chain-panel) { scrollbar-gutter: stable; }
   flex-wrap: wrap;
 }
 
-.new-btn { white-space: nowrap; }
+.new-btn {
+  white-space: nowrap;
+}
 
 /* =========================================================
    الشبكات
    ========================================================= */
-.stats-grid { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stats-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 
 @media (max-width: 1150px) {
-  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 760px) {
@@ -143,19 +205,46 @@ html:has(.chain-panel) { scrollbar-gutter: stable; }
   .departments-page,
   .branches-page,
   .users-page,
-  .roles-page { --page-pad-x: 16px; padding: 20px var(--page-pad-x) 28px; gap: 16px; }
+  .roles-page {
+    --page-pad-x: 16px;
+    padding: 20px var(--page-pad-x) 28px;
+    gap: 16px;
+  }
 
-  .page-header { flex-direction: column; align-items: flex-start; gap: 14px; }
-  .page-header button { width: 100%; }
-  .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .header-actions { width: 100%; }
-  .header-actions button { flex: 1; }
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .page-header button {
+    width: 100%;
+  }
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .header-actions {
+    width: 100%;
+  }
+  .header-actions button {
+    flex: 1;
+  }
 }
 
 @media (max-width: 480px) {
-  .stats-grid { grid-template-columns: 1fr; }
-  .page-header h1 { font-size: 25px; }
-  .page-header p  { font-size: 13px; }
-  .header-actions { flex-direction: column; }
-  .header-actions button { width: 100%; }
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .page-header h1 {
+    font-size: 25px;
+  }
+  .page-header p {
+    font-size: 13px;
+  }
+  .header-actions {
+    flex-direction: column;
+  }
+  .header-actions button {
+    width: 100%;
+  }
 }

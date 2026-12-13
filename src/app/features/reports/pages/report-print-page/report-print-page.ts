@@ -17,9 +17,10 @@ import { Alert } from '@shared/ui/alert';
  * فتح الصفحة يُسجَّل «طباعة» في سجل السحب. الحفظ PDF من نافذة طباعة المتصفح (بلا إنترنت).
  */
 @Component({
-  selector: 'app-report-print', imports: [Alert, BackButton, Icon, Logo, DatePipe, UtcPipe],
+  selector: 'app-report-print',
+  imports: [Alert, BackButton, Icon, Logo, DatePipe, UtcPipe],
   templateUrl: './report-print-page.html',
-  styleUrl: './report-print-page.scss'
+  styleUrl: './report-print-page.scss',
 })
 export class ReportPrintPage {
   private route = inject(ActivatedRoute);
@@ -33,23 +34,34 @@ export class ReportPrintPage {
   numeric = isNumeric;
 
   columns = computed(() => printColumns(this.data()?.table.columns ?? []));
-  hasSums = computed(() => this.columns().some(c => c.column.sum));
+  hasSums = computed(() => this.columns().some((c) => c.column.sum));
   totals = computed(() => {
     const rows = this.data()?.table.rows ?? [];
-    return this.columns().map(c => c.column.sum ? formatCell(columnTotal(rows, c.index), c.column.type) : '');
+    return this.columns().map((c) =>
+      c.column.sum ? formatCell(columnTotal(rows, c.index), c.column.type) : '',
+    );
   });
 
   constructor() {
     const key = this.route.snapshot.paramMap.get('key') ?? '';
     const query = this.route.snapshot.queryParamMap;
-    const filters: ReportValues = Object.fromEntries(query.keys.map(k => [k, query.get(k) ?? '']));
-    inject(ReportService).print(key, filters).subscribe({
-      next: d => { this.data.set(d); if (d.landscape) this.landscapePages(); },
-      error: e => this.error.set(e.message)
-    });
+    const filters: ReportValues = Object.fromEntries(
+      query.keys.map((k) => [k, query.get(k) ?? '']),
+    );
+    inject(ReportService)
+      .print(key, filters)
+      .subscribe({
+        next: (d) => {
+          this.data.set(d);
+          if (d.landscape) this.landscapePages();
+        },
+        error: (e) => this.error.set(e.message),
+      });
   }
 
-  print() { window.print(); }
+  print() {
+    window.print();
+  }
 
   /**
    * الجداول العريضة على A4 بالعرض: قاعدة @page عامة تُضاف بعد أنماط الصفحة (فتغلب حجمها) وتُزال عند المغادرة.

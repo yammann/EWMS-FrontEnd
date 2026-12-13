@@ -7,7 +7,8 @@ import { ActionButton } from './action-button';
  * زر الإنشاء يظهر فقط حين يُمرَّر `createLabel` (مثلاً بحسب الصلاحية). الشكل من الفئات العامة.
  */
 @Component({
-  selector: 'app-admin-header', imports: [ActionButton, Icon],
+  selector: 'app-admin-header',
+  imports: [ActionButton, Icon],
   template: `
     <header class="page-header">
       <div class="page-title">
@@ -25,7 +26,7 @@ import { ActionButton } from './action-button';
         }
       </div>
     </header>`,
-  styles: [`:host { display: contents; }`]
+  styles: [`:host { display: contents; }`],
 })
 export class AdminHeader {
   eyebrow = input('');

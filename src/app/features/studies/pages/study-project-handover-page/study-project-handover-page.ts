@@ -22,7 +22,13 @@ import { responseNumberSignal } from '../../data-access/study-documents.service'
 import { StudyChainMemory } from '../../data-access/study-chain-memory';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import {
-  StudyDecision, StudyProject, StudyProjectArchive, StudyProjectStatus, StudyQualityPhase, StudyStageStatus, StudyTrack
+  StudyDecision,
+  StudyProject,
+  StudyProjectArchive,
+  StudyProjectStatus,
+  StudyQualityPhase,
+  StudyStageStatus,
+  StudyTrack,
 } from '../../data-access/studies.models';
 import { HANDOVER_CONFIRMERS, handoverRejection } from '../../utils/project-steps';
 import { ActionButton } from '@shared/ui/action-button';
@@ -32,8 +38,10 @@ import { dayText } from '@core/utils/format';
 
 type Tab = 'stages' | 'team' | 'schedule' | 'drawings';
 const TABS: { key: Tab; label: string }[] = [
-  { key: 'stages', label: 'المراحل' }, { key: 'team', label: 'الفريق' },
-  { key: 'schedule', label: 'مخطط التنفيذ' }, { key: 'drawings', label: 'المخططات' }
+  { key: 'stages', label: 'المراحل' },
+  { key: 'team', label: 'الفريق' },
+  { key: 'schedule', label: 'مخطط التنفيذ' },
+  { key: 'drawings', label: 'المخططات' },
 ];
 /** حالة التسليم للافتة أعلى الصفحة */
 export type HandoverState = 'cancelled' | 'delivered' | 'awaiting' | 'rejected' | 'notYet';
@@ -47,11 +55,27 @@ export type HandoverState = 'cancelled' | 'delivered' | 'awaiting' | 'rejected' 
 @Component({
   selector: 'app-study-project-handover-page',
   imports: [
-    DatePipe, UtcPipe, ManagerNamePipe, RouterLink, Alert, ActionButton, StudyPageSkeleton, Icon, StudyChainView, StudyStatusChip, StudyProgress, StudyApprovalsPanel,
-    StudyProjectSchedulePanel, StudyArchiveDrawings
+    DatePipe,
+    UtcPipe,
+    ManagerNamePipe,
+    RouterLink,
+    Alert,
+    ActionButton,
+    StudyPageSkeleton,
+    Icon,
+    StudyChainView,
+    StudyStatusChip,
+    StudyProgress,
+    StudyApprovalsPanel,
+    StudyProjectSchedulePanel,
+    StudyArchiveDrawings,
   ],
   templateUrl: './study-project-handover-page.html',
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss', './study-project-handover-page.scss']
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/list-tools.scss',
+    './study-project-handover-page.scss',
+  ],
 })
 export class StudyProjectHandoverPage {
   private service = inject(StudyProjectsService);
@@ -70,7 +94,10 @@ export class StudyProjectHandoverPage {
   id = signal(0);
   project = signal<StudyProject | null>(null);
   /** السلسلة: من المستند متى حُمِّل، وقبله آخر سلسلة عُرضت إن كانت هذه الصفحة منها (فلا تختفي أثناء الانتقال بين خطواتها) */
-  chain = computed(() => { const p = this.project(); return p ? p.chain ?? null : this.chainMemory.chainFor('handover', this.id()); });
+  chain = computed(() => {
+    const p = this.project();
+    return p ? (p.chain ?? null) : this.chainMemory.chainFor('handover', this.id());
+  });
   loading = signal(false);
   error = signal('');
   responseNumber = responseNumberSignal(() => this.project()?.chain);
@@ -85,21 +112,39 @@ export class StudyProjectHandoverPage {
   regional = computed(() => this.project()?.track === StudyTrack.Coordination);
   readonly confirmers = HANDOVER_CONFIRMERS;
   /** رفض تسليم قديم (قبل 2026-12-10) أعاد المشروع إلى الأقسام */
-  rejection = computed(() => { const p = this.project(); return p ? handoverRejection(p) : null; });
+  rejection = computed(() => {
+    const p = this.project();
+    return p ? handoverRejection(p) : null;
+  });
   /** سطور التسليم القديمة بلا توقيع (لا تُنشأ سطور جديدة، ولا يُوقَّع على المعلّق منها) */
-  readonlyApprovals = computed(() => (this.project()?.approvals ?? []).map(a => ({ ...a, canDecide: false })));
+  readonlyApprovals = computed(() =>
+    (this.project()?.approvals ?? []).map((a) => ({ ...a, canDecide: false })),
+  );
   /** اكتملت تواقيع المخطط الزمني (الخطوة 4 مع scheduleApprovedAt، أو ما بعدها) */
   scheduleApproved = computed(() => {
     const p = this.project();
-    return !!p && (p.qualityPhase === StudyQualityPhase.Archived || (p.qualityPhase === StudyQualityPhase.ScheduleUploaded && !!p.scheduleApprovedAt));
+    return (
+      !!p &&
+      (p.qualityPhase === StudyQualityPhase.Archived ||
+        (p.qualityPhase === StudyQualityPhase.ScheduleUploaded && !!p.scheduleApprovedAt))
+    );
   });
   confirming = signal(false);
   actionError = signal('');
   /** من وقّع التسليم (الموافقات) بالترتيب — للافتة «سُلِّم» */
-  signedBy = computed(() => (this.project()?.approvals ?? [])
-    .filter(a => a.decision === StudyDecision.Approved || a.decision === StudyDecision.ApprovedWithNotes)
-    .sort((a, b) => a.sortOrder - b.sortOrder));
-  signedByText = computed(() => this.signedBy().map(a => a.signerName ? `${a.signerRoleName} (${a.signerName})` : a.signerRoleName).join(' ← '));
+  signedBy = computed(() =>
+    (this.project()?.approvals ?? [])
+      .filter(
+        (a) =>
+          a.decision === StudyDecision.Approved || a.decision === StudyDecision.ApprovedWithNotes,
+      )
+      .sort((a, b) => a.sortOrder - b.sortOrder),
+  );
+  signedByText = computed(() =>
+    this.signedBy()
+      .map((a) => (a.signerName ? `${a.signerRoleName} (${a.signerName})` : a.signerRoleName))
+      .join(' ← '),
+  );
 
   state = computed<HandoverState>(() => {
     const p = this.project();
@@ -111,38 +156,68 @@ export class StudyProjectHandoverPage {
   });
 
   /** مراحل العمل والجودة (مراحل المستندات تُغلق مع إنشاء المشروع فلا تُراجع هنا) */
-  stages = computed(() => [...(this.project()?.stages ?? [])].filter(s => s.linkedDocument === 0).sort((a, b) => a.sortOrder - b.sortOrder));
-  documentStages = computed(() => (this.project()?.stages ?? []).filter(s => s.linkedDocument !== 0).length);
-  workStages = computed(() => this.stages().filter(s => !s.isQualityControl));
-  closedWork = computed(() => this.workStages().filter(s => s.status === StudyStageStatus.Closed).length);
-  members = computed(() => (this.project()?.departments ?? []).reduce((n, d) => n + d.members.length, 0));
+  stages = computed(() =>
+    [...(this.project()?.stages ?? [])]
+      .filter((s) => s.linkedDocument === 0)
+      .sort((a, b) => a.sortOrder - b.sortOrder),
+  );
+  documentStages = computed(
+    () => (this.project()?.stages ?? []).filter((s) => s.linkedDocument !== 0).length,
+  );
+  workStages = computed(() => this.stages().filter((s) => !s.isQualityControl));
+  closedWork = computed(
+    () => this.workStages().filter((s) => s.status === StudyStageStatus.Closed).length,
+  );
+  members = computed(() =>
+    (this.project()?.departments ?? []).reduce((n, d) => n + d.members.length, 0),
+  );
 
-  showSchedule = computed(() => { const p = this.project(); return !!p && (p.canViewSchedule || p.canUploadSchedule); });
+  showSchedule = computed(() => {
+    const p = this.project();
+    return !!p && (p.canViewSchedule || p.canUploadSchedule);
+  });
   showDrawings = computed(() => this.access().viewArchive && !this.archiveHidden());
-  visibleTabs = computed(() => TABS.filter(t => (t.key !== 'schedule' || this.showSchedule()) && (t.key !== 'drawings' || this.showDrawings())));
-  activeTab = computed<Tab>(() => this.visibleTabs().some(t => t.key === this.tab()) ? this.tab() : 'stages');
-
+  visibleTabs = computed(() =>
+    TABS.filter(
+      (t) =>
+        (t.key !== 'schedule' || this.showSchedule()) &&
+        (t.key !== 'drawings' || this.showDrawings()),
+    ),
+  );
+  activeTab = computed<Tab>(() =>
+    this.visibleTabs().some((t) => t.key === this.tab()) ? this.tab() : 'stages',
+  );
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload('studies', () => this.load(), { keys: () => [`StudyProject:${this.id()}`] });
-    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((p) => {
       this.id.set(Number(p.get('id')));
-      this.project.set(null); this.archive.set(null); this.archiveHidden.set(false); this.archiveError.set('');
+      this.project.set(null);
+      this.archive.set(null);
+      this.archiveHidden.set(false);
+      this.archiveError.set('');
       this.load();
     });
-    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((p) => {
       const wanted = p.get('tab') as Tab | null;
-      this.tab.set(wanted && TABS.some(t => t.key === wanted) ? wanted : 'stages');
+      this.tab.set(wanted && TABS.some((t) => t.key === wanted) ? wanted : 'stages');
     });
   }
 
   setTab(tab: Tab) {
-    this.router.navigate([], { queryParams: { tab: tab === 'stages' ? null : tab }, queryParamsHandling: 'merge', replaceUrl: true });
+    this.router.navigate([], {
+      queryParams: { tab: tab === 'stages' ? null : tab },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   load() {
-    this.latest(this.service.get(this.id()), this.loading, this.error, p => { this.project.set(p); this.loadArchive(); });
+    this.latest(this.service.get(this.id()), this.loading, this.error, (p) => {
+      this.project.set(p);
+      this.loadArchive();
+    });
   }
 
   /** المخططات من صفحة الأرشفة: لمن يراها فقط؛ 403 (خارج حدّه) يخفي تبويبها بلا رسالة */
@@ -152,30 +227,52 @@ export class StudyProjectHandoverPage {
     this.archiveError.set('');
     const id = this.id();
     this.archiveCall = this.service.archive(id).subscribe({
-      next: a => { if (this.id() === id) this.archive.set(a); },
-      error: e => {
+      next: (a) => {
+        if (this.id() === id) this.archive.set(a);
+      },
+      error: (e) => {
         if ((e as { status?: number } | null)?.status === 403) this.archiveHidden.set(true);
         else this.archiveError.set(errorMessage(e, 'تعذّر تحميل المخططات'));
-      }
+      },
     });
   }
 
   /** «تأكيد التسليم» بعد نافذة تأكيد: يكتمل المشروع ويُعرض من أكّد ومتى (بلا رفض) */
   async confirmHandover(p: StudyProject) {
-    if (!await this.confirm.ask(`تأكيد تسليم المشروع «⁦${p.code}⁩»؟ يكتمل المشروع بتأكيدك، ولا رجعة فيه.`, 'تأكيد التسليم', undefined, 'save')
-      || this.id() !== p.id || this.confirming()) return;
+    if (
+      !(await this.confirm.ask(
+        `تأكيد تسليم المشروع «⁦${p.code}⁩»؟ يكتمل المشروع بتأكيدك، ولا رجعة فيه.`,
+        'تأكيد التسليم',
+        undefined,
+        'save',
+      )) ||
+      this.id() !== p.id ||
+      this.confirming()
+    )
+      return;
     this.confirming.set(true);
     this.actionError.set('');
     this.service.confirmHandover(p.id).subscribe({
-      next: u => {
+      next: (u) => {
         this.confirming.set(false);
         this.toast.success('أُكّد تسليم المشروع', 'save');
-        if (this.id() === u.id) { this.project.set(u); this.load(); }
+        if (this.id() === u.id) {
+          this.project.set(u);
+          this.load();
+        }
       },
-      error: e => { this.confirming.set(false); this.actionError.set(errorMessage(e, 'تعذّر تأكيد التسليم')); }
+      error: (e) => {
+        this.confirming.set(false);
+        this.actionError.set(errorMessage(e, 'تعذّر تأكيد التسليم'));
+      },
     });
   }
 
-  decided() { this.toast.success('حُفظ القرار', 'save'); this.load(); }
-  scheduleUpdated(p: StudyProject) { if (this.id() === p.id) this.project.set(p); }
+  decided() {
+    this.toast.success('حُفظ القرار', 'save');
+    this.load();
+  }
+  scheduleUpdated(p: StudyProject) {
+    if (this.id() === p.id) this.project.set(p);
+  }
 }

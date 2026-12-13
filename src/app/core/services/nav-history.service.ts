@@ -18,7 +18,7 @@ export class NavHistory {
   readonly fallback = signal<string | null>(null);
 
   constructor() {
-    this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => {
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => {
       this.navigations++;
       this.fallback.set(this.deepestBack(this.router.routerState.snapshot.root));
     });

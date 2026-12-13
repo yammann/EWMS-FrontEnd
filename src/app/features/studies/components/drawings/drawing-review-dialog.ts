@@ -23,7 +23,7 @@ import { Modal } from '@shared/ui/modal';
         <button type="button" [disabled]="busy()" (click)="decided.emit({ approve: true, note: note().trim() })">اعتماد</button>
       </footer>
     </app-modal>
-  `
+  `,
 })
 export class StudyDrawingReviewDialog {
   subheading = input('');

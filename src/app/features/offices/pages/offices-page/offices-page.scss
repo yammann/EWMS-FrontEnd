@@ -6,6 +6,10 @@
 
 /* خاص بالمكاتب فقط */
 
-.offices-table { min-width: 820px; }
+.offices-table {
+  min-width: 820px;
+}
 
-.offices-skeleton { grid-template-columns: 2.2fr 1.4fr 1.2fr 2.2fr 1fr; }
+.offices-skeleton {
+  grid-template-columns: 2.2fr 1.4fr 1.2fr 2.2fr 1fr;
+}

@@ -10,9 +10,10 @@ import { latestRequest } from '@shared/ui/track-request';
  * آخر إجازة، الشهر الجاري، الدفع لو اعتُمد الآن، زملاء القسم في نفس الفترة (بالأسماء)، طلباته المعلّقة الأخرى.
  */
 @Component({
-  selector: 'app-vacation-context-panel', imports: [DatePipe],
+  selector: 'app-vacation-context-panel',
+  imports: [DatePipe],
   templateUrl: './vacation-context-panel.html',
-  styleUrl: './vacation-context-panel.scss'
+  styleUrl: './vacation-context-panel.scss',
 })
 export class VacationContextPanel {
   /** تحميل الصفحة: كل تحميل يلغي السابق (لا يستبدل ردٌّ متأخر النتيجةَ الأحدث) */
@@ -28,11 +29,13 @@ export class VacationContextPanel {
   vacations = vacationsAr;
 
   toggle() {
-    this.open.update(v => !v);
+    this.open.update((v) => !v);
     if (this.open() && !this.data() && !this.loading()) this.load();
   }
 
   load() {
-    this.latest(this.service.approvalContext(this.vacationId()), this.loading, this.error, d => { this.data.set(d); });
+    this.latest(this.service.approvalContext(this.vacationId()), this.loading, this.error, (d) => {
+      this.data.set(d);
+    });
   }
 }

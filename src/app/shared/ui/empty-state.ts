@@ -4,7 +4,7 @@ import { Component, booleanAttribute, input } from '@angular/core';
 @Component({
   selector: 'app-empty-state',
   template: `<div class="empty-state" [class.panel]="panel()" role="status"><ng-content /></div>`,
-  styles: [`:host { display: contents; }`]
+  styles: [`:host { display: contents; }`],
 })
 export class EmptyState {
   panel = input(false, { transform: booleanAttribute });

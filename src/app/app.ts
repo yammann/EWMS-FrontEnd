@@ -7,7 +7,7 @@ import { Toasts } from '@shared/ui/toasts';
   selector: 'app-root',
   imports: [RouterOutlet, Toasts],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
 })
 export class App {
   constructor() {

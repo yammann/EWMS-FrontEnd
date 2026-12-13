@@ -6,7 +6,7 @@ import { ActionIcon, ActionKind } from './action-icon';
 @Component({
   imports: [ActionButton],
   template: `<button type="button" class="btn" appAction="download" [busy]="busy()" [busyLabel]="busyLabel()" [disabled]="blocked()"
-                     (click)="clicked()">تصدير <b>Excel</b></button>`
+                     (click)="clicked()">تصدير <b>Excel</b></button>`,
 })
 class Host {
   busy = signal(false);
@@ -20,8 +20,11 @@ describe('ActionButton (button[appAction])', () => {
     const f = TestBed.createComponent(Host);
     await f.whenStable();
     const button = f.nativeElement.querySelector('button') as HTMLButtonElement;
-    const visibleText = () => [...button.querySelectorAll('.action-label')]
-      .filter(s => !s.classList.contains('hidden')).map(s => s.textContent?.trim()).join(' ');
+    const visibleText = () =>
+      [...button.querySelectorAll('.action-label')]
+        .filter((s) => !s.classList.contains('hidden'))
+        .map((s) => s.textContent?.trim())
+        .join(' ');
     return { f, host: f.componentInstance, button, visibleText };
   };
 
@@ -31,7 +34,7 @@ describe('ActionButton (button[appAction])', () => {
     expect(button.classList.contains('btn')).toBe(true);
     expect(button.firstElementChild?.tagName).toBe('APP-ACTION-ICON');
     expect(visibleText()).toBe('تصدير Excel');
-    expect(button.querySelector('b')?.textContent).toBe('Excel');     // المحتوى الممرَّر كما هو
+    expect(button.querySelector('b')?.textContent).toBe('Excel'); // المحتوى الممرَّر كما هو
     expect(button.disabled).toBe(false);
     expect(button.getAttribute('aria-busy')).toBe('false');
   });
@@ -69,7 +72,19 @@ describe('ActionButton (button[appAction])', () => {
   });
 
   it('draws every action kind', async () => {
-    const kinds: ActionKind[] = ['delete', 'edit', 'save', 'send', 'upload', 'reactivate', 'download', 'search', 'login', 'refresh', 'cancel'];
+    const kinds: ActionKind[] = [
+      'delete',
+      'edit',
+      'save',
+      'send',
+      'upload',
+      'reactivate',
+      'download',
+      'search',
+      'login',
+      'refresh',
+      'cancel',
+    ];
     for (const kind of kinds) {
       const f = TestBed.createComponent(ActionIcon);
       f.componentRef.setInput('kind', kind);

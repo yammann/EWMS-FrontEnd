@@ -9,7 +9,8 @@ import { SearchSelect, SelectOption } from './search-select';
  * @example <app-pager [page]="p.page()" [pageSize]="p.size()" [total]="p.total()" (pageChange)="p.go($event)" (sizeChange)="p.setSize($event)" />
  */
 @Component({
-  selector: 'app-pager', imports: [SearchSelect, SelectOption],
+  selector: 'app-pager',
+  imports: [SearchSelect, SelectOption],
   template: `
     @if (visible()) {
       <nav class="pager" aria-label="تقسيم الصفحات">
@@ -32,7 +33,7 @@ import { SearchSelect, SelectOption } from './search-select';
         }
       </nav>
     }`,
-  styleUrl: './pager.scss'
+  styleUrl: './pager.scss',
 })
 export class Pager {
   /** رقم الصفحة الحالية (من 1) */
@@ -48,19 +49,29 @@ export class Pager {
   sizeChange = output<number>();
 
   pages = computed(() => Math.max(1, Math.ceil(this.total() / Math.max(1, this.pageSize()))));
-  from = computed(() => this.total() === 0 ? 0 : (this.page() - 1) * this.pageSize() + 1);
+  from = computed(() => (this.total() === 0 ? 0 : (this.page() - 1) * this.pageSize() + 1));
   to = computed(() => Math.min(this.total(), this.page() * this.pageSize()));
   /** يظهر إن زاد العدد عن أصغر حجم صفحة متاح (وإلا فصفحة واحدة تكفي) */
-  visible = computed(() => this.total() > Math.min(this.pageSize(), ...(this.sizes().length ? this.sizes() : [this.pageSize()])));
+  visible = computed(
+    () =>
+      this.total() >
+      Math.min(this.pageSize(), ...(this.sizes().length ? this.sizes() : [this.pageSize()])),
+  );
 
   /** أرقام الصفحات المعروضة؛ 0 = «…» (الأولى، الأخيرة، وما حول الحالية) */
   numbers = computed(() => {
-    const total = this.pages(), current = this.page();
+    const total = this.pages(),
+      current = this.page();
     if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
-    const set = new Set([1, total, current, current - 1, current + 1].filter(p => p >= 1 && p <= total));
+    const set = new Set(
+      [1, total, current, current - 1, current + 1].filter((p) => p >= 1 && p <= total),
+    );
     const sorted = [...set].sort((a, b) => a - b);
     const out: number[] = [];
-    sorted.forEach((p, i) => { if (i && p - sorted[i - 1] > 1) out.push(0); out.push(p); });
+    sorted.forEach((p, i) => {
+      if (i && p - sorted[i - 1] > 1) out.push(0);
+      out.push(p);
+    });
     return out;
   });
 

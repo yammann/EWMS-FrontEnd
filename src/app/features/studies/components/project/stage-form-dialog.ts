@@ -1,15 +1,28 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { Alert } from '@shared/ui/alert';
 import { FormActions } from '@shared/ui/form-actions';
 import { Modal } from '@shared/ui/modal';
 import { trackRequest } from '@shared/ui/track-request';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
-import { ProjectStage, StudyProject, StudyQualityPhase, StudyStageInput, StudyTrack } from '../../data-access/studies.models';
+import {
+  ProjectStage,
+  StudyProject,
+  StudyQualityPhase,
+  StudyStageInput,
+  StudyTrack,
+} from '../../data-access/studies.models';
 import { dateOnly } from '../../utils/document-meta';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
-const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase('ar') === b.trim().toLocaleLowerCase('ar');
+const sameName = (a: string, b: string) =>
+  a.trim().toLocaleLowerCase('ar') === b.trim().toLocaleLowerCase('ar');
 
 /**
  * مرحلة عمل في المشروع: اسمها يكتبه من يضيفها (لا أنواع مراحل ثابتة، فريد في المشروع)، ووزنها في نسبة المشروع،
@@ -58,7 +71,7 @@ const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase('ar') === 
         <app-form-actions [busy]="saving()" [disabled]="form.invalid" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
       </form>
     </app-modal>
-  `
+  `,
 })
 export class StudyStageFormDialog implements OnInit {
   private service = inject(StudyProjectsService);
@@ -74,46 +87,80 @@ export class StudyStageFormDialog implements OnInit {
   error = signal('');
   regional = computed(() => this.project().track === StudyTrack.Coordination);
   /** مرحلة جودة: المرحلة المعدّلة منها، أو المشروع عند ضبط الجودة (فالإضافة تضيف مرحلة جودة) */
-  qualityStage = computed(() => this.stage()?.isQualityControl ?? this.project().qualityPhase === StudyQualityPhase.QualityControl);
+  qualityStage = computed(
+    () =>
+      this.stage()?.isQualityControl ??
+      this.project().qualityPhase === StudyQualityPhase.QualityControl,
+  );
   /** اسم قسم التنسيق في مشروع جغرافي: قسم المرحلة المعدّلة، أو قسمه المشارك الوحيد إن كان وحيداً */
-  coordinationName = computed(() => this.stage()?.responsibleDepartmentName
-    ?? (this.project().departments.length === 1 ? this.project().departments[0].departmentName : 'التنسيق والارتباط'));
+  coordinationName = computed(
+    () =>
+      this.stage()?.responsibleDepartmentName ??
+      (this.project().departments.length === 1
+        ? this.project().departments[0].departmentName
+        : 'التنسيق والارتباط'),
+  );
   /**
    * القسم المسؤول الثابت (يملؤه الخادم إن تُرك فارغاً): مرحلة الجودة لقسم ضبط الجودة، ومرحلة عمل المشروع الجغرافي
    * للتنسيق والارتباط؛ null = يُختار من الأقسام المشاركة (مرحلة عمل في المركزية)
    */
-  fixedDepartment = computed<{ name: string; hint: string } | null>(() => this.qualityStage()
-    ? { name: this.stage()?.responsibleDepartmentName ?? 'ضبط الجودة', hint: 'مراحل خطوة ضبط الجودة يتولاها قسم ضبط الجودة، وتبقى آخر المراحل' }
-    : this.regional() ? { name: this.coordinationName(), hint: 'مراحل مشروع الفرع الجغرافي يتولاها التنسيق والارتباط' } : null);
+  fixedDepartment = computed<{ name: string; hint: string } | null>(() =>
+    this.qualityStage()
+      ? {
+          name: this.stage()?.responsibleDepartmentName ?? 'ضبط الجودة',
+          hint: 'مراحل خطوة ضبط الجودة يتولاها قسم ضبط الجودة، وتبقى آخر المراحل',
+        }
+      : this.regional()
+        ? {
+            name: this.coordinationName(),
+            hint: 'مراحل مشروع الفرع الجغرافي يتولاها التنسيق والارتباط',
+          }
+        : null,
+  );
 
   /** الاسم فريد في المشروع (يتحقق الخادم أيضاً) */
   private uniqueName = (c: AbstractControl): ValidationErrors | null => {
     const name = (c.value as string) ?? '';
     if (!name.trim()) return null;
     const self = this.stage()?.id;
-    return this.project().stages.some(s => s.id !== self && sameName(s.name, name)) ? { duplicate: true } : null;
+    return this.project().stages.some((s) => s.id !== self && sameName(s.name, name))
+      ? { duplicate: true }
+      : null;
   };
 
-  form = this.fb.nonNullable.group({
-    name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200), this.uniqueName]],
-    weight: [10, [Validators.required, Validators.min(0)]],
-    responsibleDepartmentId: [0],
-    plannedStartDate: [''],
-    plannedEndDate: [''],
-    actualStartDate: [''],
-    status: [1 as 1 | 2]
-  }, { validators: group => {
-    const a = group.get('plannedStartDate')?.value, b = group.get('plannedEndDate')?.value;
-    return a && b && b < a ? { range: true } : null;
-  } });
+  form = this.fb.nonNullable.group(
+    {
+      name: [
+        '',
+        [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200), this.uniqueName],
+      ],
+      weight: [10, [Validators.required, Validators.min(0)]],
+      responsibleDepartmentId: [0],
+      plannedStartDate: [''],
+      plannedEndDate: [''],
+      actualStartDate: [''],
+      status: [1 as 1 | 2],
+    },
+    {
+      validators: (group) => {
+        const a = group.get('plannedStartDate')?.value,
+          b = group.get('plannedEndDate')?.value;
+        return a && b && b < a ? { range: true } : null;
+      },
+    },
+  );
 
   ngOnInit() {
     const s = this.stage();
     if (s) {
       this.form.patchValue({
-        name: s.name, weight: s.weight, responsibleDepartmentId: s.responsibleDepartmentId ?? 0,
-        plannedStartDate: dateOnly(s.plannedStartDate), plannedEndDate: dateOnly(s.plannedEndDate),
-        actualStartDate: dateOnly(s.actualStartDate), status: s.status === 2 ? 2 : 1
+        name: s.name,
+        weight: s.weight,
+        responsibleDepartmentId: s.responsibleDepartmentId ?? 0,
+        plannedStartDate: dateOnly(s.plannedStartDate),
+        plannedEndDate: dateOnly(s.plannedEndDate),
+        actualStartDate: dateOnly(s.actualStartDate),
+        status: s.status === 2 ? 2 : 1,
       });
       // مرحلة «تقرير ضبط الجودة» الإلزامية: اسمها ثابت (يُرسل كما هو)
       if (s.isQualityReport) this.form.controls.name.disable();
@@ -126,13 +173,18 @@ export class StudyStageFormDialog implements OnInit {
     const v = this.form.getRawValue();
     const s = this.stage();
     const body: StudyStageInput = {
-      projectId: this.project().id, name: v.name.trim(), weight: v.weight,
-      plannedStartDate: v.plannedStartDate || null, plannedEndDate: v.plannedEndDate || null,
+      projectId: this.project().id,
+      name: v.name.trim(),
+      weight: v.weight,
+      plannedStartDate: v.plannedStartDate || null,
+      plannedEndDate: v.plannedEndDate || null,
       // مرحلة جودة أو عمل جغرافي: فارغ = يملؤه الخادم (قسم ضبط الجودة أو التنسيق والارتباط)؛ التعديل يعيد القسم المحفوظ
       responsibleDepartmentId: v.responsibleDepartmentId || null,
-      ...(s ? { actualStartDate: v.actualStartDate || null, status: v.status, rowVersion: s.rowVersion } : {})
+      ...(s
+        ? { actualStartDate: v.actualStartDate || null, status: v.status, rowVersion: s.rowVersion }
+        : {}),
     };
     const call = s ? this.service.updateStage(s.id, body) : this.service.createStage(body);
-    trackRequest(call, this.saving, this.error, saved => this.saved.emit(saved));
+    trackRequest(call, this.saving, this.error, (saved) => this.saved.emit(saved));
   }
 }

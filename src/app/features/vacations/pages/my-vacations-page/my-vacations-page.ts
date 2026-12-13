@@ -30,10 +30,26 @@ const day = (iso: string) => iso.slice(0, 10);
  */
 @Component({
   selector: 'app-my-vacations-page',
-  imports: [ActionButton, PageHeader, StatTile, Alert, EmptyState, Pager, Icon, DatePipe, RouterLink, VacationAttachments, VacationRequestDialog],
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', '../../../../shared/styles/list-tools.scss'],
+  imports: [
+    ActionButton,
+    PageHeader,
+    StatTile,
+    Alert,
+    EmptyState,
+    Pager,
+    Icon,
+    DatePipe,
+    RouterLink,
+    VacationAttachments,
+    VacationRequestDialog,
+  ],
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/data-tools.scss',
+    '../../../../shared/styles/list-tools.scss',
+  ],
   templateUrl: './my-vacations-page.html',
-  styles: [`.period { white-space: nowrap; font-variant-numeric: tabular-nums; }`]
+  styles: [`.period { white-space: nowrap; font-variant-numeric: tabular-nums; }`],
 })
 export class MyVacationsPage {
   private service = inject(VacationService);
@@ -55,58 +71,102 @@ export class MyVacationsPage {
 
   readonly paidPerMonth = VACATION_PAID_DAYS_PER_MONTH;
   private today = localDateInput();
-  private approved = computed(() => this.vacations().filter(v => v.status === 'Approved'));
+  private approved = computed(() => this.vacations().filter((v) => v.status === 'Approved'));
 
   /** الأيام المدفوعة المعتمدة في الشهر الحالي (من أجزاء الأشهر، مشتركة بين كل الأنواع المدفوعة) */
   paidThisMonth = computed(() => {
     const month = this.today.slice(0, 7);
-    return this.approved().flatMap(v => v.segments).filter(s => s.isPaid && s.startDate.slice(0, 7) === month).reduce((n, s) => n + s.days, 0);
+    return this.approved()
+      .flatMap((v) => v.segments)
+      .filter((s) => s.isPaid && s.startDate.slice(0, 7) === month)
+      .reduce((n, s) => n + s.days, 0);
   });
   /** أيام العمل المعتمدة في السنة الحالية */
   yearDays = computed(() => {
     const year = this.today.slice(0, 4);
-    return this.approved().flatMap(v => v.segments).filter(s => s.startDate.slice(0, 4) === year).reduce((n, s) => n + s.days, 0);
+    return this.approved()
+      .flatMap((v) => v.segments)
+      .filter((s) => s.startDate.slice(0, 4) === year)
+      .reduce((n, s) => n + s.days, 0);
   });
   /** «بقي يومان/يوم واحد» أو «استُنفد» (الحد مشترك بين كل الأنواع المدفوعة) */
   paidHint = computed(() => {
     const left = this.paidPerMonth - this.paidThisMonth();
     return left > 0 ? `بقي ${daysAr(left)} — لكل الأنواع المدفوعة` : 'استُنفد المدفوع لهذا الشهر';
   });
-  pending = computed(() => this.vacations().filter(v => v.status.startsWith('Pending')).length);
+  pending = computed(() => this.vacations().filter((v) => v.status.startsWith('Pending')).length);
   /** الإجازة الجارية الآن، وإلا أقرب إجازة قادمة (معتمدة أو بانتظار الموافقة) */
-  current = computed(() => this.approved().find(v => day(v.startVac) <= this.today && day(v.endVac) >= this.today) ?? null);
-  next = computed(() => this.vacations()
-    .filter(v => (v.status === 'Approved' || v.status.startsWith('Pending')) && day(v.startVac) > this.today)
-    .sort((a, b) => a.startVac.localeCompare(b.startVac))[0] ?? null);
+  current = computed(
+    () =>
+      this.approved().find((v) => day(v.startVac) <= this.today && day(v.endVac) >= this.today) ??
+      null,
+  );
+  next = computed(
+    () =>
+      this.vacations()
+        .filter(
+          (v) =>
+            (v.status === 'Approved' || v.status.startsWith('Pending')) &&
+            day(v.startVac) > this.today,
+        )
+        .sort((a, b) => a.startVac.localeCompare(b.startVac))[0] ?? null,
+  );
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
-    liveReload('vacations', () => { if (this.canView()) this.load(); });
+    liveReload('vacations', () => {
+      if (this.canView()) this.load();
+    });
     if (this.canView()) this.load();
   }
 
-  load() { this.latest(this.service.mine(), this.loading, this.error, value => this.vacations.set(value)); }
+  load() {
+    this.latest(this.service.mine(), this.loading, this.error, (value) =>
+      this.vacations.set(value),
+    );
+  }
 
-  formatDay(iso: string) { return day(iso).replaceAll('-', '/'); }
-  days(n: number) { return daysAr(n); }
-  canCancel(v: Vacation) { return v.status === 'PendingManager' || v.status === 'PendingBranchManager'; }
+  formatDay(iso: string) {
+    return day(iso).replaceAll('-', '/');
+  }
+  days(n: number) {
+    return daysAr(n);
+  }
+  canCancel(v: Vacation) {
+    return v.status === 'PendingManager' || v.status === 'PendingBranchManager';
+  }
 
   submitted(v: Vacation | undefined) {
     this.requestOpen.set(false);
-    this.toast.success(v
-      ? `تم تقديم طلب الإجازة رقم ${v.requestNumber} (أيام العمل: ${daysAr(v.vacDayCount)}). الحالة: ${v.statusAr}`
-      : 'تم تقديم طلب الإجازة', 'send');
-    if (this.canView()) { this.pager.go(1); this.load(); }
+    this.toast.success(
+      v
+        ? `تم تقديم طلب الإجازة رقم ${v.requestNumber} (أيام العمل: ${daysAr(v.vacDayCount)}). الحالة: ${v.statusAr}`
+        : 'تم تقديم طلب الإجازة',
+      'send',
+    );
+    if (this.canView()) {
+      this.pager.go(1);
+      this.load();
+    }
   }
 
   async cancel(v: Vacation) {
     const ok = await this.confirm.ask(
-      `إلغاء طلب ${v.vacationTypeName} (${this.formatDay(v.startVac)} — ${this.formatDay(v.endVac)})؟ يبقى الطلب في السجل بحالة «ملغاة».`, 'إلغاء الطلب');
+      `إلغاء طلب ${v.vacationTypeName} (${this.formatDay(v.startVac)} — ${this.formatDay(v.endVac)})؟ يبقى الطلب في السجل بحالة «ملغاة».`,
+      'إلغاء الطلب',
+    );
     if (!ok) return;
     this.cancellingId.set(v.id);
     this.service.cancel(v.id).subscribe({
-      next: r => { this.cancellingId.set(null); this.toast.success(r.message); this.load(); },
-      error: e => { this.cancellingId.set(null); this.toast.error(e.message); }
+      next: (r) => {
+        this.cancellingId.set(null);
+        this.toast.success(r.message);
+        this.load();
+      },
+      error: (e) => {
+        this.cancellingId.set(null);
+        this.toast.error(e.message);
+      },
     });
   }
 }

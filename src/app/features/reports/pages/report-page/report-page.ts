@@ -9,8 +9,20 @@ import { PageHeader } from '@shared/ui/page-header';
 import { ToastService } from '@shared/ui/toast.service';
 import { latestRequest } from '@shared/ui/track-request';
 import { ReportService } from '../../data-access/report.service';
-import { ReportDefinition, ReportFilter, ReportPreview, ReportValues } from '../../data-access/report.models';
-import { formatCell, initialValues, isNumeric, missingRequired, setFilterValue, visibleOptions } from '../../utils/report-format';
+import {
+  ReportDefinition,
+  ReportFilter,
+  ReportPreview,
+  ReportValues,
+} from '../../data-access/report.models';
+import {
+  formatCell,
+  initialValues,
+  isNumeric,
+  missingRequired,
+  setFilterValue,
+  visibleOptions,
+} from '../../utils/report-format';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { ActionButton } from '@shared/ui/action-button';
 import { liveReload } from '@core/services/live-reload';
@@ -20,9 +32,14 @@ import { liveReload } from '@core/services/live-reload';
  * الفلاتر في عنوان الصفحة (?department=3…) فتبقى عند التحديث والرجوع من الطباعة. المعاينة لا تُسجَّل؛ Excel والطباعة يُسجَّلان.
  */
 @Component({
-  selector: 'app-report-page', imports: [ActionButton, SearchSelect, SelectOption, PageHeader, Alert, EmptyState, Icon],
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', './report-page.scss'],
-  templateUrl: './report-page.html'
+  selector: 'app-report-page',
+  imports: [ActionButton, SearchSelect, SelectOption, PageHeader, Alert, EmptyState, Icon],
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/data-tools.scss',
+    './report-page.scss',
+  ],
+  templateUrl: './report-page.html',
 })
 export class ReportPage {
   private route = inject(ActivatedRoute);
@@ -45,31 +62,48 @@ export class ReportPage {
   format = formatCell;
   numeric = isNumeric;
 
-  missing = computed(() => { const d = this.definition(); return d ? missingRequired(d.filters, this.values()) : []; });
-  missingText = computed(() => this.missing().map(f => `«${f.label}»`).join(' و'));
+  missing = computed(() => {
+    const d = this.definition();
+    return d ? missingRequired(d.filters, this.values()) : [];
+  });
+  missingText = computed(() =>
+    this.missing()
+      .map((f) => `«${f.label}»`)
+      .join(' و'),
+  );
   total = computed(() => this.preview()?.table.total ?? 0);
   tooManyForExcel = computed(() => this.total() > (this.definition()?.maxExcelRows ?? Infinity));
   tooManyForPrint = computed(() => this.total() > (this.definition()?.maxPrintRows ?? Infinity));
   /** النتيجة الحالية تطابق الفلاتر (لا تُسحب نتيجة قديمة أثناء المعاينة) */
-  ready = computed(() => !!this.preview() && !this.previewing() && !this.missing().length && this.total() > 0);
+  ready = computed(
+    () => !!this.preview() && !this.previewing() && !this.missing().length && this.total() > 0,
+  );
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
-    liveReload(['org', 'vacations', 'maintenance', 'devices', 'map', 'tasks', 'studies'], () => { if (this.definition()) this.run(); });
+    liveReload(['org', 'vacations', 'maintenance', 'devices', 'map', 'tasks', 'studies'], () => {
+      if (this.definition()) this.run();
+    });
     this.loadDefinition();
   }
 
   loadDefinition() {
-    this.latestDefinition(this.service.definition(this.key), this.loading, this.error, d => {
+    this.latestDefinition(this.service.definition(this.key), this.loading, this.error, (d) => {
       const query = this.route.snapshot.queryParamMap;
-      const fromUrl = d.filters.filter(f => query.has(f.key));
+      const fromUrl = d.filters.filter((f) => query.has(f.key));
       this.definition.set(d);
-      this.values.set(fromUrl.length ? Object.fromEntries(fromUrl.map(f => [f.key, query.get(f.key) ?? ''])) : initialValues(d.filters));
+      this.values.set(
+        fromUrl.length
+          ? Object.fromEntries(fromUrl.map((f) => [f.key, query.get(f.key) ?? '']))
+          : initialValues(d.filters),
+      );
       this.run();
     });
   }
 
-  options(filter: ReportFilter) { return visibleOptions(filter, this.values()); }
+  options(filter: ReportFilter) {
+    return visibleOptions(filter, this.values());
+  }
 
   set(key: string, value: string) {
     const d = this.definition();
@@ -90,12 +124,24 @@ export class ReportPage {
   }
 
   private syncUrl() {
-    this.router.navigate([], { relativeTo: this.route, queryParams: this.values(), replaceUrl: true });
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: this.values(),
+      replaceUrl: true,
+    });
   }
 
   run() {
-    if (!this.definition() || this.missing().length) { this.preview.set(null); return; }
-    this.latestPreview(this.service.preview(this.key, this.values()), this.previewing, this.previewError, p => this.preview.set(p));
+    if (!this.definition() || this.missing().length) {
+      this.preview.set(null);
+      return;
+    }
+    this.latestPreview(
+      this.service.preview(this.key, this.values()),
+      this.previewing,
+      this.previewError,
+      (p) => this.preview.set(p),
+    );
   }
 
   exportExcel() {
@@ -103,8 +149,15 @@ export class ReportPage {
     if (!d || !this.ready() || this.tooManyForExcel()) return;
     this.exporting.set(true);
     this.service.exportExcel(this.key, this.values()).subscribe({
-      next: blob => { this.exporting.set(false); saveBlob(blob, `${d.title} ${localDateInput()}.xlsx`); this.toast.success('نُزّل الملف وسُجّل السحب'); },
-      error: e => { this.exporting.set(false); this.toast.error(e.message); }
+      next: (blob) => {
+        this.exporting.set(false);
+        saveBlob(blob, `${d.title} ${localDateInput()}.xlsx`);
+        this.toast.success('نُزّل الملف وسُجّل السحب');
+      },
+      error: (e) => {
+        this.exporting.set(false);
+        this.toast.error(e.message);
+      },
     });
   }
 

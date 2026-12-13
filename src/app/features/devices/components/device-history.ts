@@ -11,7 +11,8 @@ import { latestRequest } from '@shared/ui/track-request';
 
 /** سجل التغييرات لموقع أو جهاز أو تركيب (من غيّر ماذا ومتى، ومن أظهر كلمة السر) */
 @Component({
-  selector: 'app-device-history', imports: [EmptyState, Alert, UtcPipe, DatePipe, Modal, Pager],
+  selector: 'app-device-history',
+  imports: [EmptyState, Alert, UtcPipe, DatePipe, Modal, Pager],
   template: `
     <app-modal [heading]="'سجل: ' + title()" subheading="من غيّر ماذا ومتى — الأحدث أولاً" size="lg" (closed)="closed.emit()">
       <div class="modal-body">
@@ -32,7 +33,8 @@ import { latestRequest } from '@shared/ui/track-request';
       </div>
       <footer class="modal-actions"><button type="button" class="ghost" (click)="closed.emit()">إغلاق</button></footer>
     </app-modal>`,
-  styles: [`
+  styles: [
+    `
     .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
     .log li { padding: 10px 12px; border-radius: 12px; background: var(--fill); border-inline-start: 3px solid var(--border-strong); }
     .log li.a-4, .log li.a-5 { border-inline-start-color: var(--warning-700); }
@@ -41,7 +43,8 @@ import { latestRequest } from '@shared/ui/track-request';
     .head { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 13.5px; }
     time { margin-inline-start: auto; font-size: 12px; color: var(--ink-400); font-variant-numeric: tabular-nums; }
     pre { margin: 6px 0 0; white-space: pre-wrap; font-family: inherit; font-size: 12.5px; color: var(--ink-600); }
-  `]
+  `,
+  ],
 })
 export class DeviceHistory implements OnInit {
   /** تحميل الصفحة: كل تحميل يلغي السابق (لا يستبدل ردٌّ متأخر النتيجةَ الأحدث) */
@@ -59,9 +62,20 @@ export class DeviceHistory implements OnInit {
   loading = signal(false);
   error = signal('');
 
-  ngOnInit() { this.load(1); }
+  ngOnInit() {
+    this.load(1);
+  }
 
   load(page: number) {
-    this.page.set(page); this.latest(this.service.history(this.kind(), this.entityId(), page), this.loading, this.error, r => { this.items.set(r.items); this.total.set(r.totalCount); });
+    this.page.set(page);
+    this.latest(
+      this.service.history(this.kind(), this.entityId(), page),
+      this.loading,
+      this.error,
+      (r) => {
+        this.items.set(r.items);
+        this.total.set(r.totalCount);
+      },
+    );
   }
 }

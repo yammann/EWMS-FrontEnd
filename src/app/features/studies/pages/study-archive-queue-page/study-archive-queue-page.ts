@@ -17,8 +17,18 @@ import { liveReload } from '@core/services/live-reload';
 const PAGE_SIZE = 20;
 type View = 'waiting' | 'done';
 const VIEWS: { key: View; label: string; phase: StudyQualityPhase; empty: string }[] = [
-  { key: 'waiting', label: 'بانتظار الطباعة', phase: StudyQualityPhase.ScheduleUploaded, empty: 'لا مشاريع تنتظر الطباعة والأرشفة الآن.' },
-  { key: 'done', label: 'طُبعت وأُرشفت', phase: StudyQualityPhase.Archived, empty: 'لم تُطبع مخططات أي مشروع بعد.' }
+  {
+    key: 'waiting',
+    label: 'بانتظار الطباعة',
+    phase: StudyQualityPhase.ScheduleUploaded,
+    empty: 'لا مشاريع تنتظر الطباعة والأرشفة الآن.',
+  },
+  {
+    key: 'done',
+    label: 'طُبعت وأُرشفت',
+    phase: StudyQualityPhase.Archived,
+    empty: 'لم تُطبع مخططات أي مشروع بعد.',
+  },
 ];
 
 /**
@@ -63,11 +73,17 @@ const VIEWS: { key: View; label: string; phase: StudyQualityPhase; empty: string
       }
     </div>
   `,
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', '../../../../shared/styles/list-tools.scss'],
-  styles: [`
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/data-tools.scss',
+    '../../../../shared/styles/list-tools.scss',
+  ],
+  styles: [
+    `
     .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 14px; }
     .dim { opacity: .55; transition: opacity .15s; }
-  `]
+  `,
+  ],
 })
 export class StudyArchiveQueuePage {
   private service = inject(StudyProjectsService);
@@ -81,7 +97,7 @@ export class StudyArchiveQueuePage {
   orgWide = computed(() => this.auth.hasPermission(AppPermission.ViewOrganizationDashboard));
 
   view = signal<View>('waiting');
-  current = computed(() => VIEWS.find(v => v.key === this.view())!);
+  current = computed(() => VIEWS.find((v) => v.key === this.view())!);
   search = signal('');
   rows = signal<StudyProject[]>([]);
   total = signal(0);
@@ -94,23 +110,45 @@ export class StudyArchiveQueuePage {
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload('studies', () => this.load());
-    this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => { this.page.set(1); this.load(); });
-    // ?view=done من رابط مباشر؛ تبديل التبويب يحدّث الرابط فيُعاد التحميل من هنا
-    inject(ActivatedRoute).queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => {
-      this.view.set(p.get('view') === 'done' ? 'done' : 'waiting');
+    this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => {
       this.page.set(1);
       this.load();
     });
+    // ?view=done من رابط مباشر؛ تبديل التبويب يحدّث الرابط فيُعاد التحميل من هنا
+    inject(ActivatedRoute)
+      .queryParamMap.pipe(takeUntilDestroyed())
+      .subscribe((p) => {
+        this.view.set(p.get('view') === 'done' ? 'done' : 'waiting');
+        this.page.set(1);
+        this.load();
+      });
   }
 
   setView(view: View) {
-    this.router.navigate([], { queryParams: { view: view === 'waiting' ? null : view }, queryParamsHandling: 'merge', replaceUrl: true });
+    this.router.navigate([], {
+      queryParams: { view: view === 'waiting' ? null : view },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
-  changed() { this.search$.next(); }
-  goTo(page: number) { this.page.set(page); this.load(); }
+  changed() {
+    this.search$.next();
+  }
+  goTo(page: number) {
+    this.page.set(page);
+    this.load();
+  }
 
   load() {
-    const filter = { qualityPhase: this.current().phase, search: this.search().trim() || null, page: this.page(), pageSize: PAGE_SIZE };
-    this.latest(this.service.list(filter), this.loading, this.error, r => { this.rows.set(r.items); this.total.set(r.totalCount); });
+    const filter = {
+      qualityPhase: this.current().phase,
+      search: this.search().trim() || null,
+      page: this.page(),
+      pageSize: PAGE_SIZE,
+    };
+    this.latest(this.service.list(filter), this.loading, this.error, (r) => {
+      this.rows.set(r.items);
+      this.total.set(r.totalCount);
+    });
   }
 }

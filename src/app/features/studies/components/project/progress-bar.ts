@@ -9,13 +9,15 @@ import { Component, computed, input } from '@angular/core';
     </span>
     <span class="num mono">{{ value() }}%</span>
   `,
-  styles: [`
+  styles: [
+    `
     :host { display: inline-flex; align-items: center; gap: 8px; min-width: 110px; }
     .track { flex: 1; height: 8px; border-radius: 4px; background: var(--fill-strong); overflow: hidden; }
     .fill { display: block; height: 100%; background: var(--brand-500); border-radius: 4px; transition: width .2s; }
     .fill.done { background: var(--brand-700); }
     .num { font-size: 12px; color: var(--ink-600); min-width: 36px; text-align: end; }
-  `]
+  `,
+  ],
 })
 export class StudyProgress {
   /** النسبة 0–100 (تُقصّ وتُقرَّب) */

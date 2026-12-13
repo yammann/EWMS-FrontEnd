@@ -15,6 +15,8 @@ export function integer(control: AbstractControl): ValidationErrors | null {
  */
 export const lettersAndDigits = (c: AbstractControl<string | null>): ValidationErrors | null => {
   const value = (c.value ?? '').trim();
-  return !value || (/^[\p{L}\p{Nd} /-]+$/u.test(value) && /[\p{L}\p{Nd}]/u.test(value)) ? null : { lettersAndDigits: true };
+  return !value || (/^[\p{L}\p{Nd} /-]+$/u.test(value) && /[\p{L}\p{Nd}]/u.test(value))
+    ? null
+    : { lettersAndDigits: true };
 };
 export const LETTERS_AND_DIGITS_HINT = 'أحرف وأرقام فقط، ويُسمح بالمسافة والشرطة - والخط المائل /';

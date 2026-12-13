@@ -12,19 +12,24 @@ import { SearchSelect, SelectOption, normalizeSearch } from './search-select';
     </app-select>
     <app-select #yr [value]="year()" aria-label="السنة">
       @for (y of years(); track y) { <option [value]="y">{{ y }}</option> }
-    </app-select>`
+    </app-select>`,
 })
 class Host {
   ctrl = new FormControl<string | null>('');
   changes: unknown[] = [];
-  roles = signal([{ id: 1, name: 'رئيس الديوان' }, { id: 2, name: 'رئيس قسم إدارة التصميم' }, { id: 3, name: 'رئيس قسم دراسة المشاريع الخاصة' }]);
+  roles = signal([
+    { id: 1, name: 'رئيس الديوان' },
+    { id: 2, name: 'رئيس قسم إدارة التصميم' },
+    { id: 3, name: 'رئيس قسم دراسة المشاريع الخاصة' },
+  ]);
   year = signal<number | null>(2026);
   years = signal<number[]>([]);
 }
 
-const tick = () => new Promise<void>(r => setTimeout(r, 0));
+const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 const triggers = (el: HTMLElement) => [...el.querySelectorAll<HTMLButtonElement>('.ss-trigger')];
-const options = () => [...document.querySelectorAll<HTMLElement>('.ss-option')].map(o => o.textContent!.trim());
+const options = () =>
+  [...document.querySelectorAll<HTMLElement>('.ss-option')].map((o) => o.textContent!.trim());
 const search = () => document.querySelector<HTMLInputElement>('.ss-search-input')!;
 
 describe('normalizeSearch', () => {
@@ -37,7 +42,7 @@ describe('normalizeSearch', () => {
 });
 
 describe('SearchSelect', () => {
-  afterEach(() => document.querySelectorAll('.cdk-overlay-container').forEach(e => e.remove()));
+  afterEach(() => document.querySelectorAll('.cdk-overlay-container').forEach((e) => e.remove()));
 
   it('shows the selected option label and moves the id to the focusable trigger', async () => {
     const f = TestBed.createComponent(Host);
@@ -55,7 +60,8 @@ describe('SearchSelect', () => {
     const f = TestBed.createComponent(Host);
     await f.whenStable();
     triggers(f.nativeElement)[0].click();
-    await f.whenStable(); await tick();
+    await f.whenStable();
+    await tick();
     expect(options().length).toBe(4);
     expect(document.activeElement).toBe(search());
 
@@ -75,7 +81,8 @@ describe('SearchSelect', () => {
     const f = TestBed.createComponent(Host);
     await f.whenStable();
     triggers(f.nativeElement)[0].click();
-    await f.whenStable(); await tick();
+    await f.whenStable();
+    await tick();
     search().value = 'غير موجود';
     search().dispatchEvent(new Event('input'));
     await f.whenStable();

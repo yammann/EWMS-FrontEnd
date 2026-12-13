@@ -20,13 +20,15 @@ import { AssignedTaskCard, TaskLinkType } from '../data-access/assigned-task.mod
         </ul>
       </section>
     }`,
-  styles: [`
+  styles: [
+    `
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--radius-md); background: var(--fill); font-size: 13px; }
     li a { flex: 1; font-weight: 700; color: var(--brand-700); }
     .chip { padding: 2px 10px; border-radius: var(--radius-full); background: var(--brand-50); color: var(--brand-700); font-size: 11px; font-weight: 800; }
     small { color: var(--ink-500); }
-  `]
+  `,
+  ],
 })
 export class LinkedTasks {
   private service = inject(AssignedTaskService);
@@ -38,13 +40,20 @@ export class LinkedTasks {
   tasks = signal<AssignedTaskCard[]>([]);
 
   constructor() {
-    effect(onCleanup => {
+    effect((onCleanup) => {
       const [type, id] = [this.entityType(), this.entityId()];
-      if (!id || !this.auth.hasPermission(AppPermission.ViewTaskBoard)) { this.tasks.set([]); return; }
-      const sub = this.service.byLink(type, id).subscribe({ next: t => this.tasks.set(t), error: () => this.tasks.set([]) });
+      if (!id || !this.auth.hasPermission(AppPermission.ViewTaskBoard)) {
+        this.tasks.set([]);
+        return;
+      }
+      const sub = this.service
+        .byLink(type, id)
+        .subscribe({ next: (t) => this.tasks.set(t), error: () => this.tasks.set([]) });
       onCleanup(() => sub.unsubscribe());
     });
   }
 
-  open(t: AssignedTaskCard) { this.router.navigateByUrl(`/task-board?task=${t.id}`); }
+  open(t: AssignedTaskCard) {
+    this.router.navigateByUrl(`/task-board?task=${t.id}`);
+  }
 }

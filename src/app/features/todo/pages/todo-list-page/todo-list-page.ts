@@ -3,12 +3,26 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import {
+  CdkDrag,
+  CdkDragDrop,
+  CdkDragHandle,
+  CdkDropList,
+  moveItemInArray,
+} from '@angular/cdk/drag-drop';
 import { Observable } from 'rxjs';
 import { ToDoService } from '../../data-access/todo.service';
 import { AuthService } from '@core/services/auth.service';
 import { AppPermission } from '@core/constants/access';
-import { TODO_COLORS, TODO_LIMITS, TODO_PAGE_SIZE, ToDoItem, ToDoList, importantFirst, todoColor } from '../../data-access/todo.models';
+import {
+  TODO_COLORS,
+  TODO_LIMITS,
+  TODO_PAGE_SIZE,
+  ToDoItem,
+  ToDoList,
+  importantFirst,
+  todoColor,
+} from '../../data-access/todo.models';
 import { Pagination } from '@core/utils/pagination';
 import { Pager } from '@shared/ui/pager';
 import { ConfirmService } from '@shared/ui/confirm.service';
@@ -25,7 +39,10 @@ import { DAY_MS } from '@core/utils/format';
 
 type Filter = 'all' | 'today' | 'tomorrow' | 'late' | 'done' | 'important';
 type Sort = 'manual' | 'due';
-interface DueLabel { text: string; kind: 'late' | 'today' | 'soon' | ''; }
+interface DueLabel {
+  text: string;
+  kind: 'late' | 'today' | 'soon' | '';
+}
 
 const startOfToday = () => new Date().setHours(0, 0, 0, 0);
 const dayOf = (iso: string) => new Date(iso).setHours(0, 0, 0, 0);
@@ -38,10 +55,31 @@ const dayOf = (iso: string) => new Date(iso).setHours(0, 0, 0, 0);
  */
 @Component({
   selector: 'app-todo-list-page',
-  imports: [SearchSelect, SelectOption, Alert, FormsModule, RouterLink, DatePipe, CdkDropList, CdkDrag, CdkDragHandle, Icon, StatTile, Pager, TodoListDialog, TodoItemDialog, TodoBulkDialog],
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../styles/todo.scss', '../../styles/todo-cards.scss'],
+  imports: [
+    SearchSelect,
+    SelectOption,
+    Alert,
+    FormsModule,
+    RouterLink,
+    DatePipe,
+    CdkDropList,
+    CdkDrag,
+    CdkDragHandle,
+    Icon,
+    StatTile,
+    Pager,
+    TodoListDialog,
+    TodoItemDialog,
+    TodoBulkDialog,
+  ],
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../styles/todo.scss',
+    '../../styles/todo-cards.scss',
+  ],
   templateUrl: './todo-list-page.html',
-  styles: [`
+  styles: [
+    `
     .page { gap: 20px; }
     .empty-state { text-align: center; }
     /* لون البند: شريط جانبي بلونه وصبغة خفيفة (يتقدّم على شريط «مهم»؛ النجمة تبقى علامة الأهمية) */
@@ -51,7 +89,8 @@ const dayOf = (iso: string) => new Date(iso).setHours(0, 0, 0, 0);
     .t-swatch { width: 22px; height: 22px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid var(--surface); box-shadow: none; }
     .t-swatch.on { outline: 2px solid var(--ink-900); outline-offset: 1px; }
     .t-swatch:hover:not(:disabled) { transform: none; box-shadow: none; filter: brightness(.95); }
-  `]
+  `,
+  ],
 })
 export class TodoListPage {
   iconFor = iconFor;
@@ -65,7 +104,12 @@ export class TodoListPage {
   colors = TODO_COLORS;
   colorOf = todoColor;
   /** التاريخ بالعربية وأرقام لاتينية (كبقية الواجهة) */
-  dateText = new Date().toLocaleDateString('ar-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  dateText = new Date().toLocaleDateString('ar-u-nu-latn', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
   list = signal<ToDoList | null>(null);
   error = signal('');
   busy = signal(false);
@@ -75,7 +119,9 @@ export class TodoListPage {
   bulkText = signal('');
   filter = signal<Filter>('all');
   sort = signal<Sort>('manual');
-  setSort(value: string) { this.sort.set(value as Sort); }
+  setSort(value: string) {
+    this.sort.set(value as Sort);
+  }
   search = signal('');
   adding = signal(false);
   newTitle = '';
@@ -84,59 +130,117 @@ export class TodoListPage {
   newColor = '';
 
   /** صلاحية التعديل، والقائمة غير مؤرشفة */
-  editable = computed(() => this.auth.hasPermission(AppPermission.EditToDoList) && !this.list()?.isArchived);
+  editable = computed(
+    () => this.auth.hasPermission(AppPermission.EditToDoList) && !this.list()?.isArchived,
+  );
   canEdit = computed(() => this.auth.hasPermission(AppPermission.EditToDoList));
   /** السحب مع الترتيب اليدوي الكامل فقط (التصفية والبحث والفرز تغيّر ما يُرى فلا يصحّ ترتيبه) */
-  canDrag = computed(() => this.editable() && this.filter() === 'all' && !this.search().trim() && this.sort() === 'manual');
+  canDrag = computed(
+    () =>
+      this.editable() &&
+      this.filter() === 'all' &&
+      !this.search().trim() &&
+      this.sort() === 'manual',
+  );
 
   private matches = (i: ToDoItem, f: Filter) => {
     switch (f) {
-      case 'today': return !i.isDone && !!i.dueDate && dayOf(i.dueDate) === startOfToday();
-      case 'tomorrow': return !i.isDone && !!i.dueDate && dayOf(i.dueDate) === startOfToday() + DAY_MS;
-      case 'late': return i.isOverdue;
-      case 'done': return i.isDone;
-      case 'important': return i.isImportant && !i.isDone;
-      default: return true;
+      case 'today':
+        return !i.isDone && !!i.dueDate && dayOf(i.dueDate) === startOfToday();
+      case 'tomorrow':
+        return !i.isDone && !!i.dueDate && dayOf(i.dueDate) === startOfToday() + DAY_MS;
+      case 'late':
+        return i.isOverdue;
+      case 'done':
+        return i.isDone;
+      case 'important':
+        return i.isImportant && !i.isDone;
+      default:
+        return true;
     }
   };
   filterList = computed(() => {
     const items = this.list()?.items ?? [];
-    const labels: [Filter, string][] = [['all', 'الكل'], ['today', 'اليوم'], ['tomorrow', 'غداً'], ['late', 'متأخرة'], ['important', 'الهامة'], ['done', 'المكتملة']];
-    return labels.map(([key, label]) => ({ key, label, count: items.filter(i => this.matches(i, key)).length }));
+    const labels: [Filter, string][] = [
+      ['all', 'الكل'],
+      ['today', 'اليوم'],
+      ['tomorrow', 'غداً'],
+      ['late', 'متأخرة'],
+      ['important', 'الهامة'],
+      ['done', 'المكتملة'],
+    ];
+    return labels.map(([key, label]) => ({
+      key,
+      label,
+      count: items.filter((i) => this.matches(i, key)).length,
+    }));
   });
-  importantOpen = computed(() => (this.list()?.items ?? []).filter(i => i.isImportant && !i.isDone).length);
+  importantOpen = computed(
+    () => (this.list()?.items ?? []).filter((i) => i.isImportant && !i.isDone).length,
+  );
   visible = computed(() => {
     const q = this.search().trim().toLowerCase();
-    let items = (this.list()?.items ?? []).filter(i => this.matches(i, this.filter())
-      && (!q || i.title.toLowerCase().includes(q) || i.note.toLowerCase().includes(q)));
-    if (this.sort() === 'due') items = [...items].sort((a, b) => (a.dueDate ? dayOf(a.dueDate) : Infinity) - (b.dueDate ? dayOf(b.dueDate) : Infinity));
+    let items = (this.list()?.items ?? []).filter(
+      (i) =>
+        this.matches(i, this.filter()) &&
+        (!q || i.title.toLowerCase().includes(q) || i.note.toLowerCase().includes(q)),
+    );
+    if (this.sort() === 'due')
+      items = [...items].sort(
+        (a, b) =>
+          (a.dueDate ? dayOf(a.dueDate) : Infinity) - (b.dueDate ? dayOf(b.dueDate) : Infinity),
+      );
     return importantFirst(items);
   });
   /** 15 بنداً في الصفحة؛ بطاقة الإضافة أول كل صفحة */
   pager = new Pagination(() => this.visible(), { size: TODO_PAGE_SIZE, sizes: [TODO_PAGE_SIZE] });
-  percent = computed(() => { const l = this.list(); return l?.itemsTotal ? Math.round(100 * l.itemsDone / l.itemsTotal) : 0; });
+  percent = computed(() => {
+    const l = this.list();
+    return l?.itemsTotal ? Math.round((100 * l.itemsDone) / l.itemsTotal) : 0;
+  });
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
-    liveReload('todo', () => { const id = this.list()?.id; if (id && !this.busy()) this.load(id); }, { keys: () => (this.list() ? [`ToDoList:${this.list()!.id}`] : []) });
-    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(p => this.load(Number(p.get('id'))));
+    liveReload(
+      'todo',
+      () => {
+        const id = this.list()?.id;
+        if (id && !this.busy()) this.load(id);
+      },
+      { keys: () => (this.list() ? [`ToDoList:${this.list()!.id}`] : []) },
+    );
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((p) => this.load(Number(p.get('id'))));
   }
 
   private load(id: number) {
     this.error.set('');
-    this.service.get(id).subscribe({ next: l => this.list.set(l), error: e => { this.list.set(null); this.error.set(e.message); } });
+    this.service.get(id).subscribe({
+      next: (l) => this.list.set(l),
+      error: (e) => {
+        this.list.set(null);
+        this.error.set(e.message);
+      },
+    });
   }
 
   /** ينفّذ عملية تُرجع القائمة المحدَّثة */
   private run(request: Observable<ToDoList>, after?: (l: ToDoList) => void, onError?: () => void) {
-    this.busy.set(true); this.error.set('');
+    this.busy.set(true);
+    this.error.set('');
     request.subscribe({
-      next: l => {
-        this.busy.set(false); this.list.set(l); after?.(l);
+      next: (l) => {
+        this.busy.set(false);
+        this.list.set(l);
+        after?.(l);
         // لو فرغ الفلتر الحالي (آخر بند منجز مثلاً) نعود إلى «الكل»
-        if (this.filter() !== 'all' && !this.visible().length && !this.search().trim()) this.filter.set('all');
+        if (this.filter() !== 'all' && !this.visible().length && !this.search().trim())
+          this.filter.set('all');
       },
-      error: e => { this.busy.set(false); this.error.set(e.message); onError?.(); }
+      error: (e) => {
+        this.busy.set(false);
+        this.error.set(e.message);
+        onError?.();
+      },
     });
   }
 
@@ -160,44 +264,88 @@ export class TodoListPage {
     });
   }
 
-  cancelAdd() { this.adding.set(false); this.newTitle = ''; this.newDue = ''; this.newImportant = false; this.newColor = ''; }
+  cancelAdd() {
+    this.adding.set(false);
+    this.newTitle = '';
+    this.newDue = '';
+    this.newImportant = false;
+    this.newColor = '';
+  }
 
   add() {
-    const l = this.list(), title = this.newTitle.trim();
+    const l = this.list(),
+      title = this.newTitle.trim();
     if (!l || !title || this.busy()) return;
     // تبقى بطاقة الإضافة مفتوحة لإدخال بند تلو آخر
     // البند الجديد يُضاف أولاً (بجانب بطاقة الإضافة)، فنعود إلى الصفحة الأولى لرؤيته
-    this.run(this.service.addItem(l.id, { title, dueDate: this.newDue || null, isImportant: this.newImportant, color: this.newColor }),
+    this.run(
+      this.service.addItem(l.id, {
+        title,
+        dueDate: this.newDue || null,
+        isImportant: this.newImportant,
+        color: this.newColor,
+      }),
       () => {
-        this.newTitle = ''; this.newDue = ''; this.newImportant = false; this.newColor = ''; this.pager.go(1);
+        this.newTitle = '';
+        this.newDue = '';
+        this.newImportant = false;
+        this.newColor = '';
+        this.pager.go(1);
         setTimeout(() => document.getElementById('todo-new')?.focus());
-      });
+      },
+    );
   }
 
   /** لصق نص متعدد الأسطر في خانة الإضافة يفتح نافذة الإضافة الجماعية بدل لصقه بند واحد */
   onPaste(event: ClipboardEvent) {
     const text = event.clipboardData?.getData('text') ?? '';
-    if (/\r?\n/.test(text.trim())) { event.preventDefault(); this.openBulk(text); }
+    if (/\r?\n/.test(text.trim())) {
+      event.preventDefault();
+      this.openBulk(text);
+    }
   }
 
-  openBulk(text: string) { this.bulkText.set(text); this.bulkOpen.set(true); }
-  bulkSaved(l: ToDoList) { this.bulkOpen.set(false); this.list.set(l); this.pager.go(1); this.toast.success('أُضيفت البنود'); }
+  openBulk(text: string) {
+    this.bulkText.set(text);
+    this.bulkOpen.set(true);
+  }
+  bulkSaved(l: ToDoList) {
+    this.bulkOpen.set(false);
+    this.list.set(l);
+    this.pager.go(1);
+    this.toast.success('أُضيفت البنود');
+  }
 
-  open(item: ToDoItem) { if (this.editable()) this.editingItem.set(item); }
+  open(item: ToDoItem) {
+    if (this.editable()) this.editingItem.set(item);
+  }
 
   toggle(item: ToDoItem) {
     const l = this.list();
     if (!l || this.busy()) return;
     const done = !item.isDone;
     // تحديث متفائل (إلا المتكرر: يقرر الخادم موعده التالي) ثم استبدال الحالة بما يعيده
-    if (!item.repeat) this.list.set({ ...l, itemsDone: l.itemsDone + (done ? 1 : -1), items: l.items.map(i => i.id === item.id ? { ...i, isDone: done } : i) });
-    this.run(this.service.updateItem(item.id, { isDone: done }), updated => {
-      const now = updated.items.find(i => i.id === item.id);
-      if (done && item.repeat && now && !now.isDone && now.dueDate) this.toast.success(`«${item.title}» يعود في ${now.dueDate.slice(0, 10)}`);
-    }, () => this.list.set(l));
+    if (!item.repeat)
+      this.list.set({
+        ...l,
+        itemsDone: l.itemsDone + (done ? 1 : -1),
+        items: l.items.map((i) => (i.id === item.id ? { ...i, isDone: done } : i)),
+      });
+    this.run(
+      this.service.updateItem(item.id, { isDone: done }),
+      (updated) => {
+        const now = updated.items.find((i) => i.id === item.id);
+        if (done && item.repeat && now && !now.isDone && now.dueDate)
+          this.toast.success(`«${item.title}» يعود في ${now.dueDate.slice(0, 10)}`);
+      },
+      () => this.list.set(l),
+    );
   }
 
-  replaced(l: ToDoList) { this.editingItem.set(null); this.list.set(l); }
+  replaced(l: ToDoList) {
+    this.editingItem.set(null);
+    this.list.set(l);
+  }
 
   async remove(item: ToDoItem) {
     if (!(await this.confirm.ask(`حذف البند «${item.title}»؟`, 'حذف'))) return;
@@ -220,21 +368,38 @@ export class TodoListPage {
     const items = importantFirst(l.items);
     const offset = (this.pager.page() - 1) * this.pager.size();
     const from = offset + event.previousIndex;
-    const important = items.filter(i => i.isImportant && !i.isDone).length;
+    const important = items.filter((i) => i.isImportant && !i.isDone).length;
     const moving = items[from];
     if (!moving) return;
     const first = moving.isImportant && !moving.isDone;
-    const to = Math.min(first ? important - 1 : items.length - 1, Math.max(first ? 0 : important, offset + event.currentIndex));
+    const to = Math.min(
+      first ? important - 1 : items.length - 1,
+      Math.max(first ? 0 : important, offset + event.currentIndex),
+    );
     if (to === from) return;
     moveItemInArray(items, from, to);
-    this.list.set({ ...l, items });                                    // متفائل
-    this.run(this.service.reorder(l.id, items.map(i => i.id)), undefined, () => this.load(l.id));
+    this.list.set({ ...l, items }); // متفائل
+    this.run(
+      this.service.reorder(
+        l.id,
+        items.map((i) => i.id),
+      ),
+      undefined,
+      () => this.load(l.id),
+    );
   }
 
   renamed(updated: ToDoList) {
     this.formOpen.set(false);
     this.toast.success('تم حفظ التعديلات');
     const l = this.list();
-    if (l) this.list.set({ ...l, name: updated.name, description: updated.description, color: updated.color, icon: updated.icon });
+    if (l)
+      this.list.set({
+        ...l,
+        name: updated.name,
+        description: updated.description,
+        color: updated.color,
+        icon: updated.icon,
+      });
   }
 }

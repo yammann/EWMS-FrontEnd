@@ -55,7 +55,8 @@ import { StudyStatusChip } from './study-status-chip';
                                  (decided)="deciding.set(null); decided.emit($event)" />
     }
   `,
-  styles: [`
+  styles: [
+    `
     .empty { margin: 0; }
     .signers { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
     li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px;
@@ -69,7 +70,8 @@ import { StudyStatusChip } from './study-status-chip';
     .note { margin: 4px 0 0; white-space: pre-line; color: var(--ink-700); font-size: 14px; }
     .state { display: grid; gap: 8px; justify-items: end; }
     @media (max-width: 560px) { li { grid-template-columns: 32px minmax(0, 1fr); } .state { grid-column: 2; justify-items: start; } }
-  `]
+  `,
+  ],
 })
 export class StudyApprovalsPanel {
   private auth = inject(AuthService);
@@ -102,20 +104,25 @@ export class StudyApprovalsPanel {
         ? 'بانتظار هذا التوقيع: صفتك تسمح به لكنه من حدّ قسم المستند، ولا يوقّعه إلا من يتبع ذلك القسم.'
         : 'بانتظار هذا التوقيع: صفتك تسمح به لكنه خارج حدّ فرعك، أو سبق أن وقّعت هذا المستند.';
     }
-    return `بانتظار توقيع «${a.signerRoleName}»: يوقّعه من يحمل دوره صلاحية «توقيع بصفة ${a.signerRoleName}»`
-      + (DEPARTMENT_ROLES.has(a.signerRole) ? ' ويتبع قسم المستند.' : '.')
-      + ' إن لم يجد صاحب الصفة زر التوقيع فيُمنح الصلاحية من صفحة الأدوار.';
+    return (
+      `بانتظار توقيع «${a.signerRoleName}»: يوقّعه من يحمل دوره صلاحية «توقيع بصفة ${a.signerRoleName}»` +
+      (DEPARTMENT_ROLES.has(a.signerRole) ? ' ويتبع قسم المستند.' : '.') +
+      ' إن لم يجد صاحب الصفة زر التوقيع فيُمنح الصلاحية من صفحة الأدوار.'
+    );
   }
 }
 
 /** صلاحية التوقيع لكل صفة موقّع (تطابق StudyRules.SignPermission في الخادم) */
 const SIGN_PERMISSION: Record<number, AppPermissionName> = {
-  1: AppPermission.SignStudyAsFollowingDepartment, 2: AppPermission.SignStudyAsPlanning,
+  1: AppPermission.SignStudyAsFollowingDepartment,
+  2: AppPermission.SignStudyAsPlanning,
   // 3 (رئيس القسم المختص) صفة قديمة لسطور أوامر بدء موقّعة قبل 2026-11-29؛ لا صلاحية لها
   4: AppPermission.SignStudyAsBranchHead,
-  5: AppPermission.SignStudyAsSendingDepartment, 6: AppPermission.SignStudyAsDesignManagement,
-  7: AppPermission.SignStudyAsQualityControl, 8: AppPermission.SignStudyAsProjectManagement,
-  9: AppPermission.SignStudyAsCoordination
+  5: AppPermission.SignStudyAsSendingDepartment,
+  6: AppPermission.SignStudyAsDesignManagement,
+  7: AppPermission.SignStudyAsQualityControl,
+  8: AppPermission.SignStudyAsProjectManagement,
+  9: AppPermission.SignStudyAsCoordination,
 };
 /** الصفات المحدودة بقسم المستند: المتابع والمختص والمرسل */
 const DEPARTMENT_ROLES = new Set([1, 3, 5]);

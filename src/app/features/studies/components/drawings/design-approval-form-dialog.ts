@@ -11,7 +11,11 @@ import { dateOnly } from '../../utils/document-meta';
 import { optional } from '../../utils/form-rows';
 
 /** النسخة التي يُصدَر لها اعتماد المخططات الأولي */
-export interface CdaVersion { id: number; label: string; drawingName: string; }
+export interface CdaVersion {
+  id: number;
+  label: string;
+  drawingName: string;
+}
 
 /**
  * اعتماد المخططات الأولي (CDA) لنسخة معمارية: تاريخه ومحتواه وملاحظاته الفنية.
@@ -34,7 +38,7 @@ export interface CdaVersion { id: number; label: string; drawingName: string; }
         <app-form-actions [busy]="saving()" [disabled]="form.invalid" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
       </form>
     </app-modal>
-  `
+  `,
 })
 export class StudyDesignApprovalFormDialog implements OnInit {
   private service = inject(StudyDrawingsService);
@@ -49,13 +53,24 @@ export class StudyDesignApprovalFormDialog implements OnInit {
 
   saving = signal(false);
   error = signal('');
-  form = this.fb.nonNullable.group({ cdaDate: [localDateInput(), Validators.required], content: [''], technicalNotes: [''] });
+  form = this.fb.nonNullable.group({
+    cdaDate: [localDateInput(), Validators.required],
+    content: [''],
+    technicalNotes: [''],
+  });
 
-  subheading() { return this.approval()?.cdaNumber ?? this.version()?.label ?? ''; }
+  subheading() {
+    return this.approval()?.cdaNumber ?? this.version()?.label ?? '';
+  }
 
   ngOnInit() {
     const a = this.approval();
-    if (a) this.form.patchValue({ cdaDate: dateOnly(a.cdaDate), content: a.content ?? '', technicalNotes: a.technicalNotes ?? '' });
+    if (a)
+      this.form.patchValue({
+        cdaDate: dateOnly(a.cdaDate),
+        content: a.content ?? '',
+        technicalNotes: a.technicalNotes ?? '',
+      });
   }
 
   save() {
@@ -63,10 +78,15 @@ export class StudyDesignApprovalFormDialog implements OnInit {
     const f = this.form.getRawValue();
     const a = this.approval();
     const body = {
-      versionId: a?.versionId ?? this.version()!.id, cdaDate: f.cdaDate,
-      content: optional(f.content), technicalNotes: optional(f.technicalNotes), rowVersion: a?.rowVersion ?? null
+      versionId: a?.versionId ?? this.version()!.id,
+      cdaDate: f.cdaDate,
+      content: optional(f.content),
+      technicalNotes: optional(f.technicalNotes),
+      rowVersion: a?.rowVersion ?? null,
     };
-    const call = a ? this.service.updateDesignApproval(a.id, body) : this.service.createDesignApproval(body);
-    trackRequest(call, this.saving, this.error, saved => this.saved.emit(saved));
+    const call = a
+      ? this.service.updateDesignApproval(a.id, body)
+      : this.service.createDesignApproval(body);
+    trackRequest(call, this.saving, this.error, (saved) => this.saved.emit(saved));
   }
 }

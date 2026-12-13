@@ -27,22 +27,26 @@ const PAGES: [string, string][] = [
   ['الأقسام', '/departments'],
   ['المكاتب', '/offices'],
   ['المستخدمون', '/users'],
-  ['الأدوار', '/roles']
+  ['الأدوار', '/roles'],
 ];
 
 for (const [name, url] of PAGES) {
   test(`صفحة «${name}» تفتح بلا أخطاء`, async ({ page }) => {
     const errors: string[] = [];
-    page.on('pageerror', e => errors.push('pageerror: ' + e.message));
-    page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-    page.on('response', r => { if (r.url().includes('/api/') && r.status() >= 500) errors.push(`${r.status()} ${r.url()}`); });
+    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push('console: ' + m.text());
+    });
+    page.on('response', (r) => {
+      if (r.url().includes('/api/') && r.status() >= 500) errors.push(`${r.status()} ${r.url()}`);
+    });
 
     await page.goto(url);
     await expect(page).not.toHaveURL(/\/login/);
     await expect(page.locator('main.shell').first()).toBeVisible();
     await page.waitForLoadState('networkidle');
     // 404 المتوقعة (مثل BySerial) تُسجَّل في الكونسول كأخطاء مورد — نتجاهلها
-    const real = errors.filter(e => !/status of 404|status of 403/.test(e));
+    const real = errors.filter((e) => !/status of 404|status of 403/.test(e));
     expect(real, real.join('\n')).toEqual([]);
   });
 }

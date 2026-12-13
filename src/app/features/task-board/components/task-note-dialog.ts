@@ -4,7 +4,8 @@ import { Modal } from '@shared/ui/modal';
 
 /** نافذة صغيرة تطلب نصاً إجبارياً (سبب إعادة المهمة من المراجعة إلى التنفيذ) */
 @Component({
-  selector: 'app-task-note-dialog', imports: [FormsModule, Modal],
+  selector: 'app-task-note-dialog',
+  imports: [FormsModule, Modal],
   template: `
     <app-modal [heading]="heading()" [subheading]="subheading()" [busy]="busy()" (closed)="closed.emit()">
       <div class="modal-body form-stack">
@@ -16,7 +17,7 @@ import { Modal } from '@shared/ui/modal';
         <button type="button" class="ghost" (click)="closed.emit()" [disabled]="busy()">إلغاء</button>
         <button type="button" (click)="submit()" [disabled]="!text.trim() || busy()">{{ confirmLabel() }}</button>
       </footer>
-    </app-modal>`
+    </app-modal>`,
 })
 export class TaskNoteDialog {
   heading = input('إعادة المهمة للتنفيذ');

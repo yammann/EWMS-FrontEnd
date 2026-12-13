@@ -21,4 +21,5 @@ export function niceStep(max: number, steps: number): number {
 }
 
 /** مبلغ بالملايين كما في اللوحة المعتمدة: 182M */
-export const millions = (value: number) => `${Math.round(value / 1_000_000).toLocaleString('en-US')}M`;
+export const millions = (value: number) =>
+  `${Math.round(value / 1_000_000).toLocaleString('en-US')}M`;

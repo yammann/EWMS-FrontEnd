@@ -21,16 +21,22 @@ export class ToastService {
 
   show(message: string, type: ToastType = 'success', action?: ActionKind) {
     const id = ++this.seq;
-    this.toasts.update(list => [...list, { id, type, message, action }]);
+    this.toasts.update((list) => [...list, { id, type, message, action }]);
     setTimeout(() => this.dismiss(id), type === 'error' ? 6000 : 3500);
   }
 
-  success(message: string, action?: ActionKind) { this.show(message, 'success', action); }
-  error(message: string) { this.show(message, 'error'); }
-  info(message: string) { this.show(message, 'info'); }
+  success(message: string, action?: ActionKind) {
+    this.show(message, 'success', action);
+  }
+  error(message: string) {
+    this.show(message, 'error');
+  }
+  info(message: string) {
+    this.show(message, 'info');
+  }
 
   dismiss(id: number) {
-    this.toasts.update(list => list.filter(t => t.id !== id));
+    this.toasts.update((list) => list.filter((t) => t.id !== id));
   }
 
   /** نسخ نص للحافظة مع تنبيه بالنتيجة */

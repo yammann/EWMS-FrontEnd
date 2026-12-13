@@ -27,13 +27,29 @@ import { liveReload } from '@core/services/live-reload';
  */
 @Component({
   selector: 'app-study-design-approval-page',
-  imports: [DatePipe, UtcPipe, RouterLink, Alert, DeleteActionContent, EmptyState, Icon, StudyStatusChip, StudyApprovalsPanel, StudyDesignApprovalFormDialog],
+  imports: [
+    DatePipe,
+    UtcPipe,
+    RouterLink,
+    Alert,
+    DeleteActionContent,
+    EmptyState,
+    Icon,
+    StudyStatusChip,
+    StudyApprovalsPanel,
+    StudyDesignApprovalFormDialog,
+  ],
   templateUrl: './study-design-approval-page.html',
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss'],
-  styles: [`.title { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } .title .mono { font-size: inherit; }
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/list-tools.scss',
+  ],
+  styles: [
+    `.title { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } .title .mono { font-size: inherit; }
     .pre { white-space: pre-line; overflow-wrap: anywhere; }
     .danger-zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
-    .danger-zone h2 { font-size: 16px; margin: 0 0 4px; } .danger-zone p { margin: 0; font-size: 13px; color: var(--ink-500); }`]
+    .danger-zone h2 { font-size: 16px; margin: 0 0 4px; } .danger-zone p { margin: 0; font-size: 13px; color: var(--ink-500); }`,
+  ],
 })
 export class StudyDesignApprovalPage {
   private service = inject(StudyDrawingsService);
@@ -54,31 +70,61 @@ export class StudyDesignApprovalPage {
   editing = signal(false);
 
   canPrint = computed(() => this.auth.hasPermission(AppPermission.PrintStudyDocuments));
-  canDelete = computed(() => !!this.cda()?.canEdit && this.auth.hasPermission(AppPermission.DeleteDesignApproval));
+  canDelete = computed(
+    () => !!this.cda()?.canEdit && this.auth.hasPermission(AppPermission.DeleteDesignApproval),
+  );
   /** القرار: معتمد/مرفوض بلون الشارة (نفس ألوان قرار التوقيع) */
   decisionKind = 'decision' as const;
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload('studies', () => this.load(), { keys: () => [`DesignApproval:${this.id()}`] });
-    inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
-      this.id.set(Number(p.get('id')));
-      this.cda.set(null); this.editing.set(false);
-      this.load();
-    });
+    inject(ActivatedRoute)
+      .paramMap.pipe(takeUntilDestroyed())
+      .subscribe((p) => {
+        this.id.set(Number(p.get('id')));
+        this.cda.set(null);
+        this.editing.set(false);
+        this.load();
+      });
   }
 
-  load() { this.latest(this.service.designApproval(this.id()), this.loading, this.error, d => this.cda.set(d)); }
+  load() {
+    this.latest(this.service.designApproval(this.id()), this.loading, this.error, (d) =>
+      this.cda.set(d),
+    );
+  }
 
-  edited(d: DesignApproval) { this.editing.set(false); this.cda.set(d); this.toast.success('تم الحفظ'); }
-  decided() { this.toast.success('حُفظ القرار'); this.load(); }
+  edited(d: DesignApproval) {
+    this.editing.set(false);
+    this.cda.set(d);
+    this.toast.success('تم الحفظ');
+  }
+  decided() {
+    this.toast.success('حُفظ القرار');
+    this.load();
+  }
 
   async remove() {
     const d = this.cda()!;
-    if (!await this.confirm.ask(`حذف ${d.cdaNumber}؟ تعود النسخة قيد الإعداد ولا يمكن التراجع.`, 'حذف')) return;
+    if (
+      !(await this.confirm.ask(
+        `حذف ${d.cdaNumber}؟ تعود النسخة قيد الإعداد ولا يمكن التراجع.`,
+        'حذف',
+      ))
+    )
+      return;
     this.deleting.set(true);
-    this.run(this.service.removeDesignApproval(d.id).pipe(finalize(() => this.deleting.set(false))), () => { this.toast.success('حُذف الاعتماد'); this.router.navigate(['/studies/drawings', d.drawingId]); });
+    this.run(
+      this.service.removeDesignApproval(d.id).pipe(finalize(() => this.deleting.set(false))),
+      () => {
+        this.toast.success('حُذف الاعتماد');
+        this.router.navigate(['/studies/drawings', d.drawingId]);
+      },
+    );
   }
 
-  private run<T>(call: Observable<T>, done: (value: T) => void) { trackRequest(call, this.busy, this.actionError, done); }
+  private run<T>(call: Observable<T>, done: (value: T) => void) {
+    trackRequest(call, this.busy, this.actionError, done);
+  }
 }

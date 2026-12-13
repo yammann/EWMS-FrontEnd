@@ -8,13 +8,30 @@ import { toApiError } from '@core/http/api-error';
  * طلبات الملفات (responseType: 'blob') يصل خطؤها Blob: تُقرأ رسالته JSON أولاً كي لا تضيع («ضيّق الفلاتر» مثلاً).
  */
 export const apiErrorInterceptor: HttpInterceptorFn = (req, next) =>
-  next(req).pipe(catchError(error => {
-    if (!req.url.startsWith('/api/') || !(error instanceof HttpErrorResponse)) return throwError(() => error);
-    if (error.error instanceof Blob && error.error.type.includes('json'))
-      return from(error.error.text()).pipe(switchMap(text => {
-        let body: unknown = null;
-        try { body = JSON.parse(text); } catch { /* ليس JSON: تبقى الرسالة العامة */ }
-        return throwError(() => toApiError(new HttpErrorResponse({ error: body, status: error.status, statusText: error.statusText })));
-      }));
-    return throwError(() => toApiError(error));
-  }));
+  next(req).pipe(
+    catchError((error) => {
+      if (!req.url.startsWith('/api/') || !(error instanceof HttpErrorResponse))
+        return throwError(() => error);
+      if (error.error instanceof Blob && error.error.type.includes('json'))
+        return from(error.error.text()).pipe(
+          switchMap((text) => {
+            let body: unknown = null;
+            try {
+              body = JSON.parse(text);
+            } catch {
+              /* ليس JSON: تبقى الرسالة العامة */
+            }
+            return throwError(() =>
+              toApiError(
+                new HttpErrorResponse({
+                  error: body,
+                  status: error.status,
+                  statusText: error.statusText,
+                }),
+              ),
+            );
+          }),
+        );
+      return throwError(() => toApiError(error));
+    }),
+  );

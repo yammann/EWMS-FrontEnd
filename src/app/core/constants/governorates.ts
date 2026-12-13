@@ -3,7 +3,10 @@
  * الرموز والأسماء من public/maps/syria-governorates.geojson نفسه (ونسخته في الباكاند: Application/Common/Governorates).
  * تُستخدم لقوائم التصفية فقط؛ محافظة الموقع يحددها الخادم من إحداثياته.
  */
-export interface GovernorateOption { code: string; name: string; }
+export interface GovernorateOption {
+  code: string;
+  name: string;
+}
 
 export const GOVERNORATES: readonly GovernorateOption[] = [
   { code: 'SY01', name: 'دمشق' },
@@ -19,9 +22,9 @@ export const GOVERNORATES: readonly GovernorateOption[] = [
   { code: 'SY11', name: 'الرقة' },
   { code: 'SY12', name: 'درعا' },
   { code: 'SY13', name: 'السويداء' },
-  { code: 'SY14', name: 'القنيطرة' }
+  { code: 'SY14', name: 'القنيطرة' },
 ];
 
 export function governorateName(code: string | null | undefined): string {
-  return GOVERNORATES.find(g => g.code === code)?.name ?? '';
+  return GOVERNORATES.find((g) => g.code === code)?.name ?? '';
 }

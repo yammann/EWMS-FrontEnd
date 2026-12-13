@@ -12,12 +12,12 @@ import { ReportInfo } from '../../data-access/report.models';
 
 /** أيقونة كل مجموعة تقارير (المجموعات من الخادم؛ غير المعروفة بأيقونة عامة) */
 const GROUP_ICONS: Record<string, IconName> = {
-  'الإجازات': 'beach',
+  الإجازات: 'beach',
   'الموظفون والهيكل': 'users',
   'الصيانة وقطع الغيار': 'wrench',
   'الأجهزة والخريطة': 'map',
   // تقارير فرع الدراسات (2026-12-06): أيقونة قسم الدراسات نفسها في القائمة الجانبية
-  'فرع الدراسات': 'ruler'
+  'فرع الدراسات': 'ruler',
 };
 
 /**
@@ -25,7 +25,8 @@ const GROUP_ICONS: Record<string, IconName> = {
  * كل تقرير يُفتح في صفحته: فلاتر ← معاينة ← Excel أو طباعة A4.
  */
 @Component({
-  selector: 'app-reports-page', imports: [PageHeader, Alert, EmptyState, RouterLink, Icon],
+  selector: 'app-reports-page',
+  imports: [PageHeader, Alert, EmptyState, RouterLink, Icon],
   styleUrls: ['../../../../shared/styles/page-base.scss'],
   template: `
     <div class="page">
@@ -55,7 +56,8 @@ const GROUP_ICONS: Record<string, IconName> = {
         }
       }
     </div>`,
-  styles: [`
+  styles: [
+    `
     .group { display: grid; gap: 12px; }
     .group h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; color: var(--ink-800); }
     .group h2 app-icon { color: var(--brand-600); }
@@ -68,7 +70,8 @@ const GROUP_ICONS: Record<string, IconName> = {
     .report-card span { color: var(--ink-500); font-size: 13px; line-height: 1.8; }
     .report-card small { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-400); font-size: 12px; }
     @media (prefers-reduced-motion: reduce) { .report-card { transition: none; } .report-card:hover { transform: none; } }
-  `]
+  `,
+  ],
 })
 export class ReportsPage {
   private service = inject(ReportService);
@@ -83,10 +86,18 @@ export class ReportsPage {
   groups = computed(() => {
     const map = new Map<string, ReportInfo[]>();
     for (const r of this.reports()) map.set(r.group, [...(map.get(r.group) ?? []), r]);
-    return [...map].map(([title, reports]) => ({ title, reports, icon: GROUP_ICONS[title] ?? 'docText' }));
+    return [...map].map(([title, reports]) => ({
+      title,
+      reports,
+      icon: GROUP_ICONS[title] ?? 'docText',
+    }));
   });
 
-  constructor() { this.load(); }
+  constructor() {
+    this.load();
+  }
 
-  load() { this.latest(this.service.catalog(), this.loading, this.error, r => this.reports.set(r)); }
+  load() {
+    this.latest(this.service.catalog(), this.loading, this.error, (r) => this.reports.set(r));
+  }
 }

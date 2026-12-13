@@ -18,7 +18,10 @@ import { liveReload } from '@core/services/live-reload';
 @Component({
   selector: 'app-study-approvals-page',
   imports: [RouterLink, PageHeader, Alert, EmptyState, StudyDecisionDialog],
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/list-tools.scss'],
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/list-tools.scss',
+  ],
   template: `
     <div class="page">
       <app-page-header eyebrow="فرع الدراسات" heading="بانتظار توقيعي" subtitle="المستندات التي حان دورك في توقيعها">
@@ -60,10 +63,12 @@ import { liveReload } from '@core/services/live-reload';
                                  (closed)="deciding.set(null)" (decided)="decided()" />
     }
   `,
-  styles: [`
+  styles: [
+    `
     td small { display: block; color: var(--ink-500); font-size: 12px; }
     .row-buttons { text-align: end; white-space: nowrap; }
-  `]
+  `,
+  ],
 })
 export class StudyApprovalsPage {
   private service = inject(StudyApprovalsService);
@@ -82,12 +87,16 @@ export class StudyApprovalsPage {
   }
 
   load() {
-    this.latest(this.service.pending(), this.loading, this.error, list => this.items.set(list));
+    this.latest(this.service.pending(), this.loading, this.error, (list) => this.items.set(list));
   }
 
-  link(a: StudyApprovalQueueItem) { return ownerLink(a.ownerType, a.ownerId); }
+  link(a: StudyApprovalQueueItem) {
+    return ownerLink(a.ownerType, a.ownerId);
+  }
   /** تواقيع مخطط التنفيذ الزمني تفتح تبويبه في صفحة المشروع */
-  query(a: StudyApprovalQueueItem) { return ownerQuery(a.ownerType); }
+  query(a: StudyApprovalQueueItem) {
+    return ownerQuery(a.ownerType);
+  }
 
   decided() {
     this.deciding.set(null);

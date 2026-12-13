@@ -12,10 +12,12 @@ import { latestRequest } from '@shared/ui/track-request';
 
 /** سجل حركات القطعة (لا يُحذف ولا يُعدَّل) */
 @Component({
-  selector: 'app-spare-part-movements', imports: [EmptyState, Alert, UtcPipe, QtyPipe, MoneyPipe, DatePipe, RouterLink, Modal, Pager],
+  selector: 'app-spare-part-movements',
+  imports: [EmptyState, Alert, UtcPipe, QtyPipe, MoneyPipe, DatePipe, RouterLink, Modal, Pager],
   styleUrls: ['../../../shared/styles/page-base.scss', '../../../shared/styles/list-tools.scss'],
   templateUrl: './spare-part-movements.html',
-  styles: [`
+  styles: [
+    `
     table { min-width: 0; }   /* الجدول داخل النافذة: لا يفرض عرض 700px العام */
     th, td { padding-inline: 8px; }
     td small { display: block; color: var(--ink-400); font-size: 11px; }
@@ -26,7 +28,8 @@ import { latestRequest } from '@shared/ui/track-request';
     .mv-2 { background: var(--warning-100); color: var(--warning-700); }
     .mv-3 { background: var(--info-100); color: var(--info-700); }
     .mv-4 { background: var(--fill-strong); color: var(--ink-700); }
-  `]
+  `,
+  ],
 })
 export class SparePartMovements implements OnInit {
   /** تحميل الصفحة: كل تحميل يلغي السابق (لا يستبدل ردٌّ متأخر النتيجةَ الأحدث) */
@@ -43,9 +46,20 @@ export class SparePartMovements implements OnInit {
   loading = signal(false);
   error = signal('');
 
-  ngOnInit() { this.load(1); }
+  ngOnInit() {
+    this.load(1);
+  }
 
   load(page: number) {
-    this.page.set(page); this.latest(this.service.partMovements(this.part().id, page, this.pageSize), this.loading, this.error, r => { this.rows.set(r.items); this.total.set(r.totalCount); });
+    this.page.set(page);
+    this.latest(
+      this.service.partMovements(this.part().id, page, this.pageSize),
+      this.loading,
+      this.error,
+      (r) => {
+        this.rows.set(r.items);
+        this.total.set(r.totalCount);
+      },
+    );
   }
 }

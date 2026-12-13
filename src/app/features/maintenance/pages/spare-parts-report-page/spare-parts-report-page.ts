@@ -17,15 +17,33 @@ import { liveReload } from '@core/services/live-reload';
  * وأعلى الأجهزة تكلفة على مدى عمرها مع تنبيه «إصلاحه أغلى من استبداله» حسب حد نوع الجهاز.
  */
 @Component({
-  selector: 'app-spare-parts-report-page', imports: [SearchSelect, SelectOption, PageHeader, EmptyState, Alert, QtyPipe, MoneyPipe, RouterLink, StatTile],
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', '../../../../shared/styles/list-tools.scss', '../../styles/list-page.scss'],
+  selector: 'app-spare-parts-report-page',
+  imports: [
+    SearchSelect,
+    SelectOption,
+    PageHeader,
+    EmptyState,
+    Alert,
+    QtyPipe,
+    MoneyPipe,
+    RouterLink,
+    StatTile,
+  ],
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/data-tools.scss',
+    '../../../../shared/styles/list-tools.scss',
+    '../../styles/list-page.scss',
+  ],
   templateUrl: './spare-parts-report-page.html',
-  styles: [`
+  styles: [
+    `
     .period { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
     .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
     td small { display: block; color: var(--ink-500); }
     a.btn { text-decoration: none; }
-  `]
+  `,
+  ],
 })
 export class MaintenanceSparePartsReportPage {
   /** تحميل الصفحة: كل تحميل يلغي السابق (لا يستبدل ردٌّ متأخر النتيجةَ الأحدث) */
@@ -46,11 +64,25 @@ export class MaintenanceSparePartsReportPage {
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload('maintenance', () => this.load());
-    if (this.can().viewParts) this.service.partDepartments().subscribe({ next: d => this.departments.set(d), error: () => { } });
+    if (this.can().viewParts)
+      this.service
+        .partDepartments()
+        .subscribe({ next: (d) => this.departments.set(d), error: () => {} });
     this.load();
   }
 
   load() {
-    this.latest(this.service.partReport({ departmentId: this.departmentId() || null, from: this.from(), to: this.to() }), this.loading, this.error, r => { this.report.set(r); });
+    this.latest(
+      this.service.partReport({
+        departmentId: this.departmentId() || null,
+        from: this.from(),
+        to: this.to(),
+      }),
+      this.loading,
+      this.error,
+      (r) => {
+        this.report.set(r);
+      },
+    );
   }
 }

@@ -6,13 +6,19 @@ import { Pager } from '@shared/ui/pager';
 
 describe('Pagination (client-side lists)', () => {
   beforeEach(() => {
-    try { localStorage.removeItem('ewms_page_size'); } catch { /* غير متاح */ }
+    try {
+      localStorage.removeItem('ewms_page_size');
+    } catch {
+      /* غير متاح */
+    }
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
   });
 
   const make = (count: number) => {
     const source = signal(Array.from({ length: count }, (_, i) => i + 1));
-    const pagination = TestBed.runInInjectionContext(() => new Pagination(() => source(), { size: 10 }));
+    const pagination = TestBed.runInInjectionContext(
+      () => new Pagination(() => source(), { size: 10 }),
+    );
     return { source, pagination };
   };
 
@@ -68,8 +74,8 @@ describe('Pager component', () => {
     const fixture = render({ page: 1, pageSize: 10, total: 30 });
     const emitted: number[] = [];
     fixture.componentInstance.pageChange.subscribe((p: number) => emitted.push(p));
-    fixture.componentInstance.go(0);       // قبل الأولى → 1 = نفس الحالية فلا يصدر
-    fixture.componentInstance.go(9);       // بعد الأخيرة → 3
+    fixture.componentInstance.go(0); // قبل الأولى → 1 = نفس الحالية فلا يصدر
+    fixture.componentInstance.go(9); // بعد الأخيرة → 3
     expect(emitted).toEqual([3]);
   });
 });

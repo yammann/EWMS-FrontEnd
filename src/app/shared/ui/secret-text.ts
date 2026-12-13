@@ -4,13 +4,14 @@ import { Icon } from './icon';
 
 /** قيمة تقنية (IP، اسم مستخدم، إحداثيات) بخط ثابت مع زر نسخ — المحتوى الإضافي (مثل شارة "مكرر") يُمرَّر بعدها */
 @Component({
-  selector: 'app-copy-text', imports: [Icon],
+  selector: 'app-copy-text',
+  imports: [Icon],
   template: `
     <span class="secret">
       <span class="mono">{{ value() }}</span>
       <button type="button" class="icon-btn-sm" (click)="toast.copy(value(), label())" [attr.aria-label]="'نسخ ' + label()" [title]="'نسخ ' + label()"><app-icon name="copy" /></button>
       <ng-content />
-    </span>`
+    </span>`,
 })
 export class CopyText {
   value = input.required<string>();

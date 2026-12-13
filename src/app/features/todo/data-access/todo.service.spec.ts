@@ -8,8 +8,11 @@ describe('To-do lists API contract', () => {
   let service: ToDoService;
   let http: HttpTestingController;
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
-    service = TestBed.inject(ToDoService); http = TestBed.inject(HttpTestingController);
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(ToDoService);
+    http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
 
@@ -35,7 +38,9 @@ describe('To-do lists API contract', () => {
   it('sends the smart list operations to their endpoints', () => {
     service.pin(4, true).subscribe();
     const pin = http.expectOne('/api/ToDoLists/Pin/4');
-    expect(pin.request.method).toBe('PUT'); expect(pin.request.body).toEqual({ value: true }); pin.flush({});
+    expect(pin.request.method).toBe('PUT');
+    expect(pin.request.body).toEqual({ value: true });
+    pin.flush({});
     service.archive(4, false).subscribe();
     expect(http.expectOne('/api/ToDoLists/Archive/4').request.body).toEqual({ value: false });
     service.duplicate(4).subscribe();
@@ -45,19 +50,31 @@ describe('To-do lists API contract', () => {
   });
 
   it('adds an item with its options, in bulk, and from a board task', () => {
-    service.addItem(2, { title: 'ب', dueDate: '2026-10-10', isImportant: true, repeat: 2 }).subscribe();
+    service
+      .addItem(2, { title: 'ب', dueDate: '2026-10-10', isImportant: true, repeat: 2 })
+      .subscribe();
     const add = http.expectOne('/api/ToDoLists/Items/2');
-    expect(add.request.body).toEqual({ title: 'ب', dueDate: '2026-10-10', isImportant: true, repeat: 2 });
+    expect(add.request.body).toEqual({
+      title: 'ب',
+      dueDate: '2026-10-10',
+      isImportant: true,
+      repeat: 2,
+    });
     add.flush({});
     service.bulkAdd(2, ['أ', 'ب']).subscribe();
-    expect(http.expectOne('/api/ToDoLists/Items/2/Bulk').request.body).toEqual({ titles: ['أ', 'ب'] });
+    expect(http.expectOne('/api/ToDoLists/Items/2/Bulk').request.body).toEqual({
+      titles: ['أ', 'ب'],
+    });
     service.addTask(2, 77).subscribe();
     expect(http.expectOne('/api/ToDoLists/Items/2/FromTask').request.body).toEqual({ taskId: 77 });
   });
 
   it('clears a due date and cancels repeat explicitly', () => {
     service.updateItem(5, { clearDueDate: true, repeat: 0 }).subscribe();
-    expect(http.expectOne('/api/ToDoLists/Item/5').request.body).toEqual({ clearDueDate: true, repeat: 0 });
+    expect(http.expectOne('/api/ToDoLists/Item/5').request.body).toEqual({
+      clearDueDate: true,
+      repeat: 0,
+    });
   });
 
   it('sends item operations to the endpoints the backend expects', () => {
@@ -98,8 +115,18 @@ describe('To-do lists API contract', () => {
   });
 
   it('shows open important items first and keeps the order inside each group', () => {
-    const item = (id: number, isImportant: boolean, isDone = false) => ({ id, isImportant, isDone });
-    const ordered = importantFirst([item(1, false), item(2, true), item(3, false), item(4, true, true), item(5, true)]);
-    expect(ordered.map(i => i.id)).toEqual([2, 5, 1, 3, 4]);   // المنجزة الهامة لا تتقدّم
+    const item = (id: number, isImportant: boolean, isDone = false) => ({
+      id,
+      isImportant,
+      isDone,
+    });
+    const ordered = importantFirst([
+      item(1, false),
+      item(2, true),
+      item(3, false),
+      item(4, true, true),
+      item(5, true),
+    ]);
+    expect(ordered.map((i) => i.id)).toEqual([2, 5, 1, 3, 4]); // المنجزة الهامة لا تتقدّم
   });
 });

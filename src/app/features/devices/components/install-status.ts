@@ -5,16 +5,18 @@ import { INSTALLATION_STATUSES } from '../data-access/device.models';
 @Component({
   selector: 'app-install-status',
   template: `<span class="badge {{ tone() }}">{{ label() }}</span>`,
-  styles: [`
+  styles: [
+    `
     .badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
     .ok { background: var(--brand-100); color: var(--brand-800); }
     .warn { background: var(--warning-100); color: var(--warning-700); }
     .off { background: var(--fill-strong); color: var(--ink-500); }
-  `]
+  `,
+  ],
 })
 export class InstallStatus {
   status = input.required<number>();
-  private item = () => INSTALLATION_STATUSES.find(s => s.value === this.status());
+  private item = () => INSTALLATION_STATUSES.find((s) => s.value === this.status());
   label = () => this.item()?.label ?? '—';
   tone = () => this.item()?.tone ?? 'off';
 }

@@ -15,7 +15,9 @@ describe('Alert', () => {
     fixture.componentRef.setInput('message', 'تعذّر الحفظ');
     fixture.detectChanges();
     vi.runAllTimers();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.alert')?.textContent).toContain('تعذّر الحفظ');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.alert')?.textContent).toContain(
+      'تعذّر الحفظ',
+    );
     expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
   });
 });

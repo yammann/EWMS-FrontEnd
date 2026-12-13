@@ -20,9 +20,20 @@ import { StudyStatusChip } from '../../components/common/study-status-chip';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
 import {
-  DOCUMENT_STATUSES, StudyAssignment, StudyDocumentKind, StudyDocumentStatus, StudyRequest, StudyResponse, StudyStartOrder
+  DOCUMENT_STATUSES,
+  StudyAssignment,
+  StudyDocumentKind,
+  StudyDocumentStatus,
+  StudyRequest,
+  StudyResponse,
+  StudyStartOrder,
 } from '../../data-access/studies.models';
-import { DOCUMENT_KINDS, DOCUMENT_META, documentDate, documentNumber } from '../../utils/document-meta';
+import {
+  DOCUMENT_KINDS,
+  DOCUMENT_META,
+  documentDate,
+  documentNumber,
+} from '../../utils/document-meta';
 import { responseMoney } from '../../utils/response-pricing';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { liveReload } from '@core/services/live-reload';
@@ -35,43 +46,90 @@ type DocumentTab = StudyDocumentKind | 'diwan';
 
 /** سطر موحّد للجداول الأربعة: رقم، تاريخ، عنوان وسطر ثانٍ، وأعمدة إضافية حسب النوع */
 interface ListRow {
-  id: number; number: string; date: string; title: string; subtitle: string;
-  extra: string[]; status: StudyDocumentStatus; statusName: string; branchName: string;
+  id: number;
+  number: string;
+  date: string;
+  title: string;
+  subtitle: string;
+  extra: string[];
+  status: StudyDocumentStatus;
+  statusName: string;
+  branchName: string;
 }
 
 const EXTRA_COLUMNS: Record<StudyDocumentKind, string[]> = {
   requests: ['المحافظة', 'نوع العمل', 'الاستعجال'],
   assignments: ['القسم المتابع', 'الأهمية', 'الحد الأقصى للرد'],
   responses: ['القسم المتابع', 'التوصية', 'التكلفة المبدئية', 'معاملة الديوان'],
-  startOrders: ['القسم المختص', 'مدير المشروع', 'البدء ← الحد الأقصى']
+  startOrders: ['القسم المختص', 'مدير المشروع', 'البدء ← الحد الأقصى'],
 };
 
 function toRows(kind: StudyDocumentKind, result: PagedResult<unknown>): ListRow[] {
-  return result.items.map(item => {
+  return result.items.map((item) => {
     const base = item as StudyRequest;
-    const row = { id: base.id, status: base.status, statusName: base.statusName, branchName: base.branchName };
+    const row = {
+      id: base.id,
+      status: base.status,
+      statusName: base.statusName,
+      branchName: base.branchName,
+    };
     const number = documentNumber(kind, item as StudyRequest);
     const date = documentDate(kind, item as StudyRequest);
     switch (kind) {
       case 'requests': {
         const r = item as StudyRequest;
-        return { ...row, number, date, title: r.mainBeneficiary,
-          subtitle: [r.isVerbal ? 'طلب شفهي' : '', r.subBeneficiary ?? ''].filter(Boolean).join(' · '), extra: [r.governorateName, r.workTypeName, r.urgencyName] };
+        return {
+          ...row,
+          number,
+          date,
+          title: r.mainBeneficiary,
+          subtitle: [r.isVerbal ? 'طلب شفهي' : '', r.subBeneficiary ?? '']
+            .filter(Boolean)
+            .join(' · '),
+          extra: [r.governorateName, r.workTypeName, r.urgencyName],
+        };
       }
       case 'assignments': {
         const a = item as StudyAssignment;
-        return { ...row, number, date, title: a.mainBeneficiary, subtitle: 'الطلب ' + a.requestNumber, extra: [a.followingDepartmentName, a.priorityName, dayText(a.responseDeadline)] };
+        return {
+          ...row,
+          number,
+          date,
+          title: a.mainBeneficiary,
+          subtitle: 'الطلب ' + a.requestNumber,
+          extra: [a.followingDepartmentName, a.priorityName, dayText(a.responseDeadline)],
+        };
       }
       case 'responses': {
         const r = item as StudyResponse;
-        return { ...row, number, date, title: r.projectCode ? 'كود ' + r.projectCode : 'إشعار الرد', subtitle: '',
-          extra: [r.followingDepartmentName, r.recommendationName, responseMoney(r.totalCost, r.costsInUsd),
-            r.diwanStageName ?? ''] };
+        return {
+          ...row,
+          number,
+          date,
+          title: r.projectCode ? 'كود ' + r.projectCode : 'إشعار الرد',
+          subtitle: '',
+          extra: [
+            r.followingDepartmentName,
+            r.recommendationName,
+            responseMoney(r.totalCost, r.costsInUsd),
+            r.diwanStageName ?? '',
+          ],
+        };
       }
       case 'startOrders': {
         const o = item as StudyStartOrder;
-        return { ...row, number, date, title: o.projectCode ? 'كود ' + o.projectCode : 'التكليف ' + o.assignmentNumber, subtitle: o.projectCode ? 'التكليف ' + o.assignmentNumber : '',
-          extra: [o.competentDepartmentName, o.projectManagerName || o.externalManagerName || '', `${dayText(o.studyStartDate)} ← ${dayText(o.studyDeadline)}`] };
+        return {
+          ...row,
+          number,
+          date,
+          title: o.projectCode ? 'كود ' + o.projectCode : 'التكليف ' + o.assignmentNumber,
+          subtitle: o.projectCode ? 'التكليف ' + o.assignmentNumber : '',
+          extra: [
+            o.competentDepartmentName,
+            o.projectManagerName || o.externalManagerName || '',
+            `${dayText(o.studyStartDate)} ← ${dayText(o.studyDeadline)}`,
+          ],
+        };
       }
     }
   });
@@ -84,14 +142,32 @@ function toRows(kind: StudyDocumentKind, result: PagedResult<unknown>): ListRow[
  */
 @Component({
   selector: 'app-study-documents-page',
-  imports: [SearchSelect, SelectOption, DatePipe, RouterLink, PageHeader, Alert, EmptyState, Pager, StudyStatusChip, StudyRequestFormDialog, StudyDiwanList],
+  imports: [
+    SearchSelect,
+    SelectOption,
+    DatePipe,
+    RouterLink,
+    PageHeader,
+    Alert,
+    EmptyState,
+    Pager,
+    StudyStatusChip,
+    StudyRequestFormDialog,
+    StudyDiwanList,
+  ],
   templateUrl: './study-documents-page.html',
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', '../../../../shared/styles/list-tools.scss'],
-  styles: [`
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/data-tools.scss',
+    '../../../../shared/styles/list-tools.scss',
+  ],
+  styles: [
+    `
     .segmented { justify-self: start; flex-wrap: wrap; }
     .dim { opacity: .55; transition: opacity .15s; }
     td small { display: block; color: var(--ink-500); font-size: 12px; }
-  `]
+  `,
+  ],
 })
 export class StudyDocumentsPage {
   private service = inject(StudyDocumentsService);
@@ -106,7 +182,9 @@ export class StudyDocumentsPage {
   pageSize = PAGE_SIZE;
 
   /** الأنواع التي يملك المستخدم عرضها */
-  kinds = computed(() => DOCUMENT_KINDS.filter(k => this.auth.hasPermission(DOCUMENT_META[k].view)));
+  kinds = computed(() =>
+    DOCUMENT_KINDS.filter((k) => this.auth.hasPermission(DOCUMENT_META[k].view)),
+  );
   tabs = computed<DocumentTab[]>(() => {
     const tabs: DocumentTab[] = [...this.kinds()];
     if (this.auth.hasPermission(AppPermission.ViewStudyDiwanTransactions)) {
@@ -127,7 +205,9 @@ export class StudyDocumentsPage {
   to = signal('');
   branchId = signal(0);
   branches = signal<Branch[]>([]);
-  hasFilter = computed(() => !!(this.status() || this.search().trim() || this.from() || this.to() || this.branchId()));
+  hasFilter = computed(
+    () => !!(this.status() || this.search().trim() || this.from() || this.to() || this.branchId()),
+  );
 
   rows = signal<ListRow[]>([]);
   total = signal(0);
@@ -140,53 +220,98 @@ export class StudyDocumentsPage {
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
-    liveReload('studies', () => { if (!this.diwan()) this.load(); });
-    this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => { this.page.set(1); this.load(); });
+    liveReload('studies', () => {
+      if (!this.diwan()) this.load();
+    });
+    this.search$.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => {
+      this.page.set(1);
+      this.load();
+    });
     if (this.orgWide()) {
-      inject(LookupsService).branchOptions().pipe(orEmpty(() => undefined)).subscribe(b => this.branches.set(b));
+      inject(LookupsService)
+        .branchOptions()
+        .pipe(orEmpty(() => undefined))
+        .subscribe((b) => this.branches.set(b));
     }
-    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((p) => {
       const allowed = this.tabs();
       const wanted = p.get('type') as DocumentTab | null;
       const next = wanted && allowed.includes(wanted) ? wanted : allowed[0];
       this.diwan.set(next === 'diwan');
       if (!next || next === 'diwan') return;
-      if (next !== this.kind()) { this.kind.set(next); this.rows.set([]); this.total.set(0); }
+      if (next !== this.kind()) {
+        this.kind.set(next);
+        this.rows.set([]);
+        this.total.set(0);
+      }
       this.page.set(1);
       this.load();
     });
   }
 
   setTab(tab: DocumentTab) {
-    this.router.navigate([], { queryParams: { type: tab === this.tabs()[0] ? null : tab }, queryParamsHandling: 'merge' });
+    this.router.navigate([], {
+      queryParams: { type: tab === this.tabs()[0] ? null : tab },
+      queryParamsHandling: 'merge',
+    });
   }
 
-  tabLabel(tab: DocumentTab) { return tab === 'diwan' ? 'معاملات الديوان' : DOCUMENT_META[tab].plural; }
-  isOn(tab: DocumentTab) { return this.diwan() ? tab === 'diwan' : tab === this.kind(); }
+  tabLabel(tab: DocumentTab) {
+    return tab === 'diwan' ? 'معاملات الديوان' : DOCUMENT_META[tab].plural;
+  }
+  isOn(tab: DocumentTab) {
+    return this.diwan() ? tab === 'diwan' : tab === this.kind();
+  }
 
-  changed() { this.search$.next(); }
-  setStatus(value: string) { this.status.set(Number(value) as StudyDocumentStatus | 0); this.changed(); }
+  changed() {
+    this.search$.next();
+  }
+  setStatus(value: string) {
+    this.status.set(Number(value) as StudyDocumentStatus | 0);
+    this.changed();
+  }
 
   clearFilters() {
-    this.status.set(0); this.search.set(''); this.from.set(''); this.to.set(''); this.branchId.set(0);
-    this.page.set(1); this.load();
+    this.status.set(0);
+    this.search.set('');
+    this.from.set('');
+    this.to.set('');
+    this.branchId.set(0);
+    this.page.set(1);
+    this.load();
   }
 
-  goTo(page: number) { this.page.set(page); this.load(); }
+  goTo(page: number) {
+    this.page.set(page);
+    this.load();
+  }
 
   load() {
     const kind = this.kind();
     const filter = {
-      status: this.status() || null, search: this.search().trim() || null, from: this.from() || null, to: this.to() || null,
-      branchId: this.branchId() || null, page: this.page(), pageSize: PAGE_SIZE
+      status: this.status() || null,
+      search: this.search().trim() || null,
+      from: this.from() || null,
+      to: this.to() || null,
+      branchId: this.branchId() || null,
+      page: this.page(),
+      pageSize: PAGE_SIZE,
     };
     const call = this.service.list(kind, filter) as Observable<PagedResult<unknown>>;
-    this.latest(call.pipe(map(r => ({ rows: toRows(kind, r), total: r.totalCount }))), this.loading, this.error, r => {
-      this.rows.set(r.rows); this.total.set(r.total);
-    });
+    this.latest(
+      call.pipe(map((r) => ({ rows: toRows(kind, r), total: r.totalCount }))),
+      this.loading,
+      this.error,
+      (r) => {
+        this.rows.set(r.rows);
+        this.total.set(r.total);
+      },
+    );
   }
 
-  link(row: ListRow) { return `/studies/${DOCUMENT_META[this.kind()].segment}/${row.id}`; }
+  link(row: ListRow) {
+    return `/studies/${DOCUMENT_META[this.kind()].segment}/${row.id}`;
+  }
 
   created(request: StudyRequest) {
     this.creating.set(false);

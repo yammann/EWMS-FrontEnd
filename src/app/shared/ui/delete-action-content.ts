@@ -16,7 +16,7 @@ import { ActionIcon } from './action-icon';
         <span class="piece third" aria-hidden="true">حذف</span>
       }
     </span>`,
-  styleUrl: './delete-action-content.scss'
+  styleUrl: './delete-action-content.scss',
 })
 export class DeleteActionContent {
   busy = input(false);

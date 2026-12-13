@@ -6,7 +6,13 @@ import { latestRequest } from '@shared/ui/track-request';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyDrawingsService } from '../../data-access/study-drawings.service';
 import {
-  BasisOption, DRAWING_KINDS, DrawingKind, StudyDrawing, StudyProject, StudyQualityPhase, StudyTrack
+  BasisOption,
+  DRAWING_KINDS,
+  DrawingKind,
+  StudyDrawing,
+  StudyProject,
+  StudyQualityPhase,
+  StudyTrack,
 } from '../../data-access/studies.models';
 import { StudyDrawingFormDialog } from './drawing-form-dialog';
 import { StudyDrawingsZipButton } from './drawings-zip-button';
@@ -20,9 +26,17 @@ import { StudyStatusChip } from '../common/study-status-chip';
  */
 @Component({
   selector: 'app-study-project-drawings-panel',
-  imports: [RouterLink, Alert, Icon, StudyStatusChip, StudyDrawingFormDialog, StudyDrawingsZipButton],
+  imports: [
+    RouterLink,
+    Alert,
+    Icon,
+    StudyStatusChip,
+    StudyDrawingFormDialog,
+    StudyDrawingsZipButton,
+  ],
   templateUrl: './project-drawings-panel.html',
-  styles: [`
+  styles: [
+    `
     .state { margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
     .state a { margin-inline-start: 6px; font-weight: 700; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
@@ -31,7 +45,8 @@ import { StudyStatusChip } from '../common/study-status-chip';
     .chips button.on { background: var(--brand-600); color: var(--on-brand); }
     td small { display: block; color: var(--ink-500); font-size: 12px; }
     .dim { opacity: .55; transition: opacity .15s; }
-  `]
+  `,
+  ],
 })
 export class StudyProjectDrawingsPanel {
   private service = inject(StudyDrawingsService);
@@ -54,24 +69,46 @@ export class StudyProjectDrawingsPanel {
   basis = signal<BasisOption[]>([]);
 
   constructor() {
-    effect(() => { this.project(); this.kind(); untracked(() => this.load()); });
+    effect(() => {
+      this.project();
+      this.kind();
+      untracked(() => this.load());
+    });
   }
 
-  setKind(kind: 0 | DrawingKind) { this.kind.set(kind); }
+  setKind(kind: 0 | DrawingKind) {
+    this.kind.set(kind);
+  }
 
   load() {
-    this.latest(this.service.byProject(this.project().id, this.kind() || null), this.loading, this.error, list => this.rows.set(list));
+    this.latest(
+      this.service.byProject(this.project().id, this.kind() || null),
+      this.loading,
+      this.error,
+      (list) => this.rows.set(list),
+    );
   }
 
   /** النسخ المعمارية المعتمدة أولاً (لمخطط غير معماري) ثم تُفتح النافذة */
   openCreate() {
     this.opening.set(true);
     this.service.approvedBasis(this.project().id).subscribe({
-      next: list => { this.basis.set(list); this.opening.set(false); this.creating.set(true); },
-      error: () => { this.basis.set([]); this.opening.set(false); this.creating.set(true); }
+      next: (list) => {
+        this.basis.set(list);
+        this.opening.set(false);
+        this.creating.set(true);
+      },
+      error: () => {
+        this.basis.set([]);
+        this.opening.set(false);
+        this.creating.set(true);
+      },
     });
   }
 
   /** أُضيف المخطط: إلى صفحته لإضافة نسخه ومرفقاته */
-  created(d: StudyDrawing) { this.creating.set(false); this.router.navigate(['/studies/drawings', d.id]); }
+  created(d: StudyDrawing) {
+    this.creating.set(false);
+    this.router.navigate(['/studies/drawings', d.id]);
+  }
 }

@@ -21,7 +21,7 @@ import { ActionIcon, ActionKind } from './action-icon';
     @if (swapLabel()) { <span class="action-label">{{ busyLabel() }}</span> }`,
   // زر أيقونة فقط (.icon-btn بلا نص): الوسم الفارغ لا يأخذ مكانًا كي تبقى الأيقونة في المركز
   styles: [`.hidden, .action-label:empty { display: none; }`],
-  host: { '[disabled]': 'busy() || disabled()', '[attr.aria-busy]': 'busy()' }
+  host: { '[disabled]': 'busy() || disabled()', '[attr.aria-busy]': 'busy()' },
 })
 export class ActionButton {
   /** نوع العملية: يحدد الأيقونة وحركتها */

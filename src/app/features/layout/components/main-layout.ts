@@ -1,4 +1,15 @@
-import { Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
@@ -15,24 +26,80 @@ import { BackButton } from '@shared/ui/back-button';
 import { WorkdayCompanion, WorkdayPrayerChip, WorkdayTicker } from '@features/workday';
 import { hasOpenModal } from '@shared/ui/modal';
 import { roleLabel } from '@core/utils/roles';
-import { AppPermission, AppPermissionName, MANAGE_DEPARTMENTS, MANAGE_MAINTENANCE_LOOKUPS, MANAGE_VACATION_TYPES, VACATION_STATS, DEVICE_ACCESS, SITE_ACCESS, MAP_LAYER_ACCESS, DASHBOARD_ACCESS, TASK_ASSIGN, REPORT_ACCESS, MY_VACATIONS_ACCESS, MANAGE_STUDY_LOOKUPS, STUDY_DOCUMENTS_VIEW, STUDY_SIGN } from '@core/constants/access';
+import {
+  AppPermission,
+  AppPermissionName,
+  MANAGE_DEPARTMENTS,
+  MANAGE_MAINTENANCE_LOOKUPS,
+  MANAGE_VACATION_TYPES,
+  VACATION_STATS,
+  DEVICE_ACCESS,
+  SITE_ACCESS,
+  MAP_LAYER_ACCESS,
+  DASHBOARD_ACCESS,
+  TASK_ASSIGN,
+  REPORT_ACCESS,
+  MY_VACATIONS_ACCESS,
+  MANAGE_STUDY_LOOKUPS,
+  STUDY_DOCUMENTS_VIEW,
+  STUDY_SIGN,
+} from '@core/constants/access';
 
 const SIDEBAR_KEY = 'ewms_sidebar';
 /** عرض الشاشة الذي تتحول عنده القائمة إلى أزرار تُفتح بزر «القائمة» (مطابق لـ @media في main-layout-compact.scss) */
 const COMPACT_QUERY = '(max-width: 860px)';
 /** «تقليل الحركة» في إعدادات النظام */
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = () =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-interface NavItem { path: string; label: string; icon: IconName; exact?: boolean; }
+interface NavItem {
+  path: string;
+  label: string;
+  icon: IconName;
+  exact?: boolean;
+}
 /** icon: أيقونة القسم في السايدبار المطوي (تنسدل تحتها أيقونات صفحاته) */
-interface NavSection { id: 'main' | 'tasks' | 'vacations' | 'studies' | 'maintenance' | 'sites' | 'devices' | 'reports' | 'admin'; title: string; icon: IconName; items: NavItem[]; }
+interface NavSection {
+  id:
+    | 'main'
+    | 'tasks'
+    | 'vacations'
+    | 'studies'
+    | 'maintenance'
+    | 'sites'
+    | 'devices'
+    | 'reports'
+    | 'admin';
+  title: string;
+  icon: IconName;
+  items: NavItem[];
+}
 
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificationToasts, ConfirmHost, Logo, Icon, AppearanceMenu, BackButton, SidebarClock, WorkdayTicker, WorkdayPrayerChip],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    NotificationToasts,
+    ConfirmHost,
+    Logo,
+    Icon,
+    AppearanceMenu,
+    BackButton,
+    SidebarClock,
+    WorkdayTicker,
+    WorkdayPrayerChip,
+  ],
   templateUrl: './main-layout.html',
-  styleUrls: ['./main-layout.scss', './main-layout-head.scss', './main-layout-rail.scss', './main-layout-motion.scss', './main-layout-compact.scss'],
-  host: { '(document:keydown.escape)': 'closeMenu()', '(window:resize)': 'placeIndicator(false)' }
+  styleUrls: [
+    './main-layout.scss',
+    './main-layout-head.scss',
+    './main-layout-rail.scss',
+    './main-layout-motion.scss',
+    './main-layout-compact.scss',
+  ],
+  host: { '(document:keydown.escape)': 'closeMenu()', '(window:resize)': 'placeIndicator(false)' },
 })
 export class MainLayout {
   private auth = inject(AuthService);
@@ -46,22 +113,38 @@ export class MainLayout {
   initial = computed(() => this.displayName().charAt(0).toUpperCase() || '؟');
 
   constructor() {
-    inject(TruncationTipService).start();      // تعليق النص الكامل للمقصوص في كل الصفحات
+    inject(TruncationTipService).start(); // تعليق النص الكامل للمقصوص في كل الصفحات
     // اتصال لحظي (SignalR) لكل مستخدم مسجّل: التحديث الفوري للصفحات للجميع (قرار المستخدم 2026-12-06)،
     // والإشعارات والعدّاد لمن يملك ViewNotifications فقط (الخادم لا يرسلها لغيره)
-    void this.notifications.start(() => this.auth.getToken() ?? '', () => this.canNotify());
+    void this.notifications.start(
+      () => this.auth.getToken() ?? '',
+      () => this.canNotify(),
+    );
     // الرسالة الترحيبية لهذا الدخول: تظهر أولاً في رفيق الدوام وسط الشريط (2026-12-06، كانت إشعاراً منبثقاً)، مرة واحدة ثم تُفرَّغ
     const companion = inject(WorkdayCompanion);
     effect(() => {
       const welcome = this.auth.welcome();
-      if (welcome) untracked(() => { this.auth.welcome.set(null); companion.announce(welcome.title, welcome.message, 'greeting'); });
+      if (welcome)
+        untracked(() => {
+          this.auth.welcome.set(null);
+          companion.announce(welcome.title, welcome.message, 'greeting');
+        });
     });
     this.loadSidebar();
     this.watchCompact();
     // اختيار رابط يغلق القائمة على الشاشات الصغيرة
-    effect(() => { this.url(); untracked(() => { this.menuOpen.set(false); setTimeout(() => this.placeIndicator(true)); }); });
+    effect(() => {
+      this.url();
+      untracked(() => {
+        this.menuOpen.set(false);
+        setTimeout(() => this.placeIndicator(true));
+      });
+    });
     // تغيّر الروابط (الصلاحيات) أو أول رسم: المؤشر يتبع الروابط أثناء حركة ظهورها
-    effect(() => { this.sections(); untracked(() => setTimeout(() => this.followIndicator())); });
+    effect(() => {
+      this.sections();
+      untracked(() => setTimeout(() => this.followIndicator()));
+    });
     afterNextRender(() => this.followIndicator(700));
     // الصلاحيات الفعّالة قد تتغيّر بعد تسجيل الدخول (إسناد خدمة لوحدتي، تعديل دوري)
     this.auth.refreshPermissions();
@@ -71,72 +154,253 @@ export class MainLayout {
    * السايدبار: الروابط حسب الصلاحيات، أقسام قابلة للطي، ووضع الأيقونات فقط
    * ===================================================== */
   private router = inject(Router);
-  private url = toSignal(this.router.events.pipe(filter(e => e instanceof NavigationEnd), map(() => this.router.url)), { initialValue: this.router.url });
+  private url = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
 
   readonly sections = computed<NavSection[]>(() => {
     const can = (p: AppPermissionName) => this.auth.hasPermission(p);
     const canAny = (list: readonly AppPermissionName[]) => this.auth.hasAnyPermission(list);
     const all: NavSection[] = [
-      { id: 'main', title: '', icon: 'home', items: [
-        canAny(DASHBOARD_ACCESS) && { path: '/', label: 'لوحة المتابعة', icon: 'home', exact: true },
-      ].filter(Boolean) as NavItem[] },
-      { id: 'tasks', title: 'المهام', icon: 'checklist', items: [
-        can(AppPermission.ViewTaskBoard) && { path: '/task-board', label: 'لوحة المهام', icon: 'board', exact: true },
-        can(AppPermission.ViewToDoLists) && { path: '/todo-lists', label: 'مفكرتي', icon: 'clipboard' },
-        canAny(TASK_ASSIGN) && { path: '/task-board/recurring', label: 'المهام الدورية والقوالب', icon: 'calendar' },
-        can(AppPermission.ViewTaskStats) && { path: '/task-board/stats', label: 'إحصائيات المهام', icon: 'chart' }
-      ].filter(Boolean) as NavItem[] },
-      { id: 'vacations', title: 'الإجازات', icon: 'suitcase', items: [
-        canAny(MY_VACATIONS_ACCESS) && { path: '/vacations/my', label: 'إجازاتي', icon: 'beach' },
-        this.auth.canReviewVacations() && { path: '/vacations/review', label: 'مراجعة الإجازات', icon: 'check' },
-        canAny(VACATION_STATS) && { path: '/vacations/stats', label: 'إحصائيات الإجازات', icon: 'chart' },
-        canAny(MANAGE_VACATION_TYPES) && { path: '/vacation-types', label: 'أنواع الإجازات', icon: 'tag' },
-        can(AppPermission.ViewHolidays) && { path: '/vacations/holidays', label: 'العطل الرسمية', icon: 'calendar' }
-      ].filter(Boolean) as NavItem[] },
+      {
+        id: 'main',
+        title: '',
+        icon: 'home',
+        items: [
+          canAny(DASHBOARD_ACCESS) && {
+            path: '/',
+            label: 'لوحة المتابعة',
+            icon: 'home',
+            exact: true,
+          },
+        ].filter(Boolean) as NavItem[],
+      },
+      {
+        id: 'tasks',
+        title: 'المهام',
+        icon: 'checklist',
+        items: [
+          can(AppPermission.ViewTaskBoard) && {
+            path: '/task-board',
+            label: 'لوحة المهام',
+            icon: 'board',
+            exact: true,
+          },
+          can(AppPermission.ViewToDoLists) && {
+            path: '/todo-lists',
+            label: 'مفكرتي',
+            icon: 'clipboard',
+          },
+          canAny(TASK_ASSIGN) && {
+            path: '/task-board/recurring',
+            label: 'المهام الدورية والقوالب',
+            icon: 'calendar',
+          },
+          can(AppPermission.ViewTaskStats) && {
+            path: '/task-board/stats',
+            label: 'إحصائيات المهام',
+            icon: 'chart',
+          },
+        ].filter(Boolean) as NavItem[],
+      },
+      {
+        id: 'vacations',
+        title: 'الإجازات',
+        icon: 'suitcase',
+        items: [
+          canAny(MY_VACATIONS_ACCESS) && { path: '/vacations/my', label: 'إجازاتي', icon: 'beach' },
+          this.auth.canReviewVacations() && {
+            path: '/vacations/review',
+            label: 'مراجعة الإجازات',
+            icon: 'check',
+          },
+          canAny(VACATION_STATS) && {
+            path: '/vacations/stats',
+            label: 'إحصائيات الإجازات',
+            icon: 'chart',
+          },
+          canAny(MANAGE_VACATION_TYPES) && {
+            path: '/vacation-types',
+            label: 'أنواع الإجازات',
+            icon: 'tag',
+          },
+          can(AppPermission.ViewHolidays) && {
+            path: '/vacations/holidays',
+            label: 'العطل الرسمية',
+            icon: 'calendar',
+          },
+        ].filter(Boolean) as NavItem[],
+      },
       // فرع الدراسات المركزية: تُضاف صفحاته هنا مع كل مرحلة من بناء الواجهة
-      { id: 'studies', title: 'الدراسات', icon: 'ruler', items: [
-        can(AppPermission.ViewStudyDashboard) && { path: '/studies/dashboard', label: 'لوحة مؤشرات الدراسات', icon: 'chart' },
-        canAny(STUDY_DOCUMENTS_VIEW) && { path: '/studies/documents', label: 'مستندات الدراسة', icon: 'docText' },
-        can(AppPermission.ViewStudyProjects) && { path: '/studies/projects', label: 'مشاريع الدراسات', icon: 'folderChart' },
-        can(AppPermission.UpdateStudyTaskProgress) && { path: '/studies/my-tasks', label: 'مهامي في الدراسات', icon: 'checklist' },
-        can(AppPermission.ArchiveStudyProjectDrawings) && { path: '/studies/archive', label: 'الطباعة والأرشفة', icon: 'printer' },
-        canAny(STUDY_SIGN) && { path: '/studies/approvals', label: 'بانتظار توقيعي', icon: 'pencil' },
-        canAny(MANAGE_STUDY_LOOKUPS) && { path: '/studies/settings', label: 'إعدادات الدراسات', icon: 'gear' }
-      ].filter(Boolean) as NavItem[] },
-      { id: 'maintenance', title: 'الصيانة', icon: 'toolbox', items: [
-        can(AppPermission.ViewMaintenanceRequests) && { path: '/maintenance/requests', label: 'طلبات الصيانة', icon: 'wrench' },
-        can(AppPermission.ViewMaintenanceDevices) && { path: '/maintenance/devices', label: 'أجهزة الصيانة', icon: 'device' },
-        can(AppPermission.ViewSpareParts) && { path: '/maintenance/parts', label: 'قطع الغيار', icon: 'box', exact: true },
-        can(AppPermission.ViewSparePartReports) && { path: '/maintenance/parts/report', label: 'تقارير قطع الغيار', icon: 'chart' },
-        can(AppPermission.ViewMyMaintenanceRequests) && { path: '/maintenance/mine', label: 'أجهزتي في الصيانة', icon: 'user' },
-        can(AppPermission.ViewMaintenanceTasks) && { path: '/maintenance/tasks', label: 'مهام الصيانة', icon: 'clipboard' },
-        can(AppPermission.ViewMaintenanceStats) && { path: '/maintenance/stats', label: 'إحصائيات الصيانة', icon: 'chart' },
-        canAny(MANAGE_MAINTENANCE_LOOKUPS) && { path: '/maintenance/settings', label: 'إعدادات الصيانة', icon: 'gear' }
-      ].filter(Boolean) as NavItem[] },
-      { id: 'sites', title: 'الخريطة والمواقع', icon: 'placeGround', items: [
-        canAny(SITE_ACCESS) && { path: '/devices/sites', label: 'المواقع', icon: 'map' },
-        canAny(MAP_LAYER_ACCESS) && { path: '/map-layers', label: 'طبقات الفروع', icon: 'layers' }
-      ].filter(Boolean) as NavItem[] },
-      { id: 'devices', title: 'توثيق الأجهزة', icon: 'serverRack', items: canAny(DEVICE_ACCESS) ? [
-        { path: '/devices/installations', label: 'التركيبات', icon: 'device' },
-        { path: '/devices/catalog', label: 'الأجهزة', icon: 'box' }
-      ] : [] },
-      { id: 'reports', title: 'التقارير', icon: 'folderChart', items: [
-        canAny(REPORT_ACCESS) && { path: '/reports', label: 'مركز التقارير', icon: 'docText', exact: true },
-        can(AppPermission.ViewReportLog) && { path: '/reports/log', label: 'سجل سحب التقارير', icon: 'clock' }
-      ].filter(Boolean) as NavItem[] },
-      { id: 'admin', title: 'الإدارة', icon: 'orgChart', items: [
-        can(AppPermission.ViewBranches) && { path: '/branches', label: 'الفروع', icon: 'landmark' },
-        canAny(MANAGE_DEPARTMENTS) && { path: '/departments', label: 'الأقسام', icon: 'building' },
-        can(AppPermission.ViewOffices) && { path: '/offices', label: 'المكاتب', icon: 'door' },
-        can(AppPermission.ViewUsers) && { path: '/users', label: 'الموظفون', icon: 'users' },
-        can(AppPermission.ViewRoles) && { path: '/roles', label: 'الأدوار', icon: 'shield' },
-        // كانت في قسم «إعدادات النظام» وحدها، ونُقلت إلى «الإدارة» (طلب المستخدم 2026-12-03)
-        can(AppPermission.ViewWelcomeMessages) && { path: '/settings/welcome-messages', label: 'رسائل الدوام', icon: 'sparkles' },
-        can(AppPermission.ViewWorkdaySettings) && { path: '/settings/workday', label: 'الدوام ومواقيت الصلاة', icon: 'mosque' }
-      ].filter(Boolean) as NavItem[] }
+      {
+        id: 'studies',
+        title: 'الدراسات',
+        icon: 'ruler',
+        items: [
+          can(AppPermission.ViewStudyDashboard) && {
+            path: '/studies/dashboard',
+            label: 'لوحة مؤشرات الدراسات',
+            icon: 'chart',
+          },
+          canAny(STUDY_DOCUMENTS_VIEW) && {
+            path: '/studies/documents',
+            label: 'مستندات الدراسة',
+            icon: 'docText',
+          },
+          can(AppPermission.ViewStudyProjects) && {
+            path: '/studies/projects',
+            label: 'مشاريع الدراسات',
+            icon: 'folderChart',
+          },
+          can(AppPermission.UpdateStudyTaskProgress) && {
+            path: '/studies/my-tasks',
+            label: 'مهامي في الدراسات',
+            icon: 'checklist',
+          },
+          can(AppPermission.ArchiveStudyProjectDrawings) && {
+            path: '/studies/archive',
+            label: 'الطباعة والأرشفة',
+            icon: 'printer',
+          },
+          canAny(STUDY_SIGN) && {
+            path: '/studies/approvals',
+            label: 'بانتظار توقيعي',
+            icon: 'pencil',
+          },
+          canAny(MANAGE_STUDY_LOOKUPS) && {
+            path: '/studies/settings',
+            label: 'إعدادات الدراسات',
+            icon: 'gear',
+          },
+        ].filter(Boolean) as NavItem[],
+      },
+      {
+        id: 'maintenance',
+        title: 'الصيانة',
+        icon: 'toolbox',
+        items: [
+          can(AppPermission.ViewMaintenanceRequests) && {
+            path: '/maintenance/requests',
+            label: 'طلبات الصيانة',
+            icon: 'wrench',
+          },
+          can(AppPermission.ViewMaintenanceDevices) && {
+            path: '/maintenance/devices',
+            label: 'أجهزة الصيانة',
+            icon: 'device',
+          },
+          can(AppPermission.ViewSpareParts) && {
+            path: '/maintenance/parts',
+            label: 'قطع الغيار',
+            icon: 'box',
+            exact: true,
+          },
+          can(AppPermission.ViewSparePartReports) && {
+            path: '/maintenance/parts/report',
+            label: 'تقارير قطع الغيار',
+            icon: 'chart',
+          },
+          can(AppPermission.ViewMyMaintenanceRequests) && {
+            path: '/maintenance/mine',
+            label: 'أجهزتي في الصيانة',
+            icon: 'user',
+          },
+          can(AppPermission.ViewMaintenanceTasks) && {
+            path: '/maintenance/tasks',
+            label: 'مهام الصيانة',
+            icon: 'clipboard',
+          },
+          can(AppPermission.ViewMaintenanceStats) && {
+            path: '/maintenance/stats',
+            label: 'إحصائيات الصيانة',
+            icon: 'chart',
+          },
+          canAny(MANAGE_MAINTENANCE_LOOKUPS) && {
+            path: '/maintenance/settings',
+            label: 'إعدادات الصيانة',
+            icon: 'gear',
+          },
+        ].filter(Boolean) as NavItem[],
+      },
+      {
+        id: 'sites',
+        title: 'الخريطة والمواقع',
+        icon: 'placeGround',
+        items: [
+          canAny(SITE_ACCESS) && { path: '/devices/sites', label: 'المواقع', icon: 'map' },
+          canAny(MAP_LAYER_ACCESS) && {
+            path: '/map-layers',
+            label: 'طبقات الفروع',
+            icon: 'layers',
+          },
+        ].filter(Boolean) as NavItem[],
+      },
+      {
+        id: 'devices',
+        title: 'توثيق الأجهزة',
+        icon: 'serverRack',
+        items: canAny(DEVICE_ACCESS)
+          ? [
+              { path: '/devices/installations', label: 'التركيبات', icon: 'device' },
+              { path: '/devices/catalog', label: 'الأجهزة', icon: 'box' },
+            ]
+          : [],
+      },
+      {
+        id: 'reports',
+        title: 'التقارير',
+        icon: 'folderChart',
+        items: [
+          canAny(REPORT_ACCESS) && {
+            path: '/reports',
+            label: 'مركز التقارير',
+            icon: 'docText',
+            exact: true,
+          },
+          can(AppPermission.ViewReportLog) && {
+            path: '/reports/log',
+            label: 'سجل سحب التقارير',
+            icon: 'clock',
+          },
+        ].filter(Boolean) as NavItem[],
+      },
+      {
+        id: 'admin',
+        title: 'الإدارة',
+        icon: 'orgChart',
+        items: [
+          can(AppPermission.ViewBranches) && {
+            path: '/branches',
+            label: 'الفروع',
+            icon: 'landmark',
+          },
+          canAny(MANAGE_DEPARTMENTS) && {
+            path: '/departments',
+            label: 'الأقسام',
+            icon: 'building',
+          },
+          can(AppPermission.ViewOffices) && { path: '/offices', label: 'المكاتب', icon: 'door' },
+          can(AppPermission.ViewUsers) && { path: '/users', label: 'الموظفون', icon: 'users' },
+          can(AppPermission.ViewRoles) && { path: '/roles', label: 'الأدوار', icon: 'shield' },
+          // كانت في قسم «إعدادات النظام» وحدها، ونُقلت إلى «الإدارة» (طلب المستخدم 2026-12-03)
+          can(AppPermission.ViewWelcomeMessages) && {
+            path: '/settings/welcome-messages',
+            label: 'رسائل الدوام',
+            icon: 'sparkles',
+          },
+          can(AppPermission.ViewWorkdaySettings) && {
+            path: '/settings/workday',
+            label: 'الدوام ومواقيت الصلاة',
+            icon: 'mosque',
+          },
+        ].filter(Boolean) as NavItem[],
+      },
     ];
-    return all.filter(section => section.items.length);
+    return all.filter((section) => section.items.length);
   });
 
   /** شاشة ضيقة: الروابط شبكة أزرار بعناوين أقسامها، مغلقة حتى زر «القائمة» (حالة الفتح لا تُحفظ) */
@@ -146,7 +410,10 @@ export class MainLayout {
   private watchCompact() {
     if (typeof matchMedia !== 'function') return;
     const query = matchMedia(COMPACT_QUERY);
-    const apply = () => { this.compact.set(query.matches); if (!query.matches) this.menuOpen.set(false); };
+    const apply = () => {
+      this.compact.set(query.matches);
+      if (!query.matches) this.menuOpen.set(false);
+    };
     apply();
     query.addEventListener('change', apply);
     inject(DestroyRef).onDestroy(() => query.removeEventListener('change', apply));
@@ -165,7 +432,9 @@ export class MainLayout {
   readonly collapsed = signal(false);
   readonly openSection = signal<string | null>(null);
 
-  isOpen(section: NavSection) { return !section.title || this.openSection() === section.id; }
+  isOpen(section: NavSection) {
+    return !section.title || this.openSection() === section.id;
+  }
 
   /** روابط القسم مطوية: كل قسم بعنوان إلا القسم المفتوح، ولا شيء يُطوى على الشاشة الصغيرة */
   groupClosed(section: NavSection) {
@@ -173,7 +442,7 @@ export class MainLayout {
   }
 
   toggleSection(section: NavSection) {
-    this.openSection.update(id => id === section.id ? null : section.id);
+    this.openSection.update((id) => (id === section.id ? null : section.id));
     this.saveSidebar();
     this.followIndicator();
   }
@@ -181,7 +450,9 @@ export class MainLayout {
   /** قسم مغلق يحتوي الصفحة الحالية — تظهر نقطة بجانب عنوانه */
   hasActive(section: NavSection) {
     const url = this.url().split('?')[0];
-    return section.items.some(i => i.exact ? url === i.path : url === i.path || url.startsWith(i.path + '/'));
+    return section.items.some((i) =>
+      i.exact ? url === i.path : url === i.path || url.startsWith(i.path + '/'),
+    );
   }
 
   /**
@@ -198,7 +469,10 @@ export class MainLayout {
       this.motion.set('collapsing');
       this.motionTimer = setTimeout(() => {
         // التبديل إلى الأيقونات: يظهر العمود الجديد بتلاشٍ واحد بلا طيّ الأقسام أثناءه
-        this.collapsed.set(true); this.motion.set('settling'); this.saveSidebar(); this.followIndicator(700);
+        this.collapsed.set(true);
+        this.motion.set('settling');
+        this.saveSidebar();
+        this.followIndicator(700);
         this.motionTimer = setTimeout(() => this.motion.set(''), 450);
       }, 140);
       return;
@@ -217,11 +491,15 @@ export class MainLayout {
   private following = false;
 
   placeIndicator(animate: boolean) {
-    const nav = this.navRef()?.nativeElement, indicator = this.indicatorRef()?.nativeElement;
+    const nav = this.navRef()?.nativeElement,
+      indicator = this.indicatorRef()?.nativeElement;
     if (!nav || !indicator) return;
     const link = nav.querySelector<HTMLElement>('a.active');
     const box = link?.getBoundingClientRect();
-    if (!link || !box?.height || this.compact() || link.closest('.nav-group.closed')) { indicator.style.opacity = '0'; return; }
+    if (!link || !box?.height || this.compact() || link.closest('.nav-group.closed')) {
+      indicator.style.opacity = '0';
+      return;
+    }
     const origin = nav.getBoundingClientRect();
     indicator.style.transition = animate && !reducedMotion() ? '' : 'none';
     indicator.style.width = box.width + 'px';
@@ -237,7 +515,8 @@ export class MainLayout {
     this.following = true;
     const step = () => {
       this.placeIndicator(false);
-      if (performance.now() < this.followUntil) requestAnimationFrame(step); else this.following = false;
+      if (performance.now() < this.followUntil) requestAnimationFrame(step);
+      else this.following = false;
     };
     requestAnimationFrame(step);
   }
@@ -248,15 +527,23 @@ export class MainLayout {
       const saved = JSON.parse(localStorage.getItem(SIDEBAR_KEY) ?? 'null');
       this.collapsed.set(saved?.collapsed === true);
       this.openSection.set(typeof saved?.rail === 'string' ? saved.rail : null);
-    } catch { /* التخزين غير متاح — الإعداد الافتراضي */ }
+    } catch {
+      /* التخزين غير متاح — الإعداد الافتراضي */
+    }
     if (!this.collapsed() && this.openSection() === null) {
-      this.openSection.set(this.sections().find(s => s.title && this.hasActive(s))?.id ?? null);
+      this.openSection.set(this.sections().find((s) => s.title && this.hasActive(s))?.id ?? null);
     }
   }
 
   private saveSidebar() {
-    try { localStorage.setItem(SIDEBAR_KEY, JSON.stringify({ collapsed: this.collapsed(), rail: this.openSection() })); }
-    catch { /* تجاهل */ }
+    try {
+      localStorage.setItem(
+        SIDEBAR_KEY,
+        JSON.stringify({ collapsed: this.collapsed(), rail: this.openSection() }),
+      );
+    } catch {
+      /* تجاهل */
+    }
   }
 
   logout() {

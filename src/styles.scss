@@ -3,10 +3,10 @@
    الهوية البصرية السورية بأسلوب واجهات Apple: خط قمرة، أربع لوحات (Forest / Golden Wheat /
    Charcoal / Deep Umber) بوضعين فاتح وداكن، يختارها المستخدم (ThemeService → data-theme / data-mode).
    ========================================================= */
-@use "styles/tokens";
-@use "styles/base";
-@use "styles/controls";
-@use "styles/surfaces";
-@use "styles/ornament";
-@use "styles/overlays";
-@use "styles/utilities";
+@use 'styles/tokens';
+@use 'styles/base';
+@use 'styles/controls';
+@use 'styles/surfaces';
+@use 'styles/ornament';
+@use 'styles/overlays';
+@use 'styles/utilities';

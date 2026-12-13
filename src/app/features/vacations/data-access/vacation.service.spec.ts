@@ -9,12 +9,25 @@ describe('Vacation API contract', () => {
   let service: VacationService;
   let http: HttpTestingController;
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(withInterceptors([apiErrorInterceptor])), provideHttpClientTesting()] });
-    service = TestBed.inject(VacationService); http = TestBed.inject(HttpTestingController);
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    service = TestBed.inject(VacationService);
+    http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
   it('submits multipart dates without a caller-supplied employee ID', () => {
-    service.create({ vacationTypeId: 2, startVac: '2026-10-01', endVac: '2026-10-02', vacReason: ' سبب ' }).subscribe();
+    service
+      .create({
+        vacationTypeId: 2,
+        startVac: '2026-10-01',
+        endVac: '2026-10-02',
+        vacReason: ' سبب ',
+      })
+      .subscribe();
     const req = http.expectOne('/api/Vacations/Create');
     expect(req.request.method).toBe('POST');
     const body = req.request.body as FormData;
@@ -39,12 +52,20 @@ describe('Vacation API contract', () => {
     req.flush({ message: 'تم' });
   });
   it('reads the current employee route', () => {
-    service.mine().subscribe(); http.expectOne('/api/Vacations/My').flush([]);
+    service.mine().subscribe();
+    http.expectOne('/api/Vacations/My').flush([]);
   });
   it('shows FluentValidation messages rather than generic errors', () => {
     let message = '';
-    TestBed.inject(ApiService).post('/test', {}).subscribe({ error: e => message = e.message });
-    http.expectOne('/api/test').flush({ message: 'خطأ', errors: [{ property: 'EndVac', message: 'تاريخ غير صحيح' }] }, { status: 400, statusText: 'Bad Request' });
+    TestBed.inject(ApiService)
+      .post('/test', {})
+      .subscribe({ error: (e) => (message = e.message) });
+    http
+      .expectOne('/api/test')
+      .flush(
+        { message: 'خطأ', errors: [{ property: 'EndVac', message: 'تاريخ غير صحيح' }] },
+        { status: 400, statusText: 'Bad Request' },
+      );
     expect(message).toBe('تاريخ غير صحيح');
   });
 });

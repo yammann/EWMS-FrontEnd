@@ -8,11 +8,14 @@ import { UiActivityService } from './ui-activity.service';
 
 describe('liveReload', () => {
   let service: NotificationService;
-  const change = (topics: string[], keys: string[] | null = null) => service.dataChanged$.next({ topics, keys, origin: null });
+  const change = (topics: string[], keys: string[] | null = null) =>
+    service.dataChanged$.next({ topics, keys, origin: null });
 
   beforeEach(() => {
     vi.useFakeTimers();
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     service = TestBed.inject(NotificationService);
   });
   afterEach(() => vi.useRealTimers());
@@ -25,11 +28,13 @@ describe('liveReload', () => {
     vi.advanceTimersByTime(LIVE_QUIET_MS);
     expect(reload).not.toHaveBeenCalled();
 
-    change(['studies']); change(['org']); change(['studies']);
+    change(['studies']);
+    change(['org']);
+    change(['studies']);
     vi.advanceTimersByTime(LIVE_QUIET_MS);
     expect(reload).toHaveBeenCalledTimes(1);
 
-    change([ALL_TOPICS]);                                 // بعد إعادة الاتصال: كل المجالات
+    change([ALL_TOPICS]); // بعد إعادة الاتصال: كل المجالات
     vi.advanceTimersByTime(LIVE_QUIET_MS);
     expect(reload).toHaveBeenCalledTimes(2);
   });
@@ -37,17 +42,19 @@ describe('liveReload', () => {
   it('a details page reloads only for changes that concern its record', () => {
     const reload = vi.fn();
     const id = signal(13);
-    TestBed.runInInjectionContext(() => liveReload('studies', reload, { keys: () => [`StudyProject:${id()}`] }));
+    TestBed.runInInjectionContext(() =>
+      liveReload('studies', reload, { keys: () => [`StudyProject:${id()}`] }),
+    );
 
-    change(['studies'], ['StageTask:9', 'ProjectStage:5', 'StudyProject:20']);   // مهمة في مشروع آخر
+    change(['studies'], ['StageTask:9', 'ProjectStage:5', 'StudyProject:20']); // مهمة في مشروع آخر
     vi.advanceTimersByTime(LIVE_QUIET_MS);
     expect(reload).not.toHaveBeenCalled();
 
-    change(['studies'], ['StageTask:4', 'ProjectStage:2', 'StudyProject:13']);   // مهمة في هذا المشروع
+    change(['studies'], ['StageTask:4', 'ProjectStage:2', 'StudyProject:13']); // مهمة في هذا المشروع
     vi.advanceTimersByTime(LIVE_QUIET_MS);
     expect(reload).toHaveBeenCalledTimes(1);
 
-    change(['studies'], null);                                                  // دفعة بلا مفاتيح: لا يُعرف — يُحمَّل
+    change(['studies'], null); // دفعة بلا مفاتيح: لا يُعرف — يُحمَّل
     vi.advanceTimersByTime(LIVE_QUIET_MS);
     expect(reload).toHaveBeenCalledTimes(2);
   });
@@ -56,8 +63,8 @@ describe('liveReload', () => {
     const c = { topics: ['studies'], keys: ['StageTask:9', 'ProjectStage:5'], origin: null };
     expect(changeConcerns(c, ['studies'], ['StageTask'])).toBe(true);
     expect(changeConcerns(c, ['studies'], ['StudyRequest'])).toBe(false);
-    expect(changeConcerns(c, ['studies'], [])).toBe(true);                     // السجل غير معروف بعد
-    expect(changeConcerns(c, ['tasks'], ['StageTask'])).toBe(false);           // مجال آخر
+    expect(changeConcerns(c, ['studies'], [])).toBe(true); // السجل غير معروف بعد
+    expect(changeConcerns(c, ['tasks'], ['StageTask'])).toBe(false); // مجال آخر
   });
 
   it('waits while a dialog is open and reloads once after it closes', () => {
@@ -69,7 +76,7 @@ describe('liveReload', () => {
     change(['tasks']);
     vi.advanceTimersByTime(LIVE_QUIET_MS);
     TestBed.tick();
-    expect(reload).not.toHaveBeenCalled();                // النموذج المفتوح لا تتغيّر بياناته تحته
+    expect(reload).not.toHaveBeenCalled(); // النموذج المفتوح لا تتغيّر بياناته تحته
 
     activity.modalClosed();
     TestBed.tick();
@@ -79,7 +86,9 @@ describe('liveReload', () => {
   it('holds the reload while pausedWhile is true', () => {
     const reload = vi.fn();
     const editing = signal(true);
-    TestBed.runInInjectionContext(() => liveReload('todo', reload, { pausedWhile: () => editing() }));
+    TestBed.runInInjectionContext(() =>
+      liveReload('todo', reload, { pausedWhile: () => editing() }),
+    );
 
     change(['todo']);
     vi.advanceTimersByTime(LIVE_QUIET_MS);
@@ -99,7 +108,7 @@ describe('liveReload', () => {
     expect(watch).toHaveBeenCalledWith(['studies', 'org']);
     expect(unwatch).not.toHaveBeenCalled();
 
-    page.destroy();                                       // إغلاق الصفحة يلغي اشتراكها لدى الخادم
+    page.destroy(); // إغلاق الصفحة يلغي اشتراكها لدى الخادم
     expect(unwatch).toHaveBeenCalledTimes(1);
   });
 });

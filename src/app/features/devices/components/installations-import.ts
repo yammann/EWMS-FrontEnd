@@ -14,9 +14,11 @@ import { ActionButton } from '@shared/ui/action-button';
  * الموقع يجب أن يكون موجوداً، والجهاز الجديد يُضاف إلى الكتالوج (قرار المستخدم 2026-10-05).
  */
 @Component({
-  selector: 'app-installations-import', imports: [ActionButton, SearchSelect, SelectOption, Alert, Modal, Icon],
+  selector: 'app-installations-import',
+  imports: [ActionButton, SearchSelect, SelectOption, Alert, Modal, Icon],
   templateUrl: './installations-import.html',
-  styles: [`
+  styles: [
+    `
     .steps { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; font-size: 13px; color: var(--ink-600); }
     .link-btn { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: var(--brand-700); font-weight: 700; text-decoration: underline; box-shadow: none; }
     .link-btn:hover { transform: none; box-shadow: none; }
@@ -25,7 +27,8 @@ import { ActionButton } from '@shared/ui/action-button';
     table { min-width: 0; }
     tr.rejected td { color: var(--danger-700); }
     .table-wrap { max-height: 320px; overflow: auto; }
-  `]
+  `,
+  ],
 })
 export class InstallationsImport {
   private service = inject(DeviceService);
@@ -42,19 +45,23 @@ export class InstallationsImport {
 
   template() {
     this.service.importTemplate().subscribe({
-      next: blob => saveBlob(blob, 'قالب-استيراد-التركيبات.xlsx'),
-      error: e => this.error.set(e.message)
+      next: (blob) => saveBlob(blob, 'قالب-استيراد-التركيبات.xlsx'),
+      error: (e) => this.error.set(e.message),
     });
   }
 
   picked(e: Event) {
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
-    this.file.set(file); this.report.set(null); this.error.set('');
+    this.file.set(file);
+    this.report.set(null);
+    this.error.set('');
     if (file) this.send(true);
   }
 
-  commit() { this.send(false); }
+  commit() {
+    this.send(false);
+  }
 
   /** تغيير القسم يعيد المعاينة (الأسطر ستُسجَّل باسمه) */
   setDepartment(id: number) {
@@ -65,6 +72,14 @@ export class InstallationsImport {
   private send(dryRun: boolean) {
     const file = this.file();
     if (!file) return;
-    trackRequest(this.service.importInstallations(file, dryRun, this.departmentId() || null), this.busy, this.error, r => { this.report.set(r); if (!dryRun) this.imported.emit(r.imported); });
+    trackRequest(
+      this.service.importInstallations(file, dryRun, this.departmentId() || null),
+      this.busy,
+      this.error,
+      (r) => {
+        this.report.set(r);
+        if (!dryRun) this.imported.emit(r.imported);
+      },
+    );
   }
 }

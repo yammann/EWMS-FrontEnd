@@ -1,5 +1,25 @@
-import { Component, ElementRef, OnDestroy, computed, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
-import { Box, GOVERNORATES_ATTRIBUTION, GovernorateFeature, ProjectedGovernorate, SyriaGeoService, SyriaProjection, projectSyria } from '@core/utils/geo';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import {
+  Box,
+  GOVERNORATES_ATTRIBUTION,
+  GovernorateFeature,
+  ProjectedGovernorate,
+  SyriaGeoService,
+  SyriaProjection,
+  projectSyria,
+} from '@core/utils/geo';
 import { STAMP_LANDMARKS, Stamp } from '@shared/ui/stamp';
 
 export interface MapPoint {
@@ -13,9 +33,15 @@ export interface MapPoint {
   colors?: string[];
 }
 
-interface Tip { x: number; y: number; title: string; sub: string; /** رمز المحافظة — يعرض طابعها في التلميح */ code?: string; }
+interface Tip {
+  x: number;
+  y: number;
+  title: string;
+  sub: string;
+  /** رمز المحافظة — يعرض طابعها في التلميح */ code?: string;
+}
 
-const PAD = 24;               // هامش حول سوريا (بوحدات الإسقاط)
+const PAD = 24; // هامش حول سوريا (بوحدات الإسقاط)
 const ZOOM_MS = 550;
 
 /**
@@ -25,10 +51,11 @@ const ZOOM_MS = 550;
  * - pickable: في وضع المحافظة، النقر يحدد إحداثيات (منتقي الإحداثيات في النماذج).
  */
 @Component({
-  selector: 'app-syria-svg-map', imports: [Stamp],
+  selector: 'app-syria-svg-map',
+  imports: [Stamp],
   host: { '[class.bare]': '!framed()' },
   templateUrl: './syria-svg-map.html',
-  styleUrl: './syria-svg-map.scss'
+  styleUrl: './syria-svg-map.scss',
 })
 export class SyriaSvgMap implements OnDestroy {
   private geo = inject(SyriaGeoService);
@@ -71,25 +98,35 @@ export class SyriaSvgMap implements OnDestroy {
   private resize?: ResizeObserver;
 
   govs = computed(() => this.projection()?.governorates ?? []);
-  focused = computed(() => this.govs().find(g => g.code === this.focus()) ?? null);
-  hoveredGov = computed(() => this.govs().find(g => g.code === this.hovered()) ?? null);
-  viewBox = computed(() => { const b = this.box(); return `${b.x} ${b.y} ${b.w} ${b.h}`; });
+  focused = computed(() => this.govs().find((g) => g.code === this.focus()) ?? null);
+  hoveredGov = computed(() => this.govs().find((g) => g.code === this.hovered()) ?? null);
+  viewBox = computed(() => {
+    const b = this.box();
+    return `${b.x} ${b.y} ${b.w} ${b.h}`;
+  });
   /** معامل التكبير الحالي — لإبقاء أحجام النقاط والنصوص ثابتة على الشاشة */
   z = computed(() => {
-    const b = this.box(); const { w, h } = this.size();
-    if (!w || !h) { const p = this.projection(); return p ? b.w / (p.width + PAD * 2) : 1; }
-    return 1 / Math.min(w / b.w, h / b.h);   // وحدات الرسم لكل بكسل (preserveAspectRatio = meet)
+    const b = this.box();
+    const { w, h } = this.size();
+    if (!w || !h) {
+      const p = this.projection();
+      return p ? b.w / (p.width + PAD * 2) : 1;
+    }
+    return 1 / Math.min(w / b.w, h / b.h); // وحدات الرسم لكل بكسل (preserveAspectRatio = meet)
   });
 
   projectedPoints = computed(() => {
     const p = this.projection();
     if (!p || !this.focus()) return [];
-    return this.points().map(pt => { const [x, y] = p.project(pt.latitude, pt.longitude); return { ...pt, x, y }; });
+    return this.points().map((pt) => {
+      const [x, y] = p.project(pt.latitude, pt.longitude);
+      return { ...pt, x, y };
+    });
   });
   showPointLabels = computed(() => this.projectedPoints().length <= 12);
 
   constructor() {
-    this.geo.governorates().subscribe(data => {
+    this.geo.governorates().subscribe((data) => {
       const projection = projectSyria(data.features);
       this.projection.set(projection);
       this.box.set(this.fullBox(projection));
@@ -104,7 +141,9 @@ export class SyriaSvgMap implements OnDestroy {
       if (!svg || typeof ResizeObserver === 'undefined') return;
       untracked(() => {
         this.resize?.disconnect();
-        this.resize = new ResizeObserver(([entry]) => this.size.set({ w: entry.contentRect.width, h: entry.contentRect.height }));
+        this.resize = new ResizeObserver(([entry]) =>
+          this.size.set({ w: entry.contentRect.width, h: entry.contentRect.height }),
+        );
         this.resize.observe(svg);
       });
     });
@@ -114,22 +153,35 @@ export class SyriaSvgMap implements OnDestroy {
       const projection = this.projection();
       const gov = this.focused();
       if (!projection) return;
-      untracked(() => { this.hovered.set(null); this.tip.set(null); this.animateTo(gov ? this.govBox(gov) : this.fullBox(projection)); });
+      untracked(() => {
+        this.hovered.set(null);
+        this.tip.set(null);
+        this.animateTo(gov ? this.govBox(gov) : this.fullBox(projection));
+      });
     });
   }
 
-  ngOnDestroy() { cancelAnimationFrame(this.frame); this.resize?.disconnect(); }
+  ngOnDestroy() {
+    cancelAnimationFrame(this.frame);
+    this.resize?.disconnect();
+  }
 
   // ─────────── التفاعل ───────────
 
   hover(g: ProjectedGovernorate, event: MouseEvent) {
     if (this.focus() === g.code) return;
-    if (this.focus()) { this.moveTip(event, g.nameAr, 'انقر للانتقال إليها', g.code); return; }
+    if (this.focus()) {
+      this.moveTip(event, g.nameAr, 'انقر للانتقال إليها', g.code);
+      return;
+    }
     this.hovered.set(g.code);
     this.moveTip(event, g.nameAr, this.subFor()(g.code), g.code);
   }
 
-  unhover() { this.hovered.set(null); this.tip.set(null); }
+  unhover() {
+    this.hovered.set(null);
+    this.tip.set(null);
+  }
 
   moveTip(event: MouseEvent, title?: string, sub?: string, code?: string) {
     const stage = this.stage()?.nativeElement.getBoundingClientRect();
@@ -141,18 +193,18 @@ export class SyriaSvgMap implements OnDestroy {
       title: title ?? current?.title ?? '',
       sub: sub ?? current?.sub ?? '',
       // التلميح الجديد (عنوان جديد) يأخذ رمزه فقط؛ الحركة داخل نفس العنصر تُبقي الرمز
-      code: title !== undefined ? code : current?.code
+      code: title !== undefined ? code : current?.code,
     });
   }
 
   selectGovernorate(g: ProjectedGovernorate, event: Event) {
-    if (this.focus() === g.code) return;   // النقر داخل المحافظة المعروضة للتحديد (pickable) وليس للتنقل
-    event.stopPropagation();               // محافظة مجاورة (باهتة) → الانتقال إليها
+    if (this.focus() === g.code) return; // النقر داخل المحافظة المعروضة للتحديد (pickable) وليس للتنقل
+    event.stopPropagation(); // محافظة مجاورة (باهتة) → الانتقال إليها
     this.governorateSelect.emit(g.code);
   }
 
   goBack(event: Event) {
-    if (!this.focus()) return;        // في عرض سوريا تبقى القائمة المعتادة للمتصفح
+    if (!this.focus()) return; // في عرض سوريا تبقى القائمة المعتادة للمتصفح
     event.preventDefault();
     this.unhover();
     this.back.emit();
@@ -171,7 +223,8 @@ export class SyriaSvgMap implements OnDestroy {
     const matrix = svg.getScreenCTM();
     if (!matrix) return;
     const pt = svg.createSVGPoint();
-    pt.x = event.clientX; pt.y = event.clientY;
+    pt.x = event.clientX;
+    pt.y = event.clientY;
     const local = pt.matrixTransform(matrix.inverse());
     const [lat, lng] = projection.invert(local.x, local.y);
     const round = (v: number) => Math.round(v * 1e5) / 1e5;
@@ -192,10 +245,14 @@ export class SyriaSvgMap implements OnDestroy {
   private animateTo(target: Box) {
     cancelAnimationFrame(this.frame);
     const from = this.box();
-    const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { this.box.set(target); return; }
+    const reduce =
+      typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      this.box.set(target);
+      return;
+    }
     const start = performance.now();
-    const ease = (t: number) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / ZOOM_MS);
       const k = ease(t);
@@ -203,7 +260,7 @@ export class SyriaSvgMap implements OnDestroy {
         x: from.x + (target.x - from.x) * k,
         y: from.y + (target.y - from.y) * k,
         w: from.w + (target.w - from.w) * k,
-        h: from.h + (target.h - from.h) * k
+        h: from.h + (target.h - from.h) * k,
       });
       if (t < 1) this.frame = requestAnimationFrame(step);
     };

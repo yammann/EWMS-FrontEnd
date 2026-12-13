@@ -1,7 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
 /** الشكل الموحّد لأخطاء الـ API في كل التطبيق: رسالة عربية جاهزة للعرض + رمز الحالة */
-export interface ApiError { status: number; message: string; }
+export interface ApiError {
+  status: number;
+  message: string;
+}
 
 /** يحوّل رد خطأ HTTP إلى ApiError (رسائل الباكاند العربية تُعرض كما هي) */
 export function toApiError(error: HttpErrorResponse): ApiError {

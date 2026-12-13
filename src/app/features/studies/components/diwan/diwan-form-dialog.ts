@@ -46,7 +46,7 @@ import { optional } from '../../utils/form-rows';
         <app-form-actions [busy]="saving()" [disabled]="form.invalid" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
       </form>
     </app-modal>
-  `
+  `,
 })
 export class StudyDiwanFormDialog implements OnInit {
   private service = inject(StudyDiwanService);
@@ -64,32 +64,53 @@ export class StudyDiwanFormDialog implements OnInit {
 
   private newRound = computed(() => this.transaction()?.stage === StudyDiwanStage.ReadyToResend);
   withReply = computed(() => !!this.transaction() && !this.newRound());
-  heading = computed(() => !this.transaction() ? 'تسجيل الصادر إلى الديوان المركزي' : this.newRound() ? 'صادر جديد على المعاملة' : 'الوارد — الرد المركزي');
+  heading = computed(() =>
+    !this.transaction()
+      ? 'تسجيل الصادر إلى الديوان المركزي'
+      : this.newRound()
+        ? 'صادر جديد على المعاملة'
+        : 'الوارد — الرد المركزي',
+  );
   subheading = computed(() => {
     const t = this.transaction();
-    return t ? `${t.transactionNumber} — ${t.responseNumber}` : 'إشعار الرد ' + (this.response()?.responseNumber ?? '');
+    return t
+      ? `${t.transactionNumber} — ${t.responseNumber}`
+      : 'إشعار الرد ' + (this.response()?.responseNumber ?? '');
   });
 
-  form = inject(FormBuilder).nonNullable.group({
-    dispatchNumber: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(50), lettersAndDigits]],
-    dispatchDate: [localDateInput(), Validators.required],
-    replyNumber: ['', [Validators.maxLength(50), lettersAndDigits]],
-    replyDate: [''],
-    notes: ['', Validators.maxLength(1000)]
-  }, { validators: group => {
-    const dispatch = group.get('dispatchDate')?.value, reply = group.get('replyDate')?.value;
-    return dispatch && reply && reply < dispatch ? { range: true } : null;
-  } });
+  form = inject(FormBuilder).nonNullable.group(
+    {
+      dispatchNumber: [
+        '',
+        [Validators.required, Validators.pattern(/\S/), Validators.maxLength(50), lettersAndDigits],
+      ],
+      dispatchDate: [localDateInput(), Validators.required],
+      replyNumber: ['', [Validators.maxLength(50), lettersAndDigits]],
+      replyDate: [''],
+      notes: ['', Validators.maxLength(1000)],
+    },
+    {
+      validators: (group) => {
+        const dispatch = group.get('dispatchDate')?.value,
+          reply = group.get('replyDate')?.value;
+        return dispatch && reply && reply < dispatch ? { range: true } : null;
+      },
+    },
+  );
 
   ngOnInit() {
     const t = this.transaction();
     if (!t) return;
     // الصادر الجديد يبدأ فارغاً: لا يُعاد صادر الجولة السابقة
     if (this.newRound()) this.form.patchValue({ notes: t.notes ?? '' });
-    else this.form.patchValue({
-      dispatchNumber: t.dispatchNumber, dispatchDate: dateOnly(t.dispatchDate),
-      replyNumber: t.replyNumber ?? '', replyDate: dateOnly(t.replyDate), notes: t.notes ?? ''
-    });
+    else
+      this.form.patchValue({
+        dispatchNumber: t.dispatchNumber,
+        dispatchDate: dateOnly(t.dispatchDate),
+        replyNumber: t.replyNumber ?? '',
+        replyDate: dateOnly(t.replyDate),
+        notes: t.notes ?? '',
+      });
   }
 
   save() {
@@ -99,11 +120,18 @@ export class StudyDiwanFormDialog implements OnInit {
     const t = this.transaction();
     const body = {
       responseId: t?.responseId ?? this.response()!.id,
-      dispatchNumber: v.dispatchNumber.trim(), dispatchDate: v.dispatchDate,
+      dispatchNumber: v.dispatchNumber.trim(),
+      dispatchDate: v.dispatchDate,
       replyNumber: this.withReply() ? optional(v.replyNumber) : null,
       replyDate: this.withReply() ? v.replyDate || null : null,
-      notes: optional(v.notes), rowVersion: t?.rowVersion ?? null
+      notes: optional(v.notes),
+      rowVersion: t?.rowVersion ?? null,
     };
-    trackRequest(t ? this.service.update(t.id, body) : this.service.create(body), this.saving, this.error, saved => this.saved.emit(saved));
+    trackRequest(
+      t ? this.service.update(t.id, body) : this.service.create(body),
+      this.saving,
+      this.error,
+      (saved) => this.saved.emit(saved),
+    );
   }
 }

@@ -1,5 +1,9 @@
 import { Component, computed, input, signal } from '@angular/core';
-import { STUDY_STAGES, StudyDashboardBranch, StudyStageKey } from '../../data-access/studies.models';
+import {
+  STUDY_STAGES,
+  StudyDashboardBranch,
+  StudyStageKey,
+} from '../../data-access/studies.models';
 import { niceStep } from '../../utils/chart-scale';
 
 /** حالة التكاليف وفق الأفرع الجغرافية: عمود مكدس لكل فرع بمراحل الدراسات، والإجمالي فوقه */
@@ -41,7 +45,8 @@ import { niceStep } from '../../utils/chart-scale';
         }
       </ul>
     </div>`,
-  styles: [`
+  styles: [
+    `
     :host { display: block; }
     .chart { display: grid; gap: 8px; }
     .plot { position: relative; height: 270px; margin-inline-start: 34px; }
@@ -60,7 +65,8 @@ import { niceStep } from '../../utils/chart-scale';
     .legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; font-size: 11px; color: var(--ink-600); direction: ltr; }
     .legend li { display: inline-flex; align-items: center; gap: 5px; cursor: default; direction: rtl; flex-direction: row-reverse; }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-  `]
+  `,
+  ],
 })
 export class StudyStackedColumns {
   rows = input.required<StudyDashboardBranch[]>();
@@ -68,7 +74,7 @@ export class StudyStackedColumns {
   /** المرحلة التي يمر عليها المؤشر في المفتاح: تبقى ظاهرة وتخفت غيرها */
   focus = signal<StudyStageKey | null>(null);
 
-  private max = computed(() => Math.max(1, ...this.rows().map(r => r.total)));
+  private max = computed(() => Math.max(1, ...this.rows().map((r) => r.total)));
   private step = computed(() => niceStep(this.max(), 4));
   /** أعلى المحور: فوق أطول عمود بقليل ليتسع رقم الإجمالي */
   top = computed(() => this.max() * 1.1);
@@ -78,5 +84,7 @@ export class StudyStackedColumns {
     return out;
   });
   /** الرقم داخل القطعة إذا اتسع لها (ارتفاع 16px تقريباً من 270) */
-  fits(count: number) { return count / this.top() >= .06; }
+  fits(count: number) {
+    return count / this.top() >= 0.06;
+  }
 }

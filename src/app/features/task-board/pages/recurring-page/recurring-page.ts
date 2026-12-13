@@ -15,10 +15,15 @@ import { TemplateDialog } from './template-dialog';
 
 /** القوالب والمهام الدورية لمن يملك صلاحية إسناد: قوالب خاصة به، وجدولة إنشاء مهام تلقائياً */
 @Component({
-  selector: 'app-recurring-tasks-page', imports: [PageHeader, Alert, DatePipe, DeleteActionContent, TemplateDialog, RecurrenceDialog],
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss'],
+  selector: 'app-recurring-tasks-page',
+  imports: [PageHeader, Alert, DatePipe, DeleteActionContent, TemplateDialog, RecurrenceDialog],
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/data-tools.scss',
+  ],
   templateUrl: './recurring-page.html',
-  styles: [`
+  styles: [
+    `
     .row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
     .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
     .card { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
@@ -29,7 +34,8 @@ import { TemplateDialog } from './template-dialog';
     .chip.on { background: var(--brand-50); color: var(--brand-700); }
     .actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
     .err { margin: 4px 0 0; font-size: 12px; }
-  `]
+  `,
+  ],
 })
 export class RecurringTasksPage {
   private service = inject(AssignedTaskService);
@@ -40,8 +46,10 @@ export class RecurringTasksPage {
   templates = signal<TaskTemplate[]>([]);
   recurrences = signal<TaskRecurrence[]>([]);
   error = signal('');
-  templateOpen = signal(false); editTemplate = signal<TaskTemplate | null>(null);
-  recurrenceOpen = signal(false); editRecurrence = signal<TaskRecurrence | null>(null);
+  templateOpen = signal(false);
+  editTemplate = signal<TaskTemplate | null>(null);
+  recurrenceOpen = signal(false);
+  editRecurrence = signal<TaskRecurrence | null>(null);
   /** البطاقة قيد الحذف ('r'+id للدورية، 't'+id للقالب): تحرّك زر الحذف المشترك وتمنع حذفاً ثانياً معه */
   deletingKey = signal<string | null>(null);
 
@@ -52,38 +60,89 @@ export class RecurringTasksPage {
   }
 
   load() {
-    this.service.templates().subscribe({ next: t => this.templates.set(t), error: e => this.error.set(e.message) });
-    this.service.recurrences().subscribe({ next: r => this.recurrences.set(r), error: e => this.error.set(e.message) });
+    this.service
+      .templates()
+      .subscribe({ next: (t) => this.templates.set(t), error: (e) => this.error.set(e.message) });
+    this.service
+      .recurrences()
+      .subscribe({ next: (r) => this.recurrences.set(r), error: (e) => this.error.set(e.message) });
   }
 
-  templateSaved() { this.templateOpen.set(false); this.toast.success('تم حفظ القالب'); this.load(); }
-  recurrenceSaved() { this.recurrenceOpen.set(false); this.toast.success('تم حفظ المهمة الدورية'); this.load(); }
-  openTask(id: number) { this.router.navigateByUrl(`/task-board?task=${id}`); }
+  templateSaved() {
+    this.templateOpen.set(false);
+    this.toast.success('تم حفظ القالب');
+    this.load();
+  }
+  recurrenceSaved() {
+    this.recurrenceOpen.set(false);
+    this.toast.success('تم حفظ المهمة الدورية');
+    this.load();
+  }
+  openTask(id: number) {
+    this.router.navigateByUrl(`/task-board?task=${id}`);
+  }
 
   toggle(r: TaskRecurrence) {
     this.service.setRecurrenceActive(r.id, !r.isActive).subscribe({
-      next: () => { this.toast.success(r.isActive ? 'أُوقفت المهمة الدورية' : 'استُؤنفت المهمة الدورية'); this.load(); },
-      error: e => this.toast.error(e.message)
+      next: () => {
+        this.toast.success(r.isActive ? 'أُوقفت المهمة الدورية' : 'استُؤنفت المهمة الدورية');
+        this.load();
+      },
+      error: (e) => this.toast.error(e.message),
     });
   }
 
   async runNow(r: TaskRecurrence) {
-    if (!(await this.confirm.ask(`إنشاء مهمة الآن من «${r.templateName}» وإسنادها إلى ${r.targetName}؟ لا يتغير موعدها القادم.`, 'إنشاء'))) return;
+    if (
+      !(await this.confirm.ask(
+        `إنشاء مهمة الآن من «${r.templateName}» وإسنادها إلى ${r.targetName}؟ لا يتغير موعدها القادم.`,
+        'إنشاء',
+      ))
+    )
+      return;
     this.service.runRecurrenceNow(r.id).subscribe({
-      next: t => { this.toast.success(`أُنشئت «${t.title}»`); this.load(); },
-      error: e => this.toast.error(e.message)
+      next: (t) => {
+        this.toast.success(`أُنشئت «${t.title}»`);
+        this.load();
+      },
+      error: (e) => this.toast.error(e.message),
     });
   }
 
   async removeRecurrence(r: TaskRecurrence) {
-    if (this.deletingKey() || !(await this.confirm.ask(`حذف المهمة الدورية «${r.templateName}»؟ لا تُحذف المهام التي أنشأتها.`, 'حذف'))) return;
+    if (
+      this.deletingKey() ||
+      !(await this.confirm.ask(
+        `حذف المهمة الدورية «${r.templateName}»؟ لا تُحذف المهام التي أنشأتها.`,
+        'حذف',
+      ))
+    )
+      return;
     this.deletingKey.set('r' + r.id);
-    this.service.deleteRecurrence(r.id).pipe(finalize(() => this.deletingKey.set(null))).subscribe({ next: () => { this.toast.success('تم الحذف'); this.load(); }, error: e => this.toast.error(e.message) });
+    this.service
+      .deleteRecurrence(r.id)
+      .pipe(finalize(() => this.deletingKey.set(null)))
+      .subscribe({
+        next: () => {
+          this.toast.success('تم الحذف');
+          this.load();
+        },
+        error: (e) => this.toast.error(e.message),
+      });
   }
 
   async removeTemplate(t: TaskTemplate) {
     if (this.deletingKey() || !(await this.confirm.ask(`حذف القالب «${t.name}»؟`, 'حذف'))) return;
     this.deletingKey.set('t' + t.id);
-    this.service.deleteTemplate(t.id).pipe(finalize(() => this.deletingKey.set(null))).subscribe({ next: () => { this.toast.success('تم الحذف'); this.load(); }, error: e => this.toast.error(e.message) });
+    this.service
+      .deleteTemplate(t.id)
+      .pipe(finalize(() => this.deletingKey.set(null)))
+      .subscribe({
+        next: () => {
+          this.toast.success('تم الحذف');
+          this.load();
+        },
+        error: (e) => this.toast.error(e.message),
+      });
   }
 }

@@ -6,9 +6,13 @@
 
 /* خاص بالمستخدمين فقط */
 
-.users-table { min-width: 980px; }
+.users-table {
+  min-width: 980px;
+}
 
-.users-skeleton { grid-template-columns: 2.2fr 1fr 1fr 1fr .8fr 1fr; }
+.users-skeleton {
+  grid-template-columns: 2.2fr 1fr 1fr 1fr 0.8fr 1fr;
+}
 
 .user-cell-name {
   display: flex;
@@ -26,7 +30,11 @@
   color: var(--brand-600);
 }
 
-.user-details { display: flex; flex-direction: column; min-width: 0; }
+.user-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
 .user-details strong {
   max-width: 200px;
   overflow: hidden;
@@ -55,8 +63,12 @@
   direction: rtl;
   white-space: normal;
 }
-.user-extra bdi { direction: ltr; }
-.nowrap { white-space: nowrap; }
+.user-extra bdi {
+  direction: ltr;
+}
+.nowrap {
+  white-space: nowrap;
+}
 
 .department-cell-text {
   color: var(--ink-600);
@@ -81,11 +93,15 @@
   border-radius: var(--radius-lg);
   background: var(--surface-alt);
   cursor: pointer;
-  transition: background .15s ease, border-color .15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
-.toggle-row:hover { border-color: var(--border-strong); }
+.toggle-row:hover {
+  border-color: var(--border-strong);
+}
 
-.toggle-row input[type="checkbox"] {
+.toggle-row input[type='checkbox'] {
   width: 18px;
   height: 18px;
   min-height: auto;
@@ -93,10 +109,23 @@
   cursor: pointer;
 }
 
-.toggle-text { display: flex; flex-direction: column; }
-.toggle-text strong { color: var(--ink-800); font-size: 13px; font-weight: 800; }
-.toggle-text small  { margin-top: 2px; color: var(--ink-500); font-size: 11px; }
+.toggle-text {
+  display: flex;
+  flex-direction: column;
+}
+.toggle-text strong {
+  color: var(--ink-800);
+  font-size: 13px;
+  font-weight: 800;
+}
+.toggle-text small {
+  margin-top: 2px;
+  color: var(--ink-500);
+  font-size: 11px;
+}
 
 @media (max-width: 760px) {
-  .form-grid { grid-template-columns: 1fr; }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
 }

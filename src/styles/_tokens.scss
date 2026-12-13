@@ -11,13 +11,35 @@
    ========================================================= */
 
 /* ---------- الخط ---------- */
-@font-face { font-family: "Qomra Arabic"; src: url("/fonts/qomra-arabic-light.woff2") format("woff2"), url("/fonts/qomra-arabic-light.otf") format("opentype"); font-weight: 300; font-display: swap; }
-@font-face { font-family: "Qomra Arabic"; src: url("/fonts/qomra-arabic-regular.woff2") format("woff2"), url("/fonts/qomra-arabic-regular.otf") format("opentype"); font-weight: 400 500; font-display: swap; }
-@font-face { font-family: "Qomra Arabic"; src: url("/fonts/qomra-arabic-bold.woff2") format("woff2"), url("/fonts/qomra-arabic-bold.otf") format("opentype"); font-weight: 600 900; font-display: swap; }
+@font-face {
+  font-family: 'Qomra Arabic';
+  src:
+    url('/fonts/qomra-arabic-light.woff2') format('woff2'),
+    url('/fonts/qomra-arabic-light.otf') format('opentype');
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Qomra Arabic';
+  src:
+    url('/fonts/qomra-arabic-regular.woff2') format('woff2'),
+    url('/fonts/qomra-arabic-regular.otf') format('opentype');
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Qomra Arabic';
+  src:
+    url('/fonts/qomra-arabic-bold.woff2') format('woff2'),
+    url('/fonts/qomra-arabic-bold.otf') format('opentype');
+  font-weight: 600 900;
+  font-display: swap;
+}
 
 :root {
-  --font-sans: "Qomra Arabic", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Tahoma, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans:
+    'Qomra Arabic', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Tahoma, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
 
   /* الهوية: لون الشعار */
   --accent: #988561;
@@ -25,7 +47,7 @@
 
   /* الزخرفة العشرية (public/brand/ornament.svg، صنف .ornament): لونها ذهبي الهوية وشفافيتها خافتة */
   --ornament-color: var(--accent);
-  --ornament-opacity: .12;
+  --ornament-opacity: 0.12;
   --ornament-size: 128px;
 
   /* ---------- الأسطح والنصوص (الوضع الفاتح — نظام ألوان Apple) ---------- */
@@ -33,11 +55,11 @@
   --surface: #ffffff;
   --surface-alt: #fbfbfd;
   --surface-raised: #ffffff;
-  --fill: rgba(118, 118, 128, .12);          /* حقول الإدخال والأزرار الرمادية */
-  --fill-strong: rgba(118, 118, 128, .2);
-  --border: rgba(0, 0, 0, .08);
-  --border-strong: rgba(0, 0, 0, .14);
-  --separator: rgba(60, 60, 67, .12);
+  --fill: rgba(118, 118, 128, 0.12); /* حقول الإدخال والأزرار الرمادية */
+  --fill-strong: rgba(118, 118, 128, 0.2);
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.14);
+  --separator: rgba(60, 60, 67, 0.12);
 
   --ink-900: #1d1d1f;
   --ink-800: #2c2c2e;
@@ -51,10 +73,10 @@
   --ink-50: #f9f9fb;
 
   /* المواد الشفافة (النافبار، السايدبار، النوافذ) */
-  --material: rgba(255, 255, 255, .72);
-  --material-sidebar: rgba(246, 246, 248, .78);
+  --material: rgba(255, 255, 255, 0.72);
+  --material-sidebar: rgba(246, 246, 248, 0.78);
   --material-blur: saturate(180%) blur(20px);
-  --backdrop: rgba(0, 0, 0, .28);
+  --backdrop: rgba(0, 0, 0, 0.28);
 
   /* ---------- الألوان الدلالية (درجاتها الفاتحة شفافة فتعمل في الوضعين) ---------- */
   --danger-500: #e5484d;
@@ -83,10 +105,10 @@
   --purple-300: color-mix(in srgb, var(--purple-500) 32%, transparent);
 
   /* ---------- الظلال والزوايا ---------- */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .04);
-  --shadow-md: 0 1px 2px rgba(0, 0, 0, .03), 0 6px 20px rgba(0, 0, 0, .05);
-  --shadow-lg: 0 2px 6px rgba(0, 0, 0, .04), 0 16px 40px rgba(0, 0, 0, .09);
-  --shadow-xl: 0 24px 70px rgba(0, 0, 0, .18);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.03), 0 6px 20px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.04), 0 16px 40px rgba(0, 0, 0, 0.09);
+  --shadow-xl: 0 24px 70px rgba(0, 0, 0, 0.18);
 
   --radius-xs: 8px;
   --radius-sm: 10px;
@@ -95,8 +117,8 @@
   --radius-xl: 20px;
   --radius-full: 999px;
 
-  --ease: cubic-bezier(.25, .1, .25, 1);
-  --ease-spring: cubic-bezier(.32, .72, 0, 1);
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
 
   color-scheme: light;
 }
@@ -107,11 +129,11 @@
   --surface: #1c1c1e;
   --surface-alt: #232325;
   --surface-raised: #2c2c2e;
-  --fill: rgba(118, 118, 128, .24);
-  --fill-strong: rgba(118, 118, 128, .36);
-  --border: rgba(255, 255, 255, .08);
-  --border-strong: rgba(255, 255, 255, .16);
-  --separator: rgba(84, 84, 88, .6);
+  --fill: rgba(118, 118, 128, 0.24);
+  --fill-strong: rgba(118, 118, 128, 0.36);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --separator: rgba(84, 84, 88, 0.6);
 
   --ink-900: #f5f5f7;
   --ink-800: #e5e5ea;
@@ -124,13 +146,13 @@
   --ink-100: #2c2c2e;
   --ink-50: #1f1f21;
 
-  --material: rgba(28, 28, 30, .72);
-  --material-sidebar: rgba(22, 22, 24, .78);
-  --backdrop: rgba(0, 0, 0, .55);
+  --material: rgba(28, 28, 30, 0.72);
+  --material-sidebar: rgba(22, 22, 24, 0.78);
+  --backdrop: rgba(0, 0, 0, 0.55);
 
   --accent: #b9a779;
   --accent-soft: #2e2a20;
-  --ornament-opacity: .16;
+  --ornament-opacity: 0.16;
 
   --danger-500: #ff453a;
   --danger-600: #ff6961;
@@ -154,16 +176,20 @@
   --study-gauge-track: #3a3a3c;
 
   --shadow-sm: none;
-  --shadow-md: 0 0 0 1px rgba(255, 255, 255, .04);
-  --shadow-lg: 0 0 0 1px rgba(255, 255, 255, .06), 0 16px 40px rgba(0, 0, 0, .5);
-  --shadow-xl: 0 0 0 1px rgba(255, 255, 255, .08), 0 24px 70px rgba(0, 0, 0, .7);
+  --shadow-md: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 16px 40px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 70px rgba(0, 0, 0, 0.7);
 
   color-scheme: dark;
 }
 
-:root[data-mode="dark"] { @include dark-surfaces; }
+:root[data-mode='dark'] {
+  @include dark-surfaces;
+}
 @media (prefers-color-scheme: dark) {
-  :root:not([data-mode="light"]):not([data-mode="dark"]) { @include dark-surfaces; }
+  :root:not([data-mode='light']):not([data-mode='dark']) {
+    @include dark-surfaces;
+  }
 }
 
 /* =========================================================
@@ -188,35 +214,53 @@
 }
 
 @mixin theme($name, $light, $dark) {
-  :root[data-theme="#{$name}"] { @include palette($light...); }
-  :root[data-theme="#{$name}"][data-mode="dark"] { @include palette($dark...); }
+  :root[data-theme='#{$name}'] {
+    @include palette($light...);
+  }
+  :root[data-theme='#{$name}'][data-mode='dark'] {
+    @include palette($dark...);
+  }
   @media (prefers-color-scheme: dark) {
-    :root[data-theme="#{$name}"]:not([data-mode="light"]):not([data-mode="dark"]) { @include palette($dark...); }
+    :root[data-theme='#{$name}']:not([data-mode='light']):not([data-mode='dark']) {
+      @include palette($dark...);
+    }
   }
 }
 
-:root { @include palette-tints; }
+:root {
+  @include palette-tints;
+}
 
 // Forest (الافتراضي)
-:root { @include palette(#054239, #002623, #001a18, #428177, #6aa197, #fff); }
-@include theme("forest",
+:root {
+  @include palette(#054239, #002623, #001a18, #428177, #6aa197, #fff);
+}
+@include theme(
+  'forest',
   (#054239, #002623, #001a18, #428177, #6aa197, #fff),
-  (#3d8a7e, #8fcbbf, #b5e0d7, #428177, #6aa197, #fff));
+  (#3d8a7e, #8fcbbf, #b5e0d7, #428177, #6aa197, #fff)
+);
 
 // Golden Wheat — الذهبي المُعتم قليلاً للنص الأبيض على الأزرار
-@include theme("wheat",
+@include theme(
+  'wheat',
   (#7a6a47, #5e5236, #463d28, #988561, #b9a779, #fff),
-  (#b9a779, #d8c9a0, #ece2c4, #988561, #7a6a47, #1d1d1f));
+  (#b9a779, #d8c9a0, #ece2c4, #988561, #7a6a47, #1d1d1f)
+);
 
 // Charcoal — أسود Apple، وفي الداكن أبيض بنص داكن
-@include theme("charcoal",
+@include theme(
+  'charcoal',
   (#1d1d1f, #000000, #000000, #3d3a3b, #6b6768, #fff),
-  (#f5f5f7, #ffffff, #ffffff, #8e8e93, #636366, #1d1d1f));
+  (#f5f5f7, #ffffff, #ffffff, #8e8e93, #636366, #1d1d1f)
+);
 
 // Deep Umber
-@include theme("umber",
+@include theme(
+  'umber',
   (#6b1f2a, #4a151e, #260f14, #8a3441, #b05a66, #fff),
-  (#c2566a, #eba2ae, #f5c9d0, #a8404f, #8a3441, #fff));
+  (#c2566a, #eba2ae, #f5c9d0, #a8404f, #8a3441, #fff)
+);
 
 /* ---------- الخريطة: تدرّج واحد من لون الثيم لعدد المواقع في المحافظة ---------- */
 :root {

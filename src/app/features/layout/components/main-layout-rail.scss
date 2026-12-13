@@ -4,7 +4,11 @@
    ========================================================= */
 .shell.collapsed {
   /* صفحات القسم الأول (بلا عنوان) ظاهرة دائماً، وتحتها خط يفصلها عن أيقونات الأقسام */
-  .nav-main { padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--separator); }
+  .nav-main {
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--separator);
+  }
 
   .rail-section {
     position: relative;
@@ -19,16 +23,32 @@
     border-radius: var(--radius-sm);
     background: var(--brand-50);
     color: var(--brand-700);
-    transition: background-color .15s var(--ease);
+    transition: background-color 0.15s var(--ease);
   }
-  .rail-section:hover:not(:disabled), .rail-section.open { background: var(--brand-100); filter: none; }
-  .rail-section:active:not(:disabled) { transform: scale(.96); filter: none; }
-  .rail-section .rail-icon { width: 21px; height: 21px; }
-  .rail-section .rail-chevron { width: 10px; height: 10px; transition: transform .3s var(--ease-spring); }
-  .rail-section.open .rail-chevron { transform: rotate(180deg); }
+  .rail-section:hover:not(:disabled),
+  .rail-section.open {
+    background: var(--brand-100);
+    filter: none;
+  }
+  .rail-section:active:not(:disabled) {
+    transform: scale(0.96);
+    filter: none;
+  }
+  .rail-section .rail-icon {
+    width: 21px;
+    height: 21px;
+  }
+  .rail-section .rail-chevron {
+    width: 10px;
+    height: 10px;
+    transition: transform 0.3s var(--ease-spring);
+  }
+  .rail-section.open .rail-chevron {
+    transform: rotate(180deg);
+  }
   /* قسم مغلق فيه الصفحة الحالية */
   .rail-section.has-active::before {
-    content: "";
+    content: '';
     position: absolute;
     top: 5px;
     inset-inline-end: 5px;
@@ -45,9 +65,22 @@
     border-radius: var(--radius-sm);
     background: var(--fill);
     clip-path: inset(0 -400px 0 -400px);
-    transition: padding .3s var(--ease-spring), clip-path .3s var(--ease-spring);
+    transition:
+      padding 0.3s var(--ease-spring),
+      clip-path 0.3s var(--ease-spring);
   }
-  .rail-tray.closed .nav-group-inner { margin-top: 0; padding-block: 0; clip-path: inset(0 -400px 100% -400px); visibility: hidden; }
-  .rail-tray a { min-height: 38px; margin-inline: 4px; }
-  .rail-tray a app-icon { width: 19px; height: 19px; }
+  .rail-tray.closed .nav-group-inner {
+    margin-top: 0;
+    padding-block: 0;
+    clip-path: inset(0 -400px 100% -400px);
+    visibility: hidden;
+  }
+  .rail-tray a {
+    min-height: 38px;
+    margin-inline: 4px;
+  }
+  .rail-tray a app-icon {
+    width: 19px;
+    height: 19px;
+  }
 }

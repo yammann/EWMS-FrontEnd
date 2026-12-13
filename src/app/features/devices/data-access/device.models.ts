@@ -32,14 +32,28 @@ export interface Device {
 /** 1 يعمل، 2 معطّل، 3 أُزيل */
 export type InstallationStatus = 1 | 2 | 3;
 
-export const INSTALLATION_STATUSES: { value: InstallationStatus; label: string; tone: 'ok' | 'warn' | 'off' }[] = [
+export const INSTALLATION_STATUSES: {
+  value: InstallationStatus;
+  label: string;
+  tone: 'ok' | 'warn' | 'off';
+}[] = [
   { value: 1, label: 'يعمل', tone: 'ok' },
   { value: 2, label: 'معطّل', tone: 'warn' },
-  { value: 3, label: 'أُزيل', tone: 'off' }
+  { value: 3, label: 'أُزيل', tone: 'off' },
 ];
 
 /** فئات مقترحة للكتالوج (النص حر) */
-export const DEVICE_CATEGORIES = ['كاميرا', 'مسجّل (NVR/DVR)', 'سويتش', 'راوتر', 'نقطة وصول لاسلكية', 'جهاز بصمة', 'خادم', 'طابعة', 'UPS'];
+export const DEVICE_CATEGORIES = [
+  'كاميرا',
+  'مسجّل (NVR/DVR)',
+  'سويتش',
+  'راوتر',
+  'نقطة وصول لاسلكية',
+  'جهاز بصمة',
+  'خادم',
+  'طابعة',
+  'UPS',
+];
 
 /** تركيب جهاز في موقع — بلا كلمة السر (تُجلب منفصلة بصلاحية الإظهار ويُسجَّل كل إظهار) */
 export interface DeviceSite {
@@ -81,7 +95,11 @@ export interface DeviceSite {
 }
 
 /** موقع قريب من النقطة المختارة (تنبيه قبل إضافة موقع مكرر) */
-export interface NearbySite { id: number; name: string; distanceMeters: number; }
+export interface NearbySite {
+  id: number;
+  name: string;
+  distanceMeters: number;
+}
 
 export interface InstallationFilter {
   q?: string;
@@ -93,7 +111,11 @@ export interface InstallationFilter {
   pageSize?: number;
 }
 
-export interface IpInUse { id: number; deviceName: string; installLocation: string; }
+export interface IpInUse {
+  id: number;
+  deviceName: string;
+  installLocation: string;
+}
 
 /** 1 أضاف، 2 عدّل، 3 حذف، 4 أظهر كلمة السر، 5 نسخها، 6 تحقق، 7 استيراد */
 export interface DeviceInventoryLog {
@@ -129,4 +151,10 @@ export interface DeviceAccess {
 }
 
 /** صلاحياتي على سجل المواقع المشترك (مستقلة عن الأجهزة) */
-export interface SiteAccess { canView: boolean; canCreate: boolean; canEdit: boolean; canDelete: boolean; canManage: boolean; }
+export interface SiteAccess {
+  canView: boolean;
+  canCreate: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  canManage: boolean;
+}

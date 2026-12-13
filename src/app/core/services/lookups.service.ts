@@ -26,14 +26,23 @@ export class LookupsService {
     // خدمة دائمة: اشتراك دائم بمجال الهيكل (لا يُلغى)
     const live = inject(NotificationService);
     live.watch(['org']);
-    live.dataChanged$.pipe(filter(c => c.topics.some(t => t === 'org' || t === ALL_TOPICS)))
+    live.dataChanged$
+      .pipe(filter((c) => c.topics.some((t) => t === 'org' || t === ALL_TOPICS)))
       .subscribe(() => this.invalidate());
   }
 
-  branches(force = false) { return this.cached<Branch[]>('branches', '/Branches/GetAll', force); }
-  departments(force = false) { return this.cached<Department[]>('departments', '/Department/GetAll', force); }
-  offices(force = false) { return this.cached<Office[]>('offices', '/Offices/GetAll', force); }
-  roles(force = false) { return this.cached<Role[]>('roles', '/Roles/GetAll', force); }
+  branches(force = false) {
+    return this.cached<Branch[]>('branches', '/Branches/GetAll', force);
+  }
+  departments(force = false) {
+    return this.cached<Department[]>('departments', '/Department/GetAll', force);
+  }
+  offices(force = false) {
+    return this.cached<Office[]>('offices', '/Offices/GetAll', force);
+  }
+  roles(force = false) {
+    return this.cached<Role[]>('roles', '/Roles/GetAll', force);
+  }
 
   /**
    * فروع للقوائم المنسدلة: Branches/GetAll يتطلب ViewBranches (غير متاحة لكل الأدوار)،
@@ -41,19 +50,22 @@ export class LookupsService {
    */
   branchOptions(force = false): Observable<Branch[]> {
     if (this.auth.hasPermission(AppPermission.ViewBranches)) return this.branches(force);
-    return this.departments(force).pipe(map(departments => {
-      const branches = new Map<number, Branch>();
-      for (const d of departments) {
-        if (!branches.has(d.branchId)) branches.set(d.branchId, { id: d.branchId, name: d.branchName, description: '' });
-      }
-      return [...branches.values()];
-    }));
+    return this.departments(force).pipe(
+      map((departments) => {
+        const branches = new Map<number, Branch>();
+        for (const d of departments) {
+          if (!branches.has(d.branchId))
+            branches.set(d.branchId, { id: d.branchId, name: d.branchName, description: '' });
+        }
+        return [...branches.values()];
+      }),
+    );
   }
 
   /** إبطال القوائم (الكل إن لم تُحدَّد) — يُستدعى بعد أي تعديل على الهيكل أو الأدوار */
   invalidate(...kinds: Kind[]) {
     if (!kinds.length) this.cache.clear();
-    else kinds.forEach(k => this.cache.delete(k));
+    else kinds.forEach((k) => this.cache.delete(k));
   }
 
   private cached<T>(kind: Kind, path: string, force: boolean): Observable<T> {
@@ -63,6 +75,12 @@ export class LookupsService {
     const entry = { at: Date.now(), data$ };
     this.cache.set(kind, entry);
     // فشل الجلب لا يُخزَّن: الطلب التالي يعيد المحاولة
-    return data$.pipe(tap({ error: () => { if (this.cache.get(kind) === entry) this.cache.delete(kind); } }));
+    return data$.pipe(
+      tap({
+        error: () => {
+          if (this.cache.get(kind) === entry) this.cache.delete(kind);
+        },
+      }),
+    );
   }
 }

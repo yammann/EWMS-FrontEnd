@@ -35,7 +35,8 @@ for (const [name, url] of PAGES) {
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(600);
     await expect(page).toHaveScreenshot(`${name}.png`, {
-      animations: 'disabled', maxDiffPixelRatio: 0.004,
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.004,
       // عناصر تتغير بين التشغيلين (أوقات نسبية، شارات عدّاد)
       mask: [page.locator('.badge'), page.locator('time'), page.locator('.ago')],
     });
@@ -43,7 +44,11 @@ for (const [name, url] of PAGES) {
 }
 
 // نوافذ الإنشاء والتعديل في صفحات الإدارة (تُلتقط وهي مفتوحة)
-for (const [name, url] of [['branches', '/branches'], ['departments', '/departments'], ['offices', '/offices']] as const) {
+for (const [name, url] of [
+  ['branches', '/branches'],
+  ['departments', '/departments'],
+  ['offices', '/offices'],
+] as const) {
   for (const mode of ['create', 'edit'] as const) {
     test(`نافذة ${name} ${mode}`, async ({ page }) => {
       await page.goto(url);
@@ -52,7 +57,10 @@ for (const [name, url] of [['branches', '/branches'], ['departments', '/departme
       else await page.locator('button.icon-btn.edit').first().click();
       await page.locator('app-modal .modal').first().waitFor();
       await page.waitForTimeout(500);
-      await expect(page).toHaveScreenshot(`modal-${name}-${mode}.png`, { animations: 'disabled', maxDiffPixelRatio: 0.004 });
+      await expect(page).toHaveScreenshot(`modal-${name}-${mode}.png`, {
+        animations: 'disabled',
+        maxDiffPixelRatio: 0.004,
+      });
     });
   }
 }

@@ -7,13 +7,15 @@ import { Icon } from '@shared/ui/icon';
  * يظهر فقط في المسارات التي تعلن `data.back` (أو عند تمرير `fallback`).
  */
 @Component({
-  selector: 'app-back-button', imports: [Icon],
+  selector: 'app-back-button',
+  imports: [Icon],
   template: `
     @if (target(); as t) {
       <button type="button" class="back-btn" (click)="nav.back(t)" aria-label="رجوع"><span class="back-icon"><app-icon name="back" /></span><span>رجوع</span></button>
     }`,
   // نفس تصميم زر مواقيت الصلاة وأزرار الشريط العلوي: خلفية شفافة، ودائرة ملوّنة 32px خلف الأيقونة
-  styles: [`
+  styles: [
+    `
     :host { display: contents; }
     .back-btn { --tone: var(--brand-600); display: inline-flex; align-items: center; gap: 8px; height: 42px; min-height: 0; padding: 0 5px 0 14px; border: 0; border-radius: var(--radius-full, 999px); background: transparent; color: var(--ink-900); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; filter: none; transition: background .25s var(--ease, ease); }
     .back-btn:hover:not(:disabled) { background: var(--fill); filter: none; }
@@ -23,7 +25,8 @@ import { Icon } from '@shared/ui/icon';
     .back-btn:active .back-icon { transform: scale(.88); }
     .back-icon app-icon { width: 16px; height: 16px; }
     @media (prefers-reduced-motion: reduce) { .back-icon { transition: none; } }
-  `]
+  `,
+  ],
 })
 export class BackButton {
   protected nav = inject(NavHistory);

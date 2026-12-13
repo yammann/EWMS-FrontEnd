@@ -6,7 +6,11 @@ import { FormActions } from '@shared/ui/form-actions';
 import { Modal } from '@shared/ui/modal';
 import { trackRequest } from '@shared/ui/track-request';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
-import { StudyRequest, VERBAL_REQUEST_NUMBER, notVerbalPlaceholder } from '../../data-access/studies.models';
+import {
+  StudyRequest,
+  VERBAL_REQUEST_NUMBER,
+  notVerbalPlaceholder,
+} from '../../data-access/studies.models';
 
 /**
  * وصل الكتاب الرسمي لطلب شفهي: الرقم الرسمي يحل محل XXX في الطلب وفي كود التكليف والمشروع المولّد به،
@@ -33,7 +37,7 @@ import { StudyRequest, VERBAL_REQUEST_NUMBER, notVerbalPlaceholder } from '../..
         <app-form-actions [busy]="saving()" [disabled]="form.invalid" label="تسجيل" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
       </form>
     </app-modal>
-  `
+  `,
 })
 export class StudyOfficialNumberDialog {
   private service = inject(StudyDocumentsService);
@@ -48,14 +52,27 @@ export class StudyOfficialNumberDialog {
   error = signal('');
 
   form = inject(FormBuilder).nonNullable.group({
-    requestNumber: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(30), lettersAndDigits, notVerbalPlaceholder]]
+    requestNumber: [
+      '',
+      [
+        Validators.required,
+        Validators.pattern(/\S/),
+        Validators.maxLength(30),
+        lettersAndDigits,
+        notVerbalPlaceholder,
+      ],
+    ],
   });
 
   save() {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.saving()) return;
     const r = this.request();
-    trackRequest(this.service.setOfficialNumber(r.id, this.form.getRawValue().requestNumber, r.rowVersion),
-      this.saving, this.error, saved => this.saved.emit(saved));
+    trackRequest(
+      this.service.setOfficialNumber(r.id, this.form.getRawValue().requestNumber, r.rowVersion),
+      this.saving,
+      this.error,
+      (saved) => this.saved.emit(saved),
+    );
   }
 }

@@ -4,7 +4,9 @@ import { saveBlob } from './download';
 export const MAX_IN_MEMORY_BYTES = 200 * 1024 * 1024;
 
 /** نافذة الحفظ في Chrome وEdge (غير موجودة في تعريفات lib.dom) */
-interface SaveFileHandle { createWritable(): Promise<WritableStream<Uint8Array>>; }
+interface SaveFileHandle {
+  createWritable(): Promise<WritableStream<Uint8Array>>;
+}
 type SavePicker = (options: { suggestedName: string }) => Promise<SaveFileHandle>;
 
 export interface StreamDownloadOptions {
@@ -20,7 +22,10 @@ export type StreamDownloadResult = 'saved' | 'cancelled';
 
 /** يدعم هذا المتصفح الكتابة المباشرة على القرص؟ */
 export function canStreamToDisk(): boolean {
-  return typeof (window as unknown as { showSaveFilePicker?: SavePicker }).showSaveFilePicker === 'function';
+  return (
+    typeof (window as unknown as { showSaveFilePicker?: SavePicker }).showSaveFilePicker ===
+    'function'
+  );
 }
 
 /**
@@ -30,7 +35,10 @@ export function canStreamToDisk(): boolean {
  * نافذة الحفظ تُفتح قبل الطلب (تحتاج نقرة المستخدم)، وإلغاؤها يعيد 'cancelled' بلا خطأ.
  * أي خطأ يُرمى كـ Error برسالة عربية جاهزة للعرض.
  */
-export async function streamDownload(url: string, options: StreamDownloadOptions): Promise<StreamDownloadResult> {
+export async function streamDownload(
+  url: string,
+  options: StreamDownloadOptions,
+): Promise<StreamDownloadResult> {
   const { fileName, token, signal, onProgress } = options;
   const picker = (window as unknown as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
 
@@ -46,7 +54,10 @@ export async function streamDownload(url: string, options: StreamDownloadOptions
   }
 
   try {
-    const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal });
+    const response = await fetch(url, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      signal,
+    });
     if (!response.ok) throw new Error(await failureMessage(response));
     const total = Number(response.headers.get('Content-Length')) || null;
 
@@ -57,7 +68,7 @@ export async function streamDownload(url: string, options: StreamDownloadOptions
           received += chunk.byteLength;
           onProgress?.(received, total);
           controller.enqueue(chunk);
-        }
+        },
       });
       await response.body.pipeThrough(counter, { signal }).pipeTo(writable, { signal }); // يُغلق الملف عند الانتهاء
       writable = null;
@@ -65,7 +76,9 @@ export async function streamDownload(url: string, options: StreamDownloadOptions
     }
 
     if (total && total > MAX_IN_MEMORY_BYTES) {
-      throw new Error('الملف كبير ولا يدعم هذا المتصفح حفظه مباشرة على القرص — استعمل Chrome أو Edge');
+      throw new Error(
+        'الملف كبير ولا يدعم هذا المتصفح حفظه مباشرة على القرص — استعمل Chrome أو Edge',
+      );
     }
     const blob = await response.blob();
     onProgress?.(blob.size, blob.size);
@@ -81,9 +94,11 @@ export async function streamDownload(url: string, options: StreamDownloadOptions
 /** رسالة الخادم العربية من رد الخطأ، أو نص بحسب رمز الحالة */
 async function failureMessage(response: Response): Promise<string> {
   try {
-    const body = await response.json() as { message?: string; title?: string };
+    const body = (await response.json()) as { message?: string; title?: string };
     if (body.message || body.title) return (body.message || body.title)!;
-  } catch { /* الرد ليس JSON */ }
+  } catch {
+    /* الرد ليس JSON */
+  }
   if (response.status === 401) return 'انتهت جلسة الدخول — سجّل الدخول من جديد';
   if (response.status === 403) return 'ليس لديك صلاحية لتنزيل هذا الملف';
   if (response.status === 404) return 'الملف غير موجود';

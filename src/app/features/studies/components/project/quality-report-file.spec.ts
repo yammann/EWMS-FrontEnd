@@ -7,8 +7,14 @@ import { StudyQualityReportFile, qualityReportProblem } from './quality-report-f
 import { StudyTaskProgressDialog } from './task-progress-dialog';
 
 const REPORT: StudyQualityReport = {
-  id: 5, referredAt: '2026-12-10T08:00:00Z', isCurrent: true, fileName: 'تقرير الجودة.pdf', contentType: 'application/pdf',
-  size: 2048, uploadedByName: 'مهندس الجودة', uploadedAt: '2026-12-10T09:00:00Z'
+  id: 5,
+  referredAt: '2026-12-10T08:00:00Z',
+  isCurrent: true,
+  fileName: 'تقرير الجودة.pdf',
+  contentType: 'application/pdf',
+  size: 2048,
+  uploadedByName: 'مهندس الجودة',
+  uploadedAt: '2026-12-10T09:00:00Z',
 };
 
 function setup<T>(type: Type<T>, inputs: Record<string, unknown>) {
@@ -17,7 +23,12 @@ function setup<T>(type: Type<T>, inputs: Record<string, unknown>) {
   const fixture = TestBed.createComponent(type);
   for (const [k, v] of Object.entries(inputs)) fixture.componentRef.setInput(k, v);
   fixture.detectChanges();
-  return { fixture, c: fixture.componentInstance, el: fixture.nativeElement as HTMLElement, http: TestBed.inject(HttpTestingController) };
+  return {
+    fixture,
+    c: fixture.componentInstance,
+    el: fixture.nativeElement as HTMLElement,
+    http: TestBed.inject(HttpTestingController),
+  };
 }
 
 const pick = (input: HTMLInputElement, file: File) => {
@@ -29,7 +40,9 @@ describe('qualityReportProblem', () => {
   it('accepts a PDF by type or extension and rejects anything else or an empty file', () => {
     expect(qualityReportProblem(new File(['x'], 'r.PDF'))).toBeNull();
     expect(qualityReportProblem(new File(['x'], 'r', { type: 'application/pdf' }))).toBeNull();
-    expect(qualityReportProblem(new File(['x'], 'r.docx'))).toBe('تقرير ضبط الجودة يجب أن يكون ملف PDF');
+    expect(qualityReportProblem(new File(['x'], 'r.docx'))).toBe(
+      'تقرير ضبط الجودة يجب أن يكون ملف PDF',
+    );
     expect(qualityReportProblem(new File([], 'r.pdf'))).toBe('الملف فارغ');
   });
 });
@@ -39,23 +52,28 @@ describe('StudyQualityReportFile', () => {
     const { el } = setup(StudyQualityReportFile, { report: REPORT });
     expect(el.textContent).toContain('تقرير الجودة.pdf');
     expect(el.textContent).toContain('مهندس الجودة');
-    const labels = Array.from(el.querySelectorAll('button')).map(b => b.textContent!.trim());
-    expect(labels.some(l => l.includes('معاينة'))).toBe(true);
-    expect(labels.some(l => l.includes('طباعة'))).toBe(false);
+    const labels = Array.from(el.querySelectorAll('button')).map((b) => b.textContent!.trim());
+    expect(labels.some((l) => l.includes('معاينة'))).toBe(true);
+    expect(labels.some((l) => l.includes('طباعة'))).toBe(false);
     expect(el.querySelector('input[type=file]')).toBeNull();
   });
 
   it('offers printing on the archive page', () => {
     const { el } = setup(StudyQualityReportFile, { report: REPORT, printable: true });
-    expect(Array.from(el.querySelectorAll('button')).some(b => b.textContent!.includes('طباعة'))).toBe(true);
+    expect(
+      Array.from(el.querySelectorAll('button')).some((b) => b.textContent!.includes('طباعة')),
+    ).toBe(true);
   });
 
   it('uploads a PDF to the task and emits the completed task', () => {
     const { fixture, c, el, http } = setup(StudyQualityReportFile, { report: null, taskId: 12 });
     expect(el.textContent).toContain('رفع التقرير (PDF)');
     let done: StageTask | null = null;
-    c.uploaded.subscribe(t => done = t);
-    pick(el.querySelector<HTMLInputElement>('input[type=file]')!, new File(['%PDF'], 'تقرير.pdf', { type: 'application/pdf' }));
+    c.uploaded.subscribe((t) => (done = t));
+    pick(
+      el.querySelector<HTMLInputElement>('input[type=file]')!,
+      new File(['%PDF'], 'تقرير.pdf', { type: 'application/pdf' }),
+    );
     const req = http.expectOne('/api/StudyTasks/QualityReport/12');
     expect(req.request.method).toBe('POST');
     expect((req.request.body as FormData).get('file')).toBeInstanceOf(File);
@@ -78,15 +96,23 @@ describe('StudyQualityReportFile', () => {
 });
 
 describe('StudyTaskProgressDialog on the quality report task', () => {
-  const task = (qualityReport: StudyQualityReport | null) => ({
-    id: 12, title: 'رفع تقرير ضبط الجودة', projectCode: 'P', stageName: 'تقرير ضبط الجودة', assignedByName: 'النظام',
-    progress: 0, status: StudyTaskStatus.NotStarted, isQualityReport: true, qualityReport
-  }) as unknown as StageTask;
+  const task = (qualityReport: StudyQualityReport | null) =>
+    ({
+      id: 12,
+      title: 'رفع تقرير ضبط الجودة',
+      projectCode: 'P',
+      stageName: 'تقرير ضبط الجودة',
+      assignedByName: 'النظام',
+      progress: 0,
+      status: StudyTaskStatus.NotStarted,
+      isQualityReport: true,
+      qualityReport,
+    }) as unknown as StageTask;
 
   it('allows partial progress but not completion until the report is uploaded', () => {
     const { fixture, c, el } = setup(StudyTaskProgressDialog, { task: task(null) });
     expect(el.textContent).toContain('تكتمل المهمة برفع تقرير ضبط الجودة');
-    expect(c.statusOptions().some(s => s.value === StudyTaskStatus.Done)).toBe(false);
+    expect(c.statusOptions().some((s) => s.value === StudyTaskStatus.Done)).toBe(false);
     c.form.controls.progress.setValue(50);
     c.sync();
     expect(c.form.valid).toBe(true);

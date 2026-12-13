@@ -28,7 +28,8 @@ export function currentPeriod(c: PeriodContext): WorkdayPeriod {
   if (c.now >= c.workEnd + WORK_END_WINDOW) return WorkdayPeriod.AfterWork;
   if (c.now >= c.workEnd) return WorkdayPeriod.WorkEnd;
   if (c.now >= c.workEnd - BEFORE_END_WINDOW) return WorkdayPeriod.BeforeEnd;
-  if (c.now < Math.min(c.workStart + WORK_START_WINDOW, c.workEnd - BEFORE_END_WINDOW)) return WorkdayPeriod.WorkStart;
+  if (c.now < Math.min(c.workStart + WORK_START_WINDOW, c.workEnd - BEFORE_END_WINDOW))
+    return WorkdayPeriod.WorkStart;
   return c.now < c.dhuhr ? WorkdayPeriod.Morning : WorkdayPeriod.Midday;
 }
 
@@ -54,27 +55,37 @@ export const IQAMA_MOMENT = 8;
  * المرحلة الحالية إن كنا داخل نافذة صلاة: قبل الأذان بـ reminder دقيقة ← لحظة الأذان ← عدّاد الإقامة ← أُقيمت الصلاة.
  * enabled يحدد الصلوات المعنية (مثلاً المعطّلة من المستخدم).
  */
-export function prayerPhase(now: number, times: PrayerDay, iqamaMinutes: Record<string, number>, reminder: number,
-                            enabled: (p: PrayerKey) => boolean = () => true): PrayerPhase | null {
+export function prayerPhase(
+  now: number,
+  times: PrayerDay,
+  iqamaMinutes: Record<string, number>,
+  reminder: number,
+  enabled: (p: PrayerKey) => boolean = () => true,
+): PrayerPhase | null {
   for (const prayer of PRAYERS) {
     if (!enabled(prayer)) continue;
     const adhan = times[prayer];
     if (!Number.isFinite(adhan)) continue;
     const iqama = adhan + Math.max(0, iqamaMinutes[prayer] ?? 0);
     const base = { prayer, adhan, iqama };
-    if (reminder > 0 && now >= adhan - reminder && now < adhan) return { ...base, kind: 'soon', target: adhan, from: adhan - reminder };
+    if (reminder > 0 && now >= adhan - reminder && now < adhan)
+      return { ...base, kind: 'soon', target: adhan, from: adhan - reminder };
     if (now >= adhan && now < iqama) {
       return now < adhan + Math.min(ADHAN_MOMENT, iqama - adhan)
         ? { ...base, kind: 'adhan', target: iqama, from: adhan }
         : { ...base, kind: 'iqama-wait', target: iqama, from: adhan };
     }
-    if (now >= iqama && now < iqama + IQAMA_MOMENT) return { ...base, kind: 'iqama', target: iqama + IQAMA_MOMENT, from: iqama };
+    if (now >= iqama && now < iqama + IQAMA_MOMENT)
+      return { ...base, kind: 'iqama', target: iqama + IQAMA_MOMENT, from: iqama };
   }
   return null;
 }
 
 /** أول صلاة لم يحن أذانها بعد اليوم، أو null بعد العشاء (القادمة فجر الغد) */
-export function nextPrayer(now: number, times: PrayerDay): { prayer: Exclude<PrayerKey, 'sunrise'>; at: number } | null {
+export function nextPrayer(
+  now: number,
+  times: PrayerDay,
+): { prayer: Exclude<PrayerKey, 'sunrise'>; at: number } | null {
   for (const prayer of PRAYERS) if (times[prayer] > now) return { prayer, at: times[prayer] };
   return null;
 }
@@ -84,8 +95,16 @@ export function nextPrayer(now: number, times: PrayerDay): { prayer: Exclude<Pra
  */
 export function seededShuffle<T>(items: readonly T[], seed: string): T[] {
   let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
-  const rand = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; };
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const rand = () => {
+    h ^= h << 13;
+    h ^= h >>> 17;
+    h ^= h << 5;
+    return ((h >>> 0) % 100000) / 100000;
+  };
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));

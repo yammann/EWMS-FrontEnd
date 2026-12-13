@@ -8,8 +8,16 @@ import { AuthService } from './auth.service';
 
 const future = () => new Date(Date.now() + 3_600_000).toISOString();
 const response = (over: Partial<AuthResponse> = {}): AuthResponse => ({
-  token: 'jwt-token', expiresAt: future(), fullName: 'مستخدم اختبار', email: 'u@example.test', role: 'دور',
-  branchId: 1, departmentId: 2, officeId: null, permissions: ['ViewUsers'], ...over
+  token: 'jwt-token',
+  expiresAt: future(),
+  fullName: 'مستخدم اختبار',
+  email: 'u@example.test',
+  role: 'دور',
+  branchId: 1,
+  departmentId: 2,
+  officeId: null,
+  permissions: ['ViewUsers'],
+  ...over,
 });
 
 describe('AuthService', () => {
@@ -18,12 +26,20 @@ describe('AuthService', () => {
   function setup(stored: Record<string, string> = {}) {
     values = new Map(Object.entries(stored));
     vi.stubGlobal('localStorage', {
-      getItem: (k: string) => values.get(k) ?? null, setItem: (k: string, v: string) => values.set(k, v),
-      removeItem: (k: string) => values.delete(k), clear: () => values.clear()
+      getItem: (k: string) => values.get(k) ?? null,
+      setItem: (k: string, v: string) => values.set(k, v),
+      removeItem: (k: string) => values.delete(k),
+      clear: () => values.clear(),
     });
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
-    return { auth: TestBed.inject(AuthService), http: TestBed.inject(HttpTestingController), router: TestBed.inject(Router) };
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    return {
+      auth: TestBed.inject(AuthService),
+      http: TestBed.inject(HttpTestingController),
+      router: TestBed.inject(Router),
+    };
   }
   afterEach(() => vi.unstubAllGlobals());
 
@@ -40,17 +56,24 @@ describe('AuthService', () => {
   });
 
   it('is not authenticated with an expired session or without a token', () => {
-    const expired = JSON.stringify({ ...response(), expiresAt: new Date(Date.now() - 1000).toISOString() });
+    const expired = JSON.stringify({
+      ...response(),
+      expiresAt: new Date(Date.now() - 1000).toISOString(),
+    });
     expect(setup({ ewms_token: 't', ewms_user: expired }).auth.isAuthenticated()).toBe(false);
     expect(setup({ ewms_user: JSON.stringify(response()) }).auth.isAuthenticated()).toBe(false);
   });
 
   it('survives a corrupted stored user and a blocked storage', () => {
     expect(setup({ ewms_token: 't', ewms_user: '{not json' }).auth.currentUser()).toBeNull();
-    const blocked = () => { throw new Error('blocked'); };
+    const blocked = () => {
+      throw new Error('blocked');
+    };
     vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked, removeItem: blocked });
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
     const auth = TestBed.inject(AuthService);
     const http = TestBed.inject(HttpTestingController);
     auth.login({} as never).subscribe();
@@ -59,7 +82,10 @@ describe('AuthService', () => {
   });
 
   it('clears the session on logout even when the request fails, and goes to the login page', () => {
-    const { auth, http, router } = setup({ ewms_token: 't', ewms_user: JSON.stringify(response()) });
+    const { auth, http, router } = setup({
+      ewms_token: 't',
+      ewms_user: JSON.stringify(response()),
+    });
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     auth.logout();
     http.expectOne('/api/Auth/logout').flush({}, { status: 500, statusText: 'x' });
@@ -73,7 +99,9 @@ describe('AuthService', () => {
     const { auth, router } = setup({ ewms_token: 't', ewms_user: JSON.stringify(response()) });
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     auth.clearSession('password-changed');
-    expect(navigate).toHaveBeenCalledWith(['/login'], { queryParams: { notice: 'password-changed' } });
+    expect(navigate).toHaveBeenCalledWith(['/login'], {
+      queryParams: { notice: 'password-changed' },
+    });
   });
 
   it('refreshes the permissions from the server without logging in again, and keeps the old ones on failure', () => {

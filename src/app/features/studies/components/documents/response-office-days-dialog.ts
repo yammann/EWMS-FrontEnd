@@ -30,7 +30,7 @@ import { StudyResponse } from '../../data-access/studies.models';
         <app-form-actions [busy]="saving()" [disabled]="form.invalid" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
       </form>
     </app-modal>
-  `
+  `,
 })
 export class StudyResponseOfficeDaysDialog implements OnInit {
   private service = inject(StudyDocumentsService);
@@ -43,16 +43,25 @@ export class StudyResponseOfficeDaysDialog implements OnInit {
   error = signal('');
 
   form = inject(FormBuilder).nonNullable.group({
-    planningOfficeDays: [null as number | null, [Validators.min(1), Validators.max(3650), integer]]
+    planningOfficeDays: [null as number | null, [Validators.min(1), Validators.max(3650), integer]],
   });
 
-  ngOnInit() { this.form.patchValue({ planningOfficeDays: this.response().planningOfficeDays ?? null }); }
+  ngOnInit() {
+    this.form.patchValue({ planningOfficeDays: this.response().planningOfficeDays ?? null });
+  }
 
   save() {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.saving()) return;
     const r = this.response();
-    trackRequest(this.service.updateResponsePlanningOfficeDays(r.id, { planningOfficeDays: this.form.getRawValue().planningOfficeDays, rowVersion: r.rowVersion }),
-      this.saving, this.error, saved => this.saved.emit(saved));
+    trackRequest(
+      this.service.updateResponsePlanningOfficeDays(r.id, {
+        planningOfficeDays: this.form.getRawValue().planningOfficeDays,
+        rowVersion: r.rowVersion,
+      }),
+      this.saving,
+      this.error,
+      (saved) => this.saved.emit(saved),
+    );
   }
 }

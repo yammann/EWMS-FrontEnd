@@ -6,6 +6,13 @@
 
 /* خاص بالفروع فقط */
 
-.branches-table { min-width: 700px; --entity-min: 220px; --entity-bg: var(--purple-50); --entity-fg: var(--purple-500); }
+.branches-table {
+  min-width: 700px;
+  --entity-min: 220px;
+  --entity-bg: var(--purple-50);
+  --entity-fg: var(--purple-500);
+}
 
-.branches-skeleton { grid-template-columns: 2.2fr 3fr 1fr; }
+.branches-skeleton {
+  grid-template-columns: 2.2fr 3fr 1fr;
+}

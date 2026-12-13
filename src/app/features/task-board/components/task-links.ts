@@ -10,11 +10,18 @@ import { ConfirmService } from '@shared/ui/confirm.service';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
 /** وجهة رابط سجل في نظامه (أو null إن لم تتوفر للمستخدم صفحة له) */
-export function linkRoute(type: TaskLinkType, id: number, canPrintVacation: boolean): string | null {
+export function linkRoute(
+  type: TaskLinkType,
+  id: number,
+  canPrintVacation: boolean,
+): string | null {
   switch (type) {
-    case 'MaintenanceRequest': return `/maintenance/requests/${id}`;
-    case 'Site': return `/devices/sites/${id}`;
-    default: return canPrintVacation ? `/vacations/print/${id}` : null;
+    case 'MaintenanceRequest':
+      return `/maintenance/requests/${id}`;
+    case 'Site':
+      return `/devices/sites/${id}`;
+    default:
+      return canPrintVacation ? `/vacations/print/${id}` : null;
   }
 }
 
@@ -23,9 +30,10 @@ export function linkRoute(type: TaskLinkType, id: number, canPrintVacation: bool
  * ولمن لا يحق له عرض السجل المرتبط يُظهر وجود رابط بلا بياناته.
  */
 @Component({
-  selector: 'app-task-links', imports: [SearchSelect, SelectOption, FormsModule],
+  selector: 'app-task-links',
+  imports: [SearchSelect, SelectOption, FormsModule],
   templateUrl: './task-links.html',
-  styleUrl: './task-links.scss'
+  styleUrl: './task-links.scss',
 })
 export class TaskLinks implements OnInit {
   private service = inject(AssignedTaskService);
@@ -51,28 +59,50 @@ export class TaskLinks implements OnInit {
 
   constructor() {
     // تغيّر المهمة يلغي طلب روابط السابقة (effect يُعاد تشغيله): لا يصل ردّ متأخر بروابط مهمة أخرى
-    effect(onCleanup => {
-      const sub = this.service.links(this.taskId()).subscribe({ next: l => this.links.set(l), error: () => this.links.set([]) });
+    effect((onCleanup) => {
+      const sub = this.service
+        .links(this.taskId())
+        .subscribe({ next: (l) => this.links.set(l), error: () => this.links.set([]) });
       onCleanup(() => sub.unsubscribe());
     });
   }
 
   ngOnInit() {
-    if (this.canSites()) this.siteLookup.all().subscribe({ next: s => this.sites.set(s), error: () => { /* الموقع اختياري */ } });
+    if (this.canSites())
+      this.siteLookup.all().subscribe({
+        next: (s) => this.sites.set(s),
+        error: () => {
+          /* الموقع اختياري */
+        },
+      });
   }
 
-  route(l: TaskLink) { return l.available ? linkRoute(l.entityType, l.entityId, this.canPrint()) : null; }
-  go(path: string) { this.router.navigateByUrl(path); }
+  route(l: TaskLink) {
+    return l.available ? linkRoute(l.entityType, l.entityId, this.canPrint()) : null;
+  }
+  go(path: string) {
+    this.router.navigateByUrl(path);
+  }
 
   add() {
     if (this.busy()) return;
-    this.busy.set(true); this.error.set('');
-    const request = this.type === 'Site'
-      ? this.service.addLink(this.taskId(), 'Site', null, this.siteId)
-      : this.service.addLink(this.taskId(), this.type, this.reference.trim());
+    this.busy.set(true);
+    this.error.set('');
+    const request =
+      this.type === 'Site'
+        ? this.service.addLink(this.taskId(), 'Site', null, this.siteId)
+        : this.service.addLink(this.taskId(), this.type, this.reference.trim());
     request.subscribe({
-      next: l => { this.busy.set(false); this.links.set(l); this.reference = ''; this.siteId = 0; },
-      error: e => { this.busy.set(false); this.error.set(e.message); }
+      next: (l) => {
+        this.busy.set(false);
+        this.links.set(l);
+        this.reference = '';
+        this.siteId = 0;
+      },
+      error: (e) => {
+        this.busy.set(false);
+        this.error.set(e.message);
+      },
     });
   }
 
@@ -80,8 +110,14 @@ export class TaskLinks implements OnInit {
     if (!(await this.confirm.ask(`إزالة ربط المهمة بـ«${l.label}»؟`, 'إزالة'))) return;
     this.busy.set(true);
     this.service.removeLink(l.id).subscribe({
-      next: list => { this.busy.set(false); this.links.set(list); },
-      error: e => { this.busy.set(false); this.error.set(e.message); }
+      next: (list) => {
+        this.busy.set(false);
+        this.links.set(list);
+      },
+      error: (e) => {
+        this.busy.set(false);
+        this.error.set(e.message);
+      },
     });
   }
 }

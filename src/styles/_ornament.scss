@@ -11,7 +11,8 @@
   pointer-events: none;
   background: var(--ornament-color);
   opacity: var(--ornament-opacity);
-  $tile: url(/brand/ornament.svg) 0 0 / var(--ornament-size) calc(var(--ornament-size) * 1.37638) repeat;
+  $tile: url(/brand/ornament.svg) 0 0 / var(--ornament-size) calc(var(--ornament-size) * 1.37638)
+    repeat;
   @if $fade {
     -webkit-mask: $tile, $fade;
     -webkit-mask-composite: source-in;
@@ -23,7 +24,11 @@
   }
 }
 
-.ornament { position: absolute; inset: 0; @include ornament-paint; }
+.ornament {
+  position: absolute;
+  inset: 0;
+  @include ornament-paint;
+}
 .ornament.ornament-top {
   inset: 0 0 auto;
   z-index: -1;
@@ -33,23 +38,29 @@
 }
 
 /* رأس الصفحة: الزخرفة في جهة الأزرار (يسار الصفحة العربية) وتخفت نحو العنوان، فيبقى النص صافياً */
-.page-header { position: relative; isolation: isolate; }
+.page-header {
+  position: relative;
+  isolation: isolate;
+}
 .page-header::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: -22px 0 -12px;
   z-index: -1;
-  --ornament-opacity: .09;
+  --ornament-opacity: 0.09;
   @include ornament-paint(radial-gradient(110% 150% at 0 0, black, transparent 65%));
 }
 
 /* الحالة الفارغة: هالة زخرفة دائرية خلف الأيقونة والنص */
-.empty-state { position: relative; isolation: isolate; }
+.empty-state {
+  position: relative;
+  isolation: isolate;
+}
 .empty-state::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  --ornament-opacity: .1;
+  --ornament-opacity: 0.1;
   @include ornament-paint(radial-gradient(closest-side, black, transparent));
 }

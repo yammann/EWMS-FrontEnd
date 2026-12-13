@@ -21,7 +21,11 @@ export class PermissionPreloadStrategy implements PreloadingStrategy {
     if (data['noPreload'] || !this.auth.currentUser()) return of(null);
     const one = data['permission'] as AppPermissionName | undefined;
     const any = data['anyPermission'] as readonly AppPermissionName[] | undefined;
-    const allowed = one ? this.auth.hasPermission(one) : any ? this.auth.hasAnyPermission(any) : true;
+    const allowed = one
+      ? this.auth.hasPermission(one)
+      : any
+        ? this.auth.hasAnyPermission(any)
+        : true;
     return allowed ? timer(PRELOAD_DELAY_MS).pipe(mergeMap(() => load())) : of(null);
   }
 }

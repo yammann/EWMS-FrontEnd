@@ -18,14 +18,22 @@ describe('StudySettingsPage beneficiaries', () => {
   function open(manage = true) {
     TestBed.resetTestingModule();
     route.next(convertToParamMap({ tab: 'beneficiaries' }));
-    TestBed.configureTestingModule({ providers: [
-      provideHttpClient(), provideHttpClientTesting(),
-      { provide: ActivatedRoute, useValue: { queryParamMap: route } },
-      { provide: Router, useValue: { navigate: vi.fn() } },
-      { provide: StudyAccess, useValue: { can: signal({ createLookup: manage, editLookup: manage, deleteLookup: manage }) } },
-      { provide: ConfirmService, useValue: { ask: () => Promise.resolve(true) } },
-      { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn(), show: vi.fn() } }
-    ] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { queryParamMap: route } },
+        { provide: Router, useValue: { navigate: vi.fn() } },
+        {
+          provide: StudyAccess,
+          useValue: {
+            can: signal({ createLookup: manage, editLookup: manage, deleteLookup: manage }),
+          },
+        },
+        { provide: ConfirmService, useValue: { ask: () => Promise.resolve(true) } },
+        { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn(), show: vi.fn() } },
+      ],
+    });
     const fixture = TestBed.createComponent(StudySettingsPage);
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
@@ -45,7 +53,11 @@ describe('StudySettingsPage beneficiaries', () => {
     expect(c.form.valid).toBe(true);
     c.save();
     const create = http.expectOne(`${URL}/Create`);
-    expect(create.request.body).toEqual({ name: ' ج'.repeat(75).trim(), code: '0008', isActive: true });
+    expect(create.request.body).toEqual({
+      name: ' ج'.repeat(75).trim(),
+      code: '0008',
+      isActive: true,
+    });
     create.flush({ ...BENEFICIARY, id: 8 });
     http.expectOne(`${URL}/GetAll`).flush([BENEFICIARY]);
   });

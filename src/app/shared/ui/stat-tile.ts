@@ -8,7 +8,8 @@ export type StatTone = 'green' | 'blue' | 'purple' | 'orange' | 'red';
  * `hint` سطر وصف أسفل الرقم، و`live` نقطة خضراء قبله.
  */
 @Component({
-  selector: 'app-stat-tile', imports: [Icon],
+  selector: 'app-stat-tile',
+  imports: [Icon],
   template: `
     <article class="stat-card" [class.stat-alert]="alert()">
       <div class="stat-top">
@@ -23,13 +24,15 @@ export type StatTone = 'green' | 'blue' | 'purple' | 'orange' | 'red';
         </div>
       }
     </article>`,
-  styles: [`
+  styles: [
+    `
     :host { display: block; min-width: 0; }
     .stat-card { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
     .stat-footer { margin-top: auto; padding-top: 10px; }
     .stat-icon.red { color: var(--danger-600); background: var(--danger-50); }
     .stat-alert { border-color: var(--warning-300); }
-  `]
+  `,
+  ],
 })
 export class StatTile {
   label = input.required<string>();

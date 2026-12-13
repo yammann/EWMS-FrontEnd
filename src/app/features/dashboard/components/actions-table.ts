@@ -4,7 +4,8 @@ import { DashboardAction } from '../data-access/dashboard.models';
 
 /** جدول "آخر الإجراءات" على طلبات الإجازة */
 @Component({
-  selector: 'app-actions-table', imports: [CommonModule],
+  selector: 'app-actions-table',
+  imports: [CommonModule],
   template: `
     @if (actions().length) {
       <div class="table-wrap"><table class="compact">
@@ -26,7 +27,7 @@ import { DashboardAction } from '../data-access/dashboard.models';
     } @else {
       <p class="empty-inline">لا توجد إجراءات بعد</p>
     }`,
-  styleUrl: '../styles/dashboard-table.scss'
+  styleUrl: '../styles/dashboard-table.scss',
 })
 export class ActionsTable {
   actions = input.required<DashboardAction[]>();
@@ -34,11 +35,16 @@ export class ActionsTable {
 
   badgeClass(type: string) {
     switch (type) {
-      case 'Approved': return 'status-active';
-      case 'Forwarded': return 'status-completed';
-      case 'Rejected': return 'status-rejected';
-      case 'Cancelled': return 'status-draft';
-      default: return 'status-pending';
+      case 'Approved':
+        return 'status-active';
+      case 'Forwarded':
+        return 'status-completed';
+      case 'Rejected':
+        return 'status-rejected';
+      case 'Cancelled':
+        return 'status-draft';
+      default:
+        return 'status-pending';
     }
   }
 }

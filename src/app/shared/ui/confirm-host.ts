@@ -6,7 +6,8 @@ import { ActionIcon } from './action-icon';
 
 /** نافذة التأكيد الموحّدة — مرة واحدة في MainLayout (تفتحها ConfirmService.ask) */
 @Component({
-  selector: 'app-confirm-host', imports: [Modal, Icon, ActionIcon],
+  selector: 'app-confirm-host',
+  imports: [Modal, Icon, ActionIcon],
   template: `
     @if (confirm.current(); as request) {
       <app-modal role="alertdialog" panelClass="confirm-dialog" (closed)="confirm.answer(false)">
@@ -29,7 +30,7 @@ import { ActionIcon } from './action-icon';
           </button>
         </div>
       </app-modal>
-    }`
+    }`,
 })
 export class ConfirmHost {
   protected confirm = inject(ConfirmService);

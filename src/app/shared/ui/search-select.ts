@@ -1,6 +1,18 @@
 import {
-  Component, Directive, ElementRef, booleanAttribute, computed, contentChildren, forwardRef, inject, input, output,
-  signal, viewChild, OnDestroy, Input
+  Component,
+  Directive,
+  ElementRef,
+  booleanAttribute,
+  computed,
+  contentChildren,
+  forwardRef,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+  OnDestroy,
+  Input,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
@@ -38,12 +50,16 @@ export class SelectOption {
   readonly ngValue = input<unknown>(NO_VALUE);
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  get label(): string { return (this.el.textContent ?? '').replace(/\s+/g, ' ').trim(); }
+  get label(): string {
+    return (this.el.textContent ?? '').replace(/\s+/g, ' ').trim();
+  }
   get group(): string | null {
     const parent = this.el.parentElement;
     return parent?.tagName === 'OPTGROUP' ? (parent as HTMLOptGroupElement).label : null;
   }
-  get isRaw(): boolean { return this.ngValue() !== NO_VALUE; }
+  get isRaw(): boolean {
+    return this.ngValue() !== NO_VALUE;
+  }
   get optionValue(): unknown {
     if (this.isRaw) return this.ngValue();
     const v = this.value();
@@ -81,7 +97,9 @@ let seq = 0;
 @Component({
   selector: 'app-select',
   imports: [CdkConnectedOverlay, CdkOverlayOrigin],
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SearchSelect), multi: true }],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SearchSelect), multi: true },
+  ],
   host: {
     class: 'app-select',
     // المعرّف ينتقل إلى الزر الداخلي (لـ <label for>) — لا نُبقيه مكرّراً على العنصر المضيف
@@ -135,7 +153,8 @@ let seq = 0;
         </div>
       </div>
     </ng-template>`,
-  styles: [`
+  styles: [
+    `
     :host { display: block; width: 100%; min-width: 0; position: relative; }
 
     .ss-trigger {
@@ -199,7 +218,8 @@ let seq = 0;
     .ss-label { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
     .ss-check { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
     .ss-empty { padding: 14px 10px; color: var(--ink-400); font-size: 13px; text-align: center; }
-  `]
+  `,
+  ],
 })
 export class SearchSelect implements ControlValueAccessor, OnDestroy {
   protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -239,7 +259,9 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
     const item = this.selectedItem();
     return item ? item.value : '';
   }
-  set value(v: unknown) { this.writeValue(v); }
+  set value(v: unknown) {
+    this.writeValue(v);
+  }
 
   protected readonly listId = `app-select-list-${++seq}`;
   protected readonly open = signal(false);
@@ -275,7 +297,9 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
     else this.overlay()?.overlayRef?.updatePosition();
   };
 
-  ngOnDestroy() { document.removeEventListener('scroll', this.onScroll, true); }
+  ngOnDestroy() {
+    document.removeEventListener('scroll', this.onScroll, true);
+  }
 
   // ---------- الخيارات ----------
 
@@ -283,21 +307,38 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
   protected items(): Item[] {
     const items: Item[] = [];
     const empty = this.emptyOption();
-    if (empty != null) items.push({ value: this.emptyValue(), label: empty, disabled: false, group: null, raw: true });
-    const labelKey = this.labelKey(), valueKey = this.valueKey();
+    if (empty != null)
+      items.push({
+        value: this.emptyValue(),
+        label: empty,
+        disabled: false,
+        group: null,
+        raw: true,
+      });
+    const labelKey = this.labelKey(),
+      valueKey = this.valueKey();
     for (const o of this.options() ?? []) {
       if (o !== null && typeof o === 'object') {
         const rec = o as Record<string, unknown>;
         items.push({
-          value: rec[valueKey], label: String(rec[labelKey] ?? ''),
-          disabled: !!rec['disabled'], group: (rec['group'] as string | undefined) ?? null, raw: true
+          value: rec[valueKey],
+          label: String(rec[labelKey] ?? ''),
+          disabled: !!rec['disabled'],
+          group: (rec['group'] as string | undefined) ?? null,
+          raw: true,
         });
       } else {
         items.push({ value: o, label: String(o ?? ''), disabled: false, group: null, raw: true });
       }
     }
     for (const o of this.projected()) {
-      items.push({ value: o.optionValue, label: o.label, disabled: o.disabled(), group: o.group, raw: o.isRaw });
+      items.push({
+        value: o.optionValue,
+        label: o.label,
+        disabled: o.disabled(),
+        group: o.group,
+        raw: o.isRaw,
+      });
     }
     return items;
   }
@@ -307,9 +348,9 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
     const all = this.items();
     if (!q) return all;
     const terms = q.split(' ');
-    return all.filter(item => {
+    return all.filter((item) => {
       const hay = normalizeSearch(`${item.label} ${item.group ?? ''}`);
-      return terms.every(t => hay.includes(t));
+      return terms.every((t) => hay.includes(t));
     });
   }
 
@@ -317,8 +358,13 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
     if (item.raw) {
       if (this.compareWith()(item.value, v)) return true;
       // قيم من options/ngValue: 5 و '5' متطابقتان (قيم النماذج القادمة من الخادم أحياناً نصية)
-      return v != null && item.value != null && typeof v !== 'object' && typeof item.value !== 'object'
-        && String(item.value) === String(v);
+      return (
+        v != null &&
+        item.value != null &&
+        typeof v !== 'object' &&
+        typeof item.value !== 'object' &&
+        String(item.value) === String(v)
+      );
     }
     // <option value>: القيمة نص — كما يقارنها المتصفح؛ null/'' يطابق الخيار الفارغ
     if (v == null) return item.value === '';
@@ -327,10 +373,12 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
 
   private selectedItem(): Item | null {
     const items = this.items();
-    if (!this.written()) return items.find(i => !i.disabled) ?? null;
+    if (!this.written()) return items.find((i) => !i.disabled) ?? null;
     const v = this.current();
-    return items.find(i => this.matches(i, v))
-      ?? (v === '' || v == null ? items.find(i => this.isEmptyValue(i.value)) ?? null : null);
+    return (
+      items.find((i) => this.matches(i, v)) ??
+      (v === '' || v == null ? (items.find((i) => this.isEmptyValue(i.value)) ?? null) : null)
+    );
   }
 
   protected isSelected(item: Item): boolean {
@@ -338,7 +386,9 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
     return !!sel && sel.value === item.value && sel.label === item.label;
   }
 
-  protected isEmptyValue(v: unknown): boolean { return v === '' || v == null; }
+  protected isEmptyValue(v: unknown): boolean {
+    return v === '' || v == null;
+  }
 
   protected isEmpty(): boolean {
     const sel = this.selectedItem();
@@ -347,18 +397,26 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
 
   protected displayLabel(): string {
     const sel = this.selectedItem();
-    if (sel && !(this.isEmptyValue(sel.value) && this.placeholder() && !sel.label)) return sel.label;
+    if (sel && !(this.isEmptyValue(sel.value) && this.placeholder() && !sel.label))
+      return sel.label;
     return this.placeholder();
   }
 
-  protected optionId(i: number) { return `${this.listId}-opt-${i}`; }
+  protected optionId(i: number) {
+    return `${this.listId}-opt-${i}`;
+  }
 
   /** aria-label كمُدخل أو كسمة على العنصر ([attr.aria-label]) */
-  protected labelText(): string | null { return this.ariaLabel() || this.host.getAttribute('aria-label') || null; }
+  protected labelText(): string | null {
+    return this.ariaLabel() || this.host.getAttribute('aria-label') || null;
+  }
 
   // ---------- فتح/إغلاق ----------
 
-  protected toggle() { if (this.open()) this.close(); else this.openPanel(); }
+  protected toggle() {
+    if (this.open()) this.close();
+    else this.openPanel();
+  }
 
   openPanel(initialQuery = '') {
     if (this.isDisabled() || this.open()) return;
@@ -366,7 +424,7 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
     this.query.set(initialQuery);
     const list = this.filtered();
     const selected = this.selectedItem();
-    const idx = selected && !initialQuery ? list.findIndex(i => this.isSelected(i)) : -1;
+    const idx = selected && !initialQuery ? list.findIndex((i) => this.isSelected(i)) : -1;
     this.activeIndex.set(idx >= 0 ? idx : this.firstEnabled(list));
     this.open.set(true);
     document.addEventListener('scroll', this.onScroll, true);
@@ -399,7 +457,9 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
     this.close(false);
   }
 
-  protected onBlur() { if (!this.open()) this.onTouched(); }
+  protected onBlur() {
+    if (!this.open()) this.onTouched();
+  }
 
   // ---------- الاختيار ----------
 
@@ -426,7 +486,13 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
   protected onTriggerKeydown(event: KeyboardEvent) {
     if (this.isDisabled()) return;
     const key = event.key;
-    if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Enter' || key === ' ' || key === 'F4') {
+    if (
+      key === 'ArrowDown' ||
+      key === 'ArrowUp' ||
+      key === 'Enter' ||
+      key === ' ' ||
+      key === 'F4'
+    ) {
       event.preventDefault();
       this.openPanel();
     } else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
@@ -439,12 +505,35 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
   protected onPanelKeydown(event: KeyboardEvent) {
     const list = this.filtered();
     switch (event.key) {
-      case 'ArrowDown': event.preventDefault(); this.move(list, 1); break;
-      case 'ArrowUp': event.preventDefault(); this.move(list, -1); break;
-      case 'PageDown': event.preventDefault(); this.move(list, 8); break;
-      case 'PageUp': event.preventDefault(); this.move(list, -8); break;
-      case 'Home': if (event.ctrlKey) { event.preventDefault(); this.activeIndex.set(this.firstEnabled(list)); this.scrollActiveIntoView(); } break;
-      case 'End': if (event.ctrlKey) { event.preventDefault(); this.move(list, list.length); } break;
+      case 'ArrowDown':
+        event.preventDefault();
+        this.move(list, 1);
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        this.move(list, -1);
+        break;
+      case 'PageDown':
+        event.preventDefault();
+        this.move(list, 8);
+        break;
+      case 'PageUp':
+        event.preventDefault();
+        this.move(list, -8);
+        break;
+      case 'Home':
+        if (event.ctrlKey) {
+          event.preventDefault();
+          this.activeIndex.set(this.firstEnabled(list));
+          this.scrollActiveIntoView();
+        }
+        break;
+      case 'End':
+        if (event.ctrlKey) {
+          event.preventDefault();
+          this.move(list, list.length);
+        }
+        break;
       case 'Enter': {
         event.preventDefault();
         const item = list[this.activeIndex()];
@@ -483,12 +572,18 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
     this.scrollActiveIntoView();
   }
 
-  private firstEnabled(list: Item[]) { return list.findIndex(i => !i.disabled); }
+  private firstEnabled(list: Item[]) {
+    return list.findIndex((i) => !i.disabled);
+  }
 
   private scrollActiveIntoView() {
     const i = this.activeIndex();
     if (i < 0) return;
-    queueMicrotask(() => setTimeout(() => document.getElementById(this.optionId(i))?.scrollIntoView?.({ block: 'nearest' })));
+    queueMicrotask(() =>
+      setTimeout(() =>
+        document.getElementById(this.optionId(i))?.scrollIntoView?.({ block: 'nearest' }),
+      ),
+    );
   }
 
   // ---------- ControlValueAccessor ----------
@@ -497,15 +592,21 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
     this.current.set(v);
     this.written.set(true);
   }
-  registerOnChange(fn: (v: unknown) => void) { this.onChange = fn; }
-  registerOnTouched(fn: () => void) { this.onTouched = fn; }
+  registerOnChange(fn: (v: unknown) => void) {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void) {
+    this.onTouched = fn;
+  }
   setDisabledState(disabled: boolean) {
     this.formDisabled.set(disabled);
     if (disabled) this.close(false);
   }
 
   /** للتركيز البرمجي (مثل [autofocus] أو أول حقل في نافذة) */
-  focus() { this.trigger().nativeElement.focus(); }
+  focus() {
+    this.trigger().nativeElement.focus();
+  }
 }
 
 /** للاستيراد في المكوّنات: `imports: [...SELECT]` يضيف <app-select> و <option> الخاص به */

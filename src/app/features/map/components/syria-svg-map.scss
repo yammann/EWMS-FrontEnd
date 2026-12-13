@@ -1,4 +1,6 @@
-:host { display: block; }
+:host {
+  display: block;
+}
 
 /* الخريطة في منتصف الإطار بحجم ثابت يتناسب مع الشاشة */
 .stage {
@@ -10,9 +12,24 @@
   overflow: hidden;
   --map-gap: var(--surface);
 }
-:host(.bare) .stage { background: none; border-radius: 0; --map-gap: var(--page-bg); }
-svg { display: block; width: 100%; overflow: hidden; user-select: none; }
-.loading { display: grid; place-items: center; width: 100%; color: var(--ink-400); font-size: 13px; }
+:host(.bare) .stage {
+  background: none;
+  border-radius: 0;
+  --map-gap: var(--page-bg);
+}
+svg {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+.loading {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  color: var(--ink-400);
+  font-size: 13px;
+}
 
 /* ─────────── القطع (لونها من --piece-fill = درجة الإحصائية، انظر --map-* في _tokens) ─────────── */
 .piece,
@@ -23,33 +40,63 @@ svg { display: block; width: 100%; overflow: hidden; user-select: none; }
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.piece { transition: opacity .35s var(--ease), fill .25s var(--ease); outline: none; }
-.country .piece { cursor: pointer; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .1)); }
+.piece {
+  transition:
+    opacity 0.35s var(--ease),
+    fill 0.25s var(--ease);
+  outline: none;
+}
+.country .piece {
+  cursor: pointer;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.1));
+}
 /* مكان القطعة المرفوعة يبقى ظاهراً كـ "فتحة" أغمق */
-.country .piece.hovered { fill: var(--map-slot); filter: none; }
-.country .piece:focus-visible { stroke: var(--brand-600); stroke-width: 3.5; }
-.piece.faded { opacity: .14; cursor: pointer; }
-.piece.faded:hover { opacity: .32; }
+.country .piece.hovered {
+  fill: var(--map-slot);
+  filter: none;
+}
+.country .piece:focus-visible {
+  stroke: var(--brand-600);
+  stroke-width: 3.5;
+}
+.piece.faded {
+  opacity: 0.14;
+  cursor: pointer;
+}
+.piece.faded:hover {
+  opacity: 0.32;
+}
 /* المحافظة المعروضة بلون فاتح حتى تظهر النقاط بوضوح (لون الإحصائية لعرض سوريا فقط) */
 .zoomed .piece.focused {
   fill: var(--map-focus);
   stroke: var(--brand-500);
   stroke-width: 2;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .16));
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.16));
 }
 
 /* القطعة المرفوعة: ترتفع وتكبر قليلاً مع ظل */
 .lifted {
   transform-box: fill-box;
   transform-origin: center;
-  animation: lift .3s var(--ease-spring) forwards;
-  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .26)) brightness(1.04);
+  animation: lift 0.3s var(--ease-spring) forwards;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.26)) brightness(1.04);
 }
-@keyframes lift { from { transform: translate(0, 0) scale(1); } to { transform: translate(0, -8px) scale(1.035); } }
+@keyframes lift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(0, -8px) scale(1.035);
+  }
+}
 
 /* ─────────── الأسماء والشارات ─────────── */
-.label { transition: transform .3s var(--ease-spring); }
-.label.up { transform: translateY(-8px); }
+.label {
+  transition: transform 0.3s var(--ease-spring);
+}
+.label.up {
+  transform: translateY(-8px);
+}
 .label text {
   font-family: var(--font-sans);
   font-size: 15px;
@@ -59,25 +106,51 @@ svg { display: block; width: 100%; overflow: hidden; user-select: none; }
   stroke: color-mix(in srgb, var(--map-gap) 85%, transparent);
   stroke-width: 3px;
 }
-.label .badge { fill: var(--brand-600); stroke: var(--map-gap); stroke-width: 2.5; }
-.label .badge-text { font-size: 12px; font-weight: 700; fill: var(--on-brand); stroke: none; }
+.label .badge {
+  fill: var(--brand-600);
+  stroke: var(--map-gap);
+  stroke-width: 2.5;
+}
+.label .badge-text {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--on-brand);
+  stroke: none;
+}
 
 /* ─────────── نقاط المواقع ─────────── */
-.point { cursor: pointer; outline: none; }
+.point {
+  cursor: pointer;
+  outline: none;
+}
 .point circle {
   fill: var(--brand-600);
   stroke: var(--surface);
   stroke-width: 2.5;
   vector-effect: non-scaling-stroke;
-  transition: r .2s var(--ease-spring);
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3));
+  transition: r 0.2s var(--ease-spring);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
 }
-.point:hover circle, .point:focus-visible circle { fill: var(--brand-700); }
-.point.selected circle { fill: var(--accent); }
+.point:hover circle,
+.point:focus-visible circle {
+  fill: var(--brand-700);
+}
+.point.selected circle {
+  fill: var(--accent);
+}
 /* نقاط بألوان الطبقات (خريطة الفرع): اللون من البيانات، والمرور يغمّقها */
-.point circle.ring { stroke-width: 1.5; filter: none; }
-.point.colored:hover circle, .point.colored:focus-visible circle { filter: brightness(.82) drop-shadow(0 2px 3px rgba(0, 0, 0, .3)); }
-.point.colored:hover circle.ring, .point.colored:focus-visible circle.ring { filter: brightness(.82); }
+.point circle.ring {
+  stroke-width: 1.5;
+  filter: none;
+}
+.point.colored:hover circle,
+.point.colored:focus-visible circle {
+  filter: brightness(0.82) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+}
+.point.colored:hover circle.ring,
+.point.colored:focus-visible circle.ring {
+  filter: brightness(0.82);
+}
 .point text {
   font-family: var(--font-sans);
   font-weight: 700;
@@ -88,8 +161,12 @@ svg { display: block; width: 100%; overflow: hidden; user-select: none; }
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
-.pickable { cursor: crosshair; }
-.pickable .piece.focused { cursor: crosshair; }
+.pickable {
+  cursor: crosshair;
+}
+.pickable .piece.focused {
+  cursor: crosshair;
+}
 
 /* ─────────── التلميح (مادة شفافة) ─────────── */
 .tip {
@@ -110,14 +187,31 @@ svg { display: block; width: 100%; overflow: hidden; user-select: none; }
   font-size: 12px;
   white-space: nowrap;
   box-shadow: var(--shadow-lg);
-  animation: tipIn .25s var(--ease-spring);
+  animation: tipIn 0.25s var(--ease-spring);
 }
-@keyframes tipIn { from { opacity: 0; transform: translate(-50%, calc(-100% - 8px)) scale(.94); } }
-.tip.with-stamp { padding: 6px 12px 6px 6px; }
-.tip-stamp { width: 58px; --stamp-paper: transparent; }
-.tip-text { display: grid; gap: 1px; }
-.tip strong { font-size: 14px; }
-.tip-text > span { color: var(--ink-500); }
+@keyframes tipIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 8px)) scale(0.94);
+  }
+}
+.tip.with-stamp {
+  padding: 6px 12px 6px 6px;
+}
+.tip-stamp {
+  width: 58px;
+  --stamp-paper: transparent;
+}
+.tip-text {
+  display: grid;
+  gap: 1px;
+}
+.tip strong {
+  font-size: 14px;
+}
+.tip-text > span {
+  color: var(--ink-500);
+}
 
 /* ─────────── طابع المحافظة المعروضة ─────────── */
 .focus-stamp {
@@ -136,19 +230,55 @@ svg { display: block; width: 100%; overflow: hidden; user-select: none; }
   box-shadow: var(--shadow-lg);
   transform: rotate(-4deg);
   transform-origin: top left;
-  animation: stampIn .6s var(--ease-spring);
+  animation: stampIn 0.6s var(--ease-spring);
   pointer-events: none;
 }
-.focus-stamp app-stamp { width: 100%; }
-.focus-stamp figcaption { color: var(--ink-600); font-size: 12px; font-weight: 700; text-align: center; }
-@keyframes stampIn { from { opacity: 0; transform: rotate(-14deg) scale(.7) translateY(-12px); } to { opacity: 1; transform: rotate(-4deg); } }
+.focus-stamp app-stamp {
+  width: 100%;
+}
+.focus-stamp figcaption {
+  color: var(--ink-600);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+@keyframes stampIn {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(0.7) translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-4deg);
+  }
+}
 
-.attribution { position: absolute; bottom: 6px; inset-inline-start: 10px; font-size: 10px; color: var(--ink-400); }
+.attribution {
+  position: absolute;
+  bottom: 6px;
+  inset-inline-start: 10px;
+  font-size: 10px;
+  color: var(--ink-400);
+}
 
-@media (max-width: 640px) { .focus-stamp { width: 96px; top: 8px; inset-inline-end: 8px; } }
+@media (max-width: 640px) {
+  .focus-stamp {
+    width: 96px;
+    top: 8px;
+    inset-inline-end: 8px;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .lifted { animation: none; transform: translate(0, -8px); }
-  .label, .piece { transition: none; }
-  .focus-stamp { animation: none; }
+  .lifted {
+    animation: none;
+    transform: translate(0, -8px);
+  }
+  .label,
+  .piece {
+    transition: none;
+  }
+  .focus-stamp {
+    animation: none;
+  }
 }

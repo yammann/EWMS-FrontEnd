@@ -13,7 +13,8 @@ import { FormActions } from '@shared/ui/form-actions';
  * عند النجاح ينهي الخادم كل جلسات المستخدم، فتُنظَّف الجلسة هنا ويُنقل إلى الدخول مع رسالة تأكيد.
  */
 @Component({
-  selector: 'app-password-dialog', imports: [FormActions, Modal, Alert, Icon],
+  selector: 'app-password-dialog',
+  imports: [FormActions, Modal, Alert, Icon],
   template: `
     <app-modal heading="تغيير كلمة المرور" kicker="الأمان" [busy]="saving()" (closed)="closed.emit()">
       <form (submit)="$event.preventDefault(); submit()">
@@ -36,11 +37,13 @@ import { FormActions } from '@shared/ui/form-actions';
         <app-form-actions [busy]="saving()" [disabled]="!canSubmit()" label="تغيير كلمة المرور" (dismissed)="closed.emit()" />
       </form>
     </app-modal>`,
-  styles: [`
+  styles: [
+    `
     .checks { list-style: none; margin: -4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink-500); }
     .checks li { display: inline-flex; align-items: center; gap: 4px; }
     .checks li.ok { color: var(--brand-700); }
-  `]
+  `,
+  ],
 })
 export class PasswordDialog {
   private api = inject(ApiService);
@@ -57,14 +60,29 @@ export class PasswordDialog {
   error = signal('');
 
   checks = computed(() => passwordChecks(this.next()));
-  canSubmit = computed(() => !this.saving() && !!this.current() && !!this.next() && this.next() === this.repeat());
+  canSubmit = computed(
+    () => !this.saving() && !!this.current() && !!this.next() && this.next() === this.repeat(),
+  );
 
   submit() {
     if (!this.canSubmit()) return;
     const problem = passwordProblem(this.next(), this.email());
-    if (problem) { this.error.set(problem); return; }
-    if (this.next() === this.current()) { this.error.set('كلمة المرور الجديدة يجب أن تختلف عن الحالية'); return; }
-    trackRequest(this.api.put<{ message: string }>('/Auth/Password', { currentPassword: this.current(), newPassword: this.next() }),
-      this.saving, this.error, () => this.auth.clearSession('password-changed'));
+    if (problem) {
+      this.error.set(problem);
+      return;
+    }
+    if (this.next() === this.current()) {
+      this.error.set('كلمة المرور الجديدة يجب أن تختلف عن الحالية');
+      return;
+    }
+    trackRequest(
+      this.api.put<{ message: string }>('/Auth/Password', {
+        currentPassword: this.current(),
+        newPassword: this.next(),
+      }),
+      this.saving,
+      this.error,
+      () => this.auth.clearSession('password-changed'),
+    );
   }
 }

@@ -9,25 +9,40 @@ import { BranchesPage } from './branches-page';
 describe('الفروع — الجدول والحالة الفارغة', () => {
   let http: HttpTestingController;
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(withInterceptors([apiErrorInterceptor])), provideHttpClientTesting(), provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
+        provideHttpClientTesting(),
+        provideRouter([]),
+      ],
+    });
     http = TestBed.inject(HttpTestingController);
     TestBed.inject(AuthService).currentUser.set({
-      role: 'x', permissions: ['ViewBranches'], fullName: 't', email: 't@e.test',
-      branchId: null, departmentId: null, officeId: null, expiresAt: new Date(Date.now() + 60000).toISOString()
+      role: 'x',
+      permissions: ['ViewBranches'],
+      fullName: 't',
+      email: 't@e.test',
+      branchId: null,
+      departmentId: null,
+      officeId: null,
+      expiresAt: new Date(Date.now() + 60000).toISOString(),
     });
   });
   afterEach(() => http.verify());
 
   async function open(list: unknown[]) {
     const fixture = TestBed.createComponent(BranchesPage);
-    await Promise.resolve();   // التحميل الأول في microtask
+    await Promise.resolve(); // التحميل الأول في microtask
     http.expectOne('/api/Branches/GetAll').flush(list);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
 
   it('lists the branches in the table', async () => {
-    const root = await open([{ id: 1, name: 'فرع دمشق', description: '' }, { id: 2, name: 'فرع حلب', description: '' }]);
+    const root = await open([
+      { id: 1, name: 'فرع دمشق', description: '' },
+      { id: 2, name: 'فرع حلب', description: '' },
+    ]);
     expect(root.querySelectorAll('tbody tr').length).toBe(2);
     expect(root.querySelector('tbody')?.textContent).toContain('فرع حلب');
     expect(root.querySelector('.empty-state')).toBeNull();

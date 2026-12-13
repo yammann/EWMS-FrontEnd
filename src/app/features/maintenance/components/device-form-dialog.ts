@@ -1,5 +1,11 @@
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { MaintenanceService } from '../data-access/maintenance.service';
 import { MaintenanceDevice, MaintenanceLookup } from '../data-access/maintenance.models';
 import { Modal } from '@shared/ui/modal';
@@ -17,12 +23,15 @@ const sameSerial = (a: string, b: string) => a.trim().toUpperCase() === b.trim()
  * عند التعديل يُطلب التأكيد فقط إن تغيّر الرقم.
  */
 @Component({
-  selector: 'app-device-form-dialog', imports: [FormActions, SearchSelect, SelectOption, Alert, ReactiveFormsModule, Modal],
+  selector: 'app-device-form-dialog',
+  imports: [FormActions, SearchSelect, SelectOption, Alert, ReactiveFormsModule, Modal],
   styleUrl: '../../../shared/styles/data-tools.scss',
   templateUrl: './device-form-dialog.html',
-  styles: [`
+  styles: [
+    `
     .hint-line { margin: -6px 0 0; font-size: 12px; color: var(--ink-500); }
-  `]
+  `,
+  ],
 })
 export class DeviceFormDialog implements OnInit {
   private service = inject(MaintenanceService);
@@ -39,22 +48,36 @@ export class DeviceFormDialog implements OnInit {
   error = signal('');
   pasteBlocked = signal(false);
 
-  form = inject(FormBuilder).nonNullable.group({
-    serialNumber: ['', [Validators.required, Validators.maxLength(100), (c: AbstractControl<string>) => c.value.trim() ? null : { required: true }]],
-    serialConfirm: [''],
-    name: ['', Validators.maxLength(200)],
-    model: ['', Validators.maxLength(100)],
-    description: ['', Validators.maxLength(1000)],
-    deviceTypeId: [0, Validators.min(1)],
-    deviceCompanyId: [0, Validators.min(1)]
-  }, { validators: (g: AbstractControl): ValidationErrors | null => this.confirmError(g) });
+  form = inject(FormBuilder).nonNullable.group(
+    {
+      serialNumber: [
+        '',
+        [
+          Validators.required,
+          Validators.maxLength(100),
+          (c: AbstractControl<string>) => (c.value.trim() ? null : { required: true }),
+        ],
+      ],
+      serialConfirm: [''],
+      name: ['', Validators.maxLength(200)],
+      model: ['', Validators.maxLength(100)],
+      description: ['', Validators.maxLength(1000)],
+      deviceTypeId: [0, Validators.min(1)],
+      deviceCompanyId: [0, Validators.min(1)],
+    },
+    { validators: (g: AbstractControl): ValidationErrors | null => this.confirmError(g) },
+  );
 
   ngOnInit() {
     const d = this.device();
     this.form.reset({
-      serialNumber: d?.serialNumber ?? this.initialSerial(), serialConfirm: '',
-      name: d?.name ?? '', model: d?.model ?? '', description: d?.description ?? '',
-      deviceTypeId: d?.deviceTypeId ?? 0, deviceCompanyId: d?.deviceCompanyId ?? 0
+      serialNumber: d?.serialNumber ?? this.initialSerial(),
+      serialConfirm: '',
+      name: d?.name ?? '',
+      model: d?.model ?? '',
+      description: d?.description ?? '',
+      deviceTypeId: d?.deviceTypeId ?? 0,
+      deviceCompanyId: d?.deviceCompanyId ?? 0,
     });
   }
 
@@ -67,7 +90,9 @@ export class DeviceFormDialog implements OnInit {
   private confirmError(g: AbstractControl): ValidationErrors | null {
     if (!this.form || !this.needsConfirm()) return null;
     const { serialNumber, serialConfirm } = g.getRawValue();
-    return serialNumber.trim() && sameSerial(serialNumber, serialConfirm) ? null : { serialMismatch: true };
+    return serialNumber.trim() && sameSerial(serialNumber, serialConfirm)
+      ? null
+      : { serialMismatch: true };
   }
 
   block(event: Event) {
@@ -80,10 +105,21 @@ export class DeviceFormDialog implements OnInit {
     if (this.form.invalid || this.saving()) return;
     const v = this.form.getRawValue();
     const body = {
-      serialNumber: v.serialNumber.trim(), name: v.name.trim(), model: v.model.trim(), description: v.description.trim(),
-      deviceTypeId: v.deviceTypeId, deviceCompanyId: v.deviceCompanyId
+      serialNumber: v.serialNumber.trim(),
+      name: v.name.trim(),
+      model: v.model.trim(),
+      description: v.description.trim(),
+      deviceTypeId: v.deviceTypeId,
+      deviceCompanyId: v.deviceCompanyId,
     };
     const d = this.device();
-    trackRequest((d ? this.service.updateDevice(d.id, body) : this.service.createDevice(body)), this.saving, this.error, result => { this.saved.emit(result); });
+    trackRequest(
+      d ? this.service.updateDevice(d.id, body) : this.service.createDevice(body),
+      this.saving,
+      this.error,
+      (result) => {
+        this.saved.emit(result);
+      },
+    );
   }
 }

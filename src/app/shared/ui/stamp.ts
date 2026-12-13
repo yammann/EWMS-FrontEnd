@@ -20,7 +20,7 @@ export const STAMP_LANDMARKS: Readonly<Record<string, { ar: string; en: string }
   SY11: { ar: 'بوابة بغداد', en: 'Baghdad Gate' },
   SY12: { ar: 'المسجد العمري', en: 'Al-Omari Mosque' },
   SY13: { ar: 'قنوات', en: 'Qanawat Ruins' },
-  SY14: { ar: 'بيت صيدا', en: 'Saida Home' }
+  SY14: { ar: 'بيت صيدا', en: 'Saida Home' },
 };
 
 export type StampVariant = 'framed' | 'plain';
@@ -42,9 +42,9 @@ export class StampService {
     if (!stamp$) {
       stamp$ = this.http.get(`stamps/${key}.svg`, { responseType: 'text' }).pipe(
         // ملفاتنا المحلية الموثوقة (بلا سكربتات) — تُدرج كما هي حتى يعمل currentColor
-        map(svg => this.sanitizer.bypassSecurityTrustHtml(svg)),
+        map((svg) => this.sanitizer.bypassSecurityTrustHtml(svg)),
         catchError(() => of(null)),
-        shareReplay(1)
+        shareReplay(1),
       );
       this.cache.set(key, stamp$);
     }
@@ -60,11 +60,13 @@ export class StampService {
   selector: 'app-stamp',
   template: `@if (svg(); as s) { <span class="art" [innerHTML]="s"></span> }`,
   host: { role: 'img', '[attr.aria-label]': 'label()' },
-  styles: [`
+  styles: [
+    `
     :host { display: inline-block; color: var(--brand-600); --stamp-paper: var(--surface); line-height: 0; }
     /* الـ viewBox مقصوص على حدود الرسم: المؤطَّر عمودي (316×440)، وغير المؤطَّر بنسبة رسمه */
     .art, .art ::ng-deep svg { display: block; width: 100%; height: auto; }
-  `]
+  `,
+  ],
 })
 export class Stamp {
   code = input.required<string>();
@@ -72,7 +74,10 @@ export class Stamp {
 
   private service = inject(StampService);
   private key = computed(() => ({ code: this.code(), variant: this.variant() }));
-  protected svg = toSignal(toObservable(this.key).pipe(switchMap(k => this.service.get(k.code, k.variant))), { initialValue: null });
+  protected svg = toSignal(
+    toObservable(this.key).pipe(switchMap((k) => this.service.get(k.code, k.variant))),
+    { initialValue: null },
+  );
   protected label = computed(() => {
     const landmark = STAMP_LANDMARKS[this.code()];
     return landmark ? `طابع ${landmark.ar}` : '';

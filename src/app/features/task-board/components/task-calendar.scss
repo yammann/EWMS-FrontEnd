@@ -1,11 +1,33 @@
 @use '../../../shared/styles/calendar-grid.scss';
 
 /* ألوان حالات المهمة (AssignedTask.status) — والتأخير بعدها ليغلبها */
-.chip.s-Todo { background: var(--ink-100); color: var(--ink-700); }
-.chip.s-InProgress { background: var(--info-50); color: var(--info-700); }
-.chip.s-InReview { background: var(--warning-50); color: var(--warning-700); }
-.chip.s-Done { background: var(--brand-50); color: var(--brand-700); text-decoration: line-through; }
-.chip.late { background: var(--danger-50); color: var(--danger-700); }
-.dot.s-InProgress { background: var(--info-500); }
-.dot.s-InReview { background: var(--warning-500); }
-.dot.s-Done { background: var(--brand-600); }
+.chip.s-Todo {
+  background: var(--ink-100);
+  color: var(--ink-700);
+}
+.chip.s-InProgress {
+  background: var(--info-50);
+  color: var(--info-700);
+}
+.chip.s-InReview {
+  background: var(--warning-50);
+  color: var(--warning-700);
+}
+.chip.s-Done {
+  background: var(--brand-50);
+  color: var(--brand-700);
+  text-decoration: line-through;
+}
+.chip.late {
+  background: var(--danger-50);
+  color: var(--danger-700);
+}
+.dot.s-InProgress {
+  background: var(--info-500);
+}
+.dot.s-InReview {
+  background: var(--warning-500);
+}
+.dot.s-Done {
+  background: var(--brand-600);
+}

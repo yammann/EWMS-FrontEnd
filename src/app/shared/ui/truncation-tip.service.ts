@@ -19,15 +19,28 @@ export class TruncationTipService {
     if (this.started) return;
     this.started = true;
     const d = this.doc;
-    d.addEventListener('mouseover', e => this.consider(e.target as Element | null), true);
-    d.addEventListener('focusin', e => this.consider(e.target as Element | null), true);
-    d.addEventListener('mouseout', e => { if (this.owner && !this.owner.contains(e.relatedTarget as Node | null)) this.hide(); }, true);
+    d.addEventListener('mouseover', (e) => this.consider(e.target as Element | null), true);
+    d.addEventListener('focusin', (e) => this.consider(e.target as Element | null), true);
+    d.addEventListener(
+      'mouseout',
+      (e) => {
+        if (this.owner && !this.owner.contains(e.relatedTarget as Node | null)) this.hide();
+      },
+      true,
+    );
     d.addEventListener('focusout', () => this.hide(), true);
-    for (const type of ['scroll', 'mousedown', 'keydown', 'wheel'] as const) d.addEventListener(type, () => this.hide(), true);
+    for (const type of ['scroll', 'mousedown', 'keydown', 'wheel'] as const)
+      d.addEventListener(type, () => this.hide(), true);
   }
 
   private truncated(el: Element): boolean {
-    if (!(el instanceof HTMLElement) || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') return false;
+    if (
+      !(el instanceof HTMLElement) ||
+      el.tagName === 'INPUT' ||
+      el.tagName === 'TEXTAREA' ||
+      el.tagName === 'SELECT'
+    )
+      return false;
     if (el.hasAttribute('title')) return false;
     const cs = getComputedStyle(el);
     const clamp = cs.getPropertyValue('-webkit-line-clamp');
@@ -40,19 +53,31 @@ export class TruncationTipService {
     // 1) العنصر نفسه أو أجداده القريبون
     let el: Element | null = target;
     for (let i = 0; el && el !== this.doc.body && i < 4; i++, el = el.parentElement) {
-      if (this.truncated(el)) { this.show(el, (el as HTMLElement).innerText.trim()); return; }
+      if (this.truncated(el)) {
+        this.show(el, (el as HTMLElement).innerText.trim());
+        return;
+      }
     }
     // 2) بطاقة صغيرة: نصوص أبنائها المقصوصة
     const descendants = target.querySelectorAll('*');
     if (descendants.length && descendants.length <= 12) {
-      const texts = [...descendants].filter(c => this.truncated(c)).map(c => (c as HTMLElement).innerText.trim()).filter(Boolean);
-      if (texts.length) { this.show(target, [...new Set(texts)].join('\n')); return; }
+      const texts = [...descendants]
+        .filter((c) => this.truncated(c))
+        .map((c) => (c as HTMLElement).innerText.trim())
+        .filter(Boolean);
+      if (texts.length) {
+        this.show(target, [...new Set(texts)].join('\n'));
+        return;
+      }
     }
     this.hide();
   }
 
   private show(owner: Element, text: string) {
-    if (!text) { this.hide(); return; }
+    if (!text) {
+      this.hide();
+      return;
+    }
     if (this.owner === owner && this.tip?.textContent === text) return;
     const tip = this.tip ?? this.create();
     tip.textContent = text;
@@ -61,10 +86,16 @@ export class TruncationTipService {
 
     const rect = owner.getBoundingClientRect();
     const margin = 8;
-    const width = tip.offsetWidth, height = tip.offsetHeight;
+    const width = tip.offsetWidth,
+      height = tip.offsetHeight;
     const above = rect.top - height - margin >= margin;
-    const top = above ? rect.top - height - margin : Math.min(rect.bottom + margin, window.innerHeight - height - margin);
-    const left = Math.min(Math.max(margin, rect.left + rect.width / 2 - width / 2), window.innerWidth - width - margin);
+    const top = above
+      ? rect.top - height - margin
+      : Math.min(rect.bottom + margin, window.innerHeight - height - margin);
+    const left = Math.min(
+      Math.max(margin, rect.left + rect.width / 2 - width / 2),
+      window.innerWidth - width - margin,
+    );
     tip.style.top = `${Math.max(margin, top)}px`;
     tip.style.left = `${left}px`;
   }
@@ -79,9 +110,23 @@ export class TruncationTipService {
     tip.className = 'truncation-tip';
     tip.setAttribute('role', 'tooltip');
     Object.assign(tip.style, {
-      position: 'fixed', zIndex: '2000', display: 'none', maxWidth: 'min(380px, 90vw)', padding: '8px 12px', borderRadius: 'var(--radius-md)',
-      background: 'var(--ink-900)', color: 'var(--surface)', fontSize: '12.5px', lineHeight: '1.7', fontWeight: '600', whiteSpace: 'pre-line',
-      overflowWrap: 'anywhere', boxShadow: 'var(--shadow-xl)', pointerEvents: 'none', direction: 'rtl', textAlign: 'start'
+      position: 'fixed',
+      zIndex: '2000',
+      display: 'none',
+      maxWidth: 'min(380px, 90vw)',
+      padding: '8px 12px',
+      borderRadius: 'var(--radius-md)',
+      background: 'var(--ink-900)',
+      color: 'var(--surface)',
+      fontSize: '12.5px',
+      lineHeight: '1.7',
+      fontWeight: '600',
+      whiteSpace: 'pre-line',
+      overflowWrap: 'anywhere',
+      boxShadow: 'var(--shadow-xl)',
+      pointerEvents: 'none',
+      direction: 'rtl',
+      textAlign: 'start',
     } as Partial<CSSStyleDeclaration>);
     this.doc.body.appendChild(tip);
     return (this.tip = tip);

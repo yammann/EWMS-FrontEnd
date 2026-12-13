@@ -2,7 +2,16 @@ import { Component, ElementRef, inject, input } from '@angular/core';
 
 /** أيقونة كل خطوة من خطوات سلسلة الدراسة (من الطلب إلى تسليم المشروع) */
 export type StudyStepIconName =
-  | 'request' | 'assignment' | 'response' | 'diwan' | 'start' | 'project' | 'quality' | 'schedule' | 'archive' | 'handover';
+  | 'request'
+  | 'assignment'
+  | 'response'
+  | 'diwan'
+  | 'start'
+  | 'project'
+  | 'quality'
+  | 'schedule'
+  | 'archive'
+  | 'handover';
 
 /**
  * أيقونة خطوة في خط السلسلة، بحركة قصيرة تعبّر عن الخطوة تُشغَّلها `play()` (عند استقرار العجلة عليها أو المرور فوقها).
@@ -13,7 +22,7 @@ export type StudyStepIconName =
 @Component({
   selector: 'app-study-step-icon',
   templateUrl: './study-step-icon.html',
-  styleUrl: './study-step-icon.scss'
+  styleUrl: './study-step-icon.scss',
 })
 export class StudyStepIcon {
   name = input.required<StudyStepIconName>();

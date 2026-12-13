@@ -11,12 +11,13 @@ export const FIELD_TYPES: { value: MapFieldType; label: string }[] = [
   { value: 4, label: 'تاريخ' },
   { value: 5, label: 'قائمة اختيار' },
   { value: 6, label: 'نعم / لا' },
-  { value: 7, label: 'ملفات' }
+  { value: 7, label: 'ملفات' },
 ];
 
-export const fieldTypeLabel = (t: number) => FIELD_TYPES.find(x => x.value === t)?.label ?? '';
+export const fieldTypeLabel = (t: number) => FIELD_TYPES.find((x) => x.value === t)?.label ?? '';
 
 /** ألوان مقترحة لنقاط الطبقات على الخريطة (يمكن اختيار أي لون) */
+// prettier-ignore
 export const LAYER_COLORS = ['#2563EB', '#16A34A', '#DC2626', '#D97706', '#7C3AED', '#0891B2', '#DB2777', '#4B5563']; // raw-color-ok: ألوان يختارها المستخدم لطبقاته
 
 export interface MapLayerField {
@@ -48,14 +49,32 @@ export interface MapEntryFile {
   uploadedAt: string;
 }
 
-export interface MapFileKind { key: string; label: string; formats: string; extensions: string[]; }
+export interface MapFileKind {
+  key: string;
+  label: string;
+  formats: string;
+  extensions: string[];
+}
 
 /** مصدر من بيانات النظام (GET MapLayers/Sources) بفلاتره من بيانات الفرع */
-export interface MapSource { key: string; title: string; unit: string; filters: MapSourceFilter[]; }
-export interface MapSourceFilter { key: string; label: string; options: { value: string; label: string }[]; }
+export interface MapSource {
+  key: string;
+  title: string;
+  unit: string;
+  filters: MapSourceFilter[];
+}
+export interface MapSourceFilter {
+  key: string;
+  label: string;
+  options: { value: string; label: string }[];
+}
 
 /** سقف النظام لحجم الملف ومجموعات الصيغ (GET MapLayers/FileOptions) */
-export interface MapFileOptions { maxFileMegabytes: number; maxFilesPerField: number; kinds: MapFileKind[]; }
+export interface MapFileOptions {
+  maxFileMegabytes: number;
+  maxFilesPerField: number;
+  kinds: MapFileKind[];
+}
 
 export interface MapLayerDefinition {
   id: number;
@@ -113,23 +132,46 @@ export interface SiteEntries {
 }
 
 export interface LayerFieldInput {
-  id?: number | null; label: string; type: MapFieldType; isRequired: boolean; options: string[];
-  maxFiles: number; maxFileMegabytes: number; fileKinds: string[];
+  id?: number | null;
+  label: string;
+  type: MapFieldType;
+  isRequired: boolean;
+  options: string[];
+  maxFiles: number;
+  maxFileMegabytes: number;
+  fileKinds: string[];
 }
 export interface LayerInput {
-  branchId?: number | null; name: string; description: string; color: string; allowMultiple: boolean; isActive: boolean;
+  branchId?: number | null;
+  name: string;
+  description: string;
+  color: string;
+  allowMultiple: boolean;
+  isActive: boolean;
   /** فارغ = يدوي؛ لا يتغير بعد الإنشاء */
-  source: string; sourceFilter: Record<string, string[]>;
-  fields: LayerFieldInput[]; rowVersion?: string | null;
+  source: string;
+  sourceFilter: Record<string, string[]>;
+  fields: LayerFieldInput[];
+  rowVersion?: string | null;
 }
 export interface EntryInput {
   /** حقل الملفات: مصفوفة معرّفات ملفاته = قائمته الكاملة بعد الحفظ */
-  layerId: number; siteId: number; values: Record<string, FieldValue | number[]>; departmentId?: number | null; rowVersion?: string | null;
+  layerId: number;
+  siteId: number;
+  values: Record<string, FieldValue | number[]>;
+  departmentId?: number | null;
+  rowVersion?: string | null;
 }
 
 /** امتدادات الصيغ المسموحة في حقل (لخانة اختيار الملف وللفحص قبل الرفع) */
 export function fieldExtensions(field: MapLayerField, options: MapFileOptions | null): string[] {
-  return [...new Set((options?.kinds ?? []).filter(k => field.fileKinds.includes(k.key)).flatMap(k => k.extensions))];
+  return [
+    ...new Set(
+      (options?.kinds ?? [])
+        .filter((k) => field.fileKinds.includes(k.key))
+        .flatMap((k) => k.extensions),
+    ),
+  ];
 }
 
 /** أقصى حجم للملف في الحقل بالـ MB (لا يتجاوز سقف النظام) */
@@ -139,10 +181,17 @@ export function fieldMaxMegabytes(field: MapLayerField, options: MapFileOptions 
 }
 
 /** فحص سريع قبل الرفع (الخادم يكشف النوع الفعلي من المحتوى) — رسالة أو null */
-export function fileProblem(file: File, field: MapLayerField, options: MapFileOptions | null): string | null {
-  const ext = file.name.includes('.') ? file.name.slice(file.name.lastIndexOf('.')).toLowerCase() : '';
+export function fileProblem(
+  file: File,
+  field: MapLayerField,
+  options: MapFileOptions | null,
+): string | null {
+  const ext = file.name.includes('.')
+    ? file.name.slice(file.name.lastIndexOf('.')).toLowerCase()
+    : '';
   const allowed = fieldExtensions(field, options);
-  if (allowed.length && !allowed.includes(ext)) return `«${file.name}»: الحقل «${field.label}» يقبل ${allowed.join(' ')}`;
+  if (allowed.length && !allowed.includes(ext))
+    return `«${file.name}»: الحقل «${field.label}» يقبل ${allowed.join(' ')}`;
   const maxMb = fieldMaxMegabytes(field, options);
   if (file.size > maxMb * 1024 * 1024) return `«${file.name}» أكبر من ${maxMb}MB`;
   if (file.size === 0) return `«${file.name}» فارغ`;

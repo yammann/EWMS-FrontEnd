@@ -11,8 +11,8 @@ export class PlacesService {
 
   index(): Observable<PlaceIndex> {
     this.index$ ??= this.http.get<PlacesFile>(PLACES_URL).pipe(
-      map(file => new PlaceIndex(file.places)),
-      shareReplay(1)
+      map((file) => new PlaceIndex(file.places)),
+      shareReplay(1),
     );
     return this.index$;
   }

@@ -45,26 +45,48 @@ export interface Vacation {
   attachments: VacationAttachment[];
 }
 
-export interface VacationAttachment { id: number; fileName: string; contentType: string; size: number; }
+export interface VacationAttachment {
+  id: number;
+  fileName: string;
+  contentType: string;
+  size: number;
+}
 
 /** قواعد المرفقات — مطابقة لـ VacationAttachmentRules في الباك (عدّلهما معاً) */
 export const VACATION_ATTACHMENTS = {
   maxFiles: 3,
   maxBytes: 5 * 1024 * 1024,
   accept: '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png',
-  types: ['application/pdf', 'image/jpeg', 'image/png']
+  types: ['application/pdf', 'image/jpeg', 'image/png'],
 } as const;
 
-export interface VacationSegment { startDate: string; endDate: string; isPaid: boolean; days: number; }
+export interface VacationSegment {
+  startDate: string;
+  endDate: string;
+  isPaid: boolean;
+  days: number;
+}
 
 /** الحد الشهري للأيام المدفوعة لكل الأنواع المدفوعة معاً (VacationRules.MaxPaidVacationDaysPerMonth في الخادم) */
 export const VACATION_PAID_DAYS_PER_MONTH = 2;
 
 /** عطلة رسمية: بند واحد بفترة من–إلى (days أيامها شاملة، fridays منها أيام جمعة أصلاً) */
-export interface PublicHoliday { id: number; startDate: string; endDate: string; name: string; days: number; fridays: number; }
+export interface PublicHoliday {
+  id: number;
+  startDate: string;
+  endDate: string;
+  name: string;
+  days: number;
+  fridays: number;
+}
 
 /** معاينة المدة في نموذج الطلب */
-export interface VacationDaysPreview { calendarDays: number; workingDays: number; fridays: number; holidays: PublicHoliday[]; }
+export interface VacationDaysPreview {
+  calendarDays: number;
+  workingDays: number;
+  fridays: number;
+  holidays: PublicHoliday[];
+}
 
 /** نموذج طلب الإجازة الورقي (GET Vacations/Print/{id}) */
 export interface VacationPrint {
@@ -87,8 +109,14 @@ export interface VacationPrint {
 
 /** «سجل الموظف» قبل القرار (GET Vacations/ApprovalContext/{id}) */
 export interface VacationContextItem {
-  id: number; userName: string; vacationTypeName: string;
-  startVac: string; endVac: string; vacDayCount: number; status: string; statusAr: string;
+  id: number;
+  userName: string;
+  vacationTypeName: string;
+  startVac: string;
+  endVac: string;
+  vacDayCount: number;
+  status: string;
+  statusAr: string;
 }
 export interface VacationApprovalContext {
   lastVacation: VacationContextItem | null;

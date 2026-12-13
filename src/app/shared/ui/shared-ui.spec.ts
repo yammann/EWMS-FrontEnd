@@ -32,7 +32,7 @@ describe('ToastService', () => {
     vi.useFakeTimers();
     const toast = TestBed.inject(ToastService);
     toast.success('تم');
-    expect(toast.toasts().map(t => t.message)).toEqual(['تم']);
+    expect(toast.toasts().map((t) => t.message)).toEqual(['تم']);
     vi.advanceTimersByTime(4000);
     expect(toast.toasts()).toEqual([]);
   });

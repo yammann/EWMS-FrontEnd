@@ -6,6 +6,10 @@
 
 /* خاص بالأقسام فقط */
 
-.departments-table { min-width: 780px; }
+.departments-table {
+  min-width: 780px;
+}
 
-.departments-skeleton { grid-template-columns: 2.2fr 1.2fr 2.2fr 1fr; }
+.departments-skeleton {
+  grid-template-columns: 2.2fr 1.2fr 2.2fr 1fr;
+}

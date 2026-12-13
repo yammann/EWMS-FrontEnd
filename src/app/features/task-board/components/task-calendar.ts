@@ -4,13 +4,19 @@ import { AR_MONTHS, AR_WEEKDAYS, localDateInput } from '@core/utils/format';
 
 const key = localDateInput;
 
-interface Cell { date: Date; key: string; inMonth: boolean; today: boolean; tasks: AssignedTaskCard[]; }
+interface Cell {
+  date: Date;
+  key: string;
+  inMonth: boolean;
+  today: boolean;
+  tasks: AssignedTaskCard[];
+}
 
 /** تقويم شهري لمواعيد تسليم المهام: يكشف ازدحام الأيام. النقر على مهمة يفتحها، والنقر على اليوم يعرض مهامه كاملة */
 @Component({
   selector: 'app-task-calendar',
   templateUrl: './task-calendar.html',
-  styleUrl: './task-calendar.scss'
+  styleUrl: './task-calendar.scss',
 })
 export class TaskCalendar {
   tasks = input.required<AssignedTaskCard[]>();
@@ -23,7 +29,7 @@ export class TaskCalendar {
   selected = signal<string | null>(null);
 
   monthName = computed(() => `${AR_MONTHS[this.month().getMonth()]} ${this.month().getFullYear()}`);
-  noDue = computed(() => this.tasks().filter(t => !t.dueDate).length);
+  noDue = computed(() => this.tasks().filter((t) => !t.dueDate).length);
 
   cells = computed<Cell[]>(() => {
     const byDay = new Map<string, AssignedTaskCard[]>();
@@ -33,19 +39,40 @@ export class TaskCalendar {
       byDay.set(k, [...(byDay.get(k) ?? []), t]);
     }
     const first = this.month();
-    const start = new Date(first); start.setDate(1 - first.getDay());         // الأحد أول الأسبوع
+    const start = new Date(first);
+    start.setDate(1 - first.getDay()); // الأحد أول الأسبوع
     const todayKey = key(new Date());
     return Array.from({ length: 42 }, (_, i) => {
-      const date = new Date(start); date.setDate(start.getDate() + i);
+      const date = new Date(start);
+      date.setDate(start.getDate() + i);
       const k = key(date);
-      return { date, key: k, inMonth: date.getMonth() === first.getMonth(), today: k === todayKey, tasks: byDay.get(k) ?? [] };
+      return {
+        date,
+        key: k,
+        inMonth: date.getMonth() === first.getMonth(),
+        today: k === todayKey,
+        tasks: byDay.get(k) ?? [],
+      };
     });
   });
 
-  selectedCell = computed(() => this.cells().find(c => c.key === this.selected()) ?? null);
+  selectedCell = computed(() => this.cells().find((c) => c.key === this.selected()) ?? null);
 
-  shift(delta: number) { const m = this.month(); this.month.set(new Date(m.getFullYear(), m.getMonth() + delta, 1)); this.selected.set(null); }
-  today() { const n = new Date(); this.month.set(new Date(n.getFullYear(), n.getMonth(), 1)); this.selected.set(key(n)); }
-  select(c: Cell) { this.selected.set(this.selected() === c.key ? null : c.key); }
-  open(t: AssignedTaskCard, event: Event) { event.stopPropagation(); this.openTask.emit(t); }
+  shift(delta: number) {
+    const m = this.month();
+    this.month.set(new Date(m.getFullYear(), m.getMonth() + delta, 1));
+    this.selected.set(null);
+  }
+  today() {
+    const n = new Date();
+    this.month.set(new Date(n.getFullYear(), n.getMonth(), 1));
+    this.selected.set(key(n));
+  }
+  select(c: Cell) {
+    this.selected.set(this.selected() === c.key ? null : c.key);
+  }
+  open(t: AssignedTaskCard, event: Event) {
+    event.stopPropagation();
+    this.openTask.emit(t);
+  }
 }

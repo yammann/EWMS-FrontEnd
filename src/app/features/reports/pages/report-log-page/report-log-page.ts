@@ -16,8 +16,13 @@ import { liveReload } from '@core/services/live-reload';
  * صفحة التركيبات ولوحة المهام (المعاينة لا تُسجَّل). الحد في الخادم: سحوبات موظفي فرعي، والمؤسسة كلها لنظرتها.
  */
 @Component({
-  selector: 'app-report-log-page', imports: [SearchSelect, SelectOption, PageHeader, Alert, EmptyState, Pager, DatePipe, UtcPipe],
-  styleUrls: ['../../../../shared/styles/page-base.scss', '../../../../shared/styles/data-tools.scss', '../../../../shared/styles/list-tools.scss'],
+  selector: 'app-report-log-page',
+  imports: [SearchSelect, SelectOption, PageHeader, Alert, EmptyState, Pager, DatePipe, UtcPipe],
+  styleUrls: [
+    '../../../../shared/styles/page-base.scss',
+    '../../../../shared/styles/data-tools.scss',
+    '../../../../shared/styles/list-tools.scss',
+  ],
   template: `
     <div class="page">
       <app-page-header eyebrow="التقارير" heading="سجل سحب التقارير" subtitle="من نزّل أو طبع أي تقرير، بأي فلاتر، وكم صفاً، ومتى (المعاينة لا تُسجَّل)" />
@@ -62,12 +67,14 @@ import { liveReload } from '@core/services/live-reload';
         }
       </section>
     </div>`,
-  styles: [`
+  styles: [
+    `
     .period { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
     .pill { display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); background: var(--fill); color: var(--ink-700); font-size: 12px; font-weight: 700; white-space: nowrap; }
     .pill.excel { background: var(--brand-50); color: var(--brand-700); }
     .wrap { min-width: 220px; max-width: 420px; font-size: 12px; color: var(--ink-600); }
-  `]
+  `,
+  ],
 })
 export class ReportLogPage {
   private service = inject(ReportService);
@@ -89,15 +96,31 @@ export class ReportLogPage {
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload('reports', () => this.load());
-    this.service.logOptions().subscribe({ next: o => this.reports.set(o), error: () => { } });
+    this.service.logOptions().subscribe({ next: (o) => this.reports.set(o), error: () => {} });
     this.load();
   }
 
-  reload() { this.page.set(1); this.load(); }
+  reload() {
+    this.page.set(1);
+    this.load();
+  }
 
   load() {
-    this.latest(this.service.log({
-      reportKey: this.reportKey(), search: this.search(), from: this.from(), to: this.to(), page: this.page(), pageSize: this.pageSize
-    }), this.loading, this.error, r => { this.items.set(r.items); this.total.set(r.totalCount); });
+    this.latest(
+      this.service.log({
+        reportKey: this.reportKey(),
+        search: this.search(),
+        from: this.from(),
+        to: this.to(),
+        page: this.page(),
+        pageSize: this.pageSize,
+      }),
+      this.loading,
+      this.error,
+      (r) => {
+        this.items.set(r.items);
+        this.total.set(r.totalCount);
+      },
+    );
   }
 }

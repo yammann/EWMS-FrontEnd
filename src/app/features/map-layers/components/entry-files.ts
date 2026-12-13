@@ -10,7 +10,20 @@ import { MapLayersService } from '../data-access/map-layers.service';
 
 /** أيقونة حسب مجموعة الصيغة */
 export function kindIcon(kind: string): IconName {
-  return ({ images: 'photo', pdf: 'docText', office: 'docText', text: 'textLines', cad: 'ruler', maps: 'map', archives: 'zip', media: 'film' } as Record<string, IconName>)[kind] ?? 'paperclip';
+  return (
+    (
+      {
+        images: 'photo',
+        pdf: 'docText',
+        office: 'docText',
+        text: 'textLines',
+        cad: 'ruler',
+        maps: 'map',
+        archives: 'zip',
+        media: 'film',
+      } as Record<string, IconName>
+    )[kind] ?? 'paperclip'
+  );
 }
 
 /**
@@ -18,7 +31,8 @@ export function kindIcon(kind: string): IconName {
  * الملف يُجلب كـ Blob (عبر معترض رمز الدخول)، ولا يُفتح شيء غير الصورة/PDF داخل الصفحة.
  */
 @Component({
-  selector: 'app-entry-files', imports: [FilePreview, Icon],
+  selector: 'app-entry-files',
+  imports: [FilePreview, Icon],
   template: `
     <ul class="files">
       @for (f of files(); track f.id) {
@@ -32,7 +46,8 @@ export function kindIcon(kind: string): IconName {
     </ul>
 
     <app-file-preview [file]="current()" [load]="blob" (closed)="current.set(null)" />`,
-  styles: [`
+  styles: [
+    `
     .files { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
     .file { display: inline-flex; align-items: center; gap: 8px; max-width: 280px; min-height: 36px; padding: 4px 10px; text-align: start;
       border-radius: var(--radius-md); background: var(--fill); color: var(--ink-800); box-shadow: none; font-weight: 600; font-size: 12.5px; }
@@ -42,7 +57,8 @@ export function kindIcon(kind: string): IconName {
     .name { line-height: 1.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .meta small { color: var(--ink-500); font-weight: 400; font-size: 11px; }
     .none { color: var(--ink-500); }
-  `]
+  `,
+  ],
 })
 export class EntryFiles {
   private service = inject(MapLayersService);
@@ -58,11 +74,20 @@ export class EntryFiles {
   busyId = signal<number | null>(null);
 
   open(f: MapEntryFile) {
-    if (f.previewable) { this.current.set(f); return; }
+    if (f.previewable) {
+      this.current.set(f);
+      return;
+    }
     this.busyId.set(f.id);
     this.service.fileBlob(f.id).subscribe({
-      next: blob => { this.busyId.set(null); saveBlob(blob, f.fileName); },
-      error: e => { this.busyId.set(null); this.toast.error(errorMessage(e, 'تعذر تنزيل الملف')); }
+      next: (blob) => {
+        this.busyId.set(null);
+        saveBlob(blob, f.fileName);
+      },
+      error: (e) => {
+        this.busyId.set(null);
+        this.toast.error(errorMessage(e, 'تعذر تنزيل الملف'));
+      },
     });
   }
 }

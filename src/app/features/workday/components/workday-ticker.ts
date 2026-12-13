@@ -5,17 +5,31 @@ import { TickerItem, WorkdayCompanion } from '../data-access/workday-companion.s
 import { dateLine, formatDigits, formatTwo } from './workday-format';
 
 /** التصنيفات التي يستطيع المستخدم كتمها (الترحيب والختام جزء من الشريط نفسه) */
-const MUTABLE: MessageCategory[] = [MessageCategory.Dhikr, MessageCategory.Hadith, MessageCategory.WorkTip, MessageCategory.Motivation, MessageCategory.Health];
+const MUTABLE: MessageCategory[] = [
+  MessageCategory.Dhikr,
+  MessageCategory.Hadith,
+  MessageCategory.WorkTip,
+  MessageCategory.Motivation,
+  MessageCategory.Health,
+];
 
 /** حركة الدخول لكل نوع (الأصناف في workday-ticker.scss) */
 const ENTER: Record<TickerItem['kind'], string> = {
-  greeting: 'in-rise', announce: 'in-rise', 'welcome-back': 'in-rise',
-  dhikr: 'in-glow', hadith: 'in-glow',
-  tip: 'in-slide', motivation: 'in-slide',
+  greeting: 'in-rise',
+  announce: 'in-rise',
+  'welcome-back': 'in-rise',
+  dhikr: 'in-glow',
+  hadith: 'in-glow',
+  tip: 'in-slide',
+  motivation: 'in-slide',
   health: 'in-drop',
-  farewell: 'in-sunset', summary: 'in-sunset',
+  farewell: 'in-sunset',
+  summary: 'in-sunset',
   holiday: 'in-swing',
-  'prayer-soon': 'in-slide', adhan: 'in-adhan', 'iqama-wait': 'in-flip', iqama: 'in-calm'
+  'prayer-soon': 'in-slide',
+  adhan: 'in-adhan',
+  'iqama-wait': 'in-flip',
+  iqama: 'in-calm',
 };
 
 /** سرعة الانزلاق (بكسل في الثانية) والمسافة بين نهاية النص وتكراره */
@@ -33,7 +47,7 @@ const MARQUEE_GAP = 64;
   imports: [Icon],
   templateUrl: './workday-ticker.html',
   styleUrls: ['./workday-ticker.scss', './workday-panel.scss'],
-  host: { '(document:click)': 'onDocumentClick($event)', '(document:keydown.escape)': 'close()' }
+  host: { '(document:click)': 'onDocumentClick($event)', '(document:keydown.escape)': 'close()' },
 })
 export class WorkdayTicker {
   protected c = inject(WorkdayCompanion);
@@ -42,7 +56,10 @@ export class WorkdayTicker {
   protected open = signal(false);
   protected item = this.c.current;
   /** مصفوفة بعنصر واحد: تغيّر المفتاح يعيد إنشاء الشريحة فتعمل حركتا الخروج والدخول معاً */
-  protected shown = computed(() => { const i = this.item(); return i ? [i] : []; });
+  protected shown = computed(() => {
+    const i = this.item();
+    return i ? [i] : [];
+  });
   protected enterClass = (i: TickerItem) => `slide-enter ${ENTER[i.kind]}`;
   /** النص أطول من مكانه: يُكرَّر وينزلق */
   protected marquee = signal(false);
@@ -52,8 +69,14 @@ export class WorkdayTicker {
     const i = this.item();
     if (i?.target == null || !['prayer-soon', 'adhan', 'iqama-wait'].includes(i.kind)) return null;
     const s = Math.max(0, Math.ceil((i.target - this.c.minutes()) * 60));
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    return [...(h ? `${formatDigits(h)}:${formatTwo(m)}:${formatTwo(sec)}` : `${formatTwo(m)}:${formatTwo(sec)}`)];
+    const h = Math.floor(s / 3600),
+      m = Math.floor((s % 3600) / 60),
+      sec = s % 60;
+    return [
+      ...(h
+        ? `${formatDigits(h)}:${formatTwo(m)}:${formatTwo(sec)}`
+        : `${formatTwo(m)}:${formatTwo(sec)}`),
+    ];
   });
   protected progress = computed(() => {
     const i = this.item();
@@ -64,7 +87,7 @@ export class WorkdayTicker {
   protected position = this.c.position;
   protected myDay = this.c.myDay;
   protected prefs = this.c.prefs;
-  protected mutable = MUTABLE.map(c => ({ id: c, label: CATEGORY_LABELS[c] }));
+  protected mutable = MUTABLE.map((c) => ({ id: c, label: CATEGORY_LABELS[c] }));
   protected date = computed(() => dateLine(this.c.orgNow()));
 
   private box = viewChild<ElementRef<HTMLElement>>('box');
@@ -92,14 +115,32 @@ export class WorkdayTicker {
     });
   }
 
-  protected isMuted(c: MessageCategory) { return this.prefs().muted.includes(c); }
-  protected toggleMuted(c: MessageCategory) { this.c.toggleMuted(c); }
+  protected isMuted(c: MessageCategory) {
+    return this.prefs().muted.includes(c);
+  }
+  protected toggleMuted(c: MessageCategory) {
+    this.c.toggleMuted(c);
+  }
 
-  protected toggle() { this.open.update(v => !v); this.c.setPaused(this.open()); }
-  protected close() { this.open.set(false); this.c.setPaused(false); }
-  protected next(e: Event) { e.stopPropagation(); this.c.next(); }
-  protected prev(e: Event) { e.stopPropagation(); this.c.prev(); }
-  protected hover(on: boolean) { this.c.setPaused(on || this.open()); }
+  protected toggle() {
+    this.open.update((v) => !v);
+    this.c.setPaused(this.open());
+  }
+  protected close() {
+    this.open.set(false);
+    this.c.setPaused(false);
+  }
+  protected next(e: Event) {
+    e.stopPropagation();
+    this.c.next();
+  }
+  protected prev(e: Event) {
+    e.stopPropagation();
+    this.c.prev();
+  }
+  protected hover(on: boolean) {
+    this.c.setPaused(on || this.open());
+  }
 
   protected onDocumentClick(event: Event) {
     if (this.open() && !this.host.nativeElement.contains(event.target as Node)) this.close();

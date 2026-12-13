@@ -17,11 +17,11 @@ export const MAINTENANCE_STAGES: { value: MaintenanceStage; label: string; hint:
   { value: 2, label: 'قيد العمل', hint: 'يُسجَّل وقت البدء تلقائياً' },
   { value: 3, label: 'جاهز للتسليم', hint: 'يُسجَّل وقت الإنجاز ويُبلَّغ العميل' },
   { value: 4, label: 'مُسلَّم', hint: 'نهائية — يُقفل الطلب ويُثبَّت توقيع ورقة التسليم' },
-  { value: 5, label: 'غير قابل للصيانة', hint: 'نهائية — يُقفل الطلب' }
+  { value: 5, label: 'غير قابل للصيانة', hint: 'نهائية — يُقفل الطلب' },
 ];
 
 export function stageLabel(stage: number | null | undefined): string {
-  return MAINTENANCE_STAGES.find(s => s.value === stage)?.label ?? '—';
+  return MAINTENANCE_STAGES.find((s) => s.value === stage)?.label ?? '—';
 }
 
 /** «مُسلَّم» و«غير قابل للصيانة»: الطلب يُقفل بعدها (لا تعديل ولا تغيير حالة ولا نقل) */
@@ -153,14 +153,29 @@ export interface MaintenanceTaskInput {
 }
 
 /** عميل موظف وجده البحث (مطابقة تامة للاسم الكامل أو الرقم الذاتي) */
-export interface MaintenanceClient { id: number; fullName: string; departmentName: string; phone: string | null; }
+export interface MaintenanceClient {
+  id: number;
+  fullName: string;
+  departmentName: string;
+  phone: string | null;
+}
 
 /** طلب صيانة كما يراه العميل الموظف («أجهزتي في الصيانة») */
 export interface MyMaintenanceRequest {
-  id: number; number: string;
-  deviceName: string; deviceTypeName: string; deviceCompanyName: string; model: string; serialNumber: string;
-  damageTypeName: string; statusName: string; statusColor: string; technicianName: string;
-  createdAt: string; completedAt: string | null; deliveredAt: string | null;
+  id: number;
+  number: string;
+  deviceName: string;
+  deviceTypeName: string;
+  deviceCompanyName: string;
+  model: string;
+  serialNumber: string;
+  damageTypeName: string;
+  statusName: string;
+  statusColor: string;
+  technicianName: string;
+  createdAt: string;
+  completedAt: string | null;
+  deliveredAt: string | null;
 }
 
 /** طلب تحويل طلب صيانة إلى موظف آخر — status: 1 بانتظار القرار، 2 قُبل، 3 رُفض، 4 أُغلق (نُقل مباشرة) */
@@ -216,7 +231,10 @@ export interface MaintenanceDeviceFilter {
   pageSize?: number;
 }
 
-export interface TechnicianOption { id: number; fullName: string; }
+export interface TechnicianOption {
+  id: number;
+  fullName: string;
+}
 
 /** 1 تسجيل، 2 تغيير حالة، 3 نقل لفني آخر، 4 تعديل، 5 طلب تحويل، 6 رفض التحويل، 7 صرف قطعة، 8 إعادة قطعة للمخزون */
 export interface MaintenanceActivity {
@@ -238,7 +256,12 @@ export interface MaintenancePrint {
   deliveredAt: string | null;
 }
 
-export interface MaintenanceCount { id: number; name: string; color: string | null; count: number; }
+export interface MaintenanceCount {
+  id: number;
+  name: string;
+  color: string | null;
+  count: number;
+}
 
 export interface MaintenanceStats {
   totalRequests: number;
@@ -257,10 +280,34 @@ export interface MaintenanceStats {
 
 /** الجداول المساعدة الأربعة: المسار في الـ API وما تحتويه من حقول */
 export const MAINTENANCE_LOOKUPS = {
-  deviceTypes: { api: '/DeviceTypes', label: 'أنواع الأجهزة', single: 'نوع جهاز', description: false, color: false },
-  companies: { api: '/DeviceCompanies', label: 'الشركات المصنّعة', single: 'شركة مصنّعة', description: true, color: false },
-  damageTypes: { api: '/DamageTypes', label: 'أنواع الأعطال', single: 'نوع عطل', description: true, color: false },
-  statuses: { api: '/MaintenanceRequestStatuses', label: 'حالات الطلب', single: 'حالة طلب', description: false, color: true }
+  deviceTypes: {
+    api: '/DeviceTypes',
+    label: 'أنواع الأجهزة',
+    single: 'نوع جهاز',
+    description: false,
+    color: false,
+  },
+  companies: {
+    api: '/DeviceCompanies',
+    label: 'الشركات المصنّعة',
+    single: 'شركة مصنّعة',
+    description: true,
+    color: false,
+  },
+  damageTypes: {
+    api: '/DamageTypes',
+    label: 'أنواع الأعطال',
+    single: 'نوع عطل',
+    description: true,
+    color: false,
+  },
+  statuses: {
+    api: '/MaintenanceRequestStatuses',
+    label: 'حالات الطلب',
+    single: 'حالة طلب',
+    description: false,
+    color: true,
+  },
 } as const;
 
 export type MaintenanceLookupKind = keyof typeof MAINTENANCE_LOOKUPS;
@@ -282,6 +329,7 @@ export function formatHours(hours: number | null | undefined): string {
   if (hours == null) return '—';
   if (hours < 1) return `${Math.max(1, Math.round(hours * 60))} دقيقة`;
   if (hours < 24) return `${Math.round(hours * 10) / 10} ساعة`;
-  const days = Math.floor(hours / 24), rest = Math.round(hours - days * 24);
+  const days = Math.floor(hours / 24),
+    rest = Math.round(hours - days * 24);
   return rest ? `${days} يوم و${rest} ساعة` : `${days} يوم`;
 }

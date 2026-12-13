@@ -1,6 +1,12 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { AuthService } from '@core/services/auth.service';
-import { AppPermission, AppPermissionName, MANAGE_STUDY_LOOKUPS, STUDY_ARCHIVE_VIEW, STUDY_SIGN } from '@core/constants/access';
+import {
+  AppPermission,
+  AppPermissionName,
+  MANAGE_STUDY_LOOKUPS,
+  STUDY_ARCHIVE_VIEW,
+  STUDY_SIGN,
+} from '@core/constants/access';
 
 /**
  * ما يفتحه دور المستخدم في فرع الدراسات (لإظهار الصفحات والأزرار العامة).
@@ -59,7 +65,7 @@ export class StudyAccess {
       /** يفتح صفحة الطباعة والأرشفة لمشروع (المخططات وملفاتها) */
       viewArchive: this.auth.hasAnyPermission(STUDY_ARCHIVE_VIEW),
 
-      viewActivityLog: has(AppPermission.ViewStudyActivityLog)
+      viewActivityLog: has(AppPermission.ViewStudyActivityLog),
     };
   });
 }

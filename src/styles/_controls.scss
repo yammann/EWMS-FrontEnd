@@ -21,18 +21,28 @@ button,
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color .2s var(--ease), filter .2s var(--ease), transform .15s var(--ease), opacity .2s var(--ease), box-shadow .2s var(--ease);
+  transition:
+    background-color 0.2s var(--ease),
+    filter 0.2s var(--ease),
+    transform 0.15s var(--ease),
+    opacity 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
 }
 
 button:hover:not(:disabled),
-.btn:hover:not(:disabled) { filter: brightness(1.08); }
+.btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
 
 button:active:not(:disabled),
-.btn:active:not(:disabled) { transform: scale(.97); filter: brightness(.95); }
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+  filter: brightness(0.95);
+}
 
 button:disabled,
 .btn:disabled {
-  opacity: .4;
+  opacity: 0.4;
   cursor: not-allowed;
   transform: none;
   filter: none;
@@ -47,7 +57,10 @@ button.ghost,
 }
 button.ghost:hover:not(:disabled),
 .btn-ghost:hover:not(:disabled),
-.ghost:hover:not(:disabled) { background: var(--fill-strong); filter: none; }
+.ghost:hover:not(:disabled) {
+  background: var(--fill-strong);
+  filter: none;
+}
 
 button.danger,
 .btn-danger,
@@ -66,12 +79,12 @@ button.btn-sm {
 
 // Keep the native hit area and adjacent actions in place while the painted delete button contracts.
 @media (prefers-reduced-motion: no-preference) {
-  .btn-danger:has(> app-delete-action-content)[aria-busy="true"] {
+  .btn-danger:has(> app-delete-action-content)[aria-busy='true'] {
     isolation: isolate;
     position: relative;
     background: transparent;
   }
-  .btn-danger:has(> app-delete-action-content)[aria-busy="true"]::before {
+  .btn-danger:has(> app-delete-action-content)[aria-busy='true']::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -82,8 +95,12 @@ button.btn-sm {
     animation: fold-delete-button 240ms 715ms var(--ease) both;
   }
   @keyframes fold-delete-button {
-    from { clip-path: inset(0 round var(--radius-md)); }
-    to { clip-path: inset(0 max(0px, calc(50% - 21px)) round var(--radius-full)); }
+    from {
+      clip-path: inset(0 round var(--radius-md));
+    }
+    to {
+      clip-path: inset(0 max(0px, calc(50% - 21px)) round var(--radius-full));
+    }
   }
 }
 
@@ -103,9 +120,17 @@ button.btn-sm {
   font-weight: 700;
   cursor: pointer;
 }
-.btn-mini:hover { background: var(--brand-200); filter: none; }
-.btn-mini.ghost { background: var(--fill); color: var(--ink-700); }
-.btn-mini.ghost:hover { background: var(--fill-strong); }
+.btn-mini:hover {
+  background: var(--brand-200);
+  filter: none;
+}
+.btn-mini.ghost {
+  background: var(--fill);
+  color: var(--ink-700);
+}
+.btn-mini.ghost:hover {
+  background: var(--fill-strong);
+}
 
 .refresh-btn {
   display: inline-flex;
@@ -123,9 +148,18 @@ button.btn-sm {
   font-weight: 700;
   cursor: pointer;
 }
-.refresh-btn:hover:not(:disabled) { background: var(--fill-strong); filter: none; }
-.refresh-btn:disabled { opacity: .4; cursor: not-allowed; }
-.refresh-btn .icon { width: 17px; height: 17px; }
+.refresh-btn:hover:not(:disabled) {
+  background: var(--fill-strong);
+  filter: none;
+}
+.refresh-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.refresh-btn .icon {
+  width: 17px;
+  height: 17px;
+}
 
 /* أزرار أيقونة في صفوف الجداول */
 .row-actions {
@@ -134,8 +168,12 @@ button.btn-sm {
   gap: 6px;
 }
 /* أزرار الصف لا تنكمش ولا يلتف نصها في عمود ضيق — الجدول يتسع لها */
-.row-actions > * { flex-shrink: 0; }
-.row-actions .btn { white-space: nowrap; }
+.row-actions > * {
+  flex-shrink: 0;
+}
+.row-actions .btn {
+  white-space: nowrap;
+}
 
 .icon-btn {
   display: grid;
@@ -150,25 +188,63 @@ button.btn-sm {
   color: var(--ink-600);
   cursor: pointer;
 }
-.icon-btn svg, .icon-btn app-icon { width: 15px; height: 15px; }
-.icon-btn:hover:not(:disabled) { filter: none; }
+.icon-btn svg,
+.icon-btn app-icon {
+  width: 15px;
+  height: 15px;
+}
+.icon-btn:hover:not(:disabled) {
+  filter: none;
+}
 
-.icon-btn.edit:hover     { background: var(--info-100);   color: var(--info-500); }
-.icon-btn.assign:hover   { background: var(--purple-100); color: var(--purple-500); }
-.icon-btn.transfer:hover { background: var(--warning-100); color: var(--warning-700); }
-.icon-btn.upload:hover   { background: var(--brand-100);  color: var(--brand-600); }
-.icon-btn.files:hover    { background: var(--fill-strong); color: var(--ink-800); }
-.icon-btn.danger         { background: var(--fill); color: var(--ink-600); }
-.icon-btn.danger:hover   { background: var(--danger-100); color: var(--danger-600); }
+.icon-btn.edit:hover {
+  background: var(--info-100);
+  color: var(--info-500);
+}
+.icon-btn.assign:hover {
+  background: var(--purple-100);
+  color: var(--purple-500);
+}
+.icon-btn.transfer:hover {
+  background: var(--warning-100);
+  color: var(--warning-700);
+}
+.icon-btn.upload:hover {
+  background: var(--brand-100);
+  color: var(--brand-600);
+}
+.icon-btn.files:hover {
+  background: var(--fill-strong);
+  color: var(--ink-800);
+}
+.icon-btn.danger {
+  background: var(--fill);
+  color: var(--ink-600);
+}
+.icon-btn.danger:hover {
+  background: var(--danger-100);
+  color: var(--danger-600);
+}
 
-.icon-btn:disabled { opacity: .35; cursor: not-allowed; }
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
 
 /* مؤشر انشغال الزر: أيقونة العملية المتحركة — button[appAction] (shared/ui/action-button.ts) أو <app-form-actions> */
 
 /* ---------- النماذج ---------- */
-.form-stack { display: flex; flex-direction: column; gap: 16px; }
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 
-.form-field { display: flex; flex-direction: column; gap: 7px; }
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
 
 .form-label {
   color: var(--ink-700);
@@ -181,8 +257,11 @@ button.btn-sm {
   font-size: 11px;
 }
 
-.input-wrapper { position: relative; }
-.input-wrapper > svg, .input-wrapper > app-icon {
+.input-wrapper {
+  position: relative;
+}
+.input-wrapper > svg,
+.input-wrapper > app-icon {
   position: absolute;
   top: 50%;
   right: 13px;
@@ -207,11 +286,14 @@ select,
   font-family: inherit;
   font-size: 14px;
   outline: none;
-  transition: background-color .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease);
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
 }
 
-input[type="checkbox"],
-input[type="radio"] {
+input[type='checkbox'],
+input[type='radio'] {
   width: 18px;
   height: 18px;
   accent-color: var(--brand-600);
@@ -221,7 +303,10 @@ input[type="radio"] {
 input,
 select,
 .input,
-.select { height: 42px; padding: 0 14px; }
+.select {
+  height: 42px;
+  padding: 0 14px;
+}
 
 select {
   appearance: none;
@@ -234,8 +319,12 @@ select {
 }
 
 .input-wrapper input,
-.input-wrapper select { padding-right: 40px; }
-.input-wrapper app-select { --select-pad-start: 40px; }
+.input-wrapper select {
+  padding-right: 40px;
+}
+.input-wrapper app-select {
+  --select-pad-start: 40px;
+}
 
 textarea,
 .textarea {
@@ -244,14 +333,20 @@ textarea,
   resize: vertical;
   line-height: 1.7;
 }
-.input-wrapper textarea { padding-right: 40px; }
+.input-wrapper textarea {
+  padding-right: 40px;
+}
 
 input::placeholder,
-textarea::placeholder { color: var(--ink-400); }
+textarea::placeholder {
+  color: var(--ink-400);
+}
 
 input:hover:not(:focus):not(:disabled),
 textarea:hover:not(:focus):not(:disabled),
-select:hover:not(:focus):not(:disabled) { background-color: var(--fill-strong); }
+select:hover:not(:focus):not(:disabled) {
+  background-color: var(--fill-strong);
+}
 
 input:focus,
 textarea:focus,
@@ -263,7 +358,10 @@ select:focus {
 
 input:disabled,
 textarea:disabled,
-select:disabled { opacity: .55; cursor: not-allowed; }
+select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 
 select[multiple] {
   height: auto;
@@ -271,7 +369,10 @@ select[multiple] {
   padding: 8px;
   background-image: none;
 }
-select[multiple] option { padding: 6px 8px; border-radius: var(--radius-xs); }
+select[multiple] option {
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+}
 
 .form-error {
   color: var(--danger-600);
@@ -285,9 +386,11 @@ input::-webkit-datetime-edit-day-field,
 input::-webkit-datetime-edit-month-field,
 input::-webkit-datetime-edit-year-field,
 input::-webkit-datetime-edit-hour-field,
-input::-webkit-datetime-edit-minute-field { unicode-bidi: normal !important; }
+input::-webkit-datetime-edit-minute-field {
+  unicode-bidi: normal !important;
+}
 
-input[type="search"] {
+input[type='search'] {
   padding-right: 38px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;

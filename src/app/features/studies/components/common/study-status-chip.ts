@@ -7,21 +7,48 @@ import { Component, computed, input } from '@angular/core';
  */
 type ChipKind = 'document' | 'decision' | 'project' | 'progress' | 'quality';
 
-const DOCUMENT_TONES: Record<number, string> = { 1: 'draft', 2: 'pending', 3: 'approved', 4: 'rejected', 5: 'cancelled' };
-const DECISION_TONES: Record<number, string> = { 1: 'pending', 2: 'approved', 3: 'noted', 4: 'rejected' };
-const PROJECT_TONES: Record<number, string> = { 1: 'noted', 2: 'pending', 3: 'approved', 4: 'cancelled' };
+const DOCUMENT_TONES: Record<number, string> = {
+  1: 'draft',
+  2: 'pending',
+  3: 'approved',
+  4: 'rejected',
+  5: 'cancelled',
+};
+const DECISION_TONES: Record<number, string> = {
+  1: 'pending',
+  2: 'approved',
+  3: 'noted',
+  4: 'rejected',
+};
+const PROJECT_TONES: Record<number, string> = {
+  1: 'noted',
+  2: 'pending',
+  3: 'approved',
+  4: 'cancelled',
+};
 const PROGRESS_TONES: Record<number, string> = { 1: 'draft', 2: 'noted', 3: 'approved' };
 /** الخطوات 2–4 «بانتظار» جهة (الجودة، ثم التخطيط، ثم مكتب الطباعة)، و5 = طُبعت وأُرشفت */
-const QUALITY_TONES: Record<number, string> = { 1: 'noted', 2: 'pending', 3: 'pending', 4: 'pending', 5: 'approved' };
+const QUALITY_TONES: Record<number, string> = {
+  1: 'noted',
+  2: 'pending',
+  3: 'pending',
+  4: 'pending',
+  5: 'approved',
+};
 const TONES: Record<ChipKind, Record<number, string>> = {
-  document: DOCUMENT_TONES, decision: DECISION_TONES, project: PROJECT_TONES, progress: PROGRESS_TONES, quality: QUALITY_TONES
+  document: DOCUMENT_TONES,
+  decision: DECISION_TONES,
+  project: PROJECT_TONES,
+  progress: PROGRESS_TONES,
+  quality: QUALITY_TONES,
 };
 
 /** شارة حالة مستند دراسة أو قرار توقيع: لون ونقطة ونص (الاسم العربي من الخادم) — لا تعتمد على اللون وحده */
 @Component({
   selector: 'app-study-status-chip',
   template: `<span class="status-badge tone-{{ tone() }}"><span class="status-badge-dot" aria-hidden="true"></span>{{ name() }}</span>`,
-  styles: [`
+  styles: [
+    `
     :host { display: inline-flex; }
     .status-badge { white-space: nowrap; }
     /* class="wrap": في خانة ضيقة (بطاقة الملخص) يلتفّ النص الطويل بدل أن يتجاوز خانته — «اعتمده ضبط الجودة — بانتظار توقيع رئيس الفرع» */
@@ -40,7 +67,8 @@ const TONES: Record<ChipKind, Record<number, string>> = {
     .tone-rejected .status-badge-dot { background: var(--danger-500); }
     .tone-cancelled { color: var(--ink-500); background: var(--fill); text-decoration: line-through; }
     .tone-cancelled .status-badge-dot { background: var(--ink-300); }
-  `]
+  `,
+  ],
 })
 export class StudyStatusChip {
   status = input.required<number>();

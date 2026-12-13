@@ -22,9 +22,18 @@ import { STUDY_GAUGE_ORDER, STUDY_STAGES, StudyDashboard } from '../../data-acce
  */
 @Component({
   selector: 'app-study-dashboard-page',
-  imports: [PageHeader, ActionButton, Alert, EmptyState, StudyGauge, StudyStackedColumns, StudyPie, StudyCostBars],
+  imports: [
+    PageHeader,
+    ActionButton,
+    Alert,
+    EmptyState,
+    StudyGauge,
+    StudyStackedColumns,
+    StudyPie,
+    StudyCostBars,
+  ],
   styleUrls: ['../../../../shared/styles/dashboard-layout.scss', './study-dashboard-page.scss'],
-  templateUrl: './study-dashboard-page.html'
+  templateUrl: './study-dashboard-page.html',
 })
 export class StudyDashboardPage {
   private latest = latestRequest();
@@ -39,29 +48,51 @@ export class StudyDashboardPage {
   gauges = computed(() => {
     const d = this.data();
     if (!d) return [];
-    const stages = STUDY_GAUGE_ORDER.map(key => STUDY_STAGES.find(s => s.key === key)!);
+    const stages = STUDY_GAUGE_ORDER.map((key) => STUDY_STAGES.find((s) => s.key === key)!);
     return [
-      ...stages.map(s => ({ key: s.key as string, label: s.gaugeLabel, value: d.counts[s.key], color: s.gaugeColor })),
-      { key: 'total', label: 'عدد المشاريع الإجمالي', value: d.total, color: 'var(--accent)' }
+      ...stages.map((s) => ({
+        key: s.key as string,
+        label: s.gaugeLabel,
+        value: d.counts[s.key],
+        color: s.gaugeColor,
+      })),
+      { key: 'total', label: 'عدد المشاريع الإجمالي', value: d.total, color: 'var(--accent)' },
     ];
   });
 
   /** الأعمدة من الأكبر إلى الأصغر كما في اللوحة المعتمدة */
-  columns = computed(() => [...(this.data()?.byStudyBranch ?? [])].sort((a, b) => b.total - a.total));
-  delivered = computed(() => (this.data()?.byStudyBranch ?? [])
-    .map(b => ({ key: b.studyBranchId, name: b.name, code: b.code, value: b.counts.delivered })));
-  costs = computed(() => (this.data()?.byStudyBranch ?? [])
-    .map(b => ({ key: b.studyBranchId, name: b.name, value: b.estimatedCostSyp })));
-  unconverted = computed(() => (this.data()?.byStudyBranch ?? []).reduce((sum, b) => sum + b.unconvertedCostCount, 0));
+  columns = computed(() =>
+    [...(this.data()?.byStudyBranch ?? [])].sort((a, b) => b.total - a.total),
+  );
+  delivered = computed(() =>
+    (this.data()?.byStudyBranch ?? []).map((b) => ({
+      key: b.studyBranchId,
+      name: b.name,
+      code: b.code,
+      value: b.counts.delivered,
+    })),
+  );
+  costs = computed(() =>
+    (this.data()?.byStudyBranch ?? []).map((b) => ({
+      key: b.studyBranchId,
+      name: b.name,
+      value: b.estimatedCostSyp,
+    })),
+  );
+  unconverted = computed(() =>
+    (this.data()?.byStudyBranch ?? []).reduce((sum, b) => sum + b.unconvertedCostCount, 0),
+  );
 
   constructor() {
     // أي حفظ في الدراسات أو الهيكل (أسماء الفروع) من أي مستخدم، أو دفعة إشعارات، يعيد التحميل بصمت
     liveReload(['studies', 'org'], () => this.load());
-    inject(NotificationService).changes$.pipe(takeUntilDestroyed()).subscribe(() => this.load());
+    inject(NotificationService)
+      .changes$.pipe(takeUntilDestroyed())
+      .subscribe(() => this.load());
     this.load();
   }
 
   load() {
-    this.latest(this.service.get(), this.loading, this.error, d => this.data.set(d));
+    this.latest(this.service.get(), this.loading, this.error, (d) => this.data.set(d));
   }
 }

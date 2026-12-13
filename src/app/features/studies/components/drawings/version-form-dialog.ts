@@ -30,7 +30,7 @@ import { optional } from '../../utils/form-rows';
         <app-form-actions [busy]="saving()" [disabled]="form.invalid" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
       </form>
     </app-modal>
-  `
+  `,
 })
 export class StudyVersionFormDialog implements OnInit {
   private service = inject(StudyDrawingsService);
@@ -44,7 +44,10 @@ export class StudyVersionFormDialog implements OnInit {
 
   saving = signal(false);
   error = signal('');
-  form = this.fb.nonNullable.group({ versionDate: [localDateInput(), Validators.required], content: [''] });
+  form = this.fb.nonNullable.group({
+    versionDate: [localDateInput(), Validators.required],
+    content: [''],
+  });
 
   ngOnInit() {
     const v = this.version();
@@ -55,8 +58,14 @@ export class StudyVersionFormDialog implements OnInit {
     if (this.form.invalid || this.saving()) return;
     const f = this.form.getRawValue();
     const v = this.version();
-    const body = { versionDate: f.versionDate, content: optional(f.content), rowVersion: v?.rowVersion ?? null };
-    const call = v ? this.service.updateVersion(v.id, body) : this.service.createVersion(this.drawing().id, body);
-    trackRequest(call, this.saving, this.error, saved => this.saved.emit(saved));
+    const body = {
+      versionDate: f.versionDate,
+      content: optional(f.content),
+      rowVersion: v?.rowVersion ?? null,
+    };
+    const call = v
+      ? this.service.updateVersion(v.id, body)
+      : this.service.createVersion(this.drawing().id, body);
+    trackRequest(call, this.saving, this.error, (saved) => this.saved.emit(saved));
   }
 }

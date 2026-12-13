@@ -10,16 +10,16 @@ import { Icon } from '@shared/ui/icon';
 import { PRINT_HEADER } from '@core/constants/print';
 import { Alert } from '@shared/ui/alert';
 
-
 /**
  * نموذج «طلب إجازة» بشكل الورقة المعتمدة في المؤسسة (صورة النموذج من المستخدم 2026-10-04):
  * ترويسة + بيانات مقدم الطلب + نوع الإجازة + السبب + رأي رئيس الفرع وتوقيعه ومكان الختم.
  * صفحة خارج الإطار العام، والورقة بألوان ثابتة (ورق أبيض) بصرف النظر عن مظهر التطبيق.
  */
 @Component({
-  selector: 'app-vacation-print', imports: [Alert, Icon, BackButton, DatePipe, Logo],
+  selector: 'app-vacation-print',
+  imports: [Alert, Icon, BackButton, DatePipe, Logo],
   templateUrl: './vacation-print-page.html',
-  styleUrl: './vacation-print-page.scss'
+  styleUrl: './vacation-print-page.scss',
 })
 export class VacationPrintPage {
   private route = inject(ActivatedRoute);
@@ -32,12 +32,15 @@ export class VacationPrintPage {
 
   constructor() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    inject(VacationService).printData(id).subscribe({
-      next: d => this.data.set(d),
-      error: e => this.error.set(e.message)
-    });
+    inject(VacationService)
+      .printData(id)
+      .subscribe({
+        next: (d) => this.data.set(d),
+        error: (e) => this.error.set(e.message),
+      });
   }
 
-  print() { window.print(); }
-
+  print() {
+    window.print();
+  }
 }

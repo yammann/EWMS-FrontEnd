@@ -19,7 +19,7 @@ import { refreshDashboard } from '../../utils/dashboard-refresh';
   selector: 'app-employee-dashboard',
   imports: [DashboardFrame, EmptyState, Alert, CommonModule, RouterLink, StatTile],
   styleUrl: '../../../../shared/styles/dashboard-layout.scss',
-  templateUrl: './employee-dashboard.html'
+  templateUrl: './employee-dashboard.html',
 })
 export class EmployeeDashboardPage {
   /** تحميل الصفحة: كل تحميل يلغي السابق (لا يستبدل ردٌّ متأخر النتيجةَ الأحدث) */
@@ -45,6 +45,8 @@ export class EmployeeDashboardPage {
   }
 
   load() {
-    this.latest(this.service.me(), this.loading, this.error, d => { this.data.set(d); });
+    this.latest(this.service.me(), this.loading, this.error, (d) => {
+      this.data.set(d);
+    });
   }
 }

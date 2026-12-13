@@ -1,6 +1,26 @@
-import { Component, ElementRef, afterNextRender, computed, inject, input, output, signal, viewChild, DestroyRef } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+  DestroyRef,
+} from '@angular/core';
 import { Modal } from '@shared/ui/modal';
-import { InkPoint, InkStroke, cleanUpload, inkOnScreen, luminance, strokePath, strokesToPng, toRgb } from '../utils/signature-ink';
+import {
+  InkPoint,
+  InkStroke,
+  cleanUpload,
+  inkOnScreen,
+  luminance,
+  strokePath,
+  strokesToPng,
+  toRgb,
+} from '../utils/signature-ink';
 import { Icon } from '@shared/ui/icon';
 import { ActionButton } from '@shared/ui/action-button';
 import { Alert } from '@shared/ui/alert';
@@ -10,7 +30,7 @@ type Method = 'draw' | 'upload';
 /** ألوان الحبر (قرار المستخدم 2026-10-05: أسود وأزرق) */
 const INKS = [
   { name: 'أسود', value: '#171717' },
-  { name: 'أزرق', value: '#1d4ed8' }
+  { name: 'أزرق', value: '#1d4ed8' },
 ] as const;
 
 const NIB = 6;
@@ -22,9 +42,10 @@ const MAX_DATA_URL = 300_000;
  * تُخرج PNG شفافاً مقصوصاً على حدود التوقيع مع كلمة المرور (تأكيد التغيير يطلبه الخادم).
  */
 @Component({
-  selector: 'app-signature-pad', imports: [Alert, ActionButton, Icon, Modal],
+  selector: 'app-signature-pad',
+  imports: [Alert, ActionButton, Icon, Modal],
   templateUrl: './signature-pad.html',
-  styleUrl: './signature-pad.scss'
+  styleUrl: './signature-pad.scss',
 })
 export class SignaturePad {
   busy = input(false);
@@ -44,7 +65,7 @@ export class SignaturePad {
   password = signal('');
   localError = signal('');
 
-  ready = computed(() => this.method() === 'draw' ? this.strokes().length > 0 : !!this.image());
+  ready = computed(() => (this.method() === 'draw' ? this.strokes().length > 0 : !!this.image()));
 
   private canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
   private surface = viewChild.required<ElementRef<HTMLElement>>('surface');
@@ -54,14 +75,18 @@ export class SignaturePad {
   private resize = new ResizeObserver(() => this.fit());
 
   constructor() {
-    afterNextRender(() => { this.readDark(); this.observe(); });
+    afterNextRender(() => {
+      this.readDark();
+      this.observe();
+    });
     inject(DestroyRef).onDestroy(() => this.resize.disconnect());
   }
 
   // ───────── التبويبات ─────────
   setMethod(m: Method) {
     if (this.method() === m) return;
-    this.method.set(m); this.localError.set('');
+    this.method.set(m);
+    this.localError.set('');
     // اللوحة تُنشأ من جديد عند العودة إلى «رسم»: تُقاس وتُرسم خطوطها بعد ظهورها
     if (m === 'draw') setTimeout(() => this.observe());
   }
@@ -79,7 +104,10 @@ export class SignaturePad {
   private observe() {
     const canvas = this.canvas()?.nativeElement;
     this.resize.disconnect();
-    if (canvas) { this.resize.observe(canvas); this.fit(); }
+    if (canvas) {
+      this.resize.observe(canvas);
+      this.fit();
+    }
   }
 
   /** السطح الداكن يُقرأ من لونه المرسوم فعلاً (يعمل مع كل الألوان والوضع الداكن) */
@@ -92,7 +120,8 @@ export class SignaturePad {
   private fit() {
     const canvas = this.canvas()?.nativeElement;
     if (!canvas) return;
-    const rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect(),
+      dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(rect.width * dpr);
     canvas.height = Math.round(rect.height * dpr);
     this.readDark();
@@ -100,7 +129,8 @@ export class SignaturePad {
   }
 
   private paint() {
-    const canvas = this.canvas()?.nativeElement, ctx = canvas?.getContext('2d');
+    const canvas = this.canvas()?.nativeElement,
+      ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -114,7 +144,9 @@ export class SignaturePad {
   /** نقطة مع «ضغط»: القلم يعطي ضغطه الحقيقي، والفأرة يُقدَّر من السرعة (السريع أرق) بتليين يمنع البقع */
   private point(e: PointerEvent): InkPoint {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const x = e.clientX - rect.left, y = e.clientY - rect.top, now = performance.now();
+    const x = e.clientX - rect.left,
+      y = e.clientY - rect.top,
+      now = performance.now();
     let p: number;
     if (e.pointerType === 'pen' && e.pressure > 0 && e.pressure !== 0.5) p = e.pressure;
     else if (this.last) {
@@ -138,22 +170,30 @@ export class SignaturePad {
 
   moveTo(e: PointerEvent) {
     if (!this.live) return;
-    const pt = this.point(e), prev = this.live.points[this.live.points.length - 1];
-    if (Math.hypot(pt.x - prev.x, pt.y - prev.y) < 1.1) return;   // عينات لم تتحرك تقريباً: ارتعاش بلا شكل
+    const pt = this.point(e),
+      prev = this.live.points[this.live.points.length - 1];
+    if (Math.hypot(pt.x - prev.x, pt.y - prev.y) < 1.1) return; // عينات لم تتحرك تقريباً: ارتعاش بلا شكل
     this.live.points.push(pt);
     this.paint();
   }
 
   end() {
     const live = this.live;
-    this.live = null; this.last = null;
+    this.live = null;
+    this.last = null;
     this.drawing.set(false);
-    if (live?.points.length) this.strokes.update(s => [...s, live]);
+    if (live?.points.length) this.strokes.update((s) => [...s, live]);
     this.paint();
   }
 
-  undo() { this.strokes.update(s => s.slice(0, -1)); this.paint(); }
-  clear() { this.strokes.set([]); this.paint(); }
+  undo() {
+    this.strokes.update((s) => s.slice(0, -1));
+    this.paint();
+  }
+  clear() {
+    this.strokes.set([]);
+    this.paint();
+  }
 
   // ───────── الرفع ─────────
   picked(e: Event) {
@@ -170,11 +210,19 @@ export class SignaturePad {
 
   private async take(file?: File | null) {
     if (!file) return;
-    if (!['image/png', 'image/jpeg'].includes(file.type)) { this.localError.set('الصورة PNG أو JPG فقط'); return; }
-    this.reading.set(true); this.localError.set('');
-    try { this.image.set(await cleanUpload(file)); }
-    catch (err) { this.localError.set(err instanceof Error ? err.message : 'تعذّرت قراءة الصورة'); }
-    finally { this.reading.set(false); }
+    if (!['image/png', 'image/jpeg'].includes(file.type)) {
+      this.localError.set('الصورة PNG أو JPG فقط');
+      return;
+    }
+    this.reading.set(true);
+    this.localError.set('');
+    try {
+      this.image.set(await cleanUpload(file));
+    } catch (err) {
+      this.localError.set(err instanceof Error ? err.message : 'تعذّرت قراءة الصورة');
+    } finally {
+      this.reading.set(false);
+    }
   }
 
   // ───────── الاعتماد ─────────
@@ -182,7 +230,10 @@ export class SignaturePad {
     if (!this.ready() || !this.password() || this.busy()) return;
     const image = this.method() === 'draw' ? strokesToPng(this.strokes()) : this.image();
     if (!image) return;
-    if (image.length > MAX_DATA_URL) { this.localError.set('صورة التوقيع كبيرة جداً — جرّب صورة أصغر'); return; }
+    if (image.length > MAX_DATA_URL) {
+      this.localError.set('صورة التوقيع كبيرة جداً — جرّب صورة أصغر');
+      return;
+    }
     this.localError.set('');
     this.accepted.emit({ image, password: this.password() });
   }
