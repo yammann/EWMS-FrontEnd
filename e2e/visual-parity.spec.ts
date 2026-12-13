@@ -1,4 +1,14 @@
-import { test, expect } from '@playwright/test';
+import { Page, test, expect } from '@playwright/test';
+
+/** عناصر تتغيّر بين التشغيلين بلا علاقة بالكود: أوقات نسبية وشارات عدّاد، وساعة الشريط الجانبي، وشريط رسائل الدوام الدوّار وموعد الصلاة */
+const dynamic = (page: Page) => [
+  page.locator('.badge'),
+  page.locator('time'),
+  page.locator('.ago'),
+  page.locator('app-sidebar-clock'),
+  page.locator('app-workday-ticker'),
+  page.locator('app-workday-prayer-chip'),
+];
 
 /**
  * تطابق الشكل قبل/بعد إعادة الهيكلة: تُلتقط اللقطات المرجعية من الكود الأصلي ثم تُقارن بالكود الجديد.
@@ -37,8 +47,7 @@ for (const [name, url] of PAGES) {
     await expect(page).toHaveScreenshot(`${name}.png`, {
       animations: 'disabled',
       maxDiffPixelRatio: 0.004,
-      // عناصر تتغير بين التشغيلين (أوقات نسبية، شارات عدّاد)
-      mask: [page.locator('.badge'), page.locator('time'), page.locator('.ago')],
+      mask: dynamic(page),
     });
   });
 }
@@ -60,6 +69,7 @@ for (const [name, url] of [
       await expect(page).toHaveScreenshot(`modal-${name}-${mode}.png`, {
         animations: 'disabled',
         maxDiffPixelRatio: 0.004,
+        mask: dynamic(page),
       });
     });
   }
