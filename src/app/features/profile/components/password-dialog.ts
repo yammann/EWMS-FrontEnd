@@ -39,7 +39,7 @@ import { FormActions } from '@shared/ui/form-actions';
     </app-modal>`,
   styles: [
     `
-    .checks { list-style: none; margin: -4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink-500); }
+    .checks { list-style: none; margin: -4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--text-sm); color: var(--ink-500); }
     .checks li { display: inline-flex; align-items: center; gap: 4px; }
     .checks li.ok { color: var(--brand-700); }
   `,

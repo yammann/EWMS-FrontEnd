@@ -38,8 +38,8 @@ import { ActionButton } from '@shared/ui/action-button';
   styles: [
     `
     .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    td small { display: block; color: var(--ink-500); font-size: 11px; }
-    .lifetime { margin: 12px 0 0; font-size: 13px; color: var(--ink-500); }
+    td small { display: block; color: var(--ink-500); font-size: var(--text-xs); }
+    .lifetime { margin: 12px 0 0; font-size: var(--text-base); color: var(--ink-500); }
     .lifetime strong { color: var(--ink-900); }
     .pick { display: grid; gap: 6px; max-height: 260px; overflow: auto; }
     .pick button { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; text-align: start;

@@ -15,7 +15,7 @@ import { Component, computed, input } from '@angular/core';
     `
     :host { display: block; min-width: 0; }
     .gauge { height: 100%; box-sizing: border-box; display: grid; justify-items: center; align-content: start; gap: 14px; text-align: center; padding: 16px 12px 18px; }
-    .g-label { font-size: 13px; font-weight: 700; color: var(--ink-800); line-height: 1.5; }
+    .g-label { font-size: var(--text-base); font-weight: 700; color: var(--ink-800); line-height: 1.5; }
     .g-arc { position: relative; width: min(100%, 170px); aspect-ratio: 2 / 1; }
     .g-ring {
       position: absolute; inset: 0; border-radius: 999px 999px 0 0;
@@ -23,7 +23,7 @@ import { Component, computed, input } from '@angular/core';
       -webkit-mask: radial-gradient(circle at 50% 100%, transparent 45.5%, black 46%);
       mask: radial-gradient(circle at 50% 100%, transparent 45.5%, black 46%);
     }
-    .g-value { position: absolute; inset-inline: 0; bottom: 2px; font-size: 30px; font-weight: 300; line-height: 1; color: var(--ink-700); font-variant-numeric: tabular-nums; }
+    .g-value { position: absolute; inset-inline: 0; bottom: 2px; font-size: var(--text-5xl); font-weight: 300; line-height: 1; color: var(--ink-700); font-variant-numeric: tabular-nums; }
   `,
   ],
 })

@@ -34,13 +34,13 @@ import { niceStep, millions } from '../../utils/chart-scale';
     .gridlines { position: absolute; top: 0; bottom: 0; left: var(--label); right: 0; }
     .gridlines span { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--ink-100); }
     .row { position: relative; z-index: 1; display: grid; grid-template-columns: var(--label) 1fr; align-items: center; }
-    .label { font-size: 12px; color: var(--ink-600); text-align: right; padding-right: 8px; }
+    .label { font-size: var(--text-sm); color: var(--ink-600); text-align: right; padding-right: 8px; }
     .track { position: relative; height: 26px; display: flex; align-items: center; }
     .bar { display: block; height: 100%; min-width: 3px; background: var(--study-cost); }
-    .val { position: absolute; left: 8px; font-size: 11px; color: var(--ink-700); font-variant-numeric: tabular-nums; }
-    .axis { position: relative; height: 16px; margin-left: var(--label); font-size: 11px; color: var(--ink-500); }
+    .val { position: absolute; left: 8px; font-size: var(--text-xs); color: var(--ink-700); font-variant-numeric: tabular-nums; }
+    .axis { position: relative; height: 16px; margin-left: var(--label); font-size: var(--text-xs); color: var(--ink-500); }
     .axis span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
-    .empty-inline { margin: 0; padding: 18px; text-align: center; color: var(--ink-400); font-size: 13px; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
+    .empty-inline { margin: 0; padding: 18px; text-align: center; color: var(--ink-400); font-size: var(--text-base); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
   `,
   ],
 })

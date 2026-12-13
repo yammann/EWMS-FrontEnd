@@ -49,7 +49,7 @@ import { DECISIONS, StudyApproval, StudyDecision } from '../../data-access/studi
               border: 1px solid var(--border); cursor: pointer; }
     .choice.on { border-color: var(--brand-600); background: var(--brand-50); }
     .choice.reject.on { border-color: var(--danger-500); background: var(--danger-100); }
-    .hint-line { margin: 0; font-size: 12px; color: var(--ink-500); }
+    .hint-line { margin: 0; font-size: var(--text-sm); color: var(--ink-500); }
   `,
   ],
 })

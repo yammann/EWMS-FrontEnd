@@ -51,18 +51,18 @@ import { niceStep } from '../../utils/chart-scale';
     .chart { display: grid; gap: 8px; }
     .plot { position: relative; height: 270px; margin-inline-start: 34px; }
     .grid { position: absolute; inset-inline: 0; border-top: 1px solid var(--ink-100); height: 0; }
-    .grid i { position: absolute; inset-inline-end: calc(100% + 8px); top: -8px; font-style: normal; font-size: 11px; color: var(--ink-500); font-variant-numeric: tabular-nums; }
+    .grid i { position: absolute; inset-inline-end: calc(100% + 8px); top: -8px; font-style: normal; font-size: var(--text-xs); color: var(--ink-500); font-variant-numeric: tabular-nums; }
     .cols { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: space-around; }
     .col { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
     .stack { position: relative; width: min(56%, 46px); display: flex; flex-direction: column-reverse; gap: 2px; }
-    .col-total { position: absolute; bottom: calc(100% + 4px); inset-inline: -20px; text-align: center; font-size: 11px; color: var(--ink-700); font-variant-numeric: tabular-nums; }
+    .col-total { position: absolute; bottom: calc(100% + 4px); inset-inline: -20px; text-align: center; font-size: var(--text-xs); color: var(--ink-700); font-variant-numeric: tabular-nums; }
     .seg { flex-basis: 0; min-height: 2px; display: grid; place-items: center; overflow: hidden; transition: opacity .15s var(--ease); }
-    .seg b { font-size: 11px; font-weight: 600; color: var(--surface); }
+    .seg b { font-size: var(--text-xs); font-weight: 600; color: var(--surface); }
     .seg.ink-dark b { color: var(--ink-800); }
     .seg.faded { opacity: .3; }
-    .xlabels { display: flex; justify-content: space-around; margin-inline-start: 34px; font-size: 12px; color: var(--ink-600); }
+    .xlabels { display: flex; justify-content: space-around; margin-inline-start: 34px; font-size: var(--text-sm); color: var(--ink-600); }
     .xlabels span { flex: 1; text-align: center; }
-    .legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; font-size: 11px; color: var(--ink-600); direction: ltr; }
+    .legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; font-size: var(--text-xs); color: var(--ink-600); direction: ltr; }
     .legend li { display: inline-flex; align-items: center; gap: 5px; cursor: default; direction: rtl; flex-direction: row-reverse; }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   `,

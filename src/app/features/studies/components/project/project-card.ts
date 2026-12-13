@@ -78,11 +78,11 @@ const RING = 2 * Math.PI * 21;
     .card:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
     .card.late { border-color: color-mix(in srgb, var(--danger-500) 45%, var(--border)); }
     .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .code { font-size: 12px; color: var(--ink-500); }
-    .late-badge { padding: 2px 10px; border-radius: var(--radius-full); background: var(--danger-100); color: var(--danger-700); font-size: 12px; font-weight: 700; }
+    .code { font-size: var(--text-sm); color: var(--ink-500); }
+    .late-badge { padding: 2px 10px; border-radius: var(--radius-full); background: var(--danger-100); color: var(--danger-700); font-size: var(--text-sm); font-weight: 700; }
     .title { display: grid; gap: 2px; min-width: 0; }
-    .title strong { font-size: 15px; line-height: 1.6; color: var(--ink-900); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .title small { font-size: 12px; color: var(--ink-500); }
+    .title strong { font-size: var(--text-lg); line-height: 1.6; color: var(--ink-900); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .title small { font-size: var(--text-sm); color: var(--ink-500); }
     .title .geo { color: var(--brand-700); font-weight: 700; }
     .body { display: flex; align-items: center; gap: 14px; }
     .ring { flex: none; width: 56px; height: 56px; }
@@ -91,8 +91,8 @@ const RING = 2 * Math.PI * 21;
     .ring-fill { stroke: var(--brand-500); stroke-linecap: round; transition: stroke-dasharray .3s; }
     .ring-fill.done { stroke: var(--brand-700); }
     .card.late .ring-fill { stroke: var(--danger-500); }
-    .ring text { font-size: 12px; font-weight: 700; fill: var(--ink-800); }
-    .facts { display: grid; gap: 3px; margin: 0; min-width: 0; font-size: 12.5px; }
+    .ring text { font-size: var(--text-sm); font-weight: 700; fill: var(--ink-800); }
+    .facts { display: grid; gap: 3px; margin: 0; min-width: 0; font-size: var(--text-base); }
     .facts div { display: flex; gap: 6px; min-width: 0; }
     .facts dt { color: var(--ink-500); flex: none; }
     .facts dd { margin: 0; color: var(--ink-800); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -103,7 +103,7 @@ const RING = 2 * Math.PI * 21;
     .s-closed { background: var(--brand-500); }
     .s-active { background: var(--info-500); }
     .s-late { background: var(--danger-500); }
-    .now { font-size: 12px; color: var(--ink-500); line-height: 1.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .now { font-size: var(--text-sm); color: var(--ink-500); line-height: 1.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .now b { color: var(--ink-800); font-weight: 700; }
     .partial { color: var(--ink-400); }
     @media (prefers-reduced-motion: reduce) { .card, .ring-fill { transition: none; } .card:hover { transform: none; } }

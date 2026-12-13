@@ -55,7 +55,7 @@
   padding: 12px;
   border-radius: 12px;
   background: var(--fill);
-  font-size: 13px;
+  font-size: var(--text-base);
   line-height: 1.7;
   color: var(--ink-700);
 }
@@ -97,13 +97,13 @@ td small.tag {
   border-radius: 999px;
   background: var(--warning-100);
   color: var(--warning-700);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 700;
 }
 td .when {
   display: block;
   color: var(--ink-500);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 td app-study-progress {
   min-width: 130px;
@@ -137,7 +137,7 @@ td app-study-progress {
   padding: 3px 10px;
   border-radius: 999px;
   background: var(--surface);
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--ink-800);
 }
 .member small {

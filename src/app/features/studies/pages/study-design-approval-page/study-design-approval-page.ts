@@ -48,7 +48,7 @@ import { liveReload } from '@core/services/live-reload';
     `.title { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } .title .mono { font-size: inherit; }
     .pre { white-space: pre-line; overflow-wrap: anywhere; }
     .danger-zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
-    .danger-zone h2 { font-size: 16px; margin: 0 0 4px; } .danger-zone p { margin: 0; font-size: 13px; color: var(--ink-500); }`,
+    .danger-zone h2 { font-size: var(--text-xl); margin: 0 0 4px; } .danger-zone p { margin: 0; font-size: var(--text-base); color: var(--ink-500); }`,
   ],
 })
 export class StudyDesignApprovalPage {

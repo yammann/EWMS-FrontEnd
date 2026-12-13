@@ -69,10 +69,10 @@ import { liveReload } from '@core/services/live-reload';
     </div>`,
   styles: [
     `
-    .period { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
-    .pill { display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); background: var(--fill); color: var(--ink-700); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .period { display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-base); }
+    .pill { display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); background: var(--fill); color: var(--ink-700); font-size: var(--text-sm); font-weight: 700; white-space: nowrap; }
     .pill.excel { background: var(--brand-50); color: var(--brand-700); }
-    .wrap { min-width: 220px; max-width: 420px; font-size: 12px; color: var(--ink-600); }
+    .wrap { min-width: 220px; max-width: 420px; font-size: var(--text-sm); color: var(--ink-600); }
   `,
   ],
 })

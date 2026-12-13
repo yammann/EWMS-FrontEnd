@@ -38,7 +38,7 @@ strong.cell-link {
   padding: 18px;
   text-align: center;
   color: var(--ink-400);
-  font-size: 13px;
+  font-size: var(--text-base);
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-lg);
 }

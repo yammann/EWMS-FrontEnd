@@ -17,7 +17,7 @@ import { Icon } from '@shared/ui/icon';
   styles: [
     `
     :host { display: contents; }
-    .back-btn { --tone: var(--brand-600); display: inline-flex; align-items: center; gap: 8px; height: 42px; min-height: 0; padding: 0 5px 0 14px; border: 0; border-radius: var(--radius-full, 999px); background: transparent; color: var(--ink-900); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; filter: none; transition: background .25s var(--ease, ease); }
+    .back-btn { --tone: var(--brand-600); display: inline-flex; align-items: center; gap: 8px; height: 42px; min-height: 0; padding: 0 5px 0 14px; border: 0; border-radius: var(--radius-full, 999px); background: transparent; color: var(--ink-900); font: inherit; font-size: var(--text-md); font-weight: 700; cursor: pointer; filter: none; transition: background .25s var(--ease, ease); }
     .back-btn:hover:not(:disabled) { background: var(--fill); filter: none; }
     .back-btn:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
     .back-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone); transition: background .3s var(--ease, ease), transform .35s var(--ease-spring, ease); }

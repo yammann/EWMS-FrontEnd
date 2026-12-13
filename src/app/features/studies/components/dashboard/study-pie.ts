@@ -43,8 +43,8 @@ interface PieLabel {
     path { stroke: var(--surface); stroke-width: 1.5; }
     path:hover { filter: brightness(.95); }
     .leader { fill: none; stroke: var(--ink-400); stroke-width: 1; }
-    text { font-size: 11px; fill: var(--ink-600); font-family: var(--font-sans); }
-    .empty-inline { margin: 0; padding: 18px; text-align: center; color: var(--ink-400); font-size: 13px; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
+    text { font-size: var(--text-xs); fill: var(--ink-600); font-family: var(--font-sans); }
+    .empty-inline { margin: 0; padding: 18px; text-align: center; color: var(--ink-400); font-size: var(--text-base); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
   `,
   ],
 })

@@ -19,10 +19,10 @@ import { ActionButton } from '@shared/ui/action-button';
   templateUrl: './installations-import.html',
   styles: [
     `
-    .steps { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; font-size: 13px; color: var(--ink-600); }
+    .steps { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; font-size: var(--text-base); color: var(--ink-600); }
     .link-btn { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: var(--brand-700); font-weight: 700; text-decoration: underline; box-shadow: none; }
     .link-btn:hover { transform: none; box-shadow: none; }
-    .summary { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 10px 12px; border-radius: 12px; background: var(--fill); font-size: 13px; }
+    .summary { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 10px 12px; border-radius: 12px; background: var(--fill); font-size: var(--text-base); }
     .summary .ok { color: var(--brand-800); } .summary .bad { color: var(--danger-700); }
     table { min-width: 0; }
     tr.rejected td { color: var(--danger-700); }

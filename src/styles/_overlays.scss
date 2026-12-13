@@ -41,7 +41,7 @@
 }
 
 .modal-header h2 {
-  font-size: 19px;
+  font-size: var(--text-2xl);
   font-weight: 700;
   color: var(--ink-900);
 }
@@ -149,14 +149,14 @@
 .confirm-dialog h3 {
   margin: 0 0 6px;
   color: var(--ink-900);
-  font-size: 17px;
+  font-size: var(--text-2xl);
   font-weight: 700;
 }
 
 .confirm-dialog p {
   margin: 0 0 20px;
   color: var(--ink-600);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.7;
 }
 
@@ -215,7 +215,7 @@
 .toast-message {
   flex: 1;
   color: var(--ink-900);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.6;
 }
 

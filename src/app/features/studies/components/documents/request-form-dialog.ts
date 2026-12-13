@@ -47,7 +47,7 @@ type SubOption = Pick<StudySubBeneficiary, 'id' | 'mainBeneficiaryId' | 'name' |
   styles: [
     `
     .request-options { gap: 16px; }
-    .check-inline { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-size: 13px; }
+    .check-inline { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-size: var(--text-base); }
     .check-inline input { margin-top: 3px; }
     @media (max-width: 760px) { .request-branch { grid-column: 1 / -1; } }
     @media (max-width: 640px) { .request-options { grid-template-columns: minmax(0, 1fr); } }

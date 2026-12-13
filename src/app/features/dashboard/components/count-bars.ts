@@ -26,12 +26,12 @@ import { DashboardCountItem } from '../data-access/dashboard.models';
     .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
     .bar-row { display: grid; grid-template-columns: minmax(110px, 200px) 1fr 90px; align-items: center; gap: 14px; padding: 6px 8px; border-radius: var(--radius-sm); }
     .bar-row:hover { background: var(--surface-alt); }
-    .bar-label { font-size: 13px; font-weight: 700; color: var(--ink-700); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-label { font-size: var(--text-base); font-weight: 700; color: var(--ink-700); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bar-track { height: 10px; background: var(--ink-100); border-radius: 4px; overflow: hidden; }
     .bar-fill { display: block; height: 100%; min-width: 4px; background: var(--brand-600); border-radius: 4px; }
-    .bar-value { font-size: 13px; font-weight: 800; color: var(--ink-900); white-space: nowrap; text-align: left; font-variant-numeric: tabular-nums; }
-    .bar-value small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-400); }
-    .empty-inline { margin: 0; padding: 18px; text-align: center; color: var(--ink-400); font-size: 13px; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
+    .bar-value { font-size: var(--text-base); font-weight: 800; color: var(--ink-900); white-space: nowrap; text-align: left; font-variant-numeric: tabular-nums; }
+    .bar-value small { display: block; font-size: var(--text-xs); font-weight: 600; color: var(--ink-400); }
+    .empty-inline { margin: 0; padding: 18px; text-align: center; color: var(--ink-400); font-size: var(--text-base); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
   `,
   ],
 })

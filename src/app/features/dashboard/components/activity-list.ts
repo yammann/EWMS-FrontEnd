@@ -28,10 +28,10 @@ import { Icon, iconFor } from '@shared/ui/icon';
     .activity li:last-child { border-bottom: 0; }
     .a-icon { width: 36px; height: 36px; border-radius: var(--radius-md); display: grid; place-items: center; background: var(--ink-50); color: var(--ink-700); }
     .a-icon app-icon { width: 18px; height: 18px; }
-    .a-text { font-size: 13px; color: var(--ink-800); line-height: 1.6; }
-    .a-text small { display: block; font-size: 11px; color: var(--ink-400); }
-    .a-date { font-size: 12px; color: var(--ink-500); white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .empty-inline { margin: 0; padding: 18px; text-align: center; color: var(--ink-400); font-size: 13px; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
+    .a-text { font-size: var(--text-base); color: var(--ink-800); line-height: 1.6; }
+    .a-text small { display: block; font-size: var(--text-xs); color: var(--ink-400); }
+    .a-date { font-size: var(--text-sm); color: var(--ink-500); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .empty-inline { margin: 0; padding: 18px; text-align: center; color: var(--ink-400); font-size: var(--text-base); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
   `,
   ],
 })

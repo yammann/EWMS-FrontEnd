@@ -112,7 +112,7 @@
 }
 .t-name {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-lg);
   font-weight: 800;
   line-height: 1.5;
   color: var(--ink-900);
@@ -140,7 +140,7 @@
 }
 .t-note {
   margin: 4px 0 0;
-  font-size: 12.5px;
+  font-size: var(--text-base);
   line-height: 1.7;
   color: var(--ink-500);
   display: -webkit-box;
@@ -154,7 +154,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 12px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--ink-500);
 }
@@ -170,7 +170,7 @@
   border-radius: var(--radius-md);
   background: var(--ink-100);
   color: var(--ink-600);
-  font-size: 11.5px;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 .t-chip.late {
@@ -202,7 +202,7 @@ a.t-chip:hover {
   padding: 0;
   background: transparent;
   color: var(--ink-400);
-  font-size: 18px;
+  font-size: var(--text-2xl);
   box-shadow: none;
   opacity: 0;
   transition: opacity 0.15s ease;
@@ -243,7 +243,7 @@ a.t-chip:hover {
   background: transparent;
   color: var(--ink-800);
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--text-base);
   text-align: start;
   box-shadow: none;
   border-radius: var(--radius-md);
@@ -313,11 +313,11 @@ a.t-chip:hover {
   text-align: center;
 }
 .t-add-text strong {
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--ink-700);
 }
 .t-add-text small {
-  font-size: 11.5px;
+  font-size: var(--text-sm);
   color: var(--ink-400);
 }
 .t-add-btn {
@@ -358,7 +358,7 @@ a.t-chip:hover {
   border-radius: var(--radius-md);
   background: var(--ink-900);
   color: var(--surface);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 600;
   white-space: nowrap;
   opacity: 0;
@@ -419,7 +419,7 @@ a.t-chip:hover {
   background: none;
   color: var(--brand-700);
   font-weight: 700;
-  font-size: 12px;
+  font-size: var(--text-sm);
   box-shadow: none;
 }
 .t-link:hover:not(:disabled) {
@@ -432,14 +432,14 @@ a.t-chip:hover {
   grid-column: 1 / -1;
   padding: 28px 8px;
   text-align: center;
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--ink-400);
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-xl);
 }
 .t-hint {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--warning-700);
 }
 .cdk-drag-preview {
@@ -465,7 +465,7 @@ a.t-chip:hover {
   letter-spacing: -2px;
   user-select: none;
   touch-action: none;
-  font-size: 15px;
+  font-size: var(--text-lg);
   opacity: 0;
   transition: opacity 0.15s ease;
 }

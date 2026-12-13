@@ -42,7 +42,7 @@ td small {
   border-radius: var(--radius-full);
   background: var(--fill);
   color: var(--ink-700);
-  font-size: 12px;
+  font-size: var(--text-sm);
   b {
     color: var(--danger-600);
   }
@@ -63,6 +63,6 @@ tr.inactive .dot {
   border-radius: var(--radius-full);
   background: var(--brand-50);
   color: var(--brand-700);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }

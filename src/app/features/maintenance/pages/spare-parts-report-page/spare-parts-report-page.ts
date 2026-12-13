@@ -38,7 +38,7 @@ import { liveReload } from '@core/services/live-reload';
   templateUrl: './spare-parts-report-page.html',
   styles: [
     `
-    .period { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+    .period { display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-base); }
     .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
     td small { display: block; color: var(--ink-500); }
     a.btn { text-decoration: none; }

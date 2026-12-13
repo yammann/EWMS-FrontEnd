@@ -54,7 +54,7 @@ export const isPreviewable = (contentType: string) =>
     .viewer { display: grid; place-items: center; min-height: 320px; }
     .viewer iframe { width: 100%; height: 70vh; border: 0; border-radius: var(--radius-md); background: #fff; } /* raw-color-ok: ورق ملف PDF */
     .viewer img { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: var(--radius-md); }
-    .muted { margin: 0; color: var(--ink-500); font-size: 13px; }
+    .muted { margin: 0; color: var(--ink-500); font-size: var(--text-base); }
   `,
   ],
 })

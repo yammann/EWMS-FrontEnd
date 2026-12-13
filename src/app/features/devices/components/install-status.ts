@@ -7,7 +7,7 @@ import { INSTALLATION_STATUSES } from '../data-access/device.models';
   template: `<span class="badge {{ tone() }}">{{ label() }}</span>`,
   styles: [
     `
-    .badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: var(--text-sm); font-weight: 700; white-space: nowrap; }
     .ok { background: var(--brand-100); color: var(--brand-800); }
     .warn { background: var(--warning-100); color: var(--warning-700); }
     .off { background: var(--fill-strong); color: var(--ink-500); }

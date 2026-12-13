@@ -40,9 +40,9 @@ import { latestRequest } from '@shared/ui/track-request';
     .log li.a-4, .log li.a-5 { border-inline-start-color: var(--warning-700); }
     .log li.a-3 { border-inline-start-color: var(--danger-700); }
     .log li.a-1, .log li.a-7 { border-inline-start-color: var(--brand-600); }
-    .head { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 13.5px; }
-    time { margin-inline-start: auto; font-size: 12px; color: var(--ink-400); font-variant-numeric: tabular-nums; }
-    pre { margin: 6px 0 0; white-space: pre-wrap; font-family: inherit; font-size: 12.5px; color: var(--ink-600); }
+    .head { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: var(--text-md); }
+    time { margin-inline-start: auto; font-size: var(--text-sm); color: var(--ink-400); font-variant-numeric: tabular-nums; }
+    pre { margin: 6px 0 0; white-space: pre-wrap; font-family: inherit; font-size: var(--text-base); color: var(--ink-600); }
   `,
   ],
 })

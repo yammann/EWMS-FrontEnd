@@ -42,14 +42,14 @@
 }
 .brand-text strong {
   color: var(--ink-900);
-  font-size: 17px;
+  font-size: var(--text-2xl);
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1.15;
 }
 .brand-text small {
   color: var(--ink-500);
-  font-size: 11px;
+  font-size: var(--text-xs);
   overflow: hidden;
   text-overflow: ellipsis;
 }

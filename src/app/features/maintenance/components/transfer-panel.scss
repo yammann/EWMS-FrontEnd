@@ -13,7 +13,7 @@
 }
 .head small {
   color: var(--ink-500);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 .badge {
   flex: none;
@@ -21,7 +21,7 @@
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-brand);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 .reason {
@@ -42,7 +42,7 @@
 .muted {
   margin: 0;
   color: var(--ink-500);
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 .ask-row {
   display: flex;

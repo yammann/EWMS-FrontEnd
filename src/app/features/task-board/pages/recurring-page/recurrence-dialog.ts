@@ -33,7 +33,7 @@ const TARGET_LABEL: Record<TaskTargetKind, string> = {
     `
     .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
-    .note { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--ink-50); font-size: 12px; color: var(--ink-600); }
+    .note { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--ink-50); font-size: var(--text-sm); color: var(--ink-600); }
   `,
   ],
 })

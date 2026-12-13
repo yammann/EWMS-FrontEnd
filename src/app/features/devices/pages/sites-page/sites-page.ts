@@ -51,7 +51,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
   templateUrl: './sites-page.html',
   styles: [
     `td small { display: block; color: var(--ink-500); }
-    .nearby { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--warning-50); color: var(--warning-700); font-size: 13px; }`,
+    .nearby { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--warning-50); color: var(--warning-700); font-size: var(--text-base); }`,
   ],
 })
 export class SitesPage {

@@ -166,7 +166,7 @@ let seq = 0;
       padding-inline: var(--select-pad-start, 14px) 36px;
       border: 1px solid transparent; border-radius: var(--radius-md);
       background: var(--fill); color: var(--ink-900);
-      font: inherit; font-size: var(--select-font-size, 14px); font-weight: 400; line-height: 1.4; text-align: start;
+      font: inherit; font-size: var(--select-font-size, var(--text-md)); font-weight: 400; line-height: 1.4; text-align: start;
       cursor: pointer; outline: none;
       transition: background-color .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease);
     }
@@ -200,16 +200,16 @@ let seq = 0;
     }
     @keyframes ss-in { from { opacity: 0; transform: translateY(-4px); } }
     .ss-search { padding: 8px; border-bottom: 1px solid var(--border); }
-    .ss-search-input { height: 36px; font-size: 13px; }
+    .ss-search-input { height: 36px; font-size: var(--text-base); }
     .ss-list { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 4px; }
     .ss-group {
-      padding: 8px 10px 4px; color: var(--ink-500); font-size: 11px; font-weight: 700;
+      padding: 8px 10px 4px; color: var(--ink-500); font-size: var(--text-xs); font-weight: 700;
     }
     .ss-option {
       display: flex; align-items: center; gap: 8px;
       min-height: 36px; padding: 7px 10px;
       border-radius: var(--radius-xs);
-      font-size: 14px; line-height: 1.5; cursor: pointer;
+      font-size: var(--text-md); line-height: 1.5; cursor: pointer;
     }
     .ss-option.is-active { background: var(--fill); }
     .ss-option.is-selected { background: var(--brand-50); color: var(--brand-700); font-weight: 700; }
@@ -217,7 +217,7 @@ let seq = 0;
     .ss-option.is-disabled { opacity: .45; cursor: not-allowed; }
     .ss-label { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
     .ss-check { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-    .ss-empty { padding: 14px 10px; color: var(--ink-400); font-size: 13px; text-align: center; }
+    .ss-empty { padding: 14px 10px; color: var(--ink-400); font-size: var(--text-base); text-align: center; }
   `,
   ],
 })

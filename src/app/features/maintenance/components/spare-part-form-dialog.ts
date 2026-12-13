@@ -18,10 +18,10 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
   styles: [
     `
     .compat { border: 0; padding: 0; margin: 16px 0 0; min-width: 0; }
-    .compat legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--brand-700); }
+    .compat legend { padding: 0; margin-bottom: 8px; font-size: var(--text-base); font-weight: 700; color: var(--brand-700); }
     .compat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .checks { display: flex; flex-wrap: wrap; gap: 6px 14px; max-height: 150px; overflow: auto; padding: 8px 10px; border-radius: var(--radius-lg); background: var(--fill); }
-    .checks label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+    .checks label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-base); cursor: pointer; }
     @media (max-width: 640px) { .compat-grid { grid-template-columns: 1fr; } }
   `,
   ],

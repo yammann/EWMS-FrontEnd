@@ -59,16 +59,16 @@ const GROUP_ICONS: Record<string, IconName> = {
   styles: [
     `
     .group { display: grid; gap: 12px; }
-    .group h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; color: var(--ink-800); }
+    .group h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--text-xl); color: var(--ink-800); }
     .group h2 app-icon { color: var(--brand-600); }
     .report-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
     .report-card { display: grid; align-content: start; gap: 8px; padding: 18px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--separator);
       color: inherit; text-decoration: none; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
     .report-card:hover { border-color: var(--brand-300); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
     .report-card:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
-    .report-card strong { font-size: 15px; color: var(--ink-900); }
-    .report-card span { color: var(--ink-500); font-size: 13px; line-height: 1.8; }
-    .report-card small { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-400); font-size: 12px; }
+    .report-card strong { font-size: var(--text-lg); color: var(--ink-900); }
+    .report-card span { color: var(--ink-500); font-size: var(--text-base); line-height: 1.8; }
+    .report-card small { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-400); font-size: var(--text-sm); }
     @media (prefers-reduced-motion: reduce) { .report-card { transition: none; } .report-card:hover { transform: none; } }
   `,
   ],

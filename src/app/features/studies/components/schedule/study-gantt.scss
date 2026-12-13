@@ -24,7 +24,7 @@
   padding: 0 12px;
   background: transparent;
   color: var(--ink-600);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   border-radius: 8px;
   box-shadow: none;
@@ -44,7 +44,7 @@
   min-width: 150px;
   max-width: 240px;
   --select-height: 32px;
-  --select-font-size: 12px;
+  --select-font-size: var(--text-sm);
 }
 .none {
   margin: 12px 0;
@@ -69,7 +69,7 @@
   display: flex;
   align-items: flex-end;
   padding: 0 12px 8px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--ink-700);
   border-bottom: 1px solid var(--separator);
@@ -87,16 +87,16 @@
 }
 .lab.stage {
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--ink-900);
 }
 .lab.task {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--ink-600);
   padding-inline-start: 30px;
 }
 .lab.milestone {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--ink-600);
 }
 .lab.hover {
@@ -124,7 +124,7 @@
 }
 .count {
   color: var(--ink-500);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 400;
   white-space: nowrap;
 }
@@ -195,12 +195,12 @@ svg {
 }
 .month-text {
   fill: var(--ink-800);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 .week-text {
   fill: var(--ink-500);
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 .friday {
   fill: var(--fill);
@@ -283,12 +283,12 @@ svg {
 }
 .pct {
   fill: var(--ink-900);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 700;
   pointer-events: none;
 }
 .pct.small {
-  font-size: 10px;
+  font-size: var(--text-2xs);
 }
 .pct.on-fill {
   fill: var(--on-brand, #fff);
@@ -307,7 +307,7 @@ svg {
 }
 .today-text {
   fill: var(--ink-800);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 700;
 }
 
@@ -323,11 +323,11 @@ svg {
   background: var(--surface-raised, var(--surface));
   border: 1px solid var(--ink-300);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--ink-700);
 }
 .tip strong {
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--ink-900);
   overflow-wrap: anywhere;
 }
@@ -373,12 +373,12 @@ svg {
 .m-name {
   flex: 1;
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--ink-900);
   overflow-wrap: anywhere;
 }
 .m-item.task .m-name {
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 400;
   color: var(--ink-700);
 }
@@ -386,7 +386,7 @@ svg {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: var(--text-sm);
   color: var(--ink-500);
 }
 .m-status.late {
@@ -420,7 +420,7 @@ svg {
   inset-inline-end: 8px;
   display: grid;
   align-items: center;
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 700;
   color: var(--ink-900);
 }
@@ -435,7 +435,7 @@ svg {
   gap: 8px 18px;
   margin: 12px 0 0;
   padding: 0;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--ink-600);
 }
 .legend li {
@@ -476,7 +476,7 @@ svg {
 }
 .note {
   margin: 10px 0 0;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 
 /* الطباعة: بلا تمرير ولا ظلال، وخلفية بيضاء */

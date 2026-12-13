@@ -5,7 +5,7 @@
   display: grid;
   gap: 2px;
   padding-block: 10px;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 .cost-line-total,
 .currency-equivalent {
@@ -27,7 +27,7 @@
 .building-detail legend {
   padding-inline: 6px;
   color: var(--ink-700);
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 700;
 }
 .priced-building-fields {

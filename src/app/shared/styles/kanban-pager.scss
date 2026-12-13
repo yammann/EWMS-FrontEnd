@@ -9,7 +9,7 @@
   border-radius: var(--radius-full);
   background: var(--surface);
   border: 1px solid var(--border);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--ink-600);
 }
@@ -20,7 +20,7 @@
   border-radius: 50%;
   background: transparent;
   color: var(--ink-700);
-  font-size: 17px;
+  font-size: var(--text-2xl);
   box-shadow: none;
 }
 .col-pager button:hover:not(:disabled) {

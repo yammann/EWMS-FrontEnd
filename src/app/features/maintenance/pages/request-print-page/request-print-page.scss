@@ -25,7 +25,7 @@
   padding: 0 14px;
   background: transparent;
   color: var(--ink-600);
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 700;
   border-radius: var(--radius-md);
 }
@@ -67,7 +67,7 @@
   color: var(--ink);
   border-radius: 6px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
-  font-size: 13px;
+  font-size: var(--text-base);
   line-height: 1.7;
 }
 .head {
@@ -90,12 +90,12 @@
 }
 .org strong {
   display: block;
-  font-size: 16px;
+  font-size: var(--text-xl);
   color: var(--brand);
 }
 .org span {
   display: block;
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--soft);
 }
 .doc {
@@ -103,14 +103,14 @@
 }
 .doc h1 {
   margin: 0 0 6px;
-  font-size: 17px;
+  font-size: var(--text-2xl);
   color: var(--ink);
 }
 .doc dl {
   margin: 0;
   display: grid;
   gap: 2px;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 .doc dl div {
   display: flex;
@@ -131,7 +131,7 @@ section {
 }
 h2 {
   margin: 0 0 4px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--brand);
 }
 table {
@@ -145,7 +145,7 @@ td {
   padding: 5px 9px;
   text-align: right;
   vertical-align: top;
-  font-size: 13px;
+  font-size: var(--text-base);
   background: none;
   color: var(--ink);
 }
@@ -172,7 +172,7 @@ td {
 
 .statement {
   margin: 14px 0 0;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--soft);
 }
 .signatures {
@@ -188,7 +188,7 @@ td {
   text-align: center;
 }
 .role {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--soft);
   font-weight: 700;
 }
@@ -209,7 +209,7 @@ td {
   margin: 16px 0 0;
   padding-top: 6px;
   border-top: 1px solid var(--rule);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   color: var(--soft);
   text-align: center;
 }

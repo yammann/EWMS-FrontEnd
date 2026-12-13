@@ -20,10 +20,10 @@ import { latestRequest } from '@shared/ui/track-request';
     `
     table { min-width: 0; }   /* الجدول داخل النافذة: لا يفرض عرض 700px العام */
     th, td { padding-inline: 8px; }
-    td small { display: block; color: var(--ink-400); font-size: 11px; }
+    td small { display: block; color: var(--ink-400); font-size: var(--text-xs); }
     .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .neg { color: var(--danger-700); }
-    .mv { display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); font-size: 12px; font-weight: 700; background: var(--fill); }
+    .mv { display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 700; background: var(--fill); }
     .mv-1 { background: var(--brand-100); color: var(--brand-800); }
     .mv-2 { background: var(--warning-100); color: var(--warning-700); }
     .mv-3 { background: var(--info-100); color: var(--info-700); }

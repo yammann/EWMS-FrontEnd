@@ -11,7 +11,7 @@
 }
 .form-section > h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--ink-700);
 }
 .form-section > .hint {
@@ -43,7 +43,7 @@
   padding: 10px 12px;
   border-radius: 10px;
   background: var(--fill);
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--ink-700);
 }
 .context strong {
@@ -59,7 +59,7 @@
   align-items: flex-start;
   gap: 10px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .check input {
   margin-top: 3px;
@@ -82,14 +82,14 @@
   gap: 4px;
 }
 .row .form-label {
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 .row-remove {
   align-self: end;
 }
 .rows-empty {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--ink-500);
 }
 .rows-foot {
@@ -101,7 +101,7 @@
 }
 .total {
   font-variant-numeric: tabular-nums;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .item-row {

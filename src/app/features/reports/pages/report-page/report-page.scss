@@ -15,7 +15,7 @@
   min-width: 0;
 }
 .field-label {
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--ink-600);
 }
@@ -56,18 +56,18 @@
 }
 .preview-head h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--text-xl);
 }
 .preview-head p {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 .count-badge {
   padding: 6px 12px;
   border-radius: var(--radius-full);
   background: var(--brand-50);
   color: var(--brand-700);
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 700;
   white-space: nowrap;
 }

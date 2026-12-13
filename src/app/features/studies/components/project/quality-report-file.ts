@@ -80,9 +80,9 @@ export function qualityReportProblem(file: File): string | null {
     .report.current { box-shadow: inset 3px 0 0 var(--brand-600); }
     .file-icon { color: var(--brand-700); }
     .body { display: grid; gap: 3px; min-width: 0; }
-    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--ink-900); }
-    small { font-size: 12px; }
-    .tag { margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; color: var(--brand-700); background: var(--brand-50); }
+    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-base); font-weight: 600; color: var(--ink-900); }
+    small { font-size: var(--text-sm); }
+    .tag { margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; font-size: var(--text-xs); color: var(--brand-700); background: var(--brand-50); }
     .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
     .bar { height: 6px; border-radius: 3px; background: var(--fill-strong); overflow: hidden; margin-top: 4px; }
     .bar span { display: block; height: 100%; background: var(--brand-600); transition: width .2s; }

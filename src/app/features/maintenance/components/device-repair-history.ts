@@ -24,8 +24,8 @@ const FULL_SIZE = 100;
   templateUrl: './device-repair-history.html',
   styles: [
     `
-    .summary { margin: 0 0 10px; font-size: 13px; color: var(--ink-600); }
-    .muted { color: var(--ink-500); font-size: 13px; }
+    .summary { margin: 0 0 10px; font-size: var(--text-base); color: var(--ink-600); }
+    .muted { color: var(--ink-500); font-size: var(--text-base); }
     .more { display: flex; justify-content: center; margin-top: 10px; }
     .dim { opacity: .6; }
   `,

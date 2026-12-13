@@ -39,10 +39,10 @@ interface DepartmentOption {
     .actions { display: flex; align-items: center; gap: 4px; }
     .members { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     .members li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-    .avatar { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--brand-100); color: var(--brand-700); font-weight: 700; font-size: 13px; }
+    .avatar { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--brand-100); color: var(--brand-700); font-weight: 700; font-size: var(--text-base); }
     .who { display: grid; min-width: 0; }
-    .who small { font-size: 12px; }
-    .none { margin: 0; font-size: 13px; }
+    .who small { font-size: var(--text-sm); }
+    .none { margin: 0; font-size: var(--text-base); }
     .del { color: var(--danger-700); }
   `,
   ],

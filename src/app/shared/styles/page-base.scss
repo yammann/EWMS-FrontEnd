@@ -31,7 +31,7 @@
 .identity .small-note {
   flex-basis: 100%;
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 .identity dl {
   gap: 20px 32px;
@@ -44,7 +44,7 @@
   color: var(--brand-600);
   display: grid;
   place-items: center;
-  font-size: 32px;
+  font-size: var(--text-5xl);
   font-weight: 800;
 }
 dl {
@@ -55,7 +55,7 @@ dl {
 }
 dt {
   color: var(--ink-500);
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 dd {
   margin: 8px 0 0;
@@ -98,7 +98,7 @@ dd {
   gap: 14px;
 }
 .review-item h3 {
-  font-size: 17px;
+  font-size: var(--text-2xl);
 }
 @media (max-width: 700px) {
   .form-grid,

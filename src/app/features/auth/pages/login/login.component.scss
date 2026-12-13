@@ -116,13 +116,13 @@
   filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--accent) 30%, transparent));
 }
 .login-brand h1 {
-  font-size: 30px;
+  font-size: var(--text-5xl);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 .login-brand p {
   color: var(--ink-500);
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 
 .login-card {
@@ -165,7 +165,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  font-size: 16px;
+  font-size: var(--text-xl);
 }
 .field-group input:hover:not(:focus),
 .field-group input:focus {
@@ -217,7 +217,7 @@
   width: 100%;
   min-height: 50px;
   border-radius: var(--radius-lg);
-  font-size: 16px;
+  font-size: var(--text-xl);
 }
 
 .login-footer {
@@ -227,7 +227,7 @@
   padding-top: 14px;
   border-top: 1px solid var(--separator);
   color: var(--ink-500);
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 .login-footer a {
   color: var(--brand-600);
@@ -240,7 +240,7 @@
 .copyright {
   text-align: center;
   color: var(--ink-400);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .sr-only {

@@ -13,7 +13,7 @@
   background: none;
   color: var(--brand-700);
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--text-base);
   box-shadow: none;
 }
 .toggle:hover:not(:disabled) {
@@ -43,23 +43,23 @@
   padding: 10px 12px;
   border-radius: var(--radius-md);
   background: var(--surface);
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 .label {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--ink-500);
 }
 .tile strong {
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .muted {
   color: var(--ink-500);
-  font-size: 12px;
+  font-size: var(--text-sm);
   margin: 0;
 }
 .upcoming {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--brand-700);
   font-weight: 600;
 }
@@ -71,14 +71,14 @@ h4 {
   align-items: center;
   gap: 8px;
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 .count {
   padding: 1px 8px;
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink-600);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 ul {
@@ -87,7 +87,7 @@ ul {
   list-style: none;
   display: grid;
   gap: 4px;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 li {
   display: flex;

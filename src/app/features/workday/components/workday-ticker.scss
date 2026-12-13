@@ -128,16 +128,16 @@
   flex: none;
 }
 .title {
-  font-size: 13.5px;
+  font-size: var(--text-md);
   font-weight: 700;
   color: var(--ink-900);
 }
 .text {
-  font-size: 13.5px;
+  font-size: var(--text-md);
   color: var(--ink-600);
 }
 .source {
-  font-size: 11.5px;
+  font-size: var(--text-sm);
   color: var(--ink-400);
 }
 
@@ -151,7 +151,7 @@
   background: color-mix(in srgb, var(--tone) 14%, transparent);
   color: var(--tone);
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
 }
 .digit {

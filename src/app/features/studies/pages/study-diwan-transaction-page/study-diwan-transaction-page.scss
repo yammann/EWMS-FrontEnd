@@ -19,7 +19,7 @@
 td small {
   display: block;
   color: var(--ink-500);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .danger-zone {
@@ -30,11 +30,11 @@ td small {
   gap: 16px;
 }
 .danger-zone h2 {
-  font-size: 16px;
+  font-size: var(--text-xl);
   margin: 0 0 4px;
 }
 .danger-zone p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--ink-500);
 }

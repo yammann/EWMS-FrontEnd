@@ -44,7 +44,7 @@ const PAGE_SIZE = 20;
     `
     :host { display: grid; gap: 16px; }
     .dim { opacity: .55; transition: opacity .15s; }
-    td small { display: block; color: var(--ink-500); font-size: 12px; }
+    td small { display: block; color: var(--ink-500); font-size: var(--text-sm); }
   `,
   ],
 })

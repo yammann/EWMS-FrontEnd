@@ -42,7 +42,7 @@
   border: 1px solid #000;
   outline: 3mm solid #fff;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
-  font-size: 13.5px;
+  font-size: var(--text-md);
   line-height: 1.7;
 }
 
@@ -55,7 +55,7 @@
 .side {
   display: grid;
   gap: 2px;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .side.right {
   text-align: right;
@@ -97,7 +97,7 @@
 .ref td {
   border: 1px solid var(--rule);
   padding: 1px 8px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   text-align: right;
 }
 .ref th {
@@ -109,14 +109,14 @@
 }
 h1 {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--text-2xl);
   text-align: center;
   white-space: nowrap;
 }
 
 h2 {
   margin: 14px 0 6px;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .grid {
   width: 100%;
@@ -129,7 +129,7 @@ h2 {
   padding: 4px 8px;
   text-align: right;
   vertical-align: middle;
-  font-size: 13.5px;
+  font-size: var(--text-md);
 }
 .grid th {
   width: 19%;
@@ -194,7 +194,7 @@ h2 {
   padding-top: 8px;
 }
 .signer strong {
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .signer img {
   height: 56px;
@@ -217,7 +217,7 @@ h2 {
   border: 1px dashed #b5b5bd;
   border-radius: 50%;
   color: #b5b5bd;
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 
 .foot {
@@ -228,7 +228,7 @@ h2 {
   justify-content: space-between;
   align-items: flex-end;
   gap: 16px;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 .copy {
   margin: 0;

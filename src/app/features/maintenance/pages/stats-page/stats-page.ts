@@ -31,8 +31,8 @@ import { MaintBars } from './maint-bars';
     .month { display: grid; grid-template-rows: auto 1fr auto; gap: 6px; height: 100%; justify-items: center; min-width: 0; }
     .col { width: min(100%, 56px); display: flex; align-items: flex-end; background: var(--fill); border-radius: var(--radius-md); overflow: hidden; }
     .col span { display: block; width: 100%; min-height: 3px; background: var(--brand-600); border-radius: var(--radius-md) var(--radius-md) 0 0; }
-    .n { font-size: 13px; font-weight: 700; color: var(--ink-900); font-variant-numeric: tabular-nums; }
-    .m { font-size: 12px; color: var(--ink-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .n { font-size: var(--text-base); font-weight: 700; color: var(--ink-900); font-variant-numeric: tabular-nums; }
+    .m { font-size: var(--text-sm); color: var(--ink-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   `,
   ],
 })

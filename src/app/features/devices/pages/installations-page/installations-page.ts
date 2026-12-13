@@ -104,8 +104,8 @@ function gatewayInSubnet(group: AbstractControl): ValidationErrors | null {
     td small { display: block; }
     tr.removed td { opacity: .6; }
     .open-link { text-decoration: none; font-weight: 700; padding: 0 4px; color: var(--brand-700); }
-    .dup { font-size: 11px; font-weight: 800; color: var(--warning-700); background: var(--warning-50); border: 1px solid var(--warning-300); border-radius: 999px; padding: 1px 8px; }
-    .dup-warning { display: grid; gap: 2px; margin-top: 4px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--warning-50); color: var(--warning-700); font-size: 12px; font-weight: 700; }
+    .dup { font-size: var(--text-xs); font-weight: 800; color: var(--warning-700); background: var(--warning-50); border: 1px solid var(--warning-300); border-radius: 999px; padding: 1px 8px; }
+    .dup-warning { display: grid; gap: 2px; margin-top: 4px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--warning-50); color: var(--warning-700); font-size: var(--text-sm); font-weight: 700; }
   `,
   ],
 })

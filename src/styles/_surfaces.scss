@@ -24,12 +24,12 @@
   display: block;
   margin-bottom: 4px;
   color: var(--brand-600);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 
 .panel-heading h2 {
-  font-size: 19px;
+  font-size: var(--text-2xl);
   font-weight: 700;
   color: var(--ink-900);
   letter-spacing: -0.01em;
@@ -37,7 +37,7 @@
 .panel-heading p {
   margin-top: 4px;
   color: var(--ink-500);
-  font-size: 13px;
+  font-size: var(--text-base);
   line-height: 1.7;
 }
 
@@ -72,7 +72,7 @@
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md);
-  font-size: 18px;
+  font-size: var(--text-2xl);
 }
 .stat-icon svg,
 .stat-icon app-icon {
@@ -103,14 +103,14 @@
 
 .stat-label {
   color: var(--ink-500);
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 700;
 }
 
 .stat-value {
   margin-top: 16px;
   color: var(--ink-900);
-  font-size: 32px;
+  font-size: var(--text-5xl);
   line-height: 1;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -125,7 +125,7 @@
 }
 .stat-description {
   color: var(--ink-500);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .live-dot {
@@ -145,7 +145,7 @@
   padding: 12px 16px;
   border: 0;
   border-radius: var(--radius-lg);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.7;
 }
 
@@ -201,7 +201,7 @@
   padding: 4px 10px;
   border: 0;
   border-radius: var(--radius-full);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -265,7 +265,7 @@
   padding: 4px 10px;
   border: 0;
   border-radius: var(--radius-full);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -282,7 +282,7 @@
   display: block;
   max-width: 420px;
   color: var(--ink-600);
-  font-size: 13px;
+  font-size: var(--text-base);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -290,7 +290,7 @@
 
 .muted-text {
   color: var(--ink-400);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-style: italic;
 }
 
@@ -313,7 +313,7 @@ thead tr {
 th {
   padding: 10px 12px;
   color: var(--ink-500);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   text-align: right;
   white-space: nowrap;
@@ -323,7 +323,7 @@ td {
   padding: 14px 12px;
   border-bottom: 1px solid var(--separator);
   color: var(--ink-700);
-  font-size: 14px;
+  font-size: var(--text-md);
   vertical-align: middle;
 }
 
@@ -345,7 +345,7 @@ td small {
   display: block;
   margin-top: 2px;
   color: var(--ink-400);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .actions-th {
@@ -363,7 +363,7 @@ td small {
   border-radius: 50%;
   background: var(--fill);
   color: var(--ink-700);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 
@@ -377,7 +377,7 @@ td small {
   padding: 30px;
   text-align: center;
   color: var(--ink-500);
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .empty-icon {
@@ -397,13 +397,13 @@ td small {
 }
 
 .empty-state h3 {
-  font-size: 16px;
+  font-size: var(--text-xl);
   font-weight: 700;
   color: var(--ink-800);
 }
 .empty-state p {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 
 /* ---------- هيكل التحميل ---------- */
@@ -432,7 +432,7 @@ td small {
     padding: 16px;
   }
   .stat-value {
-    font-size: 26px;
+    font-size: var(--text-4xl);
   }
   .row-actions {
     flex-wrap: wrap;

@@ -43,10 +43,10 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
     .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 560px) { .two { grid-template-columns: minmax(0, 1fr); } }
     .files { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .file-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: var(--radius-full); background: var(--fill); font-size: 12px; }
+    .file-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: var(--radius-full); background: var(--fill); font-size: var(--text-sm); }
     .file-chip button { min-height: 24px; width: 24px; padding: 0; border-radius: 50%; }
-    .note { margin: 0; font-size: 12.5px; color: var(--ink-500); line-height: 1.8; }
-    .preview { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--brand-50); color: var(--brand-800); font-size: 13px; }
+    .note { margin: 0; font-size: var(--text-base); color: var(--ink-500); line-height: 1.8; }
+    .preview { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--brand-50); color: var(--brand-800); font-size: var(--text-base); }
     .preview.empty { background: var(--warning-100); color: var(--warning-700); }
   `,
   ],

@@ -31,7 +31,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
     .swatch { width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; border: 3px solid transparent; box-shadow: none; }
     .swatch.on { outline: 2px solid var(--ink-900); outline-offset: 2px; }
     .swatch:hover:not(:disabled) { transform: none; box-shadow: none; filter: brightness(.95); }
-    .linked { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--ink-50); font-size: 13px; color: var(--ink-600); }
+    .linked { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--ink-50); font-size: var(--text-base); color: var(--ink-600); }
   `,
   ],
 })

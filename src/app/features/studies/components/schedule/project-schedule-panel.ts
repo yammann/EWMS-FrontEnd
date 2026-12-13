@@ -113,13 +113,13 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
     .slot.empty { background: transparent; border: 1.5px dashed var(--ink-300); }
     .slot-icon { color: var(--brand-700); }
     .slot-body { display: grid; gap: 3px; min-width: 0; }
-    .slot-body strong { font-size: 14px; }
-    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--ink-900); }
-    .slot-body small { font-size: 12px; }
+    .slot-body strong { font-size: var(--text-md); }
+    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-base); color: var(--ink-900); }
+    .slot-body small { font-size: var(--text-sm); }
     .slot-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
     .bar { height: 6px; border-radius: 3px; background: var(--fill-strong); overflow: hidden; margin-top: 4px; }
     .bar span { display: block; height: 100%; background: var(--brand-600); transition: width .2s; }
-    .count { font-weight: 400; color: var(--ink-500); font-size: 14px; }
+    .count { font-weight: 400; color: var(--ink-500); font-size: var(--text-md); }
     @media (max-width: 640px) { .slot { grid-template-columns: auto minmax(0, 1fr); } .slot-actions { grid-column: 1 / -1; justify-content: flex-start; } }
   `,
   ],

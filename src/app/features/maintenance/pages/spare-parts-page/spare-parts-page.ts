@@ -56,11 +56,11 @@ const PAGE_SIZE = 25;
     `
     .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
     td small { display: block; color: var(--ink-500); }
-    .compat { font-size: 12px; color: var(--ink-500); max-width: 220px; }
+    .compat { font-size: var(--text-sm); color: var(--ink-500); max-width: 220px; }
     tr.low td:first-child { box-shadow: inset -3px 0 0 var(--warning-700); }
     .low-badge { display: inline-block; margin-inline-start: 6px; padding: 1px 8px; border-radius: var(--radius-full);
-      background: var(--warning-100); color: var(--warning-700); font-size: 11px; font-weight: 700; }
-    .low-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+      background: var(--warning-100); color: var(--warning-700); font-size: var(--text-xs); font-weight: 700; }
+    .low-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-base); cursor: pointer; white-space: nowrap; }
     a.btn { text-decoration: none; }
   `,
   ],

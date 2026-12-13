@@ -13,7 +13,7 @@
 }
 .panel-heading p {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--ink-500);
 }
 .count {
@@ -32,7 +32,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 .dot {
   width: 12px;
@@ -44,14 +44,14 @@
     0 0 0 3px var(--border-strong);
 }
 .branch {
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--ink-500);
 }
 .pill.muted {
   background: var(--fill);
   color: var(--ink-500);
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 
 .entry {
@@ -75,13 +75,13 @@
   grid-column: 1 / -1;
 }
 .entry dt {
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--ink-500);
 }
 .entry dd {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--ink-900);
   overflow-wrap: anywhere;
   white-space: pre-line;
@@ -96,7 +96,7 @@
   border-top: 1px solid var(--separator);
 }
 .meta {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--ink-500);
 }
 .actions {

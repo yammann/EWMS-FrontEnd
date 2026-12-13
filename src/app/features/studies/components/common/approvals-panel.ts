@@ -67,7 +67,7 @@ import { StudyStatusChip } from './study-status-chip';
     .who { display: grid; gap: 3px; min-width: 0; }
     .who small { color: var(--ink-500); }
     .who .why { color: var(--warning-700); line-height: 1.6; }
-    .note { margin: 4px 0 0; white-space: pre-line; color: var(--ink-700); font-size: 14px; }
+    .note { margin: 4px 0 0; white-space: pre-line; color: var(--ink-700); font-size: var(--text-md); }
     .state { display: grid; gap: 8px; justify-items: end; }
     @media (max-width: 560px) { li { grid-template-columns: 32px minmax(0, 1fr); } .state { grid-column: 2; justify-items: start; } }
   `,

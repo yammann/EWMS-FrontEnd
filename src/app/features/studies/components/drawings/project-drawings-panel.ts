@@ -41,9 +41,9 @@ import { StudyStatusChip } from '../common/study-status-chip';
     .state a { margin-inline-start: 6px; font-weight: 700; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .heading-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-    .chips button { min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--fill); color: var(--ink-600); font-size: 13px; font-weight: 700; box-shadow: none; }
+    .chips button { min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--fill); color: var(--ink-600); font-size: var(--text-base); font-weight: 700; box-shadow: none; }
     .chips button.on { background: var(--brand-600); color: var(--on-brand); }
-    td small { display: block; color: var(--ink-500); font-size: 12px; }
+    td small { display: block; color: var(--ink-500); font-size: var(--text-sm); }
     .dim { opacity: .55; transition: opacity .15s; }
   `,
   ],

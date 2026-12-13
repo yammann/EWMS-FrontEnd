@@ -83,8 +83,8 @@ const ACTION_TONES: Record<number, string> = {
     .dot.tone-mute { background: var(--fill-strong); color: var(--ink-500); }
     .body { display: grid; gap: 3px; min-width: 0; }
     .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-    .tag { color: var(--ink-500); font-size: 11.5px; }
-    .details { margin: 0; font-size: 13px; color: var(--ink-700); white-space: pre-line; overflow-wrap: anywhere; }
+    .tag { color: var(--ink-500); font-size: var(--text-sm); }
+    .details { margin: 0; font-size: var(--text-base); color: var(--ink-700); white-space: pre-line; overflow-wrap: anywhere; }
   `,
   ],
 })

@@ -58,7 +58,7 @@ fieldset {
   padding: 4px 10px;
   border-radius: var(--radius-md);
   background: var(--fill);
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 .picked .n {
   flex: 1;
@@ -75,7 +75,7 @@ fieldset {
   padding: 0;
   background: transparent;
   color: var(--ink-500);
-  font-size: 18px;
+  font-size: var(--text-2xl);
   box-shadow: none;
 }
 .tpl-save {
@@ -101,6 +101,6 @@ fieldset {
   padding: 10px 12px;
   border-radius: var(--radius-md);
   background: var(--ink-50);
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--ink-600);
 }

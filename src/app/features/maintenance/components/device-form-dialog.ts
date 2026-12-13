@@ -29,7 +29,7 @@ const sameSerial = (a: string, b: string) => a.trim().toUpperCase() === b.trim()
   templateUrl: './device-form-dialog.html',
   styles: [
     `
-    .hint-line { margin: -6px 0 0; font-size: 12px; color: var(--ink-500); }
+    .hint-line { margin: -6px 0 0; font-size: var(--text-sm); color: var(--ink-500); }
   `,
   ],
 })

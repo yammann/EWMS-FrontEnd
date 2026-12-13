@@ -45,7 +45,7 @@ const PAGE_SIZE = 20;
     `
     .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 14px; }
     .dim { opacity: .55; transition: opacity .15s; }
-    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12px; color: var(--ink-500); }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: var(--text-sm); color: var(--ink-500); }
     .legend span { display: inline-flex; align-items: center; gap: 6px; }
     .k { width: 14px; height: 7px; border-radius: 3px; background: var(--fill-strong); }
     .k.s-closed { background: var(--brand-500); }

@@ -65,7 +65,7 @@ import { liveReload } from '@core/services/live-reload';
   `,
   styles: [
     `
-    td small { display: block; color: var(--ink-500); font-size: 12px; }
+    td small { display: block; color: var(--ink-500); font-size: var(--text-sm); }
     .row-buttons { text-align: end; white-space: nowrap; }
   `,
   ],

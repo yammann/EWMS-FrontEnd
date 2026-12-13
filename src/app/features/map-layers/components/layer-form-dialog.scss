@@ -49,7 +49,7 @@ input[type='color'] {
   gap: 2px;
 }
 .check strong {
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--ink-900);
 }
 
@@ -67,7 +67,7 @@ input[type='color'] {
 }
 .builder h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 
 .fields {
@@ -94,7 +94,7 @@ input[type='color'] {
 .order .icon-btn {
   width: 26px;
   height: 22px;
-  font-size: 10px;
+  font-size: var(--text-2xs);
 }
 .inputs {
   display: grid;
@@ -110,7 +110,7 @@ input[type='color'] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--text-base);
   white-space: nowrap;
   color: var(--ink-700);
 }
@@ -123,7 +123,7 @@ input[type='color'] {
 }
 .hidden-fields h4 {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 .hidden-fields ul {
   display: grid;
@@ -137,7 +137,7 @@ input[type='color'] {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--ink-600);
 }
 
@@ -156,7 +156,7 @@ input[type='color'] {
   background: var(--surface);
   color: var(--ink-900);
   span {
-    font-size: 13px;
+    font-size: var(--text-base);
     font-weight: 400;
     color: var(--ink-600);
     line-height: 1.7;
@@ -204,7 +204,7 @@ input[type='color'] {
   grid-column: 1 / -1;
   padding: 0;
   margin-bottom: 4px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--ink-600);
 }
@@ -213,7 +213,7 @@ input[type='color'] {
   align-items: flex-start;
   gap: 8px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 .kind input {
   margin-top: 3px;
@@ -224,7 +224,7 @@ input[type='color'] {
 }
 .kind small {
   color: var(--ink-500);
-  font-size: 11px;
+  font-size: var(--text-xs);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -271,16 +271,16 @@ input[type='color'] {
   gap: 2px;
 }
 .source strong {
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--ink-900);
 }
 .source small {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--ink-500);
 }
 .source-fixed {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 600;
   color: var(--ink-800);
 }
@@ -298,7 +298,7 @@ input[type='color'] {
 }
 .filter legend {
   padding: 0 4px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--ink-700);
 }
@@ -307,7 +307,7 @@ input[type='color'] {
   gap: 4px;
   max-height: 160px;
   overflow-y: auto;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 .filter .options label {
   display: flex;

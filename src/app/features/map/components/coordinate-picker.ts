@@ -38,11 +38,11 @@ export interface Coordinates {
   styles: [
     `
     .picker { display: grid; gap: 8px; }
-    .hint-bar { display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 12px; color: var(--ink-600); }
+    .hint-bar { display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: var(--text-sm); color: var(--ink-600); }
     .hint-bar em { font-style: normal; color: var(--ink-400); }
     .picker-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
-    .picker-bar label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--ink-600); flex: 1; min-width: 130px; }
-    .gov { font-size: 12px; font-weight: 700; color: var(--brand-700); padding-bottom: 10px; }
+    .picker-bar label { display: grid; gap: 4px; font-size: var(--text-sm); font-weight: 700; color: var(--ink-600); flex: 1; min-width: 130px; }
+    .gov { font-size: var(--text-sm); font-weight: 700; color: var(--brand-700); padding-bottom: 10px; }
   `,
   ],
 })

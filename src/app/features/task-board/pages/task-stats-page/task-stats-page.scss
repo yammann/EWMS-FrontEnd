@@ -8,7 +8,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--ink-600);
   font-weight: 700;
 }
@@ -69,13 +69,13 @@ td.late {
   background: var(--brand-600);
 }
 .n {
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--ink-900);
   font-variant-numeric: tabular-nums;
 }
 .m {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--ink-500);
   white-space: nowrap;
   overflow: hidden;
@@ -87,7 +87,7 @@ td.late {
   align-items: center;
   gap: 8px;
   margin: 14px 0 0;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--ink-500);
 }
 .sw {

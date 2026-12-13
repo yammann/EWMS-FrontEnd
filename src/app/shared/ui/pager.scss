@@ -8,7 +8,7 @@
   justify-content: space-between;
   gap: 12px 20px;
   padding: 12px 4px 0;
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--ink-500);
 }
 .range strong {
@@ -28,7 +28,7 @@
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink-600);
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 700;
   box-shadow: none;
   font-variant-numeric: tabular-nums;

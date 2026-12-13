@@ -48,11 +48,11 @@ export function cleanLines(values: readonly string[]): string[] {
     .step {
       flex-shrink: 0; width: 34px; height: 34px; display: grid; place-items: center; padding: 0;
       border: 1px solid var(--border); border-radius: 8px; background: var(--fill); color: var(--ink-700);
-      font-size: 18px; font-weight: 600; line-height: 1; cursor: pointer;
+      font-size: var(--text-2xl); font-weight: 600; line-height: 1; cursor: pointer;
     }
     .step:hover:not(:disabled) { background: var(--fill-strong); color: var(--brand-700); }
     .step:disabled { opacity: .4; cursor: default; }
-    .count { color: var(--ink-500); font-size: 12px; justify-self: end; }
+    .count { color: var(--ink-500); font-size: var(--text-sm); justify-self: end; }
   `,
   ],
 })

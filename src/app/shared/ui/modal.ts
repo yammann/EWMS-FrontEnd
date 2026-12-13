@@ -56,7 +56,7 @@ const FOCUSABLE =
         <ng-content />
       </div>
     </div>`,
-  styles: [`.modal-sub { margin: 4px 0 0; font-size: 12px; color: var(--ink-500); }`],
+  styles: [`.modal-sub { margin: 4px 0 0; font-size: var(--text-sm); color: var(--ink-500); }`],
   host: { '(document:keydown.escape)': 'onEscape($event)' },
 })
 export class Modal implements OnDestroy {

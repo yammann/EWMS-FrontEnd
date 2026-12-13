@@ -61,7 +61,7 @@ const PAGE_SIZE = 8;
     .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .code { font-weight: 700; color: var(--brand-700); }
     .row:hover .code { text-decoration: underline; }
-    .name { font-size: 14px; color: var(--ink-800); }
+    .name { font-size: var(--text-md); color: var(--ink-800); }
     .meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
     .meta app-study-progress { flex: 1; min-width: 140px; }
     .muted { color: var(--ink-500); margin: 0; }

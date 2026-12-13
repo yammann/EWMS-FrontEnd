@@ -31,7 +31,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
       </form>
     </app-modal>`,
   styles: [
-    `.note { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--ink-50); font-size: 12px; color: var(--ink-600); } .muted { margin: 0; color: var(--ink-500); }`,
+    `.note { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--ink-50); font-size: var(--text-sm); color: var(--ink-600); } .muted { margin: 0; color: var(--ink-500); }`,
   ],
 })
 export class AddToTodoDialog implements OnInit {
