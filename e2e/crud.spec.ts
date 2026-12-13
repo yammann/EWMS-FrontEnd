@@ -49,12 +49,19 @@ function row(page: Page, text: string): Locator {
   return page.locator('tr', { hasText: text });
 }
 
-/** ينتظر ظهور صف يحوي النص، متنقّلاً بين صفحات الجدول إن لزم */
+/**
+ * ينتظر ظهور صف يحوي النص، متنقّلاً بين صفحات الجدول إن لزم. أثناء إعادة قراءة القائمة بعد الحفظ (زر في الصفحة
+ * بـ aria-busy) ينتظر ولا يتنقّل: على جهاز مشغول قد تطول إعادة القراءة.
+ */
 async function findRow(page: Page, text: string): Promise<Locator> {
   const r = row(page, text);
-  const deadline = Date.now() + 15_000;
+  const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
     if (await r.count()) return r;
+    if (await page.locator('main [aria-busy=true]').count()) {
+      await page.waitForTimeout(300);
+      continue;
+    }
     const next = page
       .locator('app-pager')
       .getByRole('button', { name: /التالي/ })
@@ -64,7 +71,10 @@ async function findRow(page: Page, text: string): Promise<Locator> {
       continue;
     }
     // العودة للصفحة الأولى ثم الانتظار قليلاً (الجدول قد يكون قيد إعادة القراءة)
-    const first = page.locator('app-pager').getByRole('button', { name: /^1$/ }).first();
+    const first = page
+      .locator('app-pager')
+      .getByRole('button', { name: /^(الصفحة )?1$/ })
+      .first();
     if (await first.count()) await first.click();
     await page.waitForTimeout(300);
   }
@@ -99,11 +109,30 @@ async function expectRow(page: Page, text: string, contains?: string) {
   return r;
 }
 
-/** ينتظر أن تمتلئ قائمة منسدلة من الخادم (أكثر من خيار الإرشاد) */
-async function waitOptions(select: Locator, min = 2) {
+/**
+ * يختار من قائمة <app-select> (القوائم الموحّدة ليست <select> فلا يعمل selectOption): يفتح القائمة، وينتظر الخيار
+ * (قد تصل الخيارات من الخادم بعد الفتح)، ثم ينقره. الخيار بنصه، أو بترتيبه (0 = أول خيار، ومنه خيار الإرشاد إن وُجد)،
+ * أو بدالة تختار من النصوص.
+ */
+async function choose(
+  trigger: Locator,
+  pick: string | number | ((labels: string[]) => number),
+): Promise<void> {
+  const page = trigger.page();
+  await trigger.click();
+  const list = page.locator('.ss-list[role=listbox]');
+  const options = list.getByRole('option');
+  const indexOf = async () => {
+    const labels = (await options.allTextContents()).map((t) => t.trim());
+    if (typeof pick === 'number') return labels.length > pick ? pick : -1;
+    if (typeof pick === 'string') return labels.indexOf(pick);
+    return pick(labels);
+  };
   await expect
-    .poll(async () => select.locator('option').count(), { timeout: 10_000 })
-    .toBeGreaterThanOrEqual(min);
+    .poll(indexOf, { timeout: 20_000, message: `الخيار «${String(pick)}» في القائمة` })
+    .toBeGreaterThanOrEqual(0);
+  await options.nth(await indexOf()).click();
+  await expect(list).toBeHidden();
 }
 
 /** رسالة خطأ مرئية (داخل نافذة، أو شريط، أو تنبيه عابر) */
@@ -131,7 +160,7 @@ test('أنواع الإجازات: إضافة وتعديل وحذف', async ({ p
   await startCreate(page, /نوع جديد|نوع إجازة جديد/);
   await (await field(page, 'الاسم')).fill(name);
   await (await field(page, 'الوصف')).fill('وصف تجريبي');
-  await (await field(page, 'الدفع')).selectOption({ label: 'نوع غير مدفوع' });
+  await choose(await field(page, 'الدفع'), 'نوع غير مدفوع');
   await submit(page);
   await expectRow(page, name);
 
@@ -150,24 +179,26 @@ test.fixme('أنواع الإجازات: نوع الدفع المختار يُح
   await page.goto('/vacation-types');
   await startCreate(page, /نوع جديد|نوع إجازة جديد/);
   await (await field(page, 'الاسم')).fill(name);
-  await (await field(page, 'الدفع')).selectOption({ label: 'نوع غير مدفوع' });
+  await choose(await field(page, 'الدفع'), 'نوع غير مدفوع');
   await submit(page);
   await expectRow(page, name, 'غير مدفوع');
   await deleteRow(page, name);
 });
 
 // ───────────────────────── العطل الرسمية ─────────────────────────
-test('العطل: عطلة لعدة أيام تضيف يوماً لكل تاريخ، والتعديل والحذف', async ({ page }) => {
+// العطلة لعدة أيام سجل واحد بفترته ومدته (في نسخة أقدم كانت سجلاً لكل يوم)
+test('العطل: عطلة لعدة أيام سجل واحد بمدته، والتعديل والحذف', async ({ page }) => {
   const year = new Date().getFullYear() + 2;
   const name = 'e2e عطلة ' + uid();
   await page.goto('/vacations/holidays');
-  await page.getByRole('combobox', { name: 'السنة' }).selectOption(String(year));
+  await choose(page.getByRole('combobox', { name: 'السنة' }), String(year));
   await startCreate(page, /عطلة جديدة|إضافة عطلة/);
   await (await field(page, 'الاسم')).fill(name);
   await (await field(page, /من تاريخ|^التاريخ/)).fill(`${year}-03-10`);
   await (await field(page, 'إلى تاريخ')).fill(`${year}-03-11`);
   await submit(page);
-  await expect(row(page, name)).toHaveCount(2);
+  await expect(row(page, name)).toHaveCount(1);
+  await expect(row(page, name)).toContainText('–'); // اسم يوم البداية – اسم يوم النهاية
 
   // نهاية قبل البداية: رسالة تحقق ولا حفظ
   await startCreate(page, /عطلة جديدة|إضافة عطلة/);
@@ -183,7 +214,6 @@ test('العطل: عطلة لعدة أيام تضيف يوماً لكل تاري
   await expect(row(page, name + ' أ')).toHaveCount(1);
 
   await deleteRow(page, name + ' أ');
-  await deleteRow(page, name);
 });
 
 // ───────────────────────── كتالوج الأجهزة ─────────────────────────
@@ -257,7 +287,7 @@ test('إعدادات الصيانة: نوع عطل إضافة وتعديل وح�
   await page.goto('/maintenance/settings?tab=statuses');
   await startCreate(page, /^\+ /);
   await (await field(page, 'الاسم')).fill(status);
-  await (await field(page, 'المرحلة')).selectOption({ index: 2 });
+  await choose(await field(page, 'المرحلة'), 2);
   await submit(page);
   await expectRow(page, status);
   await deleteRow(page, status);
@@ -287,21 +317,21 @@ test('الهيكل: فرع ← قسم ← مكتب (إضافة وتعديل)، �
   await startCreate(page, /قسم جديد/);
   await (await field(page, 'اسم القسم')).fill(dept);
   await (await field(page, 'الوصف')).fill('قسم تجريبي');
-  await (await field(page, /^الفرع/)).selectOption({ label: branch });
+  await choose(await field(page, /^الفرع/), branch);
   await submit(page);
   await expectRow(page, dept, branch);
 
   await page.goto('/offices');
   await startCreate(page, /مكتب جديد/);
   await (await field(page, 'اسم المكتب')).fill(office);
-  await (await field(page, /^القسم/)).selectOption({ label: `${branch} / ${dept}` });
+  await choose(await field(page, /^القسم/), `${branch} / ${dept}`);
   await (await field(page, 'الوصف')).fill('مكتب تجريبي');
   await submit(page);
   await expectRow(page, office);
 
   await startCreate(page, /مكتب جديد/);
   await (await field(page, 'اسم المكتب')).fill(office);
-  await (await field(page, /^القسم/)).selectOption({ label: `${branch} / ${dept}` });
+  await choose(await field(page, /^القسم/), `${branch} / ${dept}`);
   await submit(page);
   await expectError(page);
   await closeDialogIfOpen(page);
@@ -323,18 +353,13 @@ test('المستخدمون: إضافة بدور وتعديل الاسم وحذف
   await (await field(page, 'الاسم الكامل')).fill(name);
   await (await field(page, 'البريد الإلكتروني')).fill(email);
   await (await field(page, 'كلمة المرور')).fill('E2e-' + id + 'x');
-  const role = await field(page, 'الدور');
-  await waitOptions(role);
-  const roleValue = await role
-    .locator('option')
-    .evaluateAll(
-      (os) =>
-        (os as HTMLOptionElement[]).find(
-          (o) => o.value && !/SuperAdmin|مدير النظام/.test(o.textContent ?? ''),
-        )?.value,
-    );
-  await role.selectOption(roleValue!);
+  await choose(await field(page, 'الدور'), (labels) =>
+    labels.findIndex((l) => l && l !== 'اختر الدور' && !/SuperAdmin|مدير النظام/.test(l)),
+  );
   await submit(page);
+  // موظفون كثيرون في بيانات العرض: البحث بالبريد بدل التنقل بين الصفحات
+  await expect(page.locator('.modal:not(.confirm-dialog)')).toHaveCount(0);
+  await page.getByLabel('بحث في المستخدمين').fill(email);
   await expectRow(page, email);
 
   await editRow(page, email);
@@ -346,6 +371,7 @@ test('المستخدمون: إضافة بدور وتعديل الاسم وحذف
 
 // ───────────────────────── الأدوار ─────────────────────────
 test('الأدوار: إضافة دور بصلاحية، نسخه، تعديل الاسم، وحذف الاثنين', async ({ page }) => {
+  test.setTimeout(120_000); // أربع عمليات حفظ وحذف، وأدوار كثيرة في بيانات العرض (صفحتان)
   const name = 'e2e دور ' + uid();
   await page.goto('/roles');
   await startCreate(page, /دور جديد/);
@@ -390,10 +416,10 @@ test('المواقع: كتابة الإحداثيين يدوياً تحدد ال
   await closeDialogIfOpen(page);
 });
 
-// خطأ قديم أُصلح (2026-10-10): [value] على <select> كان يُظهر الخيار الأول بدل القيمة الفعلية
+// خطأ قديم أُصلح (2026-10-10): [value] على <select> كان يُظهر الخيار الأول بدل القيمة الفعلية (القائمة الآن <app-select>)
 test('العطل: قائمة السنة تُظهر السنة المعروضة فعلاً', async ({ page }) => {
   await page.goto('/vacations/holidays');
-  await expect(page.getByRole('combobox', { name: 'السنة' })).toHaveValue(
+  await expect(page.getByRole('combobox', { name: 'السنة' })).toContainText(
     String(new Date().getFullYear()),
   );
 });
@@ -405,14 +431,11 @@ test('أجهزة الصيانة: إضافة جهاز برقم تسلسلي مؤ�
   await startCreate(page, /جهاز جديد/);
   await (await field(page, /^الرقم التسلسلي/)).fill(serial);
   await (await field(page, 'تأكيد الرقم التسلسلي')).fill(serial);
-  const type = await field(page, 'نوع الجهاز');
-  await waitOptions(type);
-  await type.selectOption({ index: 1 });
-  const company = await field(page, 'الشركة المصنّعة');
-  await waitOptions(company);
-  await company.selectOption({ index: 1 });
+  await choose(await field(page, 'نوع الجهاز'), 1);
+  await choose(await field(page, 'الشركة المصنّعة'), 1);
   await (await field(page, 'اسم الجهاز')).fill('e2e جهاز صيانة');
   await submit(page);
+  await expect(page.locator('.modal:not(.confirm-dialog)')).toHaveCount(0);
   await page.locator('main input[type=search]').first().fill(serial);
   await expectRow(page, serial);
   await deleteRow(page, serial);
@@ -423,13 +446,11 @@ test('قطع الغيار: إضافة قطعة ثم حذفها (بلا حركا�
   await page.goto('/maintenance/parts');
   await startCreate(page, /قطعة جديدة/);
   const dept = await field(page, 'مخزون القسم');
-  if (await dept.count()) {
-    await waitOptions(dept);
-    await dept.selectOption({ index: 1 });
-  }
+  if (await dept.count()) await choose(dept, 1);
   await (await field(page, 'اسم القطعة')).fill(name);
   await (await field(page, 'الوحدة')).fill('قطعة');
   await submit(page);
+  await expect(page.locator('.modal:not(.confirm-dialog)')).toHaveCount(0);
   await page.locator('main input[type=search]').first().fill(name);
   await expectRow(page, name);
   await deleteRow(page, name);

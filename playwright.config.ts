@@ -8,7 +8,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   testDir: './e2e',
-  timeout: 45_000,
+  timeout: 90_000, // اختبارات crud تحفظ وتعيد القراءة مرات؛ على جهاز مشغول تتجاوز 45 ث
   expect: { timeout: 10_000 },
   fullyParallel: true,
   workers: 3,
@@ -29,7 +29,15 @@ export default defineConfig({
       // Chrome المثبّت على الجهاز — بلا تنزيل متصفح إضافي
       use: { ...devices['Desktop Chrome'], channel: 'chrome', storageState: 'e2e/.auth/admin.json', viewport: { width: 1440, height: 900 } },
       dependencies: ['setup'],
-      testIgnore: /auth\.setup\.ts|cleanup\.teardown\.ts/
+      testIgnore: /auth\.setup\.ts|cleanup\.teardown\.ts|visual-parity\.spec\.ts/
+    },
+    {
+      // مقارنة الشكل بعد الاختبارات الوظيفية: سجلات «e2e …» التي ينشئها crud أثناء تشغيله لا تظهر في اللقطات
+      // (إن فشل اختبار وظيفي لا تُشغَّل؛ ولتشغيلها وحدها: npx playwright test --project=visual --no-deps بعد setup)
+      name: 'visual',
+      use: { ...devices['Desktop Chrome'], channel: 'chrome', storageState: 'e2e/.auth/admin.json', viewport: { width: 1440, height: 900 } },
+      dependencies: ['chrome'],
+      testMatch: /visual-parity\.spec\.ts/
     }
   ]
 });

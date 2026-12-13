@@ -12,8 +12,11 @@ const dynamic = (page: Page) => [
 
 /**
  * تطابق الشكل قبل/بعد إعادة الهيكلة: تُلتقط اللقطات المرجعية من الكود الأصلي ثم تُقارن بالكود الجديد.
- *   1) خادم الكود الأصلي على 4301:  E2E_BASE_URL=http://localhost:4301 npx playwright test visual-parity --update-snapshots
- *   2) الكود الجديد:                E2E_BASE_URL=http://localhost:4300 npx playwright test visual-parity
+ * مشروع «visual» يعتمد على الاختبارات الوظيفية (في التشغيل الكامل يأتي بعدها)، فيُشغَّل وحده بـ --no-deps بعد setup لكل خادم:
+ *   1) خادم الكود الأصلي على 4301:
+ *        E2E_BASE_URL=http://localhost:4301 npx playwright test --project=setup --no-deps
+ *        E2E_BASE_URL=http://localhost:4301 npx playwright test --project=visual --no-deps --update-snapshots
+ *   2) الكود الجديد على 4300: الأمران نفسهما بـ E2E_BASE_URL=http://localhost:4300 وبلا --update-snapshots
  * اللقطات لا تُرفع إلى git (e2e/*-snapshots).
  */
 const PAGES: [string, string][] = [

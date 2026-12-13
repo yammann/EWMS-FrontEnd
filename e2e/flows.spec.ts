@@ -8,6 +8,7 @@ test('مفكرتي: إنشاء قائمة ثم حذفها', async ({ page }) => 
   await page.getByRole('button', { name: 'حفظ', exact: true }).click();
   await expect(page).toHaveURL(/\/todo-lists\/\d+/); // بعد الإنشاء تُفتح القائمة الجديدة
   await page.goto('/todo-lists');
+  await page.getByLabel('بحث في القوائم').fill(name);
   const card = page.getByRole('button', { name: 'فتح القائمة ' + name });
   await expect(card).toBeVisible();
 
@@ -96,7 +97,10 @@ test('الفروع: إنشاء فرع يظهر فوراً (إبطال التخز
   // الصفحة الأخرى (الأقسام) تقرأ من نفس التخزين: الفرع الجديد يظهر في قائمة الفروع بلا تحديث
   await page.goto('/departments');
   await page.locator('button.new-btn').click();
-  await expect(page.locator('#create-branch option', { hasText: name })).toHaveCount(1);
+  await page.locator('#create-branch').click();
+  await expect(
+    page.locator('.ss-list[role=listbox]').getByRole('option', { name, exact: true }),
+  ).toHaveCount(1);
   await page.keyboard.press('Escape');
 
   await page.goto('/branches');
