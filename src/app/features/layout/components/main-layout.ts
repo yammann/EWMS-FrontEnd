@@ -26,6 +26,7 @@ import { BackButton } from '@shared/ui/back-button';
 import { WorkdayCompanion, WorkdayPrayerChip, WorkdayTicker } from '@features/workday';
 import { hasOpenModal } from '@shared/ui/modal';
 import { roleLabel } from '@core/utils/roles';
+import { readJson, writeJson } from '@core/utils/storage';
 import {
   AppPermission,
   AppPermissionName,
@@ -523,27 +524,16 @@ export class MainLayout {
 
   /** المحفوظ باسم rail (اسمه منذ كان للوضع المطوي وحده). بلا قسم محفوظ في الوضع الموسّع: يُفتح قسم الصفحة الحالية */
   private loadSidebar() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(SIDEBAR_KEY) ?? 'null');
-      this.collapsed.set(saved?.collapsed === true);
-      this.openSection.set(typeof saved?.rail === 'string' ? saved.rail : null);
-    } catch {
-      /* التخزين غير متاح — الإعداد الافتراضي */
-    }
+    const saved = readJson(SIDEBAR_KEY) as { collapsed?: unknown; rail?: unknown } | null;
+    this.collapsed.set(saved?.collapsed === true);
+    this.openSection.set(typeof saved?.rail === 'string' ? saved.rail : null);
     if (!this.collapsed() && this.openSection() === null) {
       this.openSection.set(this.sections().find((s) => s.title && this.hasActive(s))?.id ?? null);
     }
   }
 
   private saveSidebar() {
-    try {
-      localStorage.setItem(
-        SIDEBAR_KEY,
-        JSON.stringify({ collapsed: this.collapsed(), rail: this.openSection() }),
-      );
-    } catch {
-      /* تجاهل */
-    }
+    writeJson(SIDEBAR_KEY, { collapsed: this.collapsed(), rail: this.openSection() });
   }
 
   logout() {

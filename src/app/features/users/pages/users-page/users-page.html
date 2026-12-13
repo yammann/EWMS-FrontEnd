@@ -44,11 +44,11 @@
         }
       </div>
     } @else if (users().length && !filtered().length) {
-      <div class="empty-state">
+      <app-empty-state>
         <div class="empty-icon"><app-icon name="search" /></div>
         <h3>لا توجد نتائج</h3>
         <p>لا يطابق أي مستخدم «{{ search() }}».</p>
-      </div>
+      </app-empty-state>
     } @else if (users().length) {
       <div class="table-wrap">
         <table class="users-table">
@@ -127,13 +127,13 @@
       </div>
       <app-pager [sizes]="pager.sizes" [page]="pager.page()" [pageSize]="pager.size()" [total]="pager.total()" (pageChange)="pager.go($event)" (sizeChange)="pager.setSize($event)" />
     } @else if (!crud.loadError()) {
-      <div class="empty-state">
+      <app-empty-state>
         <div class="empty-icon">
           <app-icon name="users" />
         </div>
         <h3>لا يوجد مستخدمون</h3>
         <p>ابدأ بالضغط على زر "مستخدم جديد" في الأعلى.</p>
-      </div>
+      </app-empty-state>
     }
   </section>
 

@@ -64,8 +64,8 @@
         }
       </div>
     } @else if (roles().length && !filteredRoles().length) {
-      <div class="empty-state"><p>لا توجد أدوار مطابقة لـ «{{ search() }}».</p>
-        <button type="button" class="btn btn-ghost btn-sm" (click)="clearSearch()">مسح البحث</button></div>
+      <app-empty-state><p>لا توجد أدوار مطابقة لـ «{{ search() }}».</p>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="clearSearch()">مسح البحث</button></app-empty-state>
     } @else if (roles().length) {
       <div class="table-wrap">
         <table class="roles-table">
@@ -147,13 +147,13 @@
       </div>
       <app-pager [sizes]="pager.sizes" [page]="pager.page()" [pageSize]="pager.size()" [total]="pager.total()" (pageChange)="pager.go($event)" (sizeChange)="pager.setSize($event)" />
     } @else if (!crud.loadError()) {
-      <div class="empty-state">
+      <app-empty-state>
         <div class="empty-icon">
           <app-icon name="shield" />
         </div>
         <h3>لا توجد أدوار</h3>
         <p>ابدأ بالضغط على زر "دور جديد" في الأعلى.</p>
-      </div>
+      </app-empty-state>
     }
   </section>
 

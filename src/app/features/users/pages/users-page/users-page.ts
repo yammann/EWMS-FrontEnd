@@ -37,10 +37,12 @@ import {
 } from '../../utils/user-form';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { FormActions } from '@shared/ui/form-actions';
+import { EmptyState } from '@shared/ui/empty-state';
 
 @Component({
   selector: 'app-users-page',
   imports: [
+    EmptyState,
     FormActions,
     SearchSelect,
     SelectOption,

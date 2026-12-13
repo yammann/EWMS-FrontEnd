@@ -24,6 +24,7 @@ import {
 } from '../../utils/permission-tree';
 import { Icon } from '@shared/ui/icon';
 import { FormActions } from '@shared/ui/form-actions';
+import { EmptyState } from '@shared/ui/empty-state';
 
 type ModalType = 'create' | 'edit';
 
@@ -34,6 +35,7 @@ type ModalType = 'create' | 'edit';
 @Component({
   selector: 'app-roles-page',
   imports: [
+    EmptyState,
     FormActions,
     Icon,
     Alert,
