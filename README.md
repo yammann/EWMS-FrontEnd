@@ -18,6 +18,7 @@ npm start     # خادم التطوير على http://localhost:4200
 |---|---|
 | `npm run verify` | **قبل أي commit**: فحص التنسيق (Prettier) ثم lint ثم فحص دورات الاستيراد والتصديرات الميتة والألوان الخام ثم اختبارات الوحدة ثم البناء |
 | `npm test` | اختبارات الوحدة (Vitest) |
+| `npm run test:coverage` | الاختبارات مع تقرير التغطية لكل ملفات `src/app` (حتى التي لا يحمّلها أي اختبار) في `coverage/` |
 | `npm run build` | البناء الإنتاجي في `dist/` (مع ميزانية حجم الحزمة الأولى) |
 | `npm run lint` | ESLint مع حدود الطبقات بين `core` و`shared` و`features` |
 | `npm run format` | تنسيق ملفات TS وSCSS بـ Prettier (قوالب `.html` مستثناة: انظر `.prettierignore`) |
