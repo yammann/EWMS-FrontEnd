@@ -16,10 +16,11 @@ npm start     # خادم التطوير على http://localhost:4200
 
 | الأمر | ما يفعله |
 |---|---|
-| `npm run verify` | **قبل أي commit**: lint ثم فحص دورات الاستيراد والتصديرات الميتة والألوان الخام ثم اختبارات الوحدة ثم البناء |
+| `npm run verify` | **قبل أي commit**: فحص التنسيق (Prettier) ثم lint ثم فحص دورات الاستيراد والتصديرات الميتة والألوان الخام ثم اختبارات الوحدة ثم البناء |
 | `npm test` | اختبارات الوحدة (Vitest) |
 | `npm run build` | البناء الإنتاجي في `dist/` (مع ميزانية حجم الحزمة الأولى) |
 | `npm run lint` | ESLint مع حدود الطبقات بين `core` و`shared` و`features` |
+| `npm run format` | تنسيق ملفات TS وSCSS بـ Prettier (قوالب `.html` مستثناة: انظر `.prettierignore`) |
 | `npm run e2e` | Playwright — يحتاج الباكاند وخادم الواجهة و`E2E_ADMIN_PASSWORD` (انظر `playwright.config.ts`) |
 | `npm run metrics:duplicates` | تقرير الكود المكرر (jscpd) |
 | `npm run icons` | يولّد `public/icons.svg` من `scripts/icons/icon-paths.mjs` بعد إضافة أيقونة |

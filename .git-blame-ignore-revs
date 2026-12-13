@@ -1,0 +1,6 @@
+# commits تنسيق فقط: يتخطّاها git blame بعد
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# (GitHub يقرأ هذا الملف تلقائياً)
+
+# تنسيق: Prettier على ملفات TypeScript وSCSS (2026-12-13)
+b76ab4d601f784cd715c3dd84f944ececb2af7e1
