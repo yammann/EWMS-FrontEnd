@@ -12,7 +12,7 @@ export type StatTone = 'green' | 'blue' | 'purple' | 'orange' | 'red';
   selector: 'app-stat-tile',
   imports: [Icon],
   template: `
-    <article class="stat-card tile tone-{{ tone() }}" [class.stat-alert]="alert()">
+    <article class="stat-card tile" [class.tone-red]="tone() === 'red'" [class.stat-alert]="alert()">
       <div class="tile-main">
         <span class="stat-label">{{ label() }}</span>
         <strong class="stat-value">{{ value() }}</strong>
@@ -23,14 +23,15 @@ export type StatTone = 'green' | 'blue' | 'purple' | 'orange' | 'red';
           </div>
         }
       </div>
-      <span class="stat-icon {{ tone() }}" aria-hidden="true"><app-icon [name]="icon()" /></span>
+      <span class="stat-icon" [class.red]="tone() === 'red'" aria-hidden="true"><app-icon [name]="icon()" /></span>
     </article>`,
   styles: [
     `
     :host { display: block; min-width: 0; }
 
+    /* اللون يحمل معنى فقط: البطاقات محايدة، و«red» (متأخرة/هامة) أو alert تُبرزان */
     .tile {
-      --tone: var(--brand-600);
+      --tone: var(--ink-400);
       height: 100%;
       box-sizing: border-box;
       display: flex;
@@ -40,13 +41,12 @@ export type StatTone = 'green' | 'blue' | 'purple' | 'orange' | 'red';
       padding: 20px 22px;
       isolation: isolate;
     }
-    .tone-blue { --tone: var(--info-500); }
-    .tone-purple { --tone: var(--purple-500); }
-    .tone-orange { --tone: var(--warning-500); }
     .tone-red { --tone: var(--danger-600); }
+    .stat-alert:not(.tone-red) { --tone: var(--brand-600); }
 
-    /* شريط لوني على حافة البداية + توهّج خفيف خلف الأيقونة */
-    .tile::before {
+    /* شريط لوني على حافة البداية — للبطاقة البارزة فقط */
+    .tone-red::before,
+    .stat-alert::before {
       content: '';
       position: absolute;
       inset-block: 20px;
@@ -56,18 +56,6 @@ export type StatTone = 'green' | 'blue' | 'purple' | 'orange' | 'red';
       border-end-end-radius: 3px;
       background: var(--tone);
     }
-    .tile::after {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      top: -70px;
-      inset-inline-end: -60px;
-      width: 180px;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 13%, transparent), transparent);
-    }
-
     .tile-main {
       min-width: 0;
       flex: 1;
@@ -78,13 +66,13 @@ export type StatTone = 'green' | 'blue' | 'purple' | 'orange' | 'red';
     .stat-label {
       color: var(--ink-500);
       font-size: var(--text-base);
-      font-weight: 600;
+      font-weight: 400;
       line-height: 1.5;
     }
     .stat-value {
       margin-top: 8px;
       font-size: var(--text-5xl);
-      font-weight: 800;
+      font-weight: 700;
       line-height: 1.15;
       overflow-wrap: anywhere;
     }
@@ -99,10 +87,11 @@ export type StatTone = 'green' | 'blue' | 'purple' | 'orange' | 'red';
       width: 48px;
       height: 48px;
       border-radius: var(--radius-lg);
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 18%, transparent);
+      color: var(--ink-500);
+      background: var(--fill);
     }
     .stat-icon app-icon { width: 22px; height: 22px; }
-    .stat-icon.orange { color: var(--warning-700); }
+    .stat-icon.red { color: var(--danger-600); background: var(--danger-100); }
 
     .stat-alert {
       border-color: color-mix(in srgb, var(--tone) 40%, var(--border));

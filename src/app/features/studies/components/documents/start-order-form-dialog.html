@@ -27,7 +27,7 @@
             @else if (regional() && !outside()) { <small class="hint">رئيس قسم التنسيق والارتباط</small> }</label>
           @if (outside()) {
             <label class="form-field"><span class="form-label">اسم مدير المشروع (من خارج النظام)</span>
-              <input formControlName="externalManagerName" maxlength="200" placeholder="الاسم الثلاثي">
+              <input autocomplete="off" formControlName="externalManagerName" maxlength="200" placeholder="الاسم الثلاثي">
               @if (form.hasError('outsideName') && form.controls.externalManagerName.touched) { <small class="form-error">اكتب اسم مدير المشروع</small> }
               @else { <small class="hint">{{ outsideHint }}</small> }</label>
           }
@@ -50,9 +50,9 @@
         <div class="rows">
           @for (r of form.controls.resources.controls; track r; let i = $index) {
             <div class="row item-row" [formGroupName]="i">
-              <label class="form-field"><span class="form-label">المورد</span><input formControlName="item" maxlength="200"></label>
-              <label class="form-field"><span class="form-label">الكمية</span><input type="number" formControlName="quantity" min="0" step="any"></label>
-              <label class="form-field"><span class="form-label">ملاحظة</span><input formControlName="note" maxlength="500"></label>
+              <label class="form-field"><span class="form-label">المورد</span><input autocomplete="off" formControlName="item" maxlength="200"></label>
+              <label class="form-field"><span class="form-label">الكمية</span><input autocomplete="off" type="number" formControlName="quantity" min="0" step="any"></label>
+              <label class="form-field"><span class="form-label">ملاحظة</span><input autocomplete="off" formControlName="note" maxlength="500"></label>
               <button type="button" class="icon-btn row-remove" aria-label="حذف المورد" (click)="remove(form.controls.resources, i)"><app-icon name="trash" [size]="16" /></button>
             </div>
           }

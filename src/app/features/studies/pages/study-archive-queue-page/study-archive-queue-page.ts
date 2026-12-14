@@ -53,7 +53,7 @@ const VIEWS: { key: View; label: string; phase: StudyQualityPhase; empty: string
               <button type="button" role="tab" [class.on]="view() === v.key" [attr.aria-selected]="view() === v.key" (click)="setView(v.key)">{{ v.label }}</button>
             }
           </nav>
-          <input #q class="search" type="search" dir="auto" placeholder="بحث بالكود أو اسم المشروع…" aria-label="بحث"
+          <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="بحث بالكود أو اسم المشروع…" aria-label="بحث"
                  [value]="search()" (input)="search.set(q.value); changed()">
         </div>
       </div>

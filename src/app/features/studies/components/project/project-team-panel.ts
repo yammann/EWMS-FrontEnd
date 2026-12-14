@@ -33,7 +33,7 @@ interface DepartmentOption {
   styles: [
     `
     .departments { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-    .department { padding: 14px; border-radius: 14px; background: var(--fill); display: grid; gap: 10px; align-content: start; min-width: 0; }
+    .department { padding: 14px; border-radius: var(--radius-lg); background: var(--fill); display: grid; gap: 10px; align-content: start; min-width: 0; }
     header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
     header small { display: block; }
     .actions { display: flex; align-items: center; gap: 4px; }

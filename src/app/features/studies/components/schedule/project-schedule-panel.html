@@ -21,7 +21,7 @@
           <strong>{{ s.title }}</strong>
           @if (fileOf(s.kind); as f) {
             <span class="file-name" [title]="f.fileName">{{ f.fileName }}</span>
-            <small class="muted">{{ size(f.size) }} · {{ f.uploadedByName }} · {{ f.uploadedAt | utc | date:'yyyy/MM/dd HH:mm' }}</small>
+            <small class="muted">{{ size(f.size) }}، {{ f.uploadedByName }}، {{ f.uploadedAt | utc | date:'yyyy/MM/dd HH:mm' }}</small>
           } @else {
             <small class="muted">لم يُرفع بعد — {{ s.hint }}</small>
           }

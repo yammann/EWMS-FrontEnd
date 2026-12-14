@@ -38,7 +38,7 @@
   <div class="toolbar">
     <label class="search">
       <span class="sr-only">بحث</span>
-      <input #t1 type="search" placeholder="بحث بالعنوان أو الجهة أو المُسنِد…" [value]="search()" (input)="search.set(t1.value)">
+      <input autocomplete="off" #t1 type="search" placeholder="بحث بالعنوان أو الجهة أو المُسنِد…" [value]="search()" (input)="search.set(t1.value)">
     </label>
     <app-select #t2 [value]="priorityFilter()" (change)="setPriorityFilter(t2.value)" aria-label="تصفية حسب الأولوية">
       <option value="">كل الأولويات</option>
@@ -98,7 +98,7 @@
                 <div class="card-top">
                   <span class="prio p-{{ t.priority }}">{{ t.priorityAr }}</span>
                   @if (dueState(t); as due) {
-                    <span class="due {{ due }}">{{ due === 'late' ? 'متأخرة' : 'قريباً' }} · {{ t.dueDate | date:'MM/dd' }}</span>
+                    <span class="due {{ due }}">{{ due === 'late' ? 'متأخرة' : 'قريباً' }}، {{ t.dueDate | date:'MM/dd' }}</span>
                   } @else if (t.dueDate) {
                     <span class="due">{{ t.dueDate | date:'yyyy/MM/dd' }}</span>
                   }

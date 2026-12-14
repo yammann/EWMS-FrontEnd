@@ -15,7 +15,7 @@
     <div>
       <span class="eyebrow">لوحة رئيس المكتب</span>
       <h1>{{ data()?.officeName || 'المكتب' }}</h1>
-      @if (data(); as d) { <p class="header-sub">{{ d.branchName }} / {{ d.departmentName }}@if (d.managerNames) { · رئيس المكتب: {{ d.managerNames }} }</p> }
+      @if (data(); as d) { <p class="header-sub">{{ d.branchName }} / {{ d.departmentName }}@if (d.managerNames) {، رئيس المكتب: {{ d.managerNames }} }</p> }
     </div>
     <div class="header-actions"><button class="btn btn-ghost" (click)="load()" [disabled]="loading()">تحديث</button></div>
 </ng-template>

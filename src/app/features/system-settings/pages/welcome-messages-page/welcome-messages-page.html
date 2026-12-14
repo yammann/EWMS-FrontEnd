@@ -24,7 +24,6 @@
   <section class="panel">
     <div class="panel-heading">
       <div>
-        <span class="panel-kicker">المكتبة</span>
         <h2>الرسائل حسب فترات اليوم</h2>
         <p>اختر فترة لعرض رسائلها. «معاينة» تعرض الرسالة في وسط الشريط العلوي بحركتها الفعلية.</p>
       </div>
@@ -94,7 +93,7 @@
                 <td>
                   <div class="when">
                     <strong>{{ periodLabel[m.period] ?? m.periodName }}</strong>
-                    <small>{{ daysLabel(m.daysOfWeek) }}@if (m.season) { · {{ m.seasonName }} }</small>
+                    <small>{{ daysLabel(m.daysOfWeek) }}@if (m.season) {، {{ m.seasonName }} }</small>
                   </div>
                 </td>
                 <td>
@@ -128,7 +127,7 @@
   </section>
 
   @if (crud.dialog(); as dlg) {
-    <app-modal kicker="إجراء" [heading]="title(dlg.mode)" [busy]="crud.saving()" (closed)="crud.close()">
+    <app-modal [heading]="title(dlg.mode)" [busy]="crud.saving()" (closed)="crud.close()">
       <form [formGroup]="form" (ngSubmit)="save()">
         <div class="modal-body form-stack">
           <app-alert [message]="crud.formError()" />
@@ -153,7 +152,7 @@
 
           <label class="form-field">
             <span class="form-label">العنوان <small class="hint">(اختياري — الفارغ يظهر «{{ defaultTitle }}»)</small></span>
-            <input formControlName="title" [maxlength]="titleMax" placeholder="مثال: صباح الخير {{ nameToken }}">
+            <input autocomplete="off" formControlName="title" [maxlength]="titleMax" placeholder="مثال: صباح الخير {{ nameToken }}">
           </label>
 
           <label class="form-field">
@@ -167,7 +166,7 @@
 
           <label class="form-field">
             <span class="form-label">المصدر <small class="hint">(اختياري — مثل «رواه مسلم» أو «البقرة: 286»)</small></span>
-            <input formControlName="source" [maxlength]="sourceMax">
+            <input autocomplete="off" formControlName="source" [maxlength]="sourceMax">
           </label>
 
           <div class="form-field">

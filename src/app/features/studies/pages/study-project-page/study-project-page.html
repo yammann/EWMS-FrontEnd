@@ -1,12 +1,12 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <span class="eyebrow">فرع الدراسات · مشروع</span>
+      <span class="eyebrow">فرع الدراسات / مشروع</span>
       <h1 class="title">
         @if (project(); as p) { <span class="mono">{{ p.code }}</span> <app-study-status-chip kind="project" [status]="p.status" [name]="p.statusName" /> }
         @else { {{ loading() ? 'جارٍ التحميل…' : 'مشروع' }} }
       </h1>
-      <p class="muted">@if (project(); as p) { {{ p.name }} · {{ p.branchName }} } @else { &nbsp; }</p>
+      <p class="muted">@if (project(); as p) { {{ p.name }}، {{ p.branchName }} } @else { &nbsp; }</p>
     </div>
     <div class="header-actions">
       <a class="btn btn-ghost" routerLink="/studies/projects">كل المشاريع</a>
@@ -68,14 +68,14 @@
         @case (2) {
           @if (awaitingBranchHead()) {
             <p class="alert state-note" role="status"><app-icon name="clock" [size]="16" />
-              <span><strong>اعتمده ضبط الجودة — بانتظار توقيع رئيس الفرع</strong>@if (p.qualityApprovedByName) {<span> — اعتمده {{ p.qualityApprovedByName }}</span>}@if (p.qualityApprovedAt) {<span> · {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+              <span><strong>اعتمده ضبط الجودة — بانتظار توقيع رئيس الفرع</strong>@if (p.qualityApprovedByName) {<span> — اعتمده {{ p.qualityApprovedByName }}</span>}@if (p.qualityApprovedAt) {<span>، {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}.
               @if (p.canApproveQualityAsBranchHead) { راجع تقرير ضبط الجودة ومراحله ثم وقّع الاعتماد فينتقل المشروع إلى مخطط التنفيذ الزمني، أو أعده إلى ضبط الجودة بسبب. }
               @else { توقيع رئيس الفرع ينقل المشروع إلى مخطط التنفيذ الزمني، وإعادته (بسبب) ترجعه إلى ضبط الجودة. }
               المراحل مقفلة حتى يقرّر.</span></p>
           } @else {
             @if (branchHeadReturned(); as r) {
               <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
-                <span><strong>أعاد رئيس الفرع اعتماد ضبط الجودة</strong><span> · {{ r.at | utc | date:'yyyy/MM/dd' }}</span>: «{{ r.reason }}».
+                <span><strong>أعاد رئيس الفرع اعتماد ضبط الجودة</strong><span>، {{ r.at | utc | date:'yyyy/MM/dd' }}</span>: «{{ r.reason }}».
                 يراجع قسم ضبط الجودة مراحله (يفتحها أو يضيف مراحل أو يعيد المشروع إلى الأقسام) ثم يعتمد من جديد فيعود إلى رئيس الفرع.</span></p>
             }
             <p class="alert state-note" role="status"><app-icon name="checklist" [size]="16" />
@@ -87,12 +87,12 @@
         @case (3) {
           @if (scheduleReturned(); as r) {
             <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
-              <span><strong>أُعيد المخطط</strong>@if (r.signer) {<span> — {{ r.signer.signerRoleName }}@if (r.signer.signerName) { ({{ r.signer.signerName }}) }</span>}<span> · {{ r.at | utc | date:'yyyy/MM/dd' }}</span>:
+              <span><strong>أُعيد المخطط</strong>@if (r.signer) {<span> — {{ r.signer.signerRoleName }}@if (r.signer.signerName) { ({{ r.signer.signerName }}) }</span>}<span>، {{ r.at | utc | date:'yyyy/MM/dd' }}</span>:
               «{{ r.reason }}». يستبدل التخطيط وإدارة المشاريع الملف ثم يؤكد الرفع من جديد، فتبدأ التواقيع من أولها.</span>
               @if (showSchedule() && activeTab() !== 'schedule') { <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('schedule')">مخطط التنفيذ</button> }</p>
           } @else {
             <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
-              <span><strong>اعتمد ضبط الجودة المشروع</strong>@if (p.qualityApprovedByName) {<span> — {{ p.qualityApprovedByName }}</span>}@if (p.qualityApprovedAt) {<span> · {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}@if (p.qualityBranchHeadApprovedAt) {<span>، ووقّعه رئيس الفرع · {{ p.qualityBranchHeadApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+              <span><strong>اعتمد ضبط الجودة المشروع</strong>@if (p.qualityApprovedByName) {<span> — {{ p.qualityApprovedByName }}</span>}@if (p.qualityApprovedAt) {<span>، {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}@if (p.qualityBranchHeadApprovedAt) {<span>، ووقّعه رئيس الفرع، {{ p.qualityBranchHeadApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}.
               الخطوة التالية الإلزامية: رفع مخطط التنفيذ الزمني (ملف PDF، وXML اختياري للعرض التفاعلي) من التخطيط وإدارة المشاريع وتأكيده، ثم تواقيع اعتماده والطباعة والأرشفة وتأكيد التسليم.</span>
               @if (showSchedule() && activeTab() !== 'schedule') { <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('schedule')">مخطط التنفيذ</button> }</p>
           }
@@ -100,18 +100,18 @@
         @case (4) {
           @if (p.scheduleApprovedAt) {
             <p class="alert alert-success state-note" role="status"><app-icon name="printer" [size]="16" />
-              <span><strong>اعتُمد المخطط بكامل تواقيعه</strong>@if (p.scheduleApprovedByName) {<span> — {{ p.scheduleApprovedByName }}</span>}<span> · {{ p.scheduleApprovedAt | utc | date:'yyyy/MM/dd' }}</span>.
+              <span><strong>اعتُمد المخطط بكامل تواقيعه</strong>@if (p.scheduleApprovedByName) {<span> — {{ p.scheduleApprovedByName }}</span>}<span>، {{ p.scheduleApprovedAt | utc | date:'yyyy/MM/dd' }}</span>.
               الخطوة التالية: الطباعة والأرشفة — يطبع مكتب الطباعة مخططات المشروع ويؤكد، ثم يؤكد {{ handoverConfirmers }} التسليم.</span></p>
           } @else {
             <p class="alert state-note" role="status"><app-icon name="clock" [size]="16" />
-              <span><strong>بانتظار اعتماد مخطط التنفيذ الزمني</strong>@if (p.scheduleSubmittedByName) {<span> — أكّده {{ p.scheduleSubmittedByName }}</span>}@if (p.scheduleSubmittedAt) {<span> · {{ p.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+              <span><strong>بانتظار اعتماد مخطط التنفيذ الزمني</strong>@if (p.scheduleSubmittedByName) {<span> — أكّده {{ p.scheduleSubmittedByName }}</span>}@if (p.scheduleSubmittedAt) {<span>، {{ p.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }}</span>}.
               يُوقَّع بالترتيب: {{ scheduleSigners() }}، وأي رفض يعيده إلى التخطيط.</span>
               @if (showSchedule() && activeTab() !== 'schedule') { <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('schedule')">التواقيع</button> }</p>
           }
         }
         @case (5) {
           <p class="alert state-note" role="status"><app-icon name="clock" [size]="16" />
-            <span><strong>طُبعت المخططات وأُرشفت</strong>@if (p.archivedByName) {<span> — {{ p.archivedByName }}</span>}@if (p.archivedAt) {<span> · {{ p.archivedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+            <span><strong>طُبعت المخططات وأُرشفت</strong>@if (p.archivedByName) {<span> — {{ p.archivedByName }}</span>}@if (p.archivedAt) {<span>، {{ p.archivedAt | utc | date:'yyyy/MM/dd' }}</span>}.
             المشروع بانتظار تأكيد التسليم من {{ handoverConfirmers }}، والمخططات ومخطط التنفيذ مقفلة.</span></p>
         }
         @default {
@@ -146,7 +146,7 @@
         <div><dt>{{ p.canViewFull ? 'المراحل' : 'مراحلك' }}</dt><dd>{{ p.stages.length }}</dd></div>
         <div><dt>التخطيط</dt><dd>{{ fmt(p.plannedStartDate) }} ← {{ fmt(p.plannedEndDate) }}</dd></div>
         <div><dt>الفعلي</dt><dd>{{ fmt(p.actualStartDate) }} ← {{ fmt(p.actualEndDate) }}</dd></div>
-        <div><dt>أنشأه</dt><dd>{{ p.createdByName }} · {{ p.createdAt | utc | date:'yyyy/MM/dd' }}</dd></div>
+        <div><dt>أنشأه</dt><dd>{{ p.createdByName }}، {{ p.createdAt | utc | date:'yyyy/MM/dd' }}</dd></div>
       </dl>
     </section>
 

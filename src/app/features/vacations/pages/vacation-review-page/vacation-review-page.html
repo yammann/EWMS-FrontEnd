@@ -29,7 +29,7 @@
     @for (v of cards.items(); track v.id) {
       <article class="panel review-item">
         <div class="panel-heading"><div><h2>{{ v.userName }}</h2><p>{{ v.branchName }} / {{ v.departmentName }}</p></div><span class="status-badge status-pending">{{ v.statusAr }}</span></div>
-        <h3>{{ v.vacationTypeName }} · أيام العمل: {{ days(v.vacDayCount) }} · {{ v.paymentStatusAr }}</h3>
+        <h3>{{ v.vacationTypeName }}، أيام العمل: {{ days(v.vacDayCount) }}، {{ v.paymentStatusAr }}</h3>
         <p class="muted" dir="ltr">{{ v.requestNumber }}</p>
         <p>{{ v.startVac | date:'yyyy/MM/dd' }} — {{ v.endVac | date:'yyyy/MM/dd' }}</p><p class="wrap">{{ v.vacReason || 'لم يُذكر سبب' }}</p>
         <app-vacation-attachments [attachments]="v.attachments" />

@@ -37,8 +37,8 @@ export function qualityReportProblem(file: File): string | null {
         @if (report(); as r) {
           <span class="file-name" [title]="r.fileName">{{ r.fileName }}
             @if (highlight() && r.isCurrent) { <span class="tag">الحالي</span> }</span>
-          <small class="muted">{{ size(r.size) }} · {{ r.uploadedByName }} · {{ r.uploadedAt | utc | date:'yyyy/MM/dd HH:mm' }}
-            @if (showRound()) { · جولة الإحالة {{ r.referredAt | utc | date:'yyyy/MM/dd' }} }</small>
+          <small class="muted">{{ size(r.size) }}، {{ r.uploadedByName }}، {{ r.uploadedAt | utc | date:'yyyy/MM/dd HH:mm' }}
+            @if (showRound()) {، جولة الإحالة {{ r.referredAt | utc | date:'yyyy/MM/dd' }} }</small>
         } @else {
           <small class="muted">{{ emptyText() }}</small>
         }
@@ -75,14 +75,14 @@ export function qualityReportProblem(file: File): string | null {
     `
     :host { display: block; min-width: 0; }
     .report { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px;
-      border-radius: 12px; background: var(--material, #fff); }
+      border-radius: var(--radius-md); background: var(--material, #fff); }
     .report.empty { background: transparent; border: 1.5px dashed var(--ink-300); }
     .report.current { box-shadow: inset 3px 0 0 var(--brand-600); }
     .file-icon { color: var(--brand-700); }
     .body { display: grid; gap: 3px; min-width: 0; }
-    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-base); font-weight: 600; color: var(--ink-900); }
+    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-base); font-weight: 700; color: var(--ink-900); }
     small { font-size: var(--text-sm); }
-    .tag { margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; font-size: var(--text-xs); color: var(--brand-700); background: var(--brand-50); }
+    .tag { margin-inline-start: 6px; padding: 1px 8px; border-radius: var(--radius-full); font-size: var(--text-xs); color: var(--brand-700); background: var(--brand-50); }
     .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
     .bar { height: 6px; border-radius: 3px; background: var(--fill-strong); overflow: hidden; margin-top: 4px; }
     .bar span { display: block; height: 100%; background: var(--brand-600); transition: width .2s; }

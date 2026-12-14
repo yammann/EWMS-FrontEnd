@@ -1,5 +1,5 @@
 <div class="page">
-  <app-page-header eyebrow="الصيانة · قطع الغيار" heading="تقارير قطع الغيار" subtitle="المخزون، أكثر القطع صرفاً، وتكلفة الأجهزة على مدى عمرها">
+  <app-page-header eyebrow="الصيانة / قطع الغيار" heading="تقارير قطع الغيار" subtitle="المخزون، أكثر القطع صرفاً، وتكلفة الأجهزة على مدى عمرها">
 
         @if (can().viewParts) { <a class="btn btn-ghost" routerLink="/maintenance/parts">قطع الغيار</a> }
         <button class="btn btn-ghost" type="button" (click)="load()" [disabled]="loading()">تحديث</button>

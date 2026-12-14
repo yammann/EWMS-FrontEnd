@@ -1,12 +1,12 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <span class="eyebrow">فرع الدراسات · اعتماد المخططات الأولي</span>
+      <span class="eyebrow">فرع الدراسات / اعتماد المخططات الأولي</span>
       <h1 class="title">
         @if (cda(); as d) { <span class="mono">{{ d.cdaNumber }}</span> <app-study-status-chip [kind]="decisionKind" [status]="d.decision" [name]="d.decisionName" /> }
         @else { {{ loading() ? 'جارٍ التحميل…' : 'CDA' }} }
       </h1>
-      @if (cda(); as d) { <p class="muted">{{ d.drawingName }} · {{ d.versionLabel }}</p> }
+      @if (cda(); as d) { <p class="muted">{{ d.drawingName }}، {{ d.versionLabel }}</p> }
     </div>
     <div class="header-actions">
       @if (cda(); as d) {
@@ -28,7 +28,7 @@
         <div><dt>تاريخ الاعتماد</dt><dd>{{ d.cdaDate | date:'yyyy/MM/dd' }}</dd></div>
         <div><dt>المشروع</dt><dd><a class="mono" [routerLink]="['/studies/projects', d.projectId]">{{ d.projectCode }}</a></dd></div>
         <div><dt>المخطط</dt><dd><a [routerLink]="['/studies/drawings', d.drawingId]">{{ d.drawingName }}</a> — {{ d.versionLabel }}</dd></div>
-        <div><dt>أنشأه</dt><dd>{{ d.createdByName }} · {{ d.createdAt | utc | date:'yyyy/MM/dd' }}</dd></div>
+        <div><dt>أنشأه</dt><dd>{{ d.createdByName }}، {{ d.createdAt | utc | date:'yyyy/MM/dd' }}</dd></div>
         <div class="wide"><dt>المحتوى</dt><dd class="pre">{{ d.content || '—' }}</dd></div>
         <div class="wide"><dt>الملاحظات الفنية</dt><dd class="pre">{{ d.technicalNotes || '—' }}</dd></div>
       </dl>

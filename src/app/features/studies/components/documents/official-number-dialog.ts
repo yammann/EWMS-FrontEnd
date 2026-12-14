@@ -26,7 +26,7 @@ import {
         <div class="modal-body form-stack">
           <app-alert [message]="error()" />
           <label class="form-field"><span class="form-label">رقم الطلب من الديوان المركزي</span>
-            <input formControlName="requestNumber" maxlength="30" dir="auto" required>
+            <input autocomplete="off" formControlName="requestNumber" maxlength="30" dir="auto" required>
             @if (form.controls.requestNumber.touched && form.controls.requestNumber.invalid) {
               <small class="form-error">{{ form.controls.requestNumber.hasError('verbalNumber') ? '«' + placeholder + '» رقم الطلب الشفهي، أدخل الرقم الرسمي.'
                 : form.controls.requestNumber.hasError('lettersAndDigits') ? lettersHint + '.' : 'أدخل رقم الطلب.' }}</small>

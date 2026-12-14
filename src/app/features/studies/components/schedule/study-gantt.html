@@ -145,7 +145,7 @@
           @if (t.row.sub) { <span class="tip-sub">{{ t.row.sub }}</span> }
           <span class="tip-line">{{ dateText(t.row) }}</span>
           @if (t.row.kind !== 'milestone') {
-            <span class="tip-line">الإنجاز {{ t.row.progress }}% · {{ t.row.statusName }}</span>
+            <span class="tip-line">الإنجاز {{ t.row.progress }}%، {{ t.row.statusName }}</span>
             @if (t.row.state === 'late') { <span class="tip-late">متأخرة {{ t.row.lateDays }} {{ t.row.lateDays === 1 ? 'يوم' : 'أيام' }}</span> }
           } @else { <span class="tip-line">{{ t.row.statusName }}</span> }
         </div>

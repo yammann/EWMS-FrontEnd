@@ -23,7 +23,6 @@
   <section class="panel">
     <div class="panel-heading">
       <div>
-        <span class="panel-kicker">السجل</span>
         <h2>قائمة الأقسام</h2>
         <p>اضغط أيقونة التعديل لتحديث بيانات قسم، أو الحذف لإزالته.</p>
       </div>
@@ -109,11 +108,11 @@
        Modals
        ============================================================ -->
   @if (crud.dialog(); as dlg) {
-    <app-modal kicker="إجراء" [heading]="title(dlg.mode)" [busy]="crud.saving()" (closed)="crud.close()">
+    <app-modal [heading]="title(dlg.mode)" [busy]="crud.saving()" (closed)="crud.close()">
 
         <div class="modal-body">
           <app-entity-form [mode]="dlg.mode" [form]="form" [error]="crud.formError()" nameLabel="اسم القسم"
-                           namePlaceholder="مثال: قسم الأرشيف" descPlaceholder="وصف مختصر عن القسم..." createLabel="إنشاء القسم"
+                           namePlaceholder="مثال: قسم الأرشيف" descPlaceholder="وصف مختصر عن القسم…" createLabel="إنشاء القسم"
                            [saving]="crud.saving() ? dlg.mode : null" (submitted)="save()" (dismissed)="crud.close()">
             <app-icon nameIcon name="building" />
           <ng-container [formGroup]="form">

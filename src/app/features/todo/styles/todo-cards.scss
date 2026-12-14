@@ -113,7 +113,7 @@
 .t-name {
   margin: 0;
   font-size: var(--text-lg);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.5;
   color: var(--ink-900);
   overflow-wrap: anywhere;
@@ -155,7 +155,7 @@
   gap: 8px;
   margin-top: 12px;
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink-500);
 }
 .t-chip app-icon {
@@ -242,7 +242,7 @@ a.t-chip:hover {
   justify-content: flex-start;
   background: transparent;
   color: var(--ink-800);
-  font-weight: 600;
+  font-weight: 700;
   font-size: var(--text-base);
   text-align: start;
   box-shadow: none;
@@ -359,7 +359,7 @@ a.t-chip:hover {
   background: var(--ink-900);
   color: var(--surface);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -468,8 +468,14 @@ a.t-chip:hover {
   font-size: var(--text-lg);
   opacity: 0;
   transition: opacity 0.15s ease;
+  /* زر (بديل لوحة المفاتيح للسحب) بلا شكل الزر العام */
+  min-height: 0;
+  padding: 0 4px;
+  background: none;
+  line-height: 1.2;
 }
-.t-card:hover .t-grip {
+.t-card:hover .t-grip,
+.t-grip:focus-visible {
   opacity: 1;
 }
 @media (hover: none) {

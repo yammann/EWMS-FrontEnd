@@ -191,6 +191,8 @@ h2 {
   font-size: var(--text-sm);
 }
 .signer img {
+  /* width/height في الوسم نسبة مبدئية تحجز المكان قبل التحميل؛ الحجم الفعلي من الصورة */
+  width: auto;
   height: 52px;
   max-width: 90%;
   object-fit: contain;

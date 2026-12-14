@@ -45,7 +45,7 @@ const GROUP_ICONS: Record<string, IconName> = {
               <a class="report-card" [routerLink]="['/reports', r.key]">
                 <strong>{{ r.title }}</strong>
                 <span>{{ r.description }}</span>
-                <small><app-icon name="table" [size]="13" /> Excel <span aria-hidden="true">·</span> <app-icon name="printer" [size]="13" /> طباعة {{ r.landscape ? 'بالعرض' : 'بالطول' }}</small>
+                <small><app-icon name="table" [size]="13" /> Excel، <app-icon name="printer" [size]="13" /> طباعة {{ r.landscape ? 'بالعرض' : 'بالطول' }}</small>
               </a>
             }
           </div>

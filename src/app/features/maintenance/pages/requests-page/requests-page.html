@@ -16,7 +16,7 @@
           <option value="serialNumber">الرقم التسلسلي</option>
           <option value="model">الموديل</option>
         </app-select>
-        <input #t2 class="search" type="search" [placeholder]="searchField() === 'clientName' ? 'بحث باسم العميل…' : 'يبدأ بـ…'"
+        <input autocomplete="off" #t2 class="search" type="search" [placeholder]="searchField() === 'clientName' ? 'بحث باسم العميل…' : 'يبدأ بـ…'"
                [value]="searchText()" (input)="searchText.set(t2.value); changed()" aria-label="بحث">
       </div>
       <div class="segmented" role="tablist" aria-label="طريقة العرض">
@@ -71,7 +71,7 @@
               <tr class="clickable" (click)="open(r)">
                 <td><a class="number mono" [routerLink]="['/maintenance/requests', r.id]" (click)="$event.stopPropagation()">{{ r.number }}</a></td>
                 <td><span class="cell-strong">{{ r.clientName }}</span>@if (r.clientPhone) { <small class="mono">{{ phone(r.clientPhone) }}</small> }</td>
-                <td><span class="cell-strong">{{ r.deviceTypeName }}</span><small>{{ r.deviceCompanyName }}{{ r.model ? ' · ' + r.model : '' }}</small></td>
+                <td><span class="cell-strong">{{ r.deviceTypeName }}</span><small>{{ r.deviceCompanyName }}{{ r.model ? '، ' + r.model : '' }}</small></td>
                 <td>@if (r.serialNumber) { <span class="mono">{{ r.serialNumber }}</span> } @else { <span class="muted-cell">—</span> }</td>
                 <td>{{ r.damageTypeName }}</td>
                 <td><app-status-chip [name]="r.statusName" [color]="r.statusColor" /></td>

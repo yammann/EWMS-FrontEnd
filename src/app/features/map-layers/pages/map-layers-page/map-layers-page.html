@@ -16,7 +16,7 @@
             @for (br of branches(); track br.id) { <option [value]="br.id">{{ br.name }}</option> }
           </app-select>
         }
-        <input #t1 class="search" type="search" placeholder="بحث بالاسم أو الحقل…" [value]="search()" (input)="search.set(t1.value)" aria-label="بحث">
+        <input autocomplete="off" #t1 class="search" type="search" placeholder="بحث بالاسم أو الحقل…" [value]="search()" (input)="search.set(t1.value)" aria-label="بحث">
       </div>
     </div>
     @if (crud.loading()) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
@@ -42,7 +42,7 @@
                   <small>{{ filterSummary(l) }}</small>
                 } @else {
                 @for (f of visibleFields(l); track f.id) {
-                  <span class="field-chip" [title]="typeLabel(f.type) + (f.isRequired ? ' · مطلوب' : '')">{{ f.label }}@if (f.isRequired) {<b aria-label="مطلوب">*</b>}</span>
+                  <span class="field-chip" [title]="typeLabel(f.type) + (f.isRequired ? '، مطلوب' : '')">{{ f.label }}@if (f.isRequired) {<b aria-label="مطلوب">*</b>}</span>
                 } @empty { <span class="muted-cell">بلا حقول</span> }
                 @if (hiddenCount(l)) { <span class="muted-cell">+{{ hiddenCount(l) }} مخفي</span> }
                 }

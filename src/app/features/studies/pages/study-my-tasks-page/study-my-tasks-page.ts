@@ -140,7 +140,7 @@ export class StudyMyTasksPage {
             ? 'progress'
             : 'todo',
       late: this.isLate(t),
-      sub: `${t.projectCode} · ${t.stageName}`,
+      sub: `${t.projectCode}، ${t.stageName}`,
       details: [
         { label: 'المشروع', value: `${t.projectCode} — ${t.projectName}` },
         { label: 'المرحلة', value: t.stageName },

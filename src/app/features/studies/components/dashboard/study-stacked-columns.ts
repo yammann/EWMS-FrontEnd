@@ -57,7 +57,7 @@ import { niceStep } from '../../utils/chart-scale';
     .stack { position: relative; width: min(56%, 46px); display: flex; flex-direction: column-reverse; gap: 2px; }
     .col-total { position: absolute; bottom: calc(100% + 4px); inset-inline: -20px; text-align: center; font-size: var(--text-xs); color: var(--ink-700); font-variant-numeric: tabular-nums; }
     .seg { flex-basis: 0; min-height: 2px; display: grid; place-items: center; overflow: hidden; transition: opacity .15s var(--ease); }
-    .seg b { font-size: var(--text-xs); font-weight: 600; color: var(--surface); }
+    .seg b { font-size: var(--text-xs); font-weight: 700; color: var(--surface); }
     .seg.ink-dark b { color: var(--ink-800); }
     .seg.faded { opacity: .3; }
     .xlabels { display: flex; justify-content: space-around; margin-inline-start: 34px; font-size: var(--text-sm); color: var(--ink-600); }

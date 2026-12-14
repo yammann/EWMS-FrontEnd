@@ -24,7 +24,7 @@ import { FormActions } from './form-actions';
         } @else if (mode() === 'create') {
           <input [id]="mode() + '-name'" type="text" formControlName="name" [attr.maxlength]="nameMaxLength() || null" [placeholder]="namePlaceholder()" autocomplete="off" />
         } @else {
-          <input [id]="mode() + '-name'" type="text" formControlName="name" [attr.maxlength]="nameMaxLength() || null" />
+          <input autocomplete="off" [id]="mode() + '-name'" type="text" formControlName="name" [attr.maxlength]="nameMaxLength() || null" />
         }
         @if (nameControl.touched && nameControl.invalid) {
           <small class="form-error">أدخل اسماً لا يقل عن حرفين.</small>

@@ -1,5 +1,5 @@
 <div class="toolbar">
-  <input #q class="search" type="search" [value]="query()" (input)="query.set(q.value)" placeholder="بحث في المهام أو WBS أو الموارد" aria-label="بحث في مهام المخطط" />
+  <input autocomplete="off" #q class="search" type="search" [value]="query()" (input)="query.set(q.value)" placeholder="بحث في المهام أو WBS أو الموارد" aria-label="بحث في مهام المخطط" />
   @if (!compact()) {
     <div class="seg" role="group" aria-label="مستوى التكبير">
       @for (z of zooms; track z.key) { <button type="button" [class.on]="zoom() === z.key" [attr.aria-pressed]="zoom() === z.key" (click)="setZoom(z.key)">{{ z.label }}</button> }
@@ -22,10 +22,10 @@
   @if (filtersActive()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clearFilters()">مسح الفلاتر</button> }
 </div>
 <p class="meta">
-  @if (timeline().format) { <span class="source">{{ timeline().format }}</span> · }
+  @if (timeline().format) { <span class="source">{{ timeline().format }}</span>، }
   @if (filtersActive()) { {{ rows().length }} من } {{ timeline().taskCount }} مهمة
-  @if (toDayOf(timeline().startDate); as from) { · {{ fmtDay(from) }}@if (toDayOf(timeline().finishDate); as to) { ← {{ fmtDay(to) }} } }
-  @if (timeline().truncated) { <span class="warn"> · تُعرض أول {{ timeline().tasks.length }} مهمة فقط</span> }
+  @if (toDayOf(timeline().startDate); as from) {، {{ fmtDay(from) }}@if (toDayOf(timeline().finishDate); as to) { ← {{ fmtDay(to) }} } }
+  @if (timeline().truncated) {<span class="warn">، تُعرض أول {{ timeline().tasks.length }} مهمة فقط</span> }
 </p>
 
 @if (!rows().length) {
@@ -134,8 +134,8 @@
     @if (tip(); as t) {
       <div class="tip" role="tooltip" [style.left.px]="t.x" [style.top.px]="t.y">
         <strong>{{ t.row.task.name }}</strong>
-        <span>{{ dateText(t.row) }} · {{ durationText(t.row.task.durationDays) }}</span>
-        <span>الإنجاز {{ t.row.task.percentComplete }}%@if (t.row.task.isCritical) { · <b class="crit-text">حرجة</b> }@if (t.row.state === 'late') { · <b class="late">متأخرة</b> }</span>
+        <span>{{ dateText(t.row) }}، {{ durationText(t.row.task.durationDays) }}</span>
+        <span>الإنجاز {{ t.row.task.percentComplete }}%@if (t.row.task.isCritical) {، <b class="crit-text">حرجة</b> }@if (t.row.state === 'late') {، <b class="late">متأخرة</b> }</span>
         @if (t.row.task.resources) { <span class="muted">{{ t.row.task.resources }}</span> }
       </div>
     }
@@ -161,12 +161,12 @@
       <button type="button" class="btn btn-ghost btn-sm" (click)="selectedUid.set(null)">إغلاق</button>
     </header>
     <dl class="facts">
-      <div><dt>المدة المخططة</dt><dd>{{ dateText(s) }} · {{ durationText(s.task.durationDays) }}</dd></div>
+      <div><dt>المدة المخططة</dt><dd>{{ dateText(s) }}، {{ durationText(s.task.durationDays) }}</dd></div>
       <div><dt>الإنجاز</dt><dd [class.late]="s.state === 'late'">{{ s.task.percentComplete }}%@if (s.state === 'late') { — متأخرة }</dd></div>
       @if (s.task.actualStart) { <div><dt>الفعلي</dt><dd>{{ fmtDay(toDayOf(s.task.actualStart)!) }} ← {{ s.task.actualFinish ? fmtDay(toDayOf(s.task.actualFinish)!) : 'جارية' }}</dd></div> }
-      @if (s.baselineStart != null) { <div><dt>خط الأساس</dt><dd>{{ dateText({ start: s.baselineStart, end: s.baselineEnd }) }}@if (slipText(s.slip); as slip) { <small class="muted"> · {{ slip }}</small> }</dd></div> }
+      @if (s.baselineStart != null) { <div><dt>خط الأساس</dt><dd>{{ dateText({ start: s.baselineStart, end: s.baselineEnd }) }}@if (slipText(s.slip); as slip) {<small class="muted">، {{ slip }}</small> }</dd></div> }
       @if (s.task.resources) { <div><dt>الموارد</dt><dd>{{ s.task.resources }}</dd></div> }
-      <div><dt>النوع</dt><dd>{{ s.task.isMilestone ? 'معلم' : s.hasChildren ? 'مهمة ملخّصة' : 'مهمة' }}@if (s.task.isCritical) { · على المسار الحرج }</dd></div>
+      <div><dt>النوع</dt><dd>{{ s.task.isMilestone ? 'معلم' : s.hasChildren ? 'مهمة ملخّصة' : 'مهمة' }}@if (s.task.isCritical) {، على المسار الحرج }</dd></div>
     </dl>
     @if (s.task.predecessors.length || successors().length) {
       <div class="deps">
@@ -174,7 +174,7 @@
           <div><h4>تسبقها</h4>
             <ul>@for (p of s.task.predecessors; track p.uid) {
               <li><button type="button" class="link-btn" (click)="select(p.uid, true)">{{ nameOf(p.uid) }}</button>
-                <small class="muted">{{ p.typeName }}@if (p.lagDays) { · {{ p.lagDays > 0 ? 'تأخير' : 'تقديم' }} {{ p.lagDays < 0 ? -p.lagDays : p.lagDays }} يوم }</small></li>
+                <small class="muted">{{ p.typeName }}@if (p.lagDays) {، {{ p.lagDays > 0 ? 'تأخير' : 'تقديم' }} {{ p.lagDays < 0 ? -p.lagDays : p.lagDays }} يوم }</small></li>
             }</ul>
           </div>
         }

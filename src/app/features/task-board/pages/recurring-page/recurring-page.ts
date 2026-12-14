@@ -30,7 +30,7 @@ import { TemplateDialog } from './template-dialog';
     .card.off { opacity: .8; background: var(--ink-50); }
     .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .line { margin: 0; font-size: var(--text-base); color: var(--ink-700); }
-    .chip { padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 800; background: var(--ink-100); color: var(--ink-600); }
+    .chip { padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; background: var(--ink-100); color: var(--ink-600); }
     .chip.on { background: var(--brand-50); color: var(--brand-700); }
     .actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
     .err { margin: 4px 0 0; font-size: var(--text-sm); }

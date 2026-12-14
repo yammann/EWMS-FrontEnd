@@ -87,14 +87,14 @@ export function studyFileIcon(a: Pick<StudyAttachment, 'contentType' | 'fileName
     `
     .count { font-weight: 400; color: var(--ink-500); }
     .note { margin: 10px 0 0; font-size: var(--text-base); }
-    .uploader { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 14px; align-items: end; padding: 14px; border-radius: 12px;
+    .uploader { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 14px; align-items: end; padding: 14px; border-radius: var(--radius-md);
       background: var(--fill); border: 1.5px dashed transparent; margin-bottom: 14px; }
     .uploader.over { border-color: var(--brand-500); background: var(--brand-50); }
     .type-pick { display: grid; gap: 6px; }
     .drop { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 44px; color: var(--ink-600); font-size: var(--text-base); }
     @media (max-width: 640px) { .uploader { grid-template-columns: minmax(0, 1fr); } }
     .queue { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
-    .queue li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 180px) auto auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--fill); }
+    .queue li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 180px) auto auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--fill); }
     .queue li.failed { box-shadow: inset 0 0 0 1.5px var(--danger-500); }
     .q-info { display: grid; min-width: 0; }
     .q-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-base); }
@@ -103,7 +103,7 @@ export function studyFileIcon(a: Pick<StudyAttachment, 'contentType' | 'fileName
     .bar { height: 6px; border-radius: 3px; background: var(--fill-strong); overflow: hidden; }
     .bar span { display: block; height: 100%; background: var(--brand-600); transition: width .2s; }
     .file { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; color: var(--brand-700); }
-    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-900); font-weight: 600; }
+    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-900); font-weight: 700; }
     .actions-col { width: 1%; }
     .cell-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; }
     .del { color: var(--danger-700); }

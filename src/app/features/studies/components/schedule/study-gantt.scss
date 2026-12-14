@@ -16,7 +16,7 @@
   display: inline-flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--fill);
 }
 .seg button {
@@ -26,7 +26,7 @@
   color: var(--ink-600);
   font-size: var(--text-sm);
   font-weight: 700;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   box-shadow: none;
 }
 .seg button:hover {
@@ -51,7 +51,7 @@
 }
 .wrap {
   position: relative;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--fill);
   overflow: hidden;
 }
@@ -318,7 +318,7 @@ svg {
   display: grid;
   gap: 3px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   pointer-events: none;
   background: var(--surface-raised, var(--surface));
   border: 1px solid var(--ink-300);
@@ -354,7 +354,7 @@ svg {
   display: grid;
   gap: 6px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--fill);
 }
 .m-item.task {
@@ -396,7 +396,7 @@ svg {
 .m-bar {
   position: relative;
   height: 16px;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   background: var(--brand-100);
   overflow: hidden;
 }
@@ -404,7 +404,7 @@ svg {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   background: var(--brand-600);
   transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

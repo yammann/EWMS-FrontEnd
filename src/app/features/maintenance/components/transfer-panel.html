@@ -4,7 +4,7 @@
       <span class="badge">طلب تحويل</span>
       <div>
         <strong>{{ t.requestedByName }} يطلب تحويل هذا الطلب{{ t.suggestedUserName ? ' إلى ' + t.suggestedUserName : '' }}</strong>
-        <small>{{ t.createdAt | utc | date:'yyyy/MM/dd — HH:mm' }} · {{ t.statusAr }}</small>
+        <small>{{ t.createdAt | utc | date:'yyyy/MM/dd — HH:mm' }}، {{ t.statusAr }}</small>
       </div>
     </div>
     <p class="reason"><b>السبب:</b> {{ t.reason }}</p>
@@ -21,7 +21,7 @@
           </app-select>
         </label>
         <label class="form-field"><span class="form-label">ملاحظة <small class="hint">(اختياري)</small></span>
-          <input #t2 [value]="note()" (input)="note.set(t2.value)" maxlength="500" [disabled]="busy()">
+          <input autocomplete="off" #t2 [value]="note()" (input)="note.set(t2.value)" maxlength="500" [disabled]="busy()">
         </label>
       </div>
       <div class="actions">

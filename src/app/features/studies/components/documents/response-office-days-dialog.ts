@@ -23,7 +23,7 @@ import { StudyResponse } from '../../data-access/studies.models';
         <div class="modal-body form-stack">
           <app-alert [message]="error()" />
           <label class="form-field"><span class="form-label">المدة اللازمة لإعداد الدراسة (يوم تقويمي) <small class="hint">اختياري</small></span>
-            <input type="number" formControlName="planningOfficeDays" min="1" max="3650" step="1">
+            <input autocomplete="off" type="number" formControlName="planningOfficeDays" min="1" max="3650" step="1">
             @if (form.controls.planningOfficeDays.invalid) { <small class="form-error">بين 1 و3650 يوماً</small> }</label>
           <p class="hint">تقدير مكتب التخطيط، منفصل عن المدة في جزء التخطيط ولا يمنع التوقيع. اتركه فارغاً لمسحه.</p>
         </div>

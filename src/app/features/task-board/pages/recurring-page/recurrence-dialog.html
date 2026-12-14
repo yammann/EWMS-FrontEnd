@@ -31,7 +31,7 @@
             <app-select name="dow" [(ngModel)]="dayOfWeek">@for (d of weekDays; track $index) { <option [ngValue]="$index">{{ d }}</option> }</app-select></label>
         } @else if (frequency === 3) {
           <label class="form-field"><span class="form-label">يوم الشهر <small class="muted">(31 = آخر يوم في الشهر القصير)</small></span>
-            <input name="dom" type="number" min="1" max="31" [(ngModel)]="dayOfMonth"></label>
+            <input autocomplete="off" name="dom" type="number" min="1" max="31" [(ngModel)]="dayOfMonth"></label>
         }
       </div>
       <div class="two">
@@ -39,7 +39,7 @@
         <label class="form-field"><span class="form-label">الانتهاء <small class="muted">(اختياري)</small></span><input name="end" type="date" [(ngModel)]="endDate" [min]="startDate"></label>
       </div>
       <label class="form-field"><span class="form-label">مدة التسليم <small class="muted">(أيام من يوم الإنشاء — فارغ = مدة القالب)</small></span>
-        <input name="due" type="number" min="0" max="365" [(ngModel)]="dueAfterDays"></label>
+        <input autocomplete="off" name="due" type="number" min="0" max="365" [(ngModel)]="dueAfterDays"></label>
       <p class="note">تُنشأ المهمة تلقائياً بصلاحياتك وقت التنفيذ؛ إن فقدتَ الصلاحية أو حُذفت الجهة تتوقف المهمة الدورية ويصلك إشعار.</p>
     </div>
     <app-form-actions [busy]="saving()" [disabled]="!templateId || !targetId" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />

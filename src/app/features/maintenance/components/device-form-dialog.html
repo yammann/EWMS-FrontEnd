@@ -31,8 +31,8 @@
         <label class="form-field"><span class="form-label">الشركة المصنّعة</span>
           <app-select formControlName="deviceCompanyId"><option [ngValue]="0">اختر الشركة</option>
             @for (x of lookups().companies; track x.id) { <option [ngValue]="x.id">{{ x.name }}</option> }</app-select></label>
-        <label class="form-field"><span class="form-label">اسم الجهاز <small class="hint">(اختياري)</small></span><input formControlName="name" maxlength="200"></label>
-        <label class="form-field"><span class="form-label">الموديل <small class="hint">(اختياري)</small></span><input formControlName="model" dir="ltr" maxlength="100"></label>
+        <label class="form-field"><span class="form-label">اسم الجهاز <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="name" maxlength="200"></label>
+        <label class="form-field"><span class="form-label">الموديل <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="model" dir="ltr" maxlength="100"></label>
       </div>
       <label class="form-field"><span class="form-label">الوصف <small class="hint">(اختياري)</small></span><textarea formControlName="description" rows="2" maxlength="1000"></textarea></label>
     </div>

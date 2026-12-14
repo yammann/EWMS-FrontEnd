@@ -11,7 +11,7 @@
       </nav>
     }
     <p class="tally">
-      {{ tally().drawings }} مخطط · {{ tally().files }} ملف
+      {{ tally().drawings }} مخطط، {{ tally().files }} ملف
       @if (printable()) { <span>({{ tally().printable }} للطباعة من المتصفح، {{ tally().downloadOnly }} للتنزيل)</span> }
       @if (printable() && printed().size) { <span class="progress"><app-icon name="printer" [size]="14" /> أُرسل للطباعة {{ printed().size }} من {{ tally().printable }}</span> }
     </p>
@@ -49,7 +49,7 @@
                 <app-icon class="file-icon" [name]="icon(f)" [size]="18" />
                 <div class="file-info">
                   <span class="file-name" dir="auto" [title]="f.fileName">{{ f.fileName }}</span>
-                  <small>{{ f.attachmentTypeName }} · {{ size(f.size) }}@if (f.ownerType === 9 && d.versionLabel) { · ملف النسخة {{ d.versionLabel }} }</small>
+                  <small>{{ f.attachmentTypeName }}، {{ size(f.size) }}@if (f.ownerType === 9 && d.versionLabel) {، ملف النسخة {{ d.versionLabel }} }</small>
                 </div>
                 <div class="file-actions">
                   @if (printed().has(f.id)) { <span class="sent"><app-icon name="checkmark" [size]="13" [weight]="2.4" /> أُرسل للطباعة</span> }

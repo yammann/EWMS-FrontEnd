@@ -28,7 +28,7 @@
 }
 .state.on {
   color: var(--ink-900);
-  font-weight: 600;
+  font-weight: 700;
 }
 /* ورقة بيضاء دائماً: هكذا يُطبع التوقيع */
 .paper {
@@ -38,11 +38,14 @@
   align-items: center;
   justify-content: center;
   padding: 12px 24px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: #fff;
   border: 1px solid var(--border);
 }
 .paper img {
+  /* width/height في الوسم نسبة مبدئية تحجز المكان قبل التحميل؛ الحجم الفعلي من الصورة */
+  width: auto;
+  height: auto;
   max-height: 100px;
   max-width: 100%;
   object-fit: contain;

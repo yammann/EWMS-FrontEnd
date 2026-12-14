@@ -36,7 +36,7 @@ import { latestRequest } from '@shared/ui/track-request';
   styles: [
     `
     .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-    .log li { padding: 10px 12px; border-radius: 12px; background: var(--fill); border-inline-start: 3px solid var(--border-strong); }
+    .log li { padding: 10px 12px; border-radius: var(--radius-md); background: var(--fill); border-inline-start: 3px solid var(--border-strong); }
     .log li.a-4, .log li.a-5 { border-inline-start-color: var(--warning-700); }
     .log li.a-3 { border-inline-start-color: var(--danger-700); }
     .log li.a-1, .log li.a-7 { border-inline-start-color: var(--brand-600); }

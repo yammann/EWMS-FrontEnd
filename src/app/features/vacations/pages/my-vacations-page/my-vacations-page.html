@@ -16,7 +16,7 @@
         <app-stat-tile label="أنا في إجازة الآن" [value]="'حتى ' + formatDay(c.endVac)" icon="beach" tone="purple" [hint]="c.vacationTypeName" />
       } @else if (next(); as n) {
         <app-stat-tile label="إجازتي القادمة" [value]="formatDay(n.startVac)" icon="beach" tone="purple"
-                       [hint]="n.vacationTypeName + ' · ' + days(n.vacDayCount) + (n.status === 'Approved' ? '' : ' · بانتظار الموافقة')" />
+                       [hint]="n.vacationTypeName + '، ' + days(n.vacDayCount) + (n.status === 'Approved' ? '' : '، بانتظار الموافقة')" />
       } @else {
         <app-stat-tile label="إجازتي القادمة" value="—" icon="beach" tone="purple" hint="لا إجازة قادمة" />
       }

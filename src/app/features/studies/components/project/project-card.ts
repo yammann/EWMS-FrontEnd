@@ -32,7 +32,7 @@ const RING = 2 * Math.PI * 21;
 
       <div class="title">
         <strong>{{ p.name }}</strong>
-        <small>@if (p.startOrderNumber) { أمر البدء {{ p.startOrderNumber }} · }@if (p.studyBranchName) { <span class="geo">{{ p.studyBranchName }}</span> }@if (showBranch()) { · {{ p.branchName }} }</small>
+        <small>@if (p.startOrderNumber) { أمر البدء {{ p.startOrderNumber }}، }@if (p.studyBranchName) { <span class="geo">{{ p.studyBranchName }}</span> }@if (showBranch()) {، {{ p.branchName }} }</small>
       </div>
 
       <div class="body">
@@ -60,7 +60,7 @@ const RING = 2 * Math.PI * 21;
           <small class="now">
             @if (current(); as c) { المرحلة الحالية: <b [class.warn]="c.state === 'late'">{{ c.name }}</b> }
             @else { كل المراحل مغلقة }
-            @if (!p.canViewFull) { <span class="partial"> · مراحلك فقط</span> }
+            @if (!p.canViewFull) {<span class="partial">، مراحلك فقط</span> }
           </small>
         </div>
       }

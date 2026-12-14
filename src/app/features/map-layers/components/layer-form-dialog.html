@@ -14,7 +14,7 @@
           </label>
         }
         <label class="form-field"><span class="form-label">اسم الطبقة</span>
-          <input formControlName="name" maxlength="100" placeholder="مثال: المشاريع، القطع، نقاط التحصيل"></label>
+          <input autocomplete="off" formControlName="name" maxlength="100" placeholder="مثال: المشاريع، القطع، نقاط التحصيل"></label>
         <div class="form-field"><span class="form-label">لون النقاط على الخريطة</span>
           <div class="colors" role="radiogroup" aria-label="لون الطبقة">
             @for (c of colors; track c) {
@@ -92,7 +92,7 @@
                 <button type="button" class="icon-btn icon-btn-sm" title="للأسفل" aria-label="نقل للأسفل" [disabled]="last" (click)="move(r.key, 1)"><app-icon name="chevron" [size]="14" [weight]="2.2" /></button>
               </div>
               <div class="inputs">
-                <input #lbl class="label-input" [value]="r.label" (input)="patch(r.key, { label: lbl.value })" maxlength="100"
+                <input autocomplete="off" #lbl class="label-input" [value]="r.label" (input)="patch(r.key, { label: lbl.value })" maxlength="100"
                        [attr.aria-label]="'عنوان الحقل ' + (i + 1)" placeholder="عنوان الحقل، مثل: اسم المشروع">
                 <app-select #typ [value]="r.type" (change)="setType(r.key, typ.value)" [attr.aria-label]="'نوع الحقل ' + (i + 1)">
                   @for (t of types; track t.value) { <option [value]="t.value">{{ t.label }}</option> }
@@ -115,10 +115,10 @@
                     </fieldset>
                     <div class="limits">
                       <label class="form-field"><span class="form-label">أقصى عدد ملفات</span>
-                        <input #mf type="number" min="1" [max]="fileOptions()?.maxFilesPerField ?? 20" step="1" dir="ltr" [value]="r.maxFiles"
+                        <input autocomplete="off" #mf type="number" min="1" [max]="fileOptions()?.maxFilesPerField ?? 20" step="1" dir="ltr" [value]="r.maxFiles"
                                (input)="patch(r.key, { maxFiles: +mf.value })"></label>
                       <label class="form-field"><span class="form-label">أقصى حجم للملف (MB)</span>
-                        <input #mb type="number" min="1" [max]="fileOptions()?.maxFileMegabytes ?? null" step="1" dir="ltr" [value]="r.maxFileMegabytes"
+                        <input autocomplete="off" #mb type="number" min="1" [max]="fileOptions()?.maxFileMegabytes ?? null" step="1" dir="ltr" [value]="r.maxFileMegabytes"
                                (input)="patch(r.key, { maxFileMegabytes: +mb.value })"></label>
                       @if (fileOptions(); as o) { <p class="hint">سقف النظام {{ o.maxFileMegabytes }}MB للملف. البرامج والسكربتات وHTML/SVG والمستندات ذات الماكرو ممنوعة دائماً.</p> }
                     </div>

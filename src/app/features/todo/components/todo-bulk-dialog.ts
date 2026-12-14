@@ -19,8 +19,8 @@ import { FormActions } from '@shared/ui/form-actions';
           <label class="form-field"><span class="form-label">البنود</span>
             <textarea name="text" rows="9" [ngModel]="text()" (ngModelChange)="text.set($event)" autofocus
                       placeholder="اشتر الورق&#10;اتصل بالمورّد&#10;راجع التقرير"></textarea>
-            <small class="form-hint" [class.warn]="tooMany()">{{ titles().length }} بنداً@if (tooMany()) { — الحد {{ limits.bulk }} في المرة }
-              · المتاح في القائمة {{ room() }}</small></label>
+            <small class="form-hint" [class.warn]="tooMany()">{{ titles().length }} بنداً@if (tooMany()) { — الحد {{ limits.bulk }} في المرة }،
+             المتاح في القائمة {{ room() }}</small></label>
           @if (long().length) { <p class="alert alert-error" role="alert">{{ long().length }} سطر أطول من {{ limits.titleLength }} حرفاً — قصّرها.</p> }
         </div>
         <app-form-actions [busy]="saving()" [disabled]="!titles().length || tooMany() || long().length > 0 || titles().length > room()"

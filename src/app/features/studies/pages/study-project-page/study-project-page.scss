@@ -52,7 +52,7 @@
 }
 .reports app-study-quality-report-file {
   background: var(--fill);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 .count {
   font-weight: 400;

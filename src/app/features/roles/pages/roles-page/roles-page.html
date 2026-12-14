@@ -23,7 +23,6 @@
   <section class="panel">
     <div class="panel-heading">
       <div>
-        <span class="panel-kicker">السجل</span>
         <h2>قائمة الأدوار</h2>
         <p>اضغط أيقونة التعديل لتغيير صلاحيات دور، أو الحذف لإزالته.</p>
       </div>
@@ -33,7 +32,7 @@
     @if (!crud.loading() && roles().length) {
       <div class="roles-search">
         <div class="search-box">
-          <input #t1 type="search" placeholder="بحث باسم الدور أو بصلاحية يملكها…" [value]="search()" autocomplete="off"
+          <input #t1 type="search" aria-label="بحث في الأدوار" placeholder="بحث باسم الدور أو بصلاحية يملكها…" [value]="search()" autocomplete="off"
                  role="combobox" aria-autocomplete="list" [attr.aria-expanded]="suggestOpen() && suggestions().length > 0" aria-controls="roles-suggest"
                  (input)="onSearchInput(t1.value)" (keydown)="onSearchKey($event)" (focus)="suggestOpen.set(true)"
                  (blur)="suggestOpen.set(false)" aria-label="بحث في الأدوار">
@@ -161,7 +160,7 @@
        Modals
        ============================================================ -->
   @if (crud.dialog(); as dlg) {
-    <app-modal kicker="إجراء" [heading]="modalTitle(dlg.mode)" size="lg" [busy]="crud.saving()" (closed)="crud.close()">
+    <app-modal [heading]="modalTitle(dlg.mode)" size="lg" [busy]="crud.saving()" (closed)="crud.close()">
 
         <div class="modal-body">
 
@@ -198,7 +197,7 @@
                 @if (permissionsMissing()) { <p class="alert alert-warning" role="status">تعذّر تحميل قائمة الصلاحيات — أعد تحميل الصفحة قبل تعديل صلاحيات الدور.</p> }
                 <div class="form-field">
                   <label class="form-label" for="edit-name">اسم الدور</label>
-                  <input id="edit-name" type="text" formControlName="name" />
+                  <input autocomplete="off" id="edit-name" type="text" formControlName="name" />
                   @if (editForm.controls.name.touched && editForm.controls.name.invalid) {
                     <small class="form-error">أدخل اسماً لا يقل عن حرفين.</small>
                   }

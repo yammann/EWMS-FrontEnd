@@ -21,7 +21,7 @@
             }
             @case (3) {
               <label class="form-field"><span class="form-label">{{ f.label }}@if (f.isRequired) {<b class="req">*</b>}</span>
-                <input #num type="number" step="any" dir="ltr" [value]="text(f)" (input)="setNumber(f, num.value)"></label>
+                <input autocomplete="off" #num type="number" step="any" dir="ltr" [value]="text(f)" (input)="setNumber(f, num.value)"></label>
             }
             @case (4) {
               <label class="form-field"><span class="form-label">{{ f.label }}@if (f.isRequired) {<b class="req">*</b>}</span>
@@ -67,7 +67,7 @@
             }
             @default {
               <label class="form-field"><span class="form-label">{{ f.label }}@if (f.isRequired) {<b class="req">*</b>}</span>
-                <input #tx maxlength="500" [value]="text(f)" (input)="set(f, tx.value)"></label>
+                <input autocomplete="off" #tx maxlength="500" [value]="text(f)" (input)="set(f, tx.value)"></label>
             }
           }
         } @empty {

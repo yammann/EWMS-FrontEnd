@@ -16,7 +16,7 @@
   @if (diwan()) { <app-study-diwan-list /> } @else {
   <div class="filters">
     <div class="filters-row">
-      <input #q class="search" type="search" dir="auto" placeholder="بحث بالرقم أو الجهة أو الكود…" aria-label="بحث"
+      <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="بحث بالرقم أو الجهة أو الكود…" aria-label="بحث"
              [value]="search()" (input)="search.set(q.value); changed()">
       <app-select [value]="status()" #s (change)="setStatus(s.value)" aria-label="الحالة">
         <option value="0">كل الحالات</option>

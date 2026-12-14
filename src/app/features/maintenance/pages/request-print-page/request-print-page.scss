@@ -198,6 +198,8 @@ td {
   border-bottom: 1px dashed var(--soft);
 }
 .sig img {
+  /* width/height في الوسم نسبة مبدئية تحجز المكان قبل التحميل؛ الحجم الفعلي من الصورة */
+  width: auto;
   height: 60px;
   max-width: 80%;
   object-fit: contain;

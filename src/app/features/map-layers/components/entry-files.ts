@@ -39,7 +39,7 @@ export function kindIcon(kind: string): IconName {
         <li>
           <button type="button" class="file" (click)="open(f)" [title]="(f.previewable ? 'معاينة ' : 'تنزيل ') + f.fileName" [disabled]="busyId() === f.id">
             <span class="ico" aria-hidden="true"><app-icon [name]="icon(f.kind)" /></span>
-            <span class="meta"><span class="name">{{ f.fileName }}</span><small>{{ size(f.size) }}{{ f.previewable ? '' : ' · تنزيل' }}</small></span>
+            <span class="meta"><span class="name">{{ f.fileName }}</span><small>{{ size(f.size) }}{{ f.previewable ? '' : '، تنزيل' }}</small></span>
           </button>
         </li>
       } @empty { <li class="none">—</li> }
@@ -50,7 +50,7 @@ export function kindIcon(kind: string): IconName {
     `
     .files { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
     .file { display: inline-flex; align-items: center; gap: 8px; max-width: 280px; min-height: 36px; padding: 4px 10px; text-align: start;
-      border-radius: var(--radius-md); background: var(--fill); color: var(--ink-800); box-shadow: none; font-weight: 600; font-size: var(--text-base); }
+      border-radius: var(--radius-md); background: var(--fill); color: var(--ink-800); box-shadow: none; font-weight: 700; font-size: var(--text-base); }
     .file:hover:not(:disabled) { background: var(--fill-strong); transform: none; box-shadow: none; }
     .ico { display: grid; flex: none; color: var(--brand-700); }
     .meta { display: grid; min-width: 0; }

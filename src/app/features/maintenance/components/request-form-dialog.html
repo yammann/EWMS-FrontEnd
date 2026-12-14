@@ -35,7 +35,7 @@
             <label class="form-field"><span class="form-label">اسم العميل</span><input formControlName="clientName" maxlength="200" autocomplete="off">
               @if (form.controls.clientName.touched && form.controls.clientName.invalid) { <small class="form-error">اسم العميل مطلوب</small> }</label>
           }
-          <label class="form-field"><span class="form-label">رقم الهاتف <small class="hint">(اختياري)</small></span><input formControlName="clientPhone" dir="ltr" maxlength="20" inputmode="tel" placeholder="0933 123 456" (input)="cleanPhone()">
+          <label class="form-field"><span class="form-label">رقم الهاتف <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="clientPhone" dir="ltr" maxlength="20" inputmode="tel" placeholder="0933 123 456" (input)="cleanPhone()">
             @if (form.controls.clientPhone.invalid) { <small class="form-error">رقم غير صحيح — جوال 09 ثم 8 أرقام، أو أرضي مع رمز المحافظة</small> }</label>
         </div>
       </fieldset>
@@ -46,7 +46,7 @@
             <div class="device-info">
               <span class="mono serial">{{ d.serialNumber }}</span>
               <strong>{{ d.name || d.deviceTypeName }}</strong>
-              <small>{{ d.deviceTypeName }} · {{ d.deviceCompanyName }}{{ d.model ? ' · ' + d.model : '' }}</small>
+              <small>{{ d.deviceTypeName }}، {{ d.deviceCompanyName }}{{ d.model ? '، ' + d.model : '' }}</small>
             </div>
             @if (can().viewDevices) { <button type="button" class="btn btn-ghost btn-sm" (click)="changeDevice()" [disabled]="saving()">تغيير الجهاز</button> }
           </div>
@@ -65,8 +65,8 @@
                     @for (d of suggestions(); track d.id) {
                       <li><button type="button" role="option" (mousedown)="pickDevice(d, $event)">
                         <span class="mono sn">{{ d.serialNumber }}</span>
-                        <span class="sg-meta">{{ d.name }}@if (d.model) { · {{ d.model }} }</span>
-                        <small>{{ d.deviceTypeName }}@if (d.deviceCompanyName) { · {{ d.deviceCompanyName }} }</small>
+                        <span class="sg-meta">{{ d.name }}@if (d.model) {، {{ d.model }} }</span>
+                        <small>{{ d.deviceTypeName }}@if (d.deviceCompanyName) {، {{ d.deviceCompanyName }} }</small>
                       </button></li>
                     }
                   </ul>
@@ -94,7 +94,7 @@
               <small class="hint">يصل إشعار للموظف المسند إليه الطلب</small>
             </label>
           }
-          <label class="form-field full"><span class="form-label">الملحقات المستلمة <small class="hint">(اختياري — شاحن، حقيبة، كابل…)</small></span><input formControlName="accessories" maxlength="500"></label>
+          <label class="form-field full"><span class="form-label">الملحقات المستلمة <small class="hint">(اختياري — شاحن، حقيبة، كابل…)</small></span><input autocomplete="off" formControlName="accessories" maxlength="500"></label>
         </div>
       </fieldset>
 

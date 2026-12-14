@@ -38,13 +38,13 @@
         @for (p of available(); track p.id) {
           <button type="button" role="option" [class.on]="selected()?.id === p.id" [attr.aria-selected]="selected()?.id === p.id" (click)="select(p)">
             <span><strong>{{ p.name }}</strong>@if (p.partNumber) { <small class="mono"> {{ p.partNumber }}</small> }</span>
-            <small>متوفر {{ p.quantity | qty }} {{ p.unit }} · {{ p.averageCost | money }}</small>
+            <small>متوفر {{ p.quantity | qty }} {{ p.unit }}، {{ p.averageCost | money }}</small>
           </button>
         } @empty { <p class="hint">{{ loadingParts() ? 'جارٍ التحميل…' : 'لا توجد قطع متوفرة في مخزون قسم الطلب' }}</p> }
       </div>
       @if (selected(); as s) {
         <label class="form-field"><span class="form-label">الكمية ({{ s.unit }}) — المتوفر {{ s.quantity | qty }}</span>
-          <input #t2 type="number" [value]="quantity()" (input)="quantity.set(+t2.value)" min="0.01" [max]="s.quantity" step="0.01" dir="ltr">
+          <input autocomplete="off" #t2 type="number" [value]="quantity()" (input)="quantity.set(+t2.value)" min="0.01" [max]="s.quantity" step="0.01" dir="ltr">
           @if (quantityError()) { <small class="form-error">{{ quantityError() }}</small> }
           @else { <small class="hint">التكلفة {{ quantity() * s.averageCost | money }} — بسعر المتوسط الحالي، ويُثبَّت على الطلب</small> }</label>
       }

@@ -41,7 +41,7 @@ export const isPreviewable = (contentType: string) =>
           @if (error()) { <p class="alert alert-error" role="alert">{{ error() }}</p> }
           @else if (!safeUrl()) { <p class="muted" role="status">جارٍ التحميل…</p> }
           @else if (f.contentType === 'application/pdf') { <iframe [src]="safeUrl()" title="معاينة الملف"></iframe> }
-          @else { <img [src]="safeUrl()" [alt]="f.fileName"> }
+          @else { <img width="800" height="600" [src]="safeUrl()" [alt]="f.fileName"> }
         </div>
         <footer class="modal-actions">
           <button type="button" class="ghost" (click)="closed.emit()">إغلاق</button>
@@ -53,7 +53,7 @@ export const isPreviewable = (contentType: string) =>
     `
     .viewer { display: grid; place-items: center; min-height: 320px; }
     .viewer iframe { width: 100%; height: 70vh; border: 0; border-radius: var(--radius-md); background: #fff; } /* raw-color-ok: ورق ملف PDF */
-    .viewer img { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: var(--radius-md); }
+    .viewer img { width: auto; height: auto; max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: var(--radius-md); }
     .muted { margin: 0; color: var(--ink-500); font-size: var(--text-base); }
   `,
   ],

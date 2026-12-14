@@ -56,7 +56,7 @@ const PAGE_SIZE = 8;
     `
     .count { font-weight: 400; color: var(--ink-500); }
     .projects { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
-    .row { display: grid; gap: 6px; height: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: var(--fill); color: inherit; text-decoration: none; transition: background .15s; }
+    .row { display: grid; gap: 6px; height: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: var(--radius-md); background: var(--fill); color: inherit; text-decoration: none; transition: background .15s; }
     .row:hover, .row:focus-visible { background: var(--fill-strong); }
     .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .code { font-weight: 700; color: var(--brand-700); }

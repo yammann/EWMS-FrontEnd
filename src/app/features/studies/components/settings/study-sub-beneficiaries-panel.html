@@ -62,7 +62,7 @@
           @if (dlg.item?.inUse) { <small class="hint">مختارة في طلبات: لا تنتقل إلى جهة رئيسية أخرى.</small> }
         </label>
         <label class="form-field"><span class="form-label">اسم الجهة الفرعية (اللواء — الإدارة)</span>
-          <input formControlName="name" maxlength="200">
+          <input autocomplete="off" formControlName="name" maxlength="200">
           <small class="hint">فريد داخل جهته الرئيسية.</small></label>
         <label class="check"><input type="checkbox" formControlName="isActive">
           <span><strong>فعّال</strong><small class="hint">المعطّلة تبقى في الطلبات السابقة ولا تظهر في الطلبات الجديدة.</small></span></label>

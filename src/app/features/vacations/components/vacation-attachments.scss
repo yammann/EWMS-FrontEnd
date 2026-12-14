@@ -20,11 +20,11 @@
   min-height: 30px;
   max-width: 100%;
   padding: 0 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--fill);
   color: var(--ink-800);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 700;
   box-shadow: none;
 }
 .chip:hover:not(:disabled) {

@@ -12,7 +12,7 @@
   <app-alert [message]="error()" />
 
   <div class="toolbar">
-    <input #t1 class="search" type="search" placeholder="بحث بالـ IP أو الجهاز أو الرقم التسلسلي أو MAC أو مكان التركيب…" [value]="search()"
+    <input autocomplete="off" #t1 class="search" type="search" placeholder="بحث بالـ IP أو الجهاز أو الرقم التسلسلي أو MAC أو مكان التركيب…" [value]="search()"
            (input)="search.set(t1.value); search$.next()" aria-label="بحث">
     <app-select #t2 [value]="governorate()" (change)="setFilter({ governorate: t2.value || null, siteId: null })" aria-label="المحافظة">
       <option value="">كل المحافظات</option>
@@ -85,25 +85,25 @@
               <optgroup [label]="g.name">@for (s of g.sites; track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }</optgroup>
             }
           </app-select></label>
-        <label class="form-field"><span class="form-label">الرقم التسلسلي <small class="hint">(اختياري)</small></span><input formControlName="sn" maxlength="100" dir="ltr"></label>
-        <label class="form-field"><span class="form-label">مكان التركيب <small class="hint">(اختياري — مثل: عند البوابة الرئيسية)</small></span><input formControlName="installLocation" maxlength="300"></label>
+        <label class="form-field"><span class="form-label">الرقم التسلسلي <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="sn" maxlength="100" dir="ltr"></label>
+        <label class="form-field"><span class="form-label">مكان التركيب <small class="hint">(اختياري — مثل: عند البوابة الرئيسية)</small></span><input autocomplete="off" formControlName="installLocation" maxlength="300"></label>
 
-        <label class="form-field"><span class="form-label">عنوان IP</span><input formControlName="ip" dir="ltr" placeholder="192.168.1.10">
+        <label class="form-field"><span class="form-label">عنوان IP</span><input autocomplete="off" formControlName="ip" dir="ltr" placeholder="192.168.1.10">
           @if (form.controls.ip.touched && form.controls.ip.invalid) { <small class="form-error">صيغة IPv4 غير صحيحة (بلا أصفار بادئة)</small> }
           @if (duplicates().length) {
             <small class="dup-warning" role="status"><app-icon name="warning" [size]="13" /> هذا الـ IP مستخدم في نفس الموقع:
               @for (d of duplicates(); track d.id) { <span>{{ d.deviceName }}{{ d.installLocation ? ' — ' + d.installLocation : '' }}</span> }
               — يمكنك الحفظ رغم ذلك.</small>
           }</label>
-        <label class="form-field"><span class="form-label">قناع الشبكة (Subnet Mask)</span><input formControlName="subnetMask" dir="ltr" placeholder="255.255.255.0">
+        <label class="form-field"><span class="form-label">قناع الشبكة (Subnet Mask)</span><input autocomplete="off" formControlName="subnetMask" dir="ltr" placeholder="255.255.255.0">
           @if (form.controls.subnetMask.touched && form.controls.subnetMask.invalid) { <small class="form-error">قناع غير صحيح — آحاد متصلة ثم أصفار، مثل 255.255.255.0</small> }</label>
-        <label class="form-field"><span class="form-label">البوابة (Gateway) <small class="hint">(اختياري)</small></span><input formControlName="gateway" dir="ltr" placeholder="192.168.1.1">
+        <label class="form-field"><span class="form-label">البوابة (Gateway) <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="gateway" dir="ltr" placeholder="192.168.1.1">
           @if (form.controls.gateway.invalid) { <small class="form-error">صيغة IPv4 غير صحيحة</small> }
           @else if (form.hasError('gatewaySubnet')) { <small class="form-error">البوابة ليست في شبكة الجهاز</small> }</label>
-        <label class="form-field"><span class="form-label">عنوان MAC <small class="hint">(اختياري)</small></span><input formControlName="macAddress" dir="ltr" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF">
+        <label class="form-field"><span class="form-label">عنوان MAC <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="macAddress" dir="ltr" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF">
           @if (form.controls.macAddress.invalid) { <small class="form-error">12 خانة سداسية</small> }</label>
-        <label class="form-field"><span class="form-label">منفذ السويتش <small class="hint">(اختياري)</small></span><input formControlName="port" dir="ltr" maxlength="50" placeholder="Gi0/12"></label>
-        <label class="form-field"><span class="form-label">VLAN <small class="hint">(اختياري)</small></span><input type="number" formControlName="vlan" min="1" max="4094" dir="ltr">
+        <label class="form-field"><span class="form-label">منفذ السويتش <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="port" dir="ltr" maxlength="50" placeholder="Gi0/12"></label>
+        <label class="form-field"><span class="form-label">VLAN <small class="hint">(اختياري)</small></span><input autocomplete="off" type="number" formControlName="vlan" min="1" max="4094" dir="ltr">
           @if (form.controls.vlan.invalid) { <small class="form-error">بين 1 و4094</small> }</label>
 
         <label class="form-field"><span class="form-label">اسم المستخدم</span><input formControlName="userName" dir="ltr" maxlength="100" autocomplete="off"></label>
@@ -112,7 +112,7 @@
             <input formControlName="pass" dir="ltr" maxlength="200" [type]="showPass() ? 'text' : 'password'" autocomplete="new-password">
             <button type="button" class="icon-btn-sm" (click)="showPass.set(!showPass())" [attr.aria-label]="showPass() ? 'إخفاء' : 'إظهار'"><app-icon [name]="showPass() ? 'eyeSlash' : 'eye'" /></button>
           </span></label>
-        <label class="form-field"><span class="form-label">إصدار البرنامج الثابت <small class="hint">(اختياري)</small></span><input formControlName="firmware" dir="ltr" maxlength="100"></label>
+        <label class="form-field"><span class="form-label">إصدار البرنامج الثابت <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="firmware" dir="ltr" maxlength="100"></label>
         <label class="form-field"><span class="form-label">تاريخ التركيب <small class="hint">(اختياري)</small></span><input type="date" formControlName="installDate" [max]="today"></label>
         <label class="form-field"><span class="form-label">الحالة</span>
           <app-select formControlName="status">@for (s of statuses; track s.value) { <option [ngValue]="s.value">{{ s.label }}</option> }</app-select>

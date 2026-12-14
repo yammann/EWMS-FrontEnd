@@ -16,7 +16,7 @@
 
         <label class="form-field">
           <span class="form-label">عنوان المهمة</span>
-          <input formControlName="title" maxlength="200" placeholder="مثال: إعداد تقرير الجرد الشهري" autofocus>
+          <input autocomplete="off" formControlName="title" maxlength="200" placeholder="مثال: إعداد تقرير الجرد الشهري" autofocus>
           @if (form.controls.title.touched && form.controls.title.invalid) { <small class="form-error">العنوان مطلوب</small> }
         </label>
 
@@ -94,7 +94,7 @@
 
       @if (templateNaming()) {
         <div class="tpl-save">
-          <input [ngModel]="templateName()" [ngModelOptions]="{ standalone: true }" (ngModelChange)="templateName.set($event)" (keydown.enter)="$event.preventDefault(); saveAsTemplate()"
+          <input autocomplete="off" [ngModel]="templateName()" [ngModelOptions]="{ standalone: true }" (ngModelChange)="templateName.set($event)" (keydown.enter)="$event.preventDefault(); saveAsTemplate()"
                  maxlength="100" placeholder="اسم القالب" aria-label="اسم القالب">
           <button type="button" class="btn btn-sm" (click)="saveAsTemplate()" [disabled]="!templateName().trim() || templateBusy()">حفظ القالب</button>
           <button type="button" class="btn btn-ghost btn-sm" (click)="templateNaming.set(false)">إلغاء</button>

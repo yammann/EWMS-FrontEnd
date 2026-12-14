@@ -156,7 +156,7 @@ export class EntryFormDialog implements OnInit {
     return (this.fileOptions()?.kinds ?? [])
       .filter((k) => f.fileKinds.includes(k.key))
       .map((k) => `${k.label} (${k.formats})`)
-      .join(' · ');
+      .join('، ');
   }
   uploadsOf(fieldId: number) {
     return this.uploads().filter((u) => u.fieldId === fieldId);

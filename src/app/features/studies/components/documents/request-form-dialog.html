@@ -12,7 +12,7 @@
           @let invalidNumber = requestNumber.touched && requestNumber.invalid;
           <div class="form-field">
           <label class="form-field"><span class="form-label">رقم الديوان المركزي @if (!form.controls.isVerbal.value) { <small>(مطلوب)</small> }</span>
-            <input formControlName="requestNumber" maxlength="30" dir="auto" [required]="!form.controls.isVerbal.value"
+            <input autocomplete="off" formControlName="requestNumber" maxlength="30" dir="auto" [required]="!form.controls.isVerbal.value"
                    [placeholder]="form.controls.isVerbal.value ? verbalNumber : ''"
                    [attr.aria-invalid]="invalidNumber" [attr.aria-describedby]="invalidNumber ? 'study-request-number-error' : null">
             @if (invalidNumber) {
@@ -49,10 +49,10 @@
       <section class="form-section">
         <h3>الأرشيف</h3>
         <div class="form-grid-3">
-          <label class="form-field"><span class="form-label">رقم أرشيف ديوان الوزارة</span><input formControlName="ministryArchiveNumber" maxlength="50"></label>
+          <label class="form-field"><span class="form-label">رقم أرشيف ديوان الوزارة</span><input autocomplete="off" formControlName="ministryArchiveNumber" maxlength="50"></label>
           <label class="form-field"><span class="form-label">تاريخ أرشيف ديوان الوزارة</span><input type="date" formControlName="ministryArchiveDate"></label>
-          <label class="form-field"><span class="form-label">رقم أرشيف الجهة المستفيدة</span><input formControlName="beneficiaryArchiveNumber" maxlength="50"></label>
-          <label class="form-field"><span class="form-label">رقم أرشيف ديوان الإدارة</span><input formControlName="adminArchiveNumber" maxlength="50"></label>
+          <label class="form-field"><span class="form-label">رقم أرشيف الجهة المستفيدة</span><input autocomplete="off" formControlName="beneficiaryArchiveNumber" maxlength="50"></label>
+          <label class="form-field"><span class="form-label">رقم أرشيف ديوان الإدارة</span><input autocomplete="off" formControlName="adminArchiveNumber" maxlength="50"></label>
           <label class="form-field"><span class="form-label">تاريخ أرشيف ديوان الإدارة</span><input type="date" formControlName="adminArchiveDate"></label>
           <label class="form-field"><span class="form-label">تاريخ الإضافة</span><input type="date" formControlName="addedDate"></label>
         </div>
@@ -93,13 +93,13 @@
             <div class="full"><app-alert [message]="subError()" retryLabel="إعادة المحاولة" (retry)="loadSubBeneficiaries()" /></div>
           }
           <label class="form-field"><span class="form-label">رمز الجهة</span>
-            <input formControlName="entityCode" maxlength="30" dir="auto" readonly required>
+            <input autocomplete="off" formControlName="entityCode" maxlength="30" dir="auto" readonly required>
             <small class="hint">يُملأ تلقائياً من الجهة المختارة.</small>
             @if (!beneficiariesLoading() && !beneficiaryError() && form.controls.mainBeneficiaryId.value && !form.controls.entityCode.value) {
               <small class="form-error">أكمل رمز هذه الجهة من إعدادات الدراسات.</small>
             }
           </label>
-          <label class="form-field"><span class="form-label">طبيعة العقار</span><input formControlName="propertyNature" maxlength="100"></label>
+          <label class="form-field"><span class="form-label">طبيعة العقار</span><input autocomplete="off" formControlName="propertyNature" maxlength="100"></label>
           <label class="form-field"><span class="form-label">المحافظة</span>
             <app-select formControlName="governorateCode">
               <option value="" disabled>اختر المحافظة…</option>
@@ -114,16 +114,16 @@
               </app-select>
               <small class="hint">بدون موقع لا يظهر مشروع هذه الدراسة على خريطة الفرع.</small></label>
           }
-          <label class="form-field"><span class="form-label">المنطقة</span><input formControlName="area" maxlength="100"></label>
-          <label class="form-field"><span class="form-label">المدينة / القرية</span><input formControlName="cityOrVillage" maxlength="100"></label>
+          <label class="form-field"><span class="form-label">المنطقة</span><input autocomplete="off" formControlName="area" maxlength="100"></label>
+          <label class="form-field"><span class="form-label">المدينة / القرية</span><input autocomplete="off" formControlName="cityOrVillage" maxlength="100"></label>
         </div>
       </section>
 
       <section class="form-section">
         <h3>المتابعة</h3>
         <div class="form-grid-2">
-          <label class="form-field"><span class="form-label">اسم المتابع لدى الجهة</span><input formControlName="followerName" maxlength="150"></label>
-          <label class="form-field"><span class="form-label">رقم المتابع</span><input formControlName="followerPhone" dir="auto" maxlength="50">
+          <label class="form-field"><span class="form-label">اسم المتابع لدى الجهة</span><input autocomplete="off" formControlName="followerName" maxlength="150"></label>
+          <label class="form-field"><span class="form-label">رقم المتابع</span><input formControlName="followerPhone" type="tel" inputmode="tel" autocomplete="off" dir="auto" maxlength="50">
             @if (form.controls.followerPhone.touched && form.controls.followerPhone.invalid) { <small class="form-error">الحد الأقصى 50 حرفاً</small> }</label>
           <label class="form-field full"><span class="form-label">ملاحظات عامة</span><textarea formControlName="notes" rows="3" maxlength="2000"></textarea></label>
         </div>

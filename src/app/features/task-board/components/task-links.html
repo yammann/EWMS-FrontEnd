@@ -24,7 +24,7 @@
         @for (s of sites(); track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }
       </app-select>
     } @else {
-      <input name="ref" [(ngModel)]="reference" maxlength="40" [placeholder]="type === 'Vacation' ? 'رقم الإجازة: VAC-2026-00005' : 'رقم الطلب: MR-2026-00012'" autocomplete="off">
+      <input name="ref" [(ngModel)]="reference" [attr.aria-label]="type === 'Vacation' ? 'رقم الإجازة' : 'رقم طلب الصيانة'" spellcheck="false" maxlength="40" [placeholder]="type === 'Vacation' ? 'رقم الإجازة: VAC-2026-00005' : 'رقم الطلب: MR-2026-00012'" autocomplete="off">
     }
     <button type="submit" class="btn btn-sm" [disabled]="busy() || (type === 'Site' ? !siteId : !reference.trim())">ربط</button>
   </form>

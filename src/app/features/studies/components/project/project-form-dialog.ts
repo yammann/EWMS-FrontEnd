@@ -47,10 +47,10 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
           <app-alert [message]="error()" />
           @if (missing()) { <p class="alert alert-warning" role="status">{{ missing() }}</p> }
           <div class="form-grid-2">
-            <label class="form-field full"><span class="form-label">اسم المشروع</span><input formControlName="name" maxlength="200">
+            <label class="form-field full"><span class="form-label">اسم المشروع</span><input autocomplete="off" formControlName="name" maxlength="200">
               @if (form.controls.name.touched && form.controls.name.invalid) { <small class="form-error">اسم المشروع مطلوب</small> }</label>
             @if (needsCode()) {
-              <label class="form-field"><span class="form-label">كود المشروع</span><input formControlName="code" maxlength="50" dir="ltr">
+              <label class="form-field"><span class="form-label">كود المشروع</span><input autocomplete="off" formControlName="code" maxlength="50" dir="ltr">
                 @if (form.controls.code.touched && form.controls.code.invalid) { <small class="form-error">التكليف بلا كود: اكتب كود المشروع</small> }</label>
             }
             <label class="form-field"><span class="form-label">بدء الدراسة المخطط</span><input type="date" formControlName="plannedStartDate"></label>
@@ -64,7 +64,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
               </app-select></label>
             @if (outside()) {
               <label class="form-field"><span class="form-label">اسم مدير المشروع (من خارج النظام)</span>
-                <input formControlName="externalManagerName" maxlength="200" placeholder="الاسم الثلاثي">
+                <input autocomplete="off" formControlName="externalManagerName" maxlength="200" placeholder="الاسم الثلاثي">
                 @if (form.hasError('outsideName') && form.controls.externalManagerName.touched) { <small class="form-error">اكتب اسم مدير المشروع</small> }
                 @else { <small class="hint">{{ outsideHint }}</small> }</label>
             }

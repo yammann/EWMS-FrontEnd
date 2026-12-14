@@ -92,7 +92,7 @@
   min-height: 32px;
   padding: 0 6px;
   gap: 5px;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--ink-700);
   font-size: var(--text-sm);

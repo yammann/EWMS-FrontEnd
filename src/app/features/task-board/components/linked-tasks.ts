@@ -25,7 +25,7 @@ import { AssignedTaskCard, TaskLinkType } from '../data-access/assigned-task.mod
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--radius-md); background: var(--fill); font-size: var(--text-base); }
     li a { flex: 1; font-weight: 700; color: var(--brand-700); }
-    .chip { padding: 2px 10px; border-radius: var(--radius-full); background: var(--brand-50); color: var(--brand-700); font-size: var(--text-xs); font-weight: 800; }
+    .chip { padding: 2px 10px; border-radius: var(--radius-full); background: var(--brand-50); color: var(--brand-700); font-size: var(--text-xs); font-weight: 700; }
     small { color: var(--ink-500); }
   `,
   ],

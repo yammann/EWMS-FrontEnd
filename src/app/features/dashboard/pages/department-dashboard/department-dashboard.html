@@ -13,7 +13,7 @@
     <div>
       <span class="eyebrow">لوحة رئيس القسم</span>
       <h1>{{ data()?.departmentName || 'القسم' }}</h1>
-      @if (data(); as d) { <p class="header-sub">{{ d.branchName }}@if (d.managerNames) { · رئيس القسم: {{ d.managerNames }} }</p> }
+      @if (data(); as d) { <p class="header-sub">{{ d.branchName }}@if (d.managerNames) {، رئيس القسم: {{ d.managerNames }} }</p> }
     </div>
     <div class="header-actions"><button class="btn btn-ghost" (click)="load()" [disabled]="loading()">تحديث</button></div>
 </ng-template>

@@ -15,7 +15,7 @@
             @for (r of pager.items(); track r.id) {
               <tr [class.highlight]="r.id === highlight()">
                 <td><span class="mono">{{ r.number }}</span></td>
-                <td><span class="cell-strong">{{ r.deviceName || r.deviceTypeName }}</span><small>{{ r.deviceTypeName }} · {{ r.deviceCompanyName }}{{ r.model ? ' · ' + r.model : '' }}</small></td>
+                <td><span class="cell-strong">{{ r.deviceName || r.deviceTypeName }}</span><small>{{ r.deviceTypeName }}، {{ r.deviceCompanyName }}{{ r.model ? '، ' + r.model : '' }}</small></td>
                 <td><span class="mono">{{ r.serialNumber }}</span></td>
                 <td>{{ r.damageTypeName }}</td>
                 <td><app-status-chip [name]="r.statusName" [color]="r.statusColor" /></td>

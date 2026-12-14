@@ -47,15 +47,15 @@ export function archiveTally(drawings: readonly StudyArchiveDrawing[]) {
     .empty { margin: 0; }
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chips button { min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--fill); color: var(--ink-600); font-size: var(--text-base); font-weight: 700; box-shadow: none; }
+    .chips button { min-height: 30px; padding: 0 12px; border-radius: var(--radius-full); background: var(--fill); color: var(--ink-600); font-size: var(--text-base); font-weight: 700; box-shadow: none; }
     .chips button small { font-weight: 400; opacity: .75; }
     .chips button.on { background: var(--brand-600); color: var(--on-brand); }
     .tally { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--text-base); color: var(--ink-600); }
     .tally .progress { display: inline-flex; align-items: center; gap: 4px; color: var(--brand-700); font-weight: 700; }
     .list { display: grid; gap: 12px; }
-    .drawing { display: grid; gap: 10px; padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
+    .drawing { display: grid; gap: 10px; padding: 14px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface); }
     .drawing header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-    .kind { padding: 3px 10px; border-radius: 999px; background: var(--brand-50); color: var(--brand-700); font-size: var(--text-sm); font-weight: 700; white-space: nowrap; }
+    .kind { padding: 3px 10px; border-radius: var(--radius-full); background: var(--brand-50); color: var(--brand-700); font-size: var(--text-sm); font-weight: 700; white-space: nowrap; }
     .title { display: grid; gap: 1px; min-width: 0; }
     .title strong { font-size: var(--text-lg); color: var(--ink-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .title .mono { font-size: var(--text-sm); color: var(--ink-500); text-decoration: none; }
@@ -67,11 +67,11 @@ export function archiveTally(drawings: readonly StudyArchiveDrawing[]) {
     .meta dd { margin: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--ink-800); font-weight: 700; }
     .no-files { margin: 0; display: flex; align-items: center; gap: 6px; font-size: var(--text-base); color: var(--warning-700); }
     .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-    .files li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--fill); }
+    .files li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--fill); }
     .files li.printed { background: var(--brand-50); }
     .file-icon { color: var(--brand-700); }
     .file-info { display: grid; min-width: 0; justify-items: start; }
-    .file-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-md); font-weight: 600; color: var(--ink-900); }
+    .file-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-md); font-weight: 700; color: var(--ink-900); }
     .file-info small { font-size: var(--text-sm); color: var(--ink-500); }
     .file-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
     .sent { display: inline-flex; align-items: center; gap: 4px; font-size: var(--text-sm); color: var(--brand-700); font-weight: 700; }

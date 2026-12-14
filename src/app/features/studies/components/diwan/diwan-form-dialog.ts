@@ -29,12 +29,12 @@ import { optional } from '../../utils/form-rows';
           <div class="form-grid-2">
             @if (withReply()) {
               <!-- الوارد فقط: الصادر مسجَّل من قبل ويُرسَل كما هو -->
-              <label class="form-field"><span class="form-label">رقم الرد المركزي</span><input formControlName="replyNumber" maxlength="50" dir="auto">
+              <label class="form-field"><span class="form-label">رقم الرد المركزي</span><input autocomplete="off" formControlName="replyNumber" maxlength="50" dir="auto">
                 @if (form.controls.replyNumber.invalid) { <small class="form-error">{{ lettersHint }}</small> }</label>
               <label class="form-field"><span class="form-label">تاريخ الرد المركزي</span><input type="date" formControlName="replyDate">
                 @if (form.hasError('range')) { <small class="form-error">لا يسبق تاريخ الصادر ({{ form.controls.dispatchDate.value }})</small> }</label>
             } @else {
-              <label class="form-field"><span class="form-label">رقم الصادر</span><input formControlName="dispatchNumber" maxlength="50" dir="auto">
+              <label class="form-field"><span class="form-label">رقم الصادر</span><input autocomplete="off" formControlName="dispatchNumber" maxlength="50" dir="auto">
                 @if (form.controls.dispatchNumber.touched && form.controls.dispatchNumber.invalid) { <small class="form-error">{{ form.controls.dispatchNumber.hasError('lettersAndDigits') ? lettersHint : 'رقم الصادر مطلوب' }}</small> }</label>
               <label class="form-field"><span class="form-label">تاريخ الصادر</span><input type="date" formControlName="dispatchDate"></label>
             }

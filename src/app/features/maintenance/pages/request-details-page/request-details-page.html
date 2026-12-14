@@ -1,7 +1,7 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <span class="eyebrow">الصيانة · طلب صيانة</span>
+      <span class="eyebrow">الصيانة / طلب صيانة</span>
       <h1 class="title">@if (request(); as r) { <span class="mono">{{ r.number }}</span> <app-status-chip [name]="r.statusName" [color]="r.statusColor" /> } @else { {{ loading() ? 'جارٍ التحميل…' : 'طلب الصيانة' }} }</h1>
       @if (request(); as r) { <p class="muted">{{ r.deviceTypeName }} {{ r.deviceCompanyName }}{{ r.model ? ' ' + r.model : '' }} — {{ r.clientName }}</p> }
     </div>

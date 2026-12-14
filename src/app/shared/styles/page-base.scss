@@ -45,7 +45,7 @@
   display: grid;
   place-items: center;
   font-size: var(--text-5xl);
-  font-weight: 800;
+  font-weight: 700;
 }
 dl {
   display: flex;
@@ -89,7 +89,7 @@ dd {
 }
 .review-item {
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 20px;
   display: grid;
   gap: 14px;

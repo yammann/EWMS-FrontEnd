@@ -43,7 +43,7 @@ for (const [name, url] of PAGES) {
 
     await page.goto(url);
     await expect(page).not.toHaveURL(/\/login/);
-    await expect(page.locator('main.shell').first()).toBeVisible();
+    await expect(page.locator('.shell').first()).toBeVisible();
     await page.waitForLoadState('networkidle');
     // 404 المتوقعة (مثل BySerial) تُسجَّل في الكونسول كأخطاء مورد — نتجاهلها
     const real = errors.filter((e) => !/status of 404|status of 403/.test(e));

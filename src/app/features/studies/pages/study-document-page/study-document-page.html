@@ -1,12 +1,12 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <span class="eyebrow">فرع الدراسات · {{ meta().single }}</span>
+      <span class="eyebrow">فرع الدراسات / {{ meta().single }}</span>
       <h1 class="title">
         @if (doc(); as d) { <span class="mono">{{ number() }}</span> <app-study-status-chip [status]="d.status" [name]="d.statusName" /> }
         @else { {{ loading() ? 'جارٍ التحميل…' : meta().single }} }
       </h1>
-      <p class="muted">@if (doc(); as d) { {{ d.branchName }} · أنشأه {{ d.createdByName }} في {{ d.createdAt | utc | date:'yyyy/MM/dd' }} } @else { &nbsp; }</p>
+      <p class="muted">@if (doc(); as d) { {{ d.branchName }}، أنشأه {{ d.createdByName }} في {{ d.createdAt | utc | date:'yyyy/MM/dd' }} } @else { &nbsp; }</p>
     </div>
     <div class="header-actions">
       <a class="btn btn-ghost" [routerLink]="['/studies/documents']" [queryParams]="{ type: kind() === 'requests' ? null : kind() }">كل {{ meta().plural }}</a>
@@ -141,7 +141,7 @@
           <div><dt>التكلفة المبدئية</dt><dd>
             {{ responseMoney(s.initialCost, s.costsInUsd) }}
             @if (s.costsInUsd && syrianEquivalent(s.initialCost, s.usdToSypRate); as amount) {
-              <small class="muted"> · {{ amount }}</small>
+              <small class="muted">({{ amount }})</small>
             }
           </dd></div>
           @if (s.costsInUsd && s.usdToSypRate; as rate) {

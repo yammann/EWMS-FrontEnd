@@ -1,5 +1,5 @@
 <section class="panel">
-  <div class="panel-heading"><div><span class="panel-kicker">الهوية</span><h2>توقيعي الإلكتروني</h2>
+  <div class="panel-heading"><div><h2>توقيعي الإلكتروني</h2>
     <p>يُحفظ مع قراراتك الموقَّعة (الاعتماد النهائي للإجازات والرفض) ويُطبع على الأوراق.
       تغيير التوقيع لاحقاً لا يغيّر الأوراق التي وقّعتها سابقاً.</p></div></div>
 
@@ -12,7 +12,7 @@
       @else { <span class="state">لا يوجد توقيع محفوظ</span> }
     </div>
     <div class="paper" [class.empty]="!current()">
-      @if (current(); as img) { <img [src]="img" alt="توقيعي الحالي"> }
+      @if (current(); as img) { <img width="240" height="60" [src]="img" alt="توقيعي الحالي"> }
       @else if (!loading()) { <span>أضف توقيعك ليُطبع على الأوراق التي توقّعها</span> }
     </div>
     <div class="card-actions">

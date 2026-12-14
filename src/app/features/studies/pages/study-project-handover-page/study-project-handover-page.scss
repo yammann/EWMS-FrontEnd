@@ -53,7 +53,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--fill);
   font-size: var(--text-base);
   line-height: 1.7;
@@ -94,7 +94,7 @@ td small.tag {
   display: inline-block;
   margin-inline-start: 6px;
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--warning-100);
   color: var(--warning-700);
   font-size: var(--text-xs);
@@ -120,7 +120,7 @@ td app-study-progress {
   display: grid;
   gap: 8px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--fill);
 }
 .team li > strong small {
@@ -135,7 +135,7 @@ td app-study-progress {
 }
 .member {
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--surface);
   font-size: var(--text-base);
   color: var(--ink-800);

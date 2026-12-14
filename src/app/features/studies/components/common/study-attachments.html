@@ -37,7 +37,7 @@
           <li [class.failed]="q.state === 'error'">
             <div class="q-info">
               <strong class="q-name">{{ q.file.name }}</strong>
-              <small>{{ q.typeName }} · {{ size(q.file.size) }}</small>
+              <small>{{ q.typeName }}، {{ size(q.file.size) }}</small>
               @if (q.state === 'error') { <small class="q-error" role="alert">{{ q.error }}</small> }
             </div>
             @switch (q.state) {

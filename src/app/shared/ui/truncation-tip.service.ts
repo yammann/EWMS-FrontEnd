@@ -120,7 +120,7 @@ export class TruncationTipService {
       color: 'var(--surface)',
       fontSize: '12.5px',
       lineHeight: '1.7',
-      fontWeight: '600',
+      fontWeight: '700',
       whiteSpace: 'pre-line',
       overflowWrap: 'anywhere',
       boxShadow: 'var(--shadow-xl)',

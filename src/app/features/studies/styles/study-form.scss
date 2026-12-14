@@ -41,7 +41,7 @@
 .context {
   margin: 0;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--fill);
   font-size: var(--text-base);
   color: var(--ink-700);
@@ -75,7 +75,7 @@
   gap: 8px;
   align-items: start;
   padding: 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--fill);
 }
 .row .form-field {

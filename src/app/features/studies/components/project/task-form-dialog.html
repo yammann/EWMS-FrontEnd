@@ -8,7 +8,7 @@
       }
       @else if (!departments().length) { <p class="alert alert-warning" role="status">القسم المسؤول عن المرحلة ({{ stage().responsibleDepartmentName }}) ليس مشاركاً في المشروع: أضفه أولاً ثم أسند المهام.</p> }
       <div class="form-grid-2">
-        <label class="form-field full"><span class="form-label">عنوان المهمة</span><input formControlName="title" maxlength="200">
+        <label class="form-field full"><span class="form-label">عنوان المهمة</span><input autocomplete="off" formControlName="title" maxlength="200">
           @if (form.controls.title.touched && form.controls.title.invalid) { <small class="form-error">العنوان مطلوب</small> }
           @if (task()?.isQualityReport) { <small class="hint">مهمة إلزامية: عنوانها ثابت، وتكتمل برفع تقرير ضبط الجودة.</small> }</label>
         <label class="form-field full"><span class="form-label">الوصف <small class="hint">(اختياري)</small></span><textarea formControlName="description" rows="2" maxlength="2000"></textarea></label>
@@ -49,7 +49,7 @@
           }
         }
 
-        <label class="form-field"><span class="form-label">الوزن في نسبة المرحلة</span><input type="number" formControlName="weight" min="0" step="any"></label>
+        <label class="form-field"><span class="form-label">الوزن في نسبة المرحلة</span><input autocomplete="off" type="number" formControlName="weight" min="0" step="any"></label>
         <label class="form-field"><span class="form-label">بدء مخطط</span><input type="date" formControlName="plannedStartDate"></label>
         <label class="form-field"><span class="form-label">نهاية مخططة</span><input type="date" formControlName="plannedEndDate">
           @if (form.hasError('range')) { <small class="form-error">النهاية قبل البداية</small> }</label>

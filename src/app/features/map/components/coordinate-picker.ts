@@ -22,7 +22,7 @@ export interface Coordinates {
       <app-place-search (selected)="onPlace($event)" />
       <div class="hint-bar">
         @if (focus()) {
-          <span>انقر داخل <strong>{{ focusName() }}</strong> على المكان بدقة · <em>الزر الأيمن للرجوع إلى كل سوريا</em></span>
+          <span>انقر داخل <strong>{{ focusName() }}</strong> على المكان بدقة، <em>الزر الأيمن للرجوع إلى كل سوريا</em></span>
         } @else {
           <span>اختر المحافظة أولاً، ثم انقر على المكان بدقة</span>
         }
@@ -30,8 +30,8 @@ export interface Coordinates {
       <app-syria-svg-map [focus]="focus()" [points]="points()" [pickable]="true" [showStamp]="false" height="300px"
                          (governorateSelect)="focus.set($event)" (back)="focus.set(null)" (pick)="picked.emit($event)" (ready)="features.set($event)" />
       <div class="picker-bar">
-        <label>خط العرض<input #t1 type="number" step="0.00001" dir="ltr" [value]="latitude() ?? ''" (change)="manual('lat', t1.value)"></label>
-        <label>خط الطول<input #t2 type="number" step="0.00001" dir="ltr" [value]="longitude() ?? ''" (change)="manual('lng', t2.value)"></label>
+        <label>خط العرض<input autocomplete="off" #t1 type="number" step="0.00001" dir="ltr" [value]="latitude() ?? ''" (change)="manual('lat', t1.value)"></label>
+        <label>خط الطول<input autocomplete="off" #t2 type="number" step="0.00001" dir="ltr" [value]="longitude() ?? ''" (change)="manual('lng', t2.value)"></label>
         <span class="gov">@if (governorate()) { <app-icon name="mappin" [size]="14" /> {{ governorate() }} } @else { {{ latitude() != null ? 'خارج حدود المحافظات' : 'لم تُحدَّد النقطة بعد' }} }</span>
       </div>
     </div>`,

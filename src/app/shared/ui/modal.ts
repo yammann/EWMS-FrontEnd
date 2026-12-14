@@ -18,6 +18,13 @@ let idSeq = 0;
 /** هل توجد نافذة مفتوحة؟ (للعناصر غير المنبثقة التي تستمع لـ Esc مثل لوحة تفاصيل المهمة) */
 export const hasOpenModal = () => openStack.length > 0;
 
+/** هل في نافذة مفتوحة نموذج عُدِّل ولم يُحفظ؟ (Angular يضع .ng-dirty على الحقل/النموذج بعد أول تعديل) */
+export const hasUnsavedModal = () => openStack.some((modal) => modal.isDirty());
+
+/** على الشاشات اللمسية لا يُفتح الكيبورد تلقائياً بتركيز حقل نصي عند فتح النافذة */
+const coarsePointer = () =>
+  typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), .ss-trigger:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -39,7 +46,7 @@ const FOCUSABLE =
   template: `
     <div class="modal-backdrop" [class.confirm-backdrop]="panelClass() === 'confirm-dialog'" (click)="requestClose()">
       <div #panel [class]="panelClass()" [class.modal-lg]="size() === 'lg'" [attr.role]="role()" aria-modal="true"
-           [attr.aria-labelledby]="heading() ? titleId : null" tabindex="-1"
+           [attr.aria-labelledby]="heading() ? titleId : labelledBy() || null" [attr.aria-describedby]="describedBy() || null" tabindex="-1"
            (click)="$event.stopPropagation()" (keydown.tab)="trapFocus($event)" (keydown.shift.tab)="trapFocus($event)">
         @if (heading()) {
           <header class="modal-header">
@@ -57,7 +64,10 @@ const FOCUSABLE =
       </div>
     </div>`,
   styles: [`.modal-sub { margin: 4px 0 0; font-size: var(--text-sm); color: var(--ink-500); }`],
-  host: { '(document:keydown.escape)': 'onEscape($event)' },
+  host: {
+    '(document:keydown.escape)': 'onEscape($event)',
+    '(window:beforeunload)': 'onBeforeUnload($event)',
+  },
 })
 export class Modal implements OnDestroy {
   heading = input('');
@@ -70,6 +80,10 @@ export class Modal implements OnDestroy {
   busy = input(false);
   /** 'modal' للنماذج، 'confirm-dialog' لنافذة التأكيد الصغيرة */
   panelClass = input<'modal' | 'confirm-dialog'>('modal');
+  /** معرّف عنوان النافذة حين لا يُمرَّر heading (مثل نافذة التأكيد التي ترسم عنوانها بنفسها) */
+  labelledBy = input('');
+  /** معرّف النص الذي يصف النافذة (يقرؤه قارئ الشاشة بعد العنوان) */
+  describedBy = input('');
 
   closed = output<void>();
 
@@ -93,8 +107,24 @@ export class Modal implements OnDestroy {
           'input:not([disabled]):not([type="hidden"]), .ss-trigger:not([disabled]), textarea:not([disabled])',
         ) ??
         panel.querySelector<HTMLElement>(FOCUSABLE);
-      (first ?? panel).focus();
+      // اللمس: حقل نصي مُركَّز يفتح الكيبورد فوق النافذة قبل أن يقرأها المستخدم — التركيز على النافذة نفسها
+      const opensKeyboard = !!first?.matches(
+        'input:not([type=checkbox]):not([type=radio]), textarea',
+      );
+      (opensKeyboard && coarsePointer() ? panel : (first ?? panel)).focus();
     });
+  }
+
+  /** نموذج داخل النافذة عُدِّل ولم يُحفظ */
+  isDirty() {
+    return !!this.panel().nativeElement.querySelector('.ng-dirty');
+  }
+
+  /** إغلاق التبويب أو تحديث الصفحة والنموذج معدَّل: المتصفح يسأل قبل ضياع ما كُتب */
+  protected onBeforeUnload(event: BeforeUnloadEvent) {
+    if (!this.isDirty()) return;
+    event.preventDefault();
+    event.returnValue = '';
   }
 
   ngOnDestroy() {

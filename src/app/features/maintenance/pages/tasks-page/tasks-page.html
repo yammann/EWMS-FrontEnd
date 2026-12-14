@@ -26,7 +26,8 @@
         <tbody>
           @for (t of tasks(); track t.id) {
             <tr class="clickable" (click)="openForm(t)">
-              <td><span class="cell-strong">{{ t.taskLocation }}</span></td>
+              <!-- زر يفتح المهمة: طريق لوحة المفاتيح إلى ما يفعله الضغط على الصف -->
+              <td><button type="button" class="cell-link cell-strong" (click)="openForm(t); $event.stopPropagation()">{{ t.taskLocation }}</button></td>
               <td>{{ t.requestingParty }}</td>
               <td class="wrap"><span class="clamp">{{ t.requiredWork }}</span></td>
               <td><span class="status-badge" [class.status-active]="state(t) === 'done'" [class.status-pending]="state(t) === 'running'" [class.status-draft]="state(t) === 'new'">{{ stateLabel[state(t)] }}</span></td>
@@ -58,8 +59,8 @@
             </app-select>
             <small class="hint">يصل إشعار للموظف عند توجيه المهمة إليه</small></label>
         }
-        <label class="form-field"><span class="form-label">مكان المهمة</span><input formControlName="taskLocation" maxlength="200"></label>
-        <label class="form-field"><span class="form-label">الجهة الطالبة</span><input formControlName="requestingParty" maxlength="200"></label>
+        <label class="form-field"><span class="form-label">مكان المهمة</span><input autocomplete="off" formControlName="taskLocation" maxlength="200"></label>
+        <label class="form-field"><span class="form-label">الجهة الطالبة</span><input autocomplete="off" formControlName="requestingParty" maxlength="200"></label>
         <label class="form-field full"><span class="form-label">الأعمال المطلوبة</span><textarea formControlName="requiredWork" rows="3" maxlength="2000"></textarea></label>
         <label class="form-field full"><span class="form-label">الأعمال المنجزة <small class="hint">(تُملأ بعد التنفيذ)</small></span><textarea formControlName="completedWorks" rows="3" maxlength="2000"></textarea></label>
         <label class="form-field"><span class="form-label">تاريخ البدء <small class="hint">(اختياري)</small></span>

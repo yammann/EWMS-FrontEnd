@@ -55,10 +55,10 @@
     <form [formGroup]="form" (ngSubmit)="save()">
       <div class="modal-body form-stack">
         <app-alert [message]="crud.formError()" />
-        <label class="form-field"><span class="form-label">الاسم</span><input formControlName="name" [maxlength]="nameMaxLength()"></label>
+        <label class="form-field"><span class="form-label">الاسم</span><input autocomplete="off" formControlName="name" [maxlength]="nameMaxLength()"></label>
         @if (isBeneficiary()) {
           <label class="form-field"><span class="form-label">رمز الجهة <small class="hint">(مطلوب)</small></span>
-            <input formControlName="code" maxlength="30" dir="auto" required>
+            <input autocomplete="off" formControlName="code" maxlength="30" dir="auto" required>
             @if (form.controls.code.touched && form.controls.code.invalid) {
               <small class="form-error">أدخل رمز الجهة بما لا يتجاوز 30 حرفاً</small>
             }

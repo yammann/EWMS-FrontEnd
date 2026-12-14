@@ -76,11 +76,11 @@
         <div class="sig"><span class="role">الفني المستلم</span><span class="line"></span><span class="name">{{ d.request.technicianName }}</span></div>
       } @else {
         <div class="sig"><span class="role">رئيس القسم</span>
-          @if (d.managerSignature) { <img [src]="d.managerSignature" alt="توقيع رئيس القسم"> } @else { <span class="line"></span> }
+          @if (d.managerSignature) { <img width="240" height="60" [src]="d.managerSignature" alt="توقيع رئيس القسم"> } @else { <span class="line"></span> }
           <span class="name">{{ d.managerName || '—' }}</span></div>
       }
     </footer>
 
-    <p class="foot">{{ header.system }} · طُبع في {{ today | date:'yyyy/MM/dd HH:mm' }}</p>
+    <p class="foot">{{ header.system }}، طُبع في {{ today | date:'yyyy/MM/dd HH:mm' }}</p>
   </article>
 } @else if (!error()) { <p class="loading no-print" role="status">جارٍ التحميل…</p> }

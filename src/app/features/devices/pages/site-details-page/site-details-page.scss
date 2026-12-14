@@ -50,11 +50,11 @@
 }
 .dup {
   font-size: var(--text-xs);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--warning-700);
   background: var(--warning-50);
   border: 1px solid var(--warning-300);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   padding: 1px 8px;
 }
 .types {
@@ -68,7 +68,7 @@
   gap: 8px;
   padding: 8px 8px 8px 14px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--surface);
   font-size: var(--text-base);
 }
@@ -80,7 +80,7 @@
   height: 26px;
   display: grid;
   place-items: center;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--brand-50);
   color: var(--brand-700);
   font-size: var(--text-sm);

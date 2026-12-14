@@ -23,9 +23,9 @@
 .panel-kicker {
   display: block;
   margin-bottom: 4px;
-  color: var(--brand-600);
+  color: var(--ink-500);
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .panel-heading h2 {
@@ -41,23 +41,17 @@
   line-height: 1.7;
 }
 
-/* ---------- بطاقات الإحصائيات ---------- */
+/* ---------- بطاقات الإحصائيات ----------
+   مسطّحة عمداً (إطار بلا ظل، زاوية أصغر) لتبقى أدنى من البطاقة .panel في التراتبية،
+   وبلا حركة عند التأشير لأنها غير قابلة للضغط */
 .stat-card {
   position: relative;
   min-width: 0;
   padding: 20px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  transition:
-    transform 0.3s var(--ease-spring),
-    box-shadow 0.3s var(--ease);
-}
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
 }
 
 .stat-icon {
@@ -74,31 +68,21 @@
   height: 20px;
 }
 
-.stat-icon.blue {
-  color: var(--info-500);
-  background: var(--info-100);
-}
-.stat-icon.green {
-  color: var(--brand-600);
-  background: var(--brand-100);
-}
-.stat-icon.purple {
-  color: var(--purple-500);
-  background: var(--purple-100);
-}
-.stat-icon.orange {
-  color: var(--warning-700);
-  background: var(--warning-100);
+/* الأيقونة محايدة؛ اللون للحالة التي تستدعي الانتباه فقط */
+.stat-icon {
+  color: var(--ink-500);
+  background: var(--fill);
 }
 .stat-icon.red {
   color: var(--danger-600);
   background: var(--danger-100);
 }
 
+/* التسمية عادية الوزن والرقم عريض: التراتبية بين وزنين حقيقيين (خط قمرة له ملفان فقط: عادي وعريض) */
 .stat-label {
   color: var(--ink-500);
   font-size: var(--text-md);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .stat-value {
@@ -211,7 +195,7 @@
   color: var(--danger-700);
 }
 .alert-error .alert-icon {
-  background: var(--danger-100);
+  background: var(--danger-300);
 }
 
 /* ---------- الشارات ---------- */
@@ -314,7 +298,6 @@
 .muted-text {
   color: var(--ink-400);
   font-size: var(--text-sm);
-  font-style: italic;
 }
 
 /* ---------- الجداول (أسلوب القوائم في Apple: فواصل رفيعة، لا حدود) ---------- */
@@ -337,7 +320,7 @@ th {
   padding: 10px 12px;
   color: var(--ink-500);
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 400;
   text-align: right;
   white-space: nowrap;
 }

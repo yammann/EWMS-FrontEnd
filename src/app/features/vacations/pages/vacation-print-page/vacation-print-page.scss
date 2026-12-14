@@ -197,6 +197,8 @@ h2 {
   font-size: var(--text-md);
 }
 .signer img {
+  /* width/height في الوسم نسبة مبدئية تحجز المكان قبل التحميل؛ الحجم الفعلي من الصورة */
+  width: auto;
   height: 56px;
   max-width: 90%;
   object-fit: contain;
@@ -250,6 +252,7 @@ h2 {
   border-bottom: 1px solid var(--soft);
 }
 .employee-sign .sig-box img {
+  width: auto;
   height: 12mm;
   max-width: 100%;
   object-fit: contain;

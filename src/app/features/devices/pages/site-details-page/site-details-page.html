@@ -10,7 +10,7 @@
   }
   <header class="page-header">
     <div>
-      <span class="eyebrow">الخريطة والمواقع · تفاصيل الموقع</span>
+      <span class="eyebrow">الخريطة والمواقع / تفاصيل الموقع</span>
       <h1>{{ site()?.name || (loading() ? 'جارٍ التحميل…' : 'الموقع') }}</h1>
       @if (site(); as s) { <p class="muted">{{ s.governorateName ? 'محافظة ' + s.governorateName : '' }}</p> }
     </div>

@@ -1,12 +1,12 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <span class="eyebrow">فرع الدراسات · مخطط</span>
+      <span class="eyebrow">فرع الدراسات / مخطط</span>
       <h1 class="title">
         @if (drawing(); as d) { <span class="mono">{{ d.drawingNumber }}</span> <app-study-status-chip [status]="d.status" [name]="d.statusName" /> }
         @else { {{ loading() ? 'جارٍ التحميل…' : 'مخطط' }} }
       </h1>
-      @if (drawing(); as d) { <p class="muted">{{ d.name }} · {{ d.kindName }}</p> }
+      @if (drawing(); as d) { <p class="muted">{{ d.name }}، {{ d.kindName }}</p> }
     </div>
     <div class="header-actions">
       @if (drawing(); as d) {
@@ -41,7 +41,7 @@
         <div><dt>النوع</dt><dd>{{ d.kindName }}</dd></div>
         <div><dt>تاريخ المخطط</dt><dd>{{ d.drawingDate | date:'yyyy/MM/dd' }}</dd></div>
         @if (regional() && d.sourceBranchName) { <div><dt>ورد من</dt><dd>فرع الدراسات {{ d.sourceBranchName }}</dd></div> }
-        <div><dt>القسم المُصدِر</dt><dd>{{ d.departmentName }}@if (d.officeName) { · {{ d.officeName }} }</dd></div>
+        <div><dt>القسم المُصدِر</dt><dd>{{ d.departmentName }}@if (d.officeName) {، {{ d.officeName }} }</dd></div>
         <div><dt>{{ regional() ? 'رفعه' : 'أعدّه' }}</dt><dd>{{ d.preparedByName }}</dd></div>
         <div><dt>أُنشئ</dt><dd>{{ d.createdAt | utc | date:'yyyy/MM/dd' }}</dd></div>
         @if (d.basedOnVersionLabel) { <div><dt>مبني على</dt><dd>{{ d.basedOnVersionLabel }}</dd></div> }

@@ -13,6 +13,57 @@ body {
 html {
   -webkit-text-size-adjust: 100%;
 }
+/* النافبار لاصق أعلى الصفحة (60px): التمرير إلى عنصر عليه التركيز أو إلى مرساة يتوقف تحته لا خلفه */
+html:has(.topbar) {
+  scroll-padding-top: 72px;
+}
+
+/* اللمس: لا تأخير «النقر المزدوج للتكبير» على العناصر التفاعلية (التكبير بإصبعين باقٍ) */
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+/* الشاشات ذات النتوء (viewport-fit=cover في index.html): الإطار لا يدخل تحت النتوء أو شريط الإيماءات.
+   RTL: بداية السطر يمين الشاشة */
+.shell {
+  padding-inline-start: env(safe-area-inset-right);
+  padding-inline-end: env(safe-area-inset-left);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* رابط التخطي (في MainLayout): مخفي فوق الشاشة حتى يصله التركيز من لوحة المفاتيح */
+.skip-link {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  inset-inline-start: 10px;
+  z-index: 1200;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: var(--brand-600);
+  color: var(--on-brand);
+  font-size: var(--text-md);
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(calc(-100% - 40px));
+  transition: transform 0.2s var(--ease);
+}
+.skip-link:focus-visible {
+  transform: none;
+}
+/* هدف رابط التخطي: يأخذ التركيز برمجياً فقط (tabindex=-1)، فلا إطار تركيز حول الصفحة كلها */
+.page-outlet {
+  display: block;
+}
+.page-outlet:focus {
+  outline: none;
+}
 
 body {
   direction: rtl;
@@ -38,6 +89,8 @@ h4 {
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.3;
+  /* أسطر متوازنة: لا كلمة يتيمة في السطر الأخير */
+  text-wrap: balance;
 }
 /* أحجام العناوين الافتراضية من سلّم الخط — بدلاً من أحجام المتصفح (2em / 1.5em / 1.17em) التي تتغير مع حجم العنصر الأب */
 h1 {
@@ -82,6 +135,15 @@ button.cell-link {
     color 0.15s var(--ease),
     background-color 0.15s var(--ease),
     text-decoration-color 0.15s var(--ease);
+}
+/* زر بشكل رابط (يفتح نافذة لا صفحة): بلا شكل الزر العام */
+button.cell-link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
 }
 :is(td, dd, p, .route-text) a[href]:not(.btn, .icon-btn, .t-chip, .open-link):hover,
 a.cell-link:hover,
@@ -153,22 +215,14 @@ html:has(.chain-panel) {
   min-width: 0;
 }
 
+/* مسار القسم فوق عنوان الصفحة (مثل «الصيانة / طلب صيانة»): معلومة تنقّل هادئة لا زخرفة —
+   بلون النص الثانوي ووزن عادي، فيبقى العنوان وحده هو البارز */
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  color: var(--brand-600);
-  font-size: var(--text-base);
-  font-weight: 700;
-}
-
-.eyebrow-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--brand-600);
-  box-shadow: 0 0 0 4px var(--brand-100);
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink-500);
+  font-size: var(--text-sm);
+  font-weight: 400;
 }
 
 /* عناوين كبيرة بأسلوب "Large Title" */

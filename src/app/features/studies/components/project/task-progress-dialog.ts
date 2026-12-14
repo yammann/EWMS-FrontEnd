@@ -22,13 +22,13 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
       <form [formGroup]="form" (ngSubmit)="save()">
         <div class="modal-body form-stack">
           <app-alert [message]="error()" />
-          <p class="context">{{ task().projectCode }} — {{ task().stageName }} · أسندها {{ task().assignedByName }}</p>
+          <p class="context">{{ task().projectCode }} — {{ task().stageName }}، أسندها {{ task().assignedByName }}</p>
           @if (needsReport()) {
             <p class="alert alert-warning" role="status">تكتمل المهمة برفع تقرير ضبط الجودة (PDF) من صفحة المشروع، ولا تُنجَز يدوياً دونه.</p>
           }
           <label class="form-field"><span class="form-label">نسبة الإنجاز: <strong>{{ form.controls.progress.value }}%</strong></span>
             <input type="range" formControlName="progress" min="0" [max]="maxProgress()" step="5" (input)="sync()">
-            <input type="number" formControlName="progress" min="0" [max]="maxProgress()" step="1" (input)="sync()" aria-label="نسبة الإنجاز">
+            <input autocomplete="off" type="number" formControlName="progress" min="0" [max]="maxProgress()" step="1" (input)="sync()" aria-label="نسبة الإنجاز">
             @if (form.hasError('needsReport')) { <small class="form-error">تكتمل المهمة برفع التقرير</small> }</label>
           <label class="form-field"><span class="form-label">الحالة</span>
             <app-select formControlName="status">@for (s of statusOptions(); track s.value) { <option [ngValue]="s.value">{{ s.label }}</option> }</app-select></label>

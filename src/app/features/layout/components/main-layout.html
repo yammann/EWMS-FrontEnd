@@ -1,4 +1,7 @@
-<main class="shell" [class.collapsed]="collapsed()" [class.menu-open]="menuOpen()"
+<!-- رابط التخطي: أول ما يصله Tab، يقفز فوق القائمة والنافبار إلى محتوى الصفحة.
+     الضغط يُعالَج هنا: مع <base href="/"> يذهب الرابط «#…» وحده إلى الصفحة الرئيسية بدل الصفحة الحالية -->
+<a class="skip-link" href="#main-content" (click)="$event.preventDefault(); mainContent.focus()">تخطَّ إلى المحتوى</a>
+<div class="shell" [class.collapsed]="collapsed()" [class.menu-open]="menuOpen()"
       [class.collapsing]="motion() === 'collapsing'" [class.expanding]="motion() === 'expanding'" [class.settling]="motion() === 'settling'">
   <!-- السايدبار بأسلوب macOS: مادة شفافة، أقسام قابلة للطي، ووضع الأيقونات فقط -->
   <aside class="sidebar" id="sidebar" aria-label="القائمة الرئيسية">
@@ -95,9 +98,12 @@
         </button>
       </div>
     </header>
-    <router-outlet />
+    <!-- المحتوى الرئيسي وحده داخل <main> (لا القائمة ولا النافبار)؛ هدف رابط التخطي -->
+    <main #mainContent id="main-content" class="page-outlet" tabindex="-1">
+      <router-outlet />
+    </main>
   </section>
-</main>
+</div>
 
 <!-- خارج .shell: الـ shell عبارة عن grid بعمودين، وأي عنصر إضافي داخله يأخذ خلية ويكسر التخطيط -->
 <!-- نوافذ الإشعارات المنبثقة تُحمَّل بعد أن تهدأ الصفحة (خارج الحزمة الأولى) -->

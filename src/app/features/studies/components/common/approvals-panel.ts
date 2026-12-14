@@ -32,9 +32,9 @@ import { StudyStatusChip } from './study-status-chip';
               <div class="who">
                 <strong>{{ a.signerRoleName }}</strong>
                 @if (a.signerName) {
-                  <span>{{ a.signerName }}@if (a.jobTitle) { <small> · {{ a.jobTitle }}</small> }</span>
-                  <small class="muted">{{ a.decidedAt | utc | date:'yyyy/MM/dd — HH:mm' }}
-                    · @if (a.hasSignature) { <app-icon name="pencil" [size]="12" /> بتوقيعه } @else { بلا توقيع محفوظ }</small>
+                  <span>{{ a.signerName }}@if (a.jobTitle) {<small>، {{ a.jobTitle }}</small> }</span>
+                  <small class="muted">{{ a.decidedAt | utc | date:'yyyy/MM/dd — HH:mm' }}،
+                   @if (a.hasSignature) { <app-icon name="pencil" [size]="12" /> بتوقيعه } @else { بلا توقيع محفوظ }</small>
                 }
                 @if (a.note) { <p class="note">{{ a.note }}</p> }
                 @if (a.id === nextId() && !a.canDecide) { <small class="why">{{ whyNot(a) }}</small> }
@@ -60,7 +60,7 @@ import { StudyStatusChip } from './study-status-chip';
     .empty { margin: 0; }
     .signers { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
     li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px;
-         border-radius: 12px; background: var(--fill); }
+         border-radius: var(--radius-md); background: var(--fill); }
     li.next { background: var(--brand-50); box-shadow: inset 0 0 0 1.5px var(--brand-300); }
     .order { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--material, #fff);
              font-weight: 700; color: var(--ink-600); }

@@ -1,4 +1,4 @@
-<app-modal heading="تقديم طلب إجازة" kicker="طلب جديد" size="lg" [busy]="saving()" (closed)="closed.emit()">
+<app-modal heading="تقديم طلب إجازة" size="lg" [busy]="saving()" (closed)="closed.emit()">
   <form [formGroup]="form" (ngSubmit)="submit()">
     <div class="modal-body form-stack">
       <p class="note">تُحسب المدة بأيام العمل (بلا الجمعة والعطل الرسمية). يُحدَّد الدفع عند الاعتماد النهائي: يومان مدفوعان في الشهر لكل الأنواع المدفوعة معاً.</p>
@@ -34,7 +34,7 @@
             <app-action-icon kind="upload" [size]="16" /> إرفاق ملف
           </button>
           @for (f of files(); track $index) {
-            <span class="file-chip">{{ f.name }} · {{ size(f.size) }}
+            <span class="file-chip">{{ f.name }}، {{ size(f.size) }}
               <button type="button" class="btn btn-ghost" (click)="removeFile($index)" [disabled]="saving()" [attr.aria-label]="'إزالة ' + f.name"><app-icon name="xmark" [size]="13" [weight]="2.2" /></button></span>
           }
         </div>

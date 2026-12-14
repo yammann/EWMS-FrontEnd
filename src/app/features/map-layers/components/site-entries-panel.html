@@ -38,9 +38,9 @@
             }
             <footer>
               <span class="meta">
-                {{ e.departmentName || 'على مستوى الفرع' }}
-                · أضافه {{ e.createdByName || '—' }} في {{ e.createdAt.slice(0, 10) }}
-                @if (e.updatedAt) { · عدّله {{ e.updatedByName || '—' }} في {{ e.updatedAt.slice(0, 10) }} }
+                {{ e.departmentName || 'على مستوى الفرع' }}،
+               أضافه {{ e.createdByName || '—' }} في {{ e.createdAt.slice(0, 10) }}
+                @if (e.updatedAt) {، عدّله {{ e.updatedByName || '—' }} في {{ e.updatedAt.slice(0, 10) }} }
               </span>
               <span class="actions">
                 @if (e.canEdit) { <button class="btn btn-ghost btn-sm" type="button" appAction="edit" [iconSize]="16" (click)="dialog.set({ entry: e })">تعديل</button> }

@@ -23,7 +23,6 @@
   <section class="panel">
     <div class="panel-heading">
       <div>
-        <span class="panel-kicker">السجل</span>
         <h2>قائمة المستخدمين</h2>
         <p>اضغط أيقونة التعديل لتحديث بيانات مستخدم، أو الحذف لإزالته.</p>
       </div>
@@ -141,7 +140,7 @@
        Modals
        ============================================================ -->
   @if (crud.dialog(); as dlg) {
-    <app-modal kicker="إجراء" [heading]="title()" size="lg" [busy]="crud.saving()" (closed)="crud.close()">
+    <app-modal [heading]="title()" size="lg" [busy]="crud.saving()" (closed)="crud.close()">
 
         <div class="modal-body">
 
@@ -236,7 +235,7 @@
 
                   <div class="form-field">
                     <label class="form-label" for="edit-fullname">الاسم الكامل</label>
-                    <input id="edit-fullname" type="text" formControlName="fullName" />
+                    <input autocomplete="off" id="edit-fullname" type="text" formControlName="fullName" />
                     @if (editForm.controls.fullName.touched && editForm.controls.fullName.invalid) {
                       <small class="form-error">أدخل اسماً لا يقل عن 3 أحرف.</small>
                     }
@@ -244,7 +243,7 @@
 
                   <div class="form-field">
                     <label class="form-label" for="edit-email">البريد الإلكتروني</label>
-                    <input id="edit-email" type="email" formControlName="email" dir="ltr" />
+                    <input autocomplete="off" id="edit-email" type="email" formControlName="email" dir="ltr" />
                     @if (editForm.controls.email.touched && editForm.controls.email.invalid) {
                       <small class="form-error">أدخل بريداً إلكترونياً صحيحاً.</small>
                     }
@@ -252,7 +251,7 @@
 
                   <div class="form-field">
                     <label class="form-label" for="edit-personal-id">الرقم الذاتي</label>
-                    <input id="edit-personal-id" type="text" formControlName="personalIdNumber" dir="ltr" maxlength="20" placeholder="مثال: M201160" />
+                    <input autocomplete="off" id="edit-personal-id" type="text" formControlName="personalIdNumber" dir="ltr" maxlength="20" placeholder="مثال: M201160" />
                     @if (editForm.controls.personalIdNumber.invalid) {
                       <small class="form-error">حروف لاتينية وأرقام فقط، حتى 20 خانة.</small>
                     }
@@ -260,7 +259,7 @@
 
                   <div class="form-field">
                     <label class="form-label" for="edit-phone">رقم التواصل</label>
-                    <input id="edit-phone" type="tel" formControlName="phoneNumber" dir="ltr" maxlength="20" placeholder="09XXXXXXXX" />
+                    <input autocomplete="off" id="edit-phone" type="tel" formControlName="phoneNumber" dir="ltr" maxlength="20" placeholder="09XXXXXXXX" />
                     @if (editForm.controls.phoneNumber.invalid) {
                       <small class="form-error">رقم غير صحيح: جوال 09XXXXXXXX أو أرضي يبدأ بـ 0 ورمز المحافظة.</small>
                     }

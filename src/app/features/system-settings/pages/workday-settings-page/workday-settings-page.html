@@ -53,9 +53,9 @@
         }
       </div>
       <div class="grid-4">
-        <label class="form-field"><span class="form-label">اسم المدينة</span><input formControlName="city" maxlength="100"></label>
-        <label class="form-field"><span class="form-label">خط العرض</span><input type="number" step="0.0001" formControlName="latitude" dir="ltr"></label>
-        <label class="form-field"><span class="form-label">خط الطول</span><input type="number" step="0.0001" formControlName="longitude" dir="ltr"></label>
+        <label class="form-field"><span class="form-label">اسم المدينة</span><input autocomplete="off" formControlName="city" maxlength="100"></label>
+        <label class="form-field"><span class="form-label">خط العرض</span><input autocomplete="off" type="number" step="0.0001" formControlName="latitude" dir="ltr"></label>
+        <label class="form-field"><span class="form-label">خط الطول</span><input autocomplete="off" type="number" step="0.0001" formControlName="longitude" dir="ltr"></label>
         <label class="form-field"><span class="form-label">التوقيت</span>
           <app-select formControlName="utcOffsetMinutes">
             <option [ngValue]="120">UTC+2</option>
@@ -94,7 +94,7 @@
                 <td>
                   <div class="stepper">
                     <button type="button" (click)="step(r.adjust, -1, -30, 30)" [disabled]="!canEdit()" aria-label="أنقص دقيقة">−</button>
-                    <input type="number" [formControlName]="r.adjust" min="-30" max="30" dir="ltr" [attr.aria-label]="'تعديل ' + r.label">
+                    <input autocomplete="off" type="number" [formControlName]="r.adjust" min="-30" max="30" dir="ltr" [attr.aria-label]="'تعديل ' + r.label">
                     <button type="button" (click)="step(r.adjust, 1, -30, 30)" [disabled]="!canEdit()" aria-label="أضف دقيقة">+</button>
                   </div>
                 </td>
@@ -103,7 +103,7 @@
                   @if (r.iqama) {
                     <div class="stepper">
                       <button type="button" (click)="step(r.iqama, -1, 0, 60)" [disabled]="!canEdit()" aria-label="أنقص دقيقة">−</button>
-                      <input type="number" [formControlName]="r.iqama" min="0" max="60" dir="ltr" [attr.aria-label]="'الإقامة بعد أذان ' + r.label">
+                      <input autocomplete="off" type="number" [formControlName]="r.iqama" min="0" max="60" dir="ltr" [attr.aria-label]="'الإقامة بعد أذان ' + r.label">
                       <button type="button" (click)="step(r.iqama, 1, 0, 60)" [disabled]="!canEdit()" aria-label="أضف دقيقة">+</button>
                     </div>
                   } @else { <span class="muted">—</span> }
@@ -122,11 +122,11 @@
       <div class="toggles">
         <div class="toggle-line">
           <label class="toggle-row"><input type="checkbox" formControlName="prayerRemindersEnabled"><span class="toggle-text"><strong>تنبيهات الصلاة</strong><small>اقتراب الأذان، الأذان، عدّاد الإقامة، الإقامة</small></span></label>
-          <label class="form-field inline"><span class="form-label">التذكير قبل الأذان (دقيقة)</span><input type="number" formControlName="prayerReminderMinutes" min="0" max="60" dir="ltr"></label>
+          <label class="form-field inline"><span class="form-label">التذكير قبل الأذان (دقيقة)</span><input autocomplete="off" type="number" formControlName="prayerReminderMinutes" min="0" max="60" dir="ltr"></label>
         </div>
         <div class="toggle-line">
           <label class="toggle-row"><input type="checkbox" formControlName="healthRemindersEnabled"><span class="toggle-text"><strong>التذكيرات الصحية</strong><small>ماء، استراحة للعين، حركة خفيفة أثناء الدوام</small></span></label>
-          <label class="form-field inline"><span class="form-label">كل (دقيقة)</span><input type="number" formControlName="healthReminderEveryMinutes" min="30" max="480" dir="ltr"></label>
+          <label class="form-field inline"><span class="form-label">كل (دقيقة)</span><input autocomplete="off" type="number" formControlName="healthReminderEveryMinutes" min="30" max="480" dir="ltr"></label>
         </div>
         <label class="toggle-row"><input type="checkbox" formControlName="endOfDaySummaryEnabled"><span class="toggle-text"><strong>ملخص نهاية الدوام</strong><small>ما أنجزه الموظف اليوم وما يستحق في يوم العمل القادم</small></span></label>
       </div>

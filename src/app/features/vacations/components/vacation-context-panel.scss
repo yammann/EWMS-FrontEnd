@@ -61,7 +61,7 @@
   margin-top: 4px;
   font-size: var(--text-sm);
   color: var(--brand-700);
-  font-weight: 600;
+  font-weight: 700;
 }
 .block {
   margin-top: 12px;
@@ -75,7 +75,7 @@ h4 {
 }
 .count {
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--surface);
   color: var(--ink-600);
   font-size: var(--text-sm);

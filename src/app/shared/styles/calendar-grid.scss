@@ -38,7 +38,7 @@
   padding: 6px 0;
   text-align: center;
   font-size: var(--text-sm);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink-500);
 }
 .cell {
@@ -66,11 +66,21 @@
 .cell.sel {
   background: var(--brand-50);
 }
+/* رقم اليوم زر (لوحة المفاتيح) بلا شكل الزر العام */
 .num {
+  align-self: flex-start;
+  min-height: 0;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: none;
   font-size: var(--text-sm);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink-600);
   font-variant-numeric: tabular-nums;
+}
+.num:hover:not(:disabled) {
+  filter: none;
+  color: var(--brand-700);
 }
 .chip {
   min-height: 0;

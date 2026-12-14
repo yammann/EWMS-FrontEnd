@@ -3,7 +3,7 @@ import { Pager } from '@shared/ui/pager';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ToDoService } from '../../data-access/todo.service';
 import { AuthService } from '@core/services/auth.service';
 import { NotificationService } from '@core/services/notification.service';
@@ -28,7 +28,7 @@ type View = 'lists' | 'today';
 @Component({
   selector: 'app-todo-lists-page',
   host: { '(document:click)': 'closeMenu()' },
-  imports: [Alert, TodoListDialog, DatePipe, Icon, StatTile, Pager],
+  imports: [Alert, TodoListDialog, DatePipe, Icon, StatTile, Pager, RouterLink],
   styleUrls: [
     '../../../../shared/styles/page-base.scss',
     '../../styles/todo.scss',

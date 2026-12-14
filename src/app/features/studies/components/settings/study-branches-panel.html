@@ -50,10 +50,10 @@
               @for (b of systemBranches(); track b.id) { <option [ngValue]="b.id">{{ b.name }}</option> }
             </app-select></label>
         }
-        <label class="form-field"><span class="form-label">الاسم</span><input formControlName="name" maxlength="100"></label>
+        <label class="form-field"><span class="form-label">الاسم</span><input autocomplete="off" formControlName="name" maxlength="100"></label>
         <div class="form-grid-2">
           <label class="form-field"><span class="form-label">الرمز</span>
-            <input type="number" formControlName="code" min="0" max="99" step="1">
+            <input autocomplete="off" type="number" formControlName="code" min="0" max="99" step="1">
             <small class="hint">من 0 إلى 99، فريد في الفرع — يبدأ به كود المشروع.</small></label>
           <label class="form-field"><span class="form-label">المسار</span>
             <app-select formControlName="track">@for (t of tracks; track t.value) { <option [ngValue]="t.value">{{ t.label }}</option> }</app-select></label>

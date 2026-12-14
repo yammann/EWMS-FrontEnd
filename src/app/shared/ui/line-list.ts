@@ -27,7 +27,7 @@ export function cleanLines(values: readonly string[]): string[] {
     <div class="lines" role="list" [attr.aria-label]="label()">
       @for (value of rows(); track $index; let i = $index) {
         <div class="line" role="listitem">
-          <input #field type="text" [value]="value" [attr.maxlength]="maxLength()" [placeholder]="i === 0 ? placeholder() : ''"
+          <input autocomplete="off" #field type="text" [value]="value" [attr.maxlength]="maxLength()" [placeholder]="i === 0 ? placeholder() : ''"
                  [disabled]="disabled()" [attr.aria-label]="label() + ' ' + (i + 1)"
                  (input)="set(i, field.value)" (keydown)="key($event, i, field)" (paste)="paste($event, i, field)">
           <button type="button" class="step" title="حذف البند" [attr.aria-label]="'حذف ' + label() + ' ' + (i + 1)"
@@ -47,8 +47,8 @@ export function cleanLines(values: readonly string[]): string[] {
     .line input { flex: 1; min-width: 0; }
     .step {
       flex-shrink: 0; width: 34px; height: 34px; display: grid; place-items: center; padding: 0;
-      border: 1px solid var(--border); border-radius: 8px; background: var(--fill); color: var(--ink-700);
-      font-size: var(--text-2xl); font-weight: 600; line-height: 1; cursor: pointer;
+      border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--fill); color: var(--ink-700);
+      font-size: var(--text-2xl); font-weight: 700; line-height: 1; cursor: pointer;
     }
     .step:hover:not(:disabled) { background: var(--fill-strong); color: var(--brand-700); }
     .step:disabled { opacity: .4; cursor: default; }

@@ -1,6 +1,7 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { AssignedTaskCard } from '../data-access/assigned-task.models';
 import { AR_MONTHS, AR_WEEKDAYS, localDateInput } from '@core/utils/format';
+import { moveDayFocus, tabDayKey } from '@shared/ui/calendar-day-nav';
 
 const key = localDateInput;
 
@@ -57,6 +58,11 @@ export class TaskCalendar {
   });
 
   selectedCell = computed(() => this.cells().find((c) => c.key === this.selected()) ?? null);
+
+  /** اليوم الذي عليه تركيز لوحة المفاتيح — وهو وحده يصله Tab */
+  focusedDay = signal<string | null>(null);
+  tabDay = computed(() => tabDayKey(this.cells(), this.focusedDay(), this.selected()));
+  moveDayFocus = moveDayFocus;
 
   shift(delta: number) {
     const m = this.month();

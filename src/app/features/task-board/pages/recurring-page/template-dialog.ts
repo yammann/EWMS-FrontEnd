@@ -24,9 +24,9 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
         <div class="modal-body form-stack">
           <app-alert [message]="error()" />
           <label class="form-field"><span class="form-label">اسم القالب <small class="muted">(لك وحدك)</small></span>
-            <input name="name" maxlength="100" [(ngModel)]="name" placeholder="مثال: جرد المستودع الشهري" autofocus></label>
+            <input autocomplete="off" name="name" maxlength="100" [(ngModel)]="name" placeholder="مثال: جرد المستودع الشهري" autofocus></label>
           <label class="form-field"><span class="form-label">عنوان المهمة</span>
-            <input name="title" maxlength="200" [(ngModel)]="title"></label>
+            <input autocomplete="off" name="title" maxlength="200" [(ngModel)]="title"></label>
           <label class="form-field"><span class="form-label">الوصف والتعليمات <small class="muted">(اختياري)</small></span>
             <textarea name="description" rows="4" maxlength="4000" [(ngModel)]="description"></textarea></label>
           <div class="two">
@@ -35,7 +35,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
                 @for (p of priorities; track p) { <option [value]="p">{{ priorityLabel[p] }}</option> }
               </app-select></label>
             <label class="form-field"><span class="form-label">مدة التسليم <small class="muted">(أيام من الإنشاء، فارغ = بلا موعد)</small></span>
-              <input name="days" type="number" min="0" max="365" [(ngModel)]="days"></label>
+              <input autocomplete="off" name="days" type="number" min="0" max="365" [(ngModel)]="days"></label>
           </div>
           <div class="form-field"><span class="form-label">بنود التحقق <small class="muted">(+ أو Enter لبند جديد، − للحذف)</small></span>
             <app-line-list [(values)]="items" [max]="30" [disabled]="saving()" label="بند التحقق" placeholder="مثال: جرد الأصناف" /></div>

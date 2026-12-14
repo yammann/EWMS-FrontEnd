@@ -45,7 +45,7 @@
           <li class="card">
             <div class="head"><strong>{{ t.name }}</strong><span class="chip">{{ t.priorityAr }}</span></div>
             <p class="line">{{ t.title }}</p>
-            <p class="line muted">@if (t.defaultDueDays !== null) { تسليم بعد {{ t.defaultDueDays }} يوم · } {{ t.items.length }} بند تحقق</p>
+            <p class="line muted">@if (t.defaultDueDays !== null) { تسليم بعد {{ t.defaultDueDays }} يوم، } {{ t.items.length }} بند تحقق</p>
             <div class="actions">
               <button type="button" class="btn btn-ghost btn-sm" (click)="editTemplate.set(t); templateOpen.set(true)">تعديل</button>
               <button type="button" class="btn btn-danger btn-sm" [disabled]="deletingKey() !== null" [attr.aria-busy]="deletingKey() === 't' + t.id" (click)="removeTemplate(t)">

@@ -21,6 +21,7 @@ import { TASK_BOARD_ROUTES } from '@features/task-board/task-board.routes';
 import { TODO_ROUTES } from '@features/todo/todo.routes';
 import { USERS_ROUTES } from '@features/users/users.routes';
 import { VACATIONS_ROUTES, VACATION_PRINT_ROUTES } from '@features/vacations/vacations.routes';
+import { withUnsavedChangesGuard } from '@shared/ui/unsaved-changes.guard';
 
 /**
  * تعريف المسارات موزّع على الميزات (<feature>.routes.ts)؛ كل صفحة تُحمَّل عند فتحها فقط (loadComponent)،
@@ -40,7 +41,8 @@ export const routes: Routes = [
     loadComponent: () => import('@features/layout').then((m) => m.MainLayout),
     canActivate: [authGuard],
     canActivateChild: [authGuard],
-    children: [
+    // كل صفحة تسأل قبل مغادرتها إن بقيت فيها نافذة بنموذج معدَّل لم يُحفظ
+    children: withUnsavedChangesGuard([
       ...DASHBOARD_ROUTES,
       ...PROFILE_ROUTES,
       ...NOTIFICATIONS_ROUTES,
@@ -60,7 +62,7 @@ export const routes: Routes = [
       ...ROLES_ROUTES,
       // الرسائل الترحيبية (في قسم «الإدارة» من القائمة؛ المسار /settings/… باقٍ)
       ...SYSTEM_SETTINGS_ROUTES,
-    ],
+    ]),
   },
   { path: '**', redirectTo: 'login' },
 ];

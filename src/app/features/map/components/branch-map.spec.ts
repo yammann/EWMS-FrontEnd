@@ -55,7 +55,7 @@ describe('Branch map layers merge', () => {
       [1, 'تركيب'],
       [2, 'سجل'],
     ]);
-    expect(describeLayers(shared)).toBe('تركيبات الأجهزة (1) · المشاريع (2)');
+    expect(describeLayers(shared)).toBe('تركيبات الأجهزة (1)، المشاريع (2)');
   });
 
   it('treats several layers of the same source independently (no overwriting)', () => {

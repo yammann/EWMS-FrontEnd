@@ -12,7 +12,7 @@
 
   <div class="filters">
     <div class="filters-row">
-      <input #t1 class="search" type="search" placeholder="بحث بالاسم أو رقم القطعة…" dir="auto"
+      <input autocomplete="off" #t1 class="search" type="search" placeholder="بحث بالاسم أو رقم القطعة…" dir="auto"
              [value]="searchText()" (input)="searchText.set(t1.value); changed()" aria-label="بحث">
       @if (departments().length > 1) {
         <app-select [value]="departmentId()" #t2 (change)="departmentId.set(+t2.value); reload()" aria-label="القسم">

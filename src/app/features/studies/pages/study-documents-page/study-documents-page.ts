@@ -85,7 +85,7 @@ function toRows(kind: StudyDocumentKind, result: PagedResult<unknown>): ListRow[
           title: r.mainBeneficiary,
           subtitle: [r.isVerbal ? 'طلب شفهي' : '', r.subBeneficiary ?? '']
             .filter(Boolean)
-            .join(' · '),
+            .join('، '),
           extra: [r.governorateName, r.workTypeName, r.urgencyName],
         };
       }

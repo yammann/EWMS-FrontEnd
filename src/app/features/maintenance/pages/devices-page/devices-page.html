@@ -15,7 +15,7 @@
           <option value="model">الموديل</option>
           <option value="name">اسم الجهاز</option>
         </app-select>
-        <input #t2 class="search" type="search" [placeholder]="searchField() === 'name' ? 'بحث بالاسم…' : 'يبدأ بـ…'" dir="auto"
+        <input autocomplete="off" #t2 class="search" type="search" [placeholder]="searchField() === 'name' ? 'بحث بالاسم…' : 'يبدأ بـ…'" dir="auto"
                [value]="searchText()" (input)="searchText.set(t2.value); changed()" aria-label="بحث">
       </div>
       <app-select [value]="deviceTypeId()" #t3 (change)="deviceTypeId.set(+t3.value); changed()" aria-label="نوع الجهاز">
@@ -62,7 +62,7 @@
 }
 
 @if (history(); as h) {
-  <app-modal [heading]="'سجل إصلاحات ' + (h.device.name || h.device.serialNumber)" [subheading]="h.device.serialNumber + ' · ' + h.device.deviceTypeName + ' · ' + h.device.deviceCompanyName"
+  <app-modal [heading]="'سجل إصلاحات ' + (h.device.name || h.device.serialNumber)" [subheading]="h.device.serialNumber + '، ' + h.device.deviceTypeName + '، ' + h.device.deviceCompanyName"
              size="lg" (closed)="history.set(null)">
     <div class="modal-body">
       <app-device-repair-history [deviceId]="h.device.id" [limit]="20" (navigated)="history.set(null)" />

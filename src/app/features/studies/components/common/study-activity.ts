@@ -59,10 +59,10 @@ const ACTION_TONES: Record<number, string> = {
               <div class="body">
                 <div class="head">
                   <strong>{{ e.title }}</strong>
-                  <small class="tag">{{ e.entityTypeName }} · {{ e.actionName }}</small>
+                  <small class="tag">{{ e.entityTypeName }}، {{ e.actionName }}</small>
                 </div>
                 @if (e.details) { <p class="details">{{ e.details }}</p> }
-                <small class="muted">{{ e.userName }} · {{ e.createdAt | utc | date:'yyyy/MM/dd — HH:mm' }}</small>
+                <small class="muted">{{ e.userName }}، {{ e.createdAt | utc | date:'yyyy/MM/dd — HH:mm' }}</small>
               </div>
             </li>
           }

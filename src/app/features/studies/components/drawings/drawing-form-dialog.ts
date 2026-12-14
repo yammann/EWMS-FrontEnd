@@ -47,9 +47,9 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
           <div class="form-grid-2">
             <label class="form-field"><span class="form-label">نوع المخطط</span>
               <app-select formControlName="kind">@for (k of kinds; track k.value) { <option [ngValue]="k.value">{{ k.label }}</option> }</app-select></label>
-            <label class="form-field"><span class="form-label">رقم المخطط</span><input formControlName="drawingNumber" maxlength="50" dir="ltr">
+            <label class="form-field"><span class="form-label">رقم المخطط</span><input autocomplete="off" formControlName="drawingNumber" maxlength="50" dir="ltr">
               @if (form.controls.drawingNumber.touched && form.controls.drawingNumber.invalid) { <small class="form-error">رقم المخطط مطلوب</small> }</label>
-            <label class="form-field full"><span class="form-label">اسم المخطط</span><input formControlName="name" maxlength="200">
+            <label class="form-field full"><span class="form-label">اسم المخطط</span><input autocomplete="off" formControlName="name" maxlength="200">
               @if (form.controls.name.touched && form.controls.name.invalid) { <small class="form-error">اسم المخطط مطلوب</small> }</label>
             <label class="form-field"><span class="form-label">تاريخ المخطط</span><input type="date" formControlName="drawingDate"></label>
             @if (orgWide() && !drawing()) {

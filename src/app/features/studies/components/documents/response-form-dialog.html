@@ -19,7 +19,7 @@
             </app-select></label>
           @if (outside()) {
             <label class="form-field"><span class="form-label">اسم مدير المشروع المقترح (من خارج النظام)</span>
-              <input formControlName="proposedExternalManagerName" maxlength="200" placeholder="الاسم الثلاثي">
+              <input autocomplete="off" formControlName="proposedExternalManagerName" maxlength="200" placeholder="الاسم الثلاثي">
               @if (form.hasError('outsideName') && form.controls.proposedExternalManagerName.touched) { <small class="form-error">اكتب اسم مدير المشروع المقترح</small> }
               @else { <small class="hint">{{ outsideHint }}</small> }</label>
           }
@@ -38,14 +38,14 @@
           </div>
         }
         <div class="form-grid-3">
-          <label class="form-field"><span class="form-label">مساحة الموقع العام (م²)</span><input type="number" formControlName="siteArea" min="0" step="any">
+          <label class="form-field"><span class="form-label">مساحة الموقع العام (م²)</span><input autocomplete="off" type="number" formControlName="siteArea" min="0" step="any">
             @if (form.controls.recommendation.value !== 3 && !form.controls.siteArea.value) { <small class="hint">مطلوبة قبل الإرسال للاعتماد</small> }</label>
           <label class="form-field"><span class="form-label">ملاحظة الموقع العام <small class="hint">(اختياري)</small></span>
-            <input formControlName="siteNote" maxlength="1000"></label>
+            <input autocomplete="off" formControlName="siteNote" maxlength="1000"></label>
           @if (costsInUsd()) {
             <label class="form-field">
               <span class="form-label">دولار واحد يساوي (ل.س)</span>
-              <input type="number" formControlName="usdToSypRate" min="0.000001" step="any" inputmode="decimal">
+              <input autocomplete="off" type="number" formControlName="usdToSypRate" min="0.000001" step="any" inputmode="decimal">
               @if (form.controls.usdToSypRate.invalid) {
                 <small class="form-error">أدخل سعر صرف موجباً حتى ست خانات عشرية.</small>
               }
@@ -53,7 +53,7 @@
           }
           <label class="form-field">
             <span class="form-label">التكلفة المبدئية ({{ costUnit() }})</span>
-            <input type="number" formControlName="initialCost" min="0" step="any" inputmode="decimal">
+            <input autocomplete="off" type="number" formControlName="initialCost" min="0" step="any" inputmode="decimal">
             @if (equivalent(form.controls.initialCost.value); as amount) {
               <small class="hint currency-equivalent" aria-live="polite">{{ amount }}</small>
             }
@@ -80,23 +80,23 @@
                   </app-select>
                 </label>
                 <label class="form-field"><span class="form-label">رمز المبنى</span>
-                  <input formControlName="code" dir="auto" maxlength="50" required>
+                  <input autocomplete="off" formControlName="code" dir="auto" maxlength="50" required>
                   @if (row.controls.code.touched && row.controls.code.invalid) { <small class="form-error">أدخل رمز المبنى.</small> }
                 </label>
                 <label class="form-field"><span class="form-label">وظيفة المبنى</span>
-                  <input formControlName="function" maxlength="200" required>
+                  <input autocomplete="off" formControlName="function" maxlength="200" required>
                   @if (row.controls.function.touched && row.controls.function.invalid) { <small class="form-error">أدخل وظيفة المبنى.</small> }
                 </label>
                 <label class="form-field"><span class="form-label">مساحة المبنى الواحد (م²)</span>
-                  <input type="number" formControlName="area" min="0.01" step="0.01" required>
+                  <input autocomplete="off" type="number" formControlName="area" min="0.01" step="0.01" required>
                   @if (row.controls.area.touched && row.controls.area.invalid) { <small class="form-error">أدخل مساحة موجبة بخانتين عشريتين على الأكثر ضمن الحد المسموح.</small> }
                 </label>
                 <label class="form-field"><span class="form-label">عدد التكرارات</span>
-                  <input type="number" formControlName="repetitions" min="1" max="1000" step="1" required>
+                  <input autocomplete="off" type="number" formControlName="repetitions" min="1" max="1000" step="1" required>
                   @if (row.controls.repetitions.touched && row.controls.repetitions.invalid) { <small class="form-error">عدد صحيح من 1 إلى 1000.</small> }
                 </label>
                 <label class="form-field"><span class="form-label">سعر المتر المربع ({{ costUnit() }})</span>
-                  <input type="number" formControlName="unitPrice" min="0" step="any" required>
+                  <input autocomplete="off" type="number" formControlName="unitPrice" min="0" step="any" required>
                   @if (row.controls.unitPrice.touched && row.controls.unitPrice.invalid) { <small class="form-error">أدخل سعرًا غير سالب.</small> }
                 </label>
                 <div class="form-field">
@@ -118,7 +118,7 @@
                           (click)="remove(form.controls.pricedBuildings, i)"></button>
                 </div>
                 <label class="form-field building-note"><span class="form-label">ملاحظة <small class="hint">(اختياري)</small></span>
-                  <input formControlName="note" maxlength="500"></label>
+                  <input autocomplete="off" formControlName="note" maxlength="500"></label>
               </div>
             </fieldset>
           }

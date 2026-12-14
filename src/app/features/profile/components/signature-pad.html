@@ -41,7 +41,7 @@
         </div>
       } @else if (image(); as img) {
         <div class="preview">
-          <img [src]="img" alt="التوقيع المرفوع">
+          <img width="240" height="60" [src]="img" alt="التوقيع المرفوع">
           <div class="tools">
             <button type="button" class="ghost-btn" (click)="file.click()" [disabled]="busy()">استبدال</button>
             <button type="button" class="ghost-btn" (click)="image.set(null)" [disabled]="busy()">إزالة</button>

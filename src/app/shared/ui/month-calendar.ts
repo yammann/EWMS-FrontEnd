@@ -1,5 +1,6 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { AR_MONTHS, AR_WEEKDAYS, localDateInput } from '@core/utils/format';
+import { moveDayFocus, tabDayKey } from './calendar-day-nav';
 
 const key = localDateInput;
 /** حدود الفقاعة: نصف عرضها (ليبقى مركزها داخل الشاشة) وارتفاعها التقريبي (لتنقلب فوق الشريحة قرب أسفل الشاشة) */
@@ -14,7 +15,7 @@ export interface CalendarEvent {
   end: string | null;
   tone: 'todo' | 'progress' | 'done';
   late: boolean;
-  /** سطر وصف قصير (المشروع · المرحلة) */
+  /** سطر وصف قصير (المشروع، المرحلة) */
   sub: string;
   details: { label: string; value: string }[];
 }
@@ -62,11 +63,13 @@ const MARK_TEXT: Record<Mark, string> = {
         @if (noDate()) { <small class="muted">{{ noDate() }} {{ noDateText() }}</small> }
       </header>
 
-      <div class="grid" role="grid">
-        @for (d of dayNames; track d) { <div class="dow" role="columnheader">{{ d }}</div> }
-        @for (c of cells(); track c.key) {
-          <div class="cell" role="gridcell" [class.out]="!c.inMonth" [class.today]="c.today" [class.sel]="selected() === c.key" (click)="select(c)">
-            <span class="num">{{ c.date.getDate() }}</span>
+      <div class="grid">
+        @for (d of dayNames; track d) { <div class="dow" aria-hidden="true">{{ d }}</div> }
+        @for (c of cells(); track c.key; let i = $index) {
+          <div class="cell" [class.out]="!c.inMonth" [class.today]="c.today" [class.sel]="selected() === c.key" (click)="select(c)">
+            <button type="button" class="num" [attr.tabindex]="c.key === tabDay() ? 0 : -1" [attr.aria-pressed]="selected() === c.key"
+                    [attr.aria-label]="dayNames[c.date.getDay()] + ' ' + c.date.getDate() + ' ' + monthNames[c.date.getMonth()] + ' — ' + c.entries.length + ' ' + countText()"
+                    (click)="select(c); $event.stopPropagation()" (focus)="focusedDay.set(c.key)" (keydown)="moveDayFocus($event, i)">{{ c.date.getDate() }}</button>
             @for (m of c.entries.slice(0, 2); track m.key) {
               <button type="button" class="chip t-{{ m.event.tone }}" [class.late]="m.event.late" (click)="open(m.event, $event)"
                       (mouseenter)="show(m, $event)" (mouseleave)="hide()" (focus)="show(m, $event)" (blur)="hide()">
@@ -85,7 +88,7 @@ const MARK_TEXT: Record<Mark, string> = {
           <ul>
             @for (m of dayEntries(); track m.key) {
               <li><button type="button" (click)="open(m.event, $event)"><span class="dot t-{{ m.event.tone }}"></span><span class="t">{{ m.event.title }}</span>
-                <small>{{ m.event.sub }}@if (m.event.late) { · متأخرة }</small><small class="state">{{ markText[m.mark] }}</small></button></li>
+                <small>{{ m.event.sub }}@if (m.event.late) {، متأخرة }</small><small class="state">{{ markText[m.mark] }}</small></button></li>
             } @empty { <li class="muted">لا شيء في هذا اليوم.</li> }
           </ul>
         </div>
@@ -94,7 +97,7 @@ const MARK_TEXT: Record<Mark, string> = {
       @if (tip(); as t) {
         <div class="bubble" role="tooltip" [style.left.px]="t.x" [style.top.px]="t.y" [class.above]="t.above">
           <strong>{{ t.entry.event.title }}</strong>
-          <span class="state">{{ markText[t.entry.mark] }}@if (t.entry.event.late) { · متأخرة }</span>
+          <span class="state">{{ markText[t.entry.mark] }}@if (t.entry.event.late) {، متأخرة }</span>
           <dl>
             @for (d of t.entry.event.details; track d.label) { <dt>{{ d.label }}</dt><dd>{{ d.value }}</dd> }
           </dl>
@@ -156,6 +159,11 @@ export class MonthCalendar {
   });
 
   selectedCell = computed(() => this.cells().find((c) => c.key === this.selected()) ?? null);
+
+  /** اليوم الذي عليه تركيز لوحة المفاتيح — وهو وحده يصله Tab */
+  focusedDay = signal<string | null>(null);
+  tabDay = computed(() => tabDayKey(this.cells(), this.focusedDay(), this.selected()));
+  moveDayFocus = moveDayFocus;
 
   /** قائمة اليوم المحدد: ما يبدأ وينتهي فيه، ثم الجاري بين طرفيه */
   dayEntries = computed<Entry[]>(() => {

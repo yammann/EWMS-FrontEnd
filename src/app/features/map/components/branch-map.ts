@@ -68,12 +68,12 @@ export function mergeLayers(layers: readonly MapLayer[]): MergedSite[] {
   return [...sites.values()].sort((a, b) => a.name.localeCompare(b.name, 'ar'));
 }
 
-/** وصف طبقات موقع في سطر: «تركيبات الأجهزة (3) · المشاريع (2)» */
+/** وصف طبقات موقع في سطر: «تركيبات الأجهزة (3)، المشاريع (2)» */
 export function describeLayers(site: MergedSite): string {
-  return site.layers.map((l) => `${l.title} (${l.count})`).join(' · ');
+  return site.layers.map((l) => `${l.title} (${l.count})`).join('، ');
 }
 
-/** عدد كل طبقة في مجموعة مواقع (للمحافظة): «تركيبات الأجهزة 40 · المشاريع 3» */
+/** عدد كل طبقة في مجموعة مواقع (للمحافظة): «تركيبات الأجهزة 40، المشاريع 3» */
 export function layerTotals(
   sites: readonly MergedSite[],
 ): { key: string; title: string; color: string; count: number }[] {
@@ -160,7 +160,7 @@ export class BranchMapComponent {
     return (code: string) => {
       const c = stats.get(code);
       if (!c) return 'لا توجد مواقع';
-      return [`${c.sites} موقع`, ...c.layers.map((l) => `${l.title} ${l.count}`)].join(' · ');
+      return [`${c.sites} موقع`, ...c.layers.map((l) => `${l.title} ${l.count}`)].join('، ');
     };
   });
   badgeFor = computed(() => {
@@ -198,7 +198,7 @@ export class BranchMapComponent {
         latitude: s.latitude!,
         longitude: s.longitude!,
         label: s.name,
-        sub: `${s.governorateName} · ${describeLayers(s)}`,
+        sub: `${s.governorateName}، ${describeLayers(s)}`,
         colors: s.layers.map((l) => l.color),
       })),
   );

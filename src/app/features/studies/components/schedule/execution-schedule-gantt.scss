@@ -22,7 +22,7 @@
   display: inline-flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--fill);
 }
 .seg button {
@@ -32,7 +32,7 @@
   color: var(--ink-600);
   font-size: var(--text-sm);
   font-weight: 700;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   box-shadow: none;
 }
 .seg button:hover {
@@ -58,7 +58,7 @@
 }
 .meta .source {
   color: var(--ink-700);
-  font-weight: 600;
+  font-weight: 700;
 }
 .warn,
 .late {
@@ -70,7 +70,7 @@
 
 .wrap {
   position: relative;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--fill);
   overflow: hidden;
 }
@@ -336,7 +336,7 @@ svg {
   display: grid;
   gap: 3px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   pointer-events: none;
   background: var(--surface-raised, var(--surface));
   border: 1px solid var(--ink-300);
@@ -406,7 +406,7 @@ svg {
 .details {
   margin-top: 14px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--fill);
   display: grid;
   gap: 12px;
@@ -491,7 +491,7 @@ svg {
   display: grid;
   gap: 5px;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--fill);
 }
 .m-item.sel {

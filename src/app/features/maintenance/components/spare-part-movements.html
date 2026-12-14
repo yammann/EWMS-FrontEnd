@@ -1,4 +1,4 @@
-<app-modal [heading]="'حركات: ' + part().name" [subheading]="'الرصيد ' + (part().quantity | qty) + ' ' + part().unit + ' · ' + part().departmentName"
+<app-modal [heading]="'حركات: ' + part().name" [subheading]="'الرصيد ' + (part().quantity | qty) + ' ' + part().unit + '، ' + part().departmentName"
            size="lg" (closed)="closed.emit()">
   <div class="modal-body">
     <app-alert [message]="error()" />

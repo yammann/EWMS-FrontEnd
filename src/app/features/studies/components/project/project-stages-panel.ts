@@ -53,11 +53,11 @@ const TASKS_PER_PAGE = 10;
   styles: [
     `
     .stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-    .stage { padding: 14px; border-radius: 14px; background: var(--fill); display: grid; gap: 10px; min-width: 0; }
+    .stage { padding: 14px; border-radius: var(--radius-lg); background: var(--fill); display: grid; gap: 10px; min-width: 0; }
     .stage.closed { background: var(--brand-50); }
     .stage.doc { padding-block: 10px; }
     .stage.quality { box-shadow: inset 3px 0 0 var(--accent); }
-    .tag { margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px; font-size: var(--text-xs); font-weight: 600; vertical-align: middle;
+    .tag { margin-inline-start: 8px; padding: 1px 8px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; vertical-align: middle;
       color: var(--warning-700); background: var(--warning-100); }
     .tag.required { color: var(--danger-700); background: var(--danger-100); }
     .task-report { margin-top: 8px; min-width: 260px; }

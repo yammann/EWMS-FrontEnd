@@ -23,7 +23,6 @@
   <section class="panel">
     <div class="panel-heading">
       <div>
-        <span class="panel-kicker">السجل</span>
         <h2>قائمة الفروع</h2>
         <p>اضغط أيقونة التعديل لتحديث بيانات فرع، أو الحذف لإزالته.</p>
       </div>
@@ -91,11 +90,11 @@
        Modals
        ============================================================ -->
   @if (crud.dialog(); as dlg) {
-    <app-modal kicker="إجراء" [heading]="title(dlg.mode)" [busy]="crud.saving()" (closed)="crud.close()">
+    <app-modal [heading]="title(dlg.mode)" [busy]="crud.saving()" (closed)="crud.close()">
 
         <div class="modal-body">
           <app-entity-form [mode]="dlg.mode" [form]="form" [error]="crud.formError()" nameLabel="اسم الفرع"
-                           namePlaceholder="مثال: فرع دمشق" descPlaceholder="وصف مختصر عن الفرع..." createLabel="إنشاء الفرع"
+                           namePlaceholder="مثال: فرع دمشق" descPlaceholder="وصف مختصر عن الفرع…" createLabel="إنشاء الفرع"
                            [saving]="crud.saving() ? dlg.mode : null" (submitted)="save()" (dismissed)="crud.close()">
             <app-icon nameIcon name="landmark" />
           </app-entity-form>

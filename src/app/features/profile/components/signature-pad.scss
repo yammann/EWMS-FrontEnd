@@ -14,7 +14,7 @@ app-icon {
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   padding: 4px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--fill);
 }
 .pill {
@@ -136,7 +136,7 @@ app-icon {
 .surface {
   position: relative;
   height: 196px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--fill);
   overflow: hidden;
 }
@@ -178,7 +178,7 @@ canvas {
   justify-content: center;
   gap: 6px;
   border: 1px dashed var(--border-strong);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: transparent;
   color: var(--ink-700);
   box-shadow: none;
@@ -201,7 +201,7 @@ canvas {
 }
 .drop strong {
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: 700;
 }
 .drop small {
   font-size: var(--text-sm);
@@ -219,11 +219,14 @@ canvas {
 }
 /* الصورة المرفوعة على ورقة بيضاء دائماً (كما ستُطبع) */
 .preview img {
+  /* width/height في الوسم نسبة مبدئية تحجز المكان قبل التحميل؛ الحجم الفعلي من الصورة */
+  width: auto;
+  height: auto;
   max-height: 118px;
   max-width: 100%;
   object-fit: contain;
   padding: 6px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: #fff;
 }
 

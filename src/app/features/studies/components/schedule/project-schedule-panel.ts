@@ -109,7 +109,7 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
     .state { margin: 0 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .state span { flex: 1 1 260px; }
     .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-    .slot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; background: var(--fill); }
+    .slot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px; border-radius: var(--radius-md); background: var(--fill); }
     .slot.empty { background: transparent; border: 1.5px dashed var(--ink-300); }
     .slot-icon { color: var(--brand-700); }
     .slot-body { display: grid; gap: 3px; min-width: 0; }

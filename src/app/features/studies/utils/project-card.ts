@@ -80,7 +80,7 @@ export function stageStrip(stages: readonly ProjectStage[], now = new Date()): S
         id: s.id,
         name: s.name,
         state,
-        title: `${s.name}: ${STATE_LABEL[state]} · ${Math.round(s.progress)}%`,
+        title: `${s.name}: ${STATE_LABEL[state]}، ${Math.round(s.progress)}%`,
       };
     });
 }

@@ -1,6 +1,6 @@
 <div class="page">
   <header class="page-header">
-    <div><span class="eyebrow">المساحة الشخصية</span><h1>ملفي الشخصي</h1><p class="muted">بياناتك الوظيفية وتوقيعك الإلكتروني</p></div>
+    <div><h1>ملفي الشخصي</h1><p class="muted">بياناتك الوظيفية وتوقيعك الإلكتروني</p></div>
     @if (canVacations()) { <div class="header-actions"><a class="btn btn-ghost" routerLink="/vacations/my"><app-icon name="beach" [size]="16" /> إجازاتي</a></div> }
   </header>
   <section class="panel identity">
@@ -22,7 +22,7 @@
   </section>
   @if (profileError()) { <div class="alert alert-error" role="alert">تعذر تحميل البيانات الوظيفية: {{ profileError() }} <button class="btn btn-ghost" (click)="loadProfile()">إعادة المحاولة</button></div> }
   <section class="panel">
-    <div class="panel-heading" style="margin-bottom: 0"><div><span class="panel-kicker">الأمان</span><h2>كلمة المرور</h2>
+    <div class="panel-heading" style="margin-bottom: 0"><div><h2>كلمة المرور</h2>
       <p>8 أحرف على الأقل، فيها حرف ورقم. بعد التغيير تُغلق كل جلساتك وتدخل بالكلمة الجديدة.</p></div>
       <button type="button" class="btn" (click)="passwordOpen.set(true)"><app-icon name="lock" [size]="16" /> تغيير كلمة المرور</button></div>
   </section>

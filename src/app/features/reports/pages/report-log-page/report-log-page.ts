@@ -33,7 +33,7 @@ import { liveReload } from '@core/services/live-reload';
             <option value="">كل التقارير</option>
             @for (o of reports(); track o.value) { <option [value]="o.value">{{ o.label }}</option> }
           </app-select>
-          <input #q class="search" type="search" placeholder="اسم المستخدم" [value]="search()" aria-label="اسم المستخدم"
+          <input autocomplete="off" #q class="search" type="search" placeholder="اسم المستخدم" [value]="search()" aria-label="اسم المستخدم"
                  (change)="search.set(q.value.trim()); reload()" (keydown.enter)="search.set(q.value.trim()); reload()">
           <label class="period">من <input #f type="date" [value]="from()" (change)="from.set(f.value); reload()"></label>
           <label class="period">إلى <input #t type="date" [value]="to()" (change)="to.set(t.value); reload()"></label>

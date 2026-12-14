@@ -25,7 +25,7 @@
             <tr>
               <td>@if (meta().color) { <app-status-chip [name]="item.name" [color]="item.color" /> } @else { <span class="cell-strong">{{ item.name }}</span> }</td>
               @if (meta().description) { <td class="wrap">{{ item.description || '—' }}</td> }
-              @if (meta().color) { <td><span class="mono">{{ item.color }}</span></td><td>{{ stageLabel(item.stage) }}@if (isFinal(item.stage)) { <span class="muted"> · نهائية</span> }</td> }
+              @if (meta().color) { <td><span class="mono">{{ item.color }}</span></td><td>{{ stageLabel(item.stage) }}@if (isFinal(item.stage)) {<span class="muted">، نهائية</span> }</td> }
               <td><app-row-actions [canEdit]="can().editLookup" [canDelete]="can().deleteLookup" [deleting]="crud.deletingId() === item.id" (edit)="crud.openEdit(item)" (remove)="crud.remove(item)" /></td>
             </tr>
           }
@@ -41,7 +41,7 @@
     <form [formGroup]="form" (ngSubmit)="save()">
       <div class="modal-body form-stack">
         <app-alert [message]="crud.formError()" />
-        <label class="form-field"><span class="form-label">الاسم</span><input formControlName="name" maxlength="100"></label>
+        <label class="form-field"><span class="form-label">الاسم</span><input autocomplete="off" formControlName="name" maxlength="100"></label>
         @if (meta().description) {
           <label class="form-field"><span class="form-label">الوصف <small class="hint">(اختياري)</small></span><textarea formControlName="description" rows="3" maxlength="500"></textarea></label>
         }

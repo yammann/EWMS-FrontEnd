@@ -15,7 +15,7 @@
   <div class="toolbar">
     <label class="search">
       <span class="sr-only">بحث</span>
-      <input #q type="search" placeholder="بحث بالمهمة أو المشروع أو المرحلة أو الجهة…" [value]="search()" (input)="setSearch(q.value)">
+      <input autocomplete="off" #q type="search" placeholder="بحث بالمهمة أو المشروع أو المرحلة أو الجهة…" [value]="search()" (input)="setSearch(q.value)">
     </label>
     <label class="check"><input #o type="checkbox" [checked]="lateOnly()" (change)="setLateOnly(o.checked)"> المتأخرة فقط</label>
     <div class="view-switch" role="group" aria-label="طريقة العرض">
@@ -54,7 +54,7 @@
                 <div class="card-top">
                   <a class="code" [routerLink]="['/studies/projects', t.projectId]" (click)="$event.stopPropagation()">{{ t.projectCode }}</a>
                   @if (dueState(t); as due) {
-                    <span class="due {{ due }}">{{ due === 'late' ? 'متأخرة' : 'قريباً' }} · {{ short(t.plannedEndDate) }}</span>
+                    <span class="due {{ due }}">{{ due === 'late' ? 'متأخرة' : 'قريباً' }}، {{ short(t.plannedEndDate) }}</span>
                   } @else if (t.plannedEndDate) {
                     <span class="due">{{ fmt(t.plannedEndDate) }}</span>
                   }

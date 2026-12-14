@@ -11,9 +11,9 @@
         }
         <label class="form-field"><span class="form-label">اسم القطعة</span><input formControlName="name" maxlength="200" autocomplete="off"></label>
         <label class="form-field"><span class="form-label">رقم القطعة <small class="hint">(اختياري)</small></span><input formControlName="partNumber" maxlength="100" dir="ltr" autocomplete="off"></label>
-        <label class="form-field"><span class="form-label">الوحدة</span><input formControlName="unit" maxlength="30" list="part-units" placeholder="قطعة، متر، علبة…">
+        <label class="form-field"><span class="form-label">الوحدة</span><input autocomplete="off" formControlName="unit" maxlength="30" list="part-units" placeholder="قطعة، متر، علبة…">
           <datalist id="part-units"><option value="قطعة"></option><option value="متر"></option><option value="علبة"></option><option value="لتر"></option><option value="طقم"></option></datalist></label>
-        <label class="form-field"><span class="form-label">الحد الأدنى للتنبيه</span><input type="number" formControlName="minQuantity" min="0" step="0.01" dir="ltr">
+        <label class="form-field"><span class="form-label">الحد الأدنى للتنبيه</span><input autocomplete="off" type="number" formControlName="minQuantity" min="0" step="0.01" dir="ltr">
           <small class="hint">إشعار لمن يُدخل المخزون عند النزول تحته (0 = بلا تنبيه)</small>
           @if (form.controls.minQuantity.invalid) { <small class="form-error">رقم موجب بخانتين عشريتين على الأكثر</small> }</label>
         <label class="form-field full"><span class="form-label">الوصف <small class="hint">(اختياري)</small></span><textarea formControlName="description" rows="2" maxlength="1000"></textarea></label>

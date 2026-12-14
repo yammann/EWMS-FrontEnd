@@ -389,6 +389,18 @@ export class TodoListPage {
     );
   }
 
+  /** بديل السحب من لوحة المفاتيح: الأسهم على مقبض البند تنقله خطوة (RTL: اليمين/الأعلى قبله، اليسار/الأسفل بعده) */
+  nudge(event: KeyboardEvent, index: number) {
+    const steps: Record<string, number> = { ArrowUp: -1, ArrowRight: -1, ArrowDown: 1, ArrowLeft: 1 };
+    const delta = steps[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    const id = this.pager.items()[index]?.id;
+    this.drop({ previousIndex: index, currentIndex: index + delta } as CdkDragDrop<ToDoItem[]>);
+    // نقل العنصر في الصفحة يُفقده التركيز: يعود إلى مقبضه في مكانه الجديد
+    setTimeout(() => document.querySelector<HTMLElement>(`.t-grip[data-grip="${id}"]`)?.focus());
+  }
+
   renamed(updated: ToDoList) {
     this.formOpen.set(false);
     this.toast.success('تم حفظ التعديلات');

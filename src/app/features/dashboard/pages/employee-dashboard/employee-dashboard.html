@@ -4,10 +4,9 @@
 
 <ng-template #headerTpl>
     <div>
-      <span class="eyebrow">لوحتي</span>
       <h1>مرحباً، {{ data()?.fullName }}</h1>
       @if (data(); as d) {
-        <p class="header-sub">{{ label(d.roleName) }}@if (d.branchName) { · {{ d.branchName }} }@if (d.departmentName) { / {{ d.departmentName }} }@if (d.officeName) { / {{ d.officeName }} }</p>
+        <p class="header-sub">{{ label(d.roleName) }}@if (d.branchName) {، {{ d.branchName }} }@if (d.departmentName) { / {{ d.departmentName }} }@if (d.officeName) { / {{ d.officeName }} }</p>
       }
     </div>
     <div class="header-actions">

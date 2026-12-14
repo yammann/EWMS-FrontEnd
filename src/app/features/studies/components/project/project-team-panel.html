@@ -10,7 +10,7 @@
       <article class="department">
         <header>
           <div><strong>{{ d.departmentName }}</strong>
-            <small class="muted">أضافه {{ d.addedByName }} · {{ d.addedAt | utc | date:'yyyy/MM/dd' }}@if (d.offices.length) { · {{ d.offices.length }} مكتب }</small></div>
+            <small class="muted">أضافه {{ d.addedByName }}، {{ d.addedAt | utc | date:'yyyy/MM/dd' }}@if (d.offices.length) {، {{ d.offices.length }} مكتب }</small></div>
           <div class="actions">
             @if (d.canManageMembers && project().status === 1) { <button type="button" class="btn btn-ghost btn-sm" (click)="openAddMember(d)">+ عضو</button> }
             @if (can().removeProjectDepartment) { <button type="button" class="icon-btn del" [attr.aria-label]="'إزالة ' + d.departmentName" (click)="removeDepartment(d)"><app-icon name="trash" [size]="15" /></button> }
@@ -21,7 +21,7 @@
             @for (m of d.members; track m.userId) {
               <li>
                 <span class="avatar" aria-hidden="true">{{ m.fullName.charAt(0) }}</span>
-                <span class="who"><strong>{{ m.fullName }}</strong><small class="muted">{{ m.roleTitle || 'عضو' }} · {{ m.assignedByName }}</small></span>
+                <span class="who"><strong>{{ m.fullName }}</strong><small class="muted">{{ m.roleTitle || 'عضو' }}، {{ m.assignedByName }}</small></span>
                 @if (d.canManageMembers) { <button type="button" class="icon-btn del" [attr.aria-label]="'إزالة ' + m.fullName" (click)="removeMember(d, m.userId, m.fullName)"><app-icon name="xmark" [size]="14" /></button> }
               </li>
             }
@@ -61,7 +61,7 @@
         </app-select>
         @if (employeesLoaded() && !memberOptions().length) { <small class="hint">لا موظفون آخرون في هذا القسم.</small> }</label>
       <label class="form-field"><span class="form-label">الصفة في المشروع <small class="hint">(اختياري)</small></span>
-        <input [(ngModel)]="roleTitle" maxlength="100" placeholder="مثال: مهندس إنشائي"></label>
+        <input autocomplete="off" [(ngModel)]="roleTitle" maxlength="100" placeholder="مثال: مهندس إنشائي"></label>
     </div>
     <footer class="modal-actions">
       <button type="button" class="ghost" (click)="addingTo.set(null)">إلغاء</button>

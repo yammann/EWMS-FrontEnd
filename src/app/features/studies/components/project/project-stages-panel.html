@@ -22,9 +22,9 @@
           <div class="title">
             <strong>{{ s.name }}@if (s.isQualityControl) { <span class="tag">ضبط الجودة</span> }@if (s.isQualityReport) { <span class="tag required">إلزامية</span> }</strong>
             <small class="muted">
-              @if (s.linkedDocument) { مرحلة مستند ({{ s.linkedDocumentName }}) · لا تدخل في نسبة المشروع }
-              @else { وزن {{ s.weight }}@if (s.responsibleDepartmentName) { · {{ s.responsibleDepartmentName }} } }
-              · {{ fmt(s.plannedStartDate) }} ← {{ fmt(s.plannedEndDate) }}
+              @if (s.linkedDocument) { مرحلة مستند ({{ s.linkedDocumentName }})، لا تدخل في نسبة المشروع }
+              @else { وزن {{ s.weight }}@if (s.responsibleDepartmentName) {، {{ s.responsibleDepartmentName }} } }،
+             {{ fmt(s.plannedStartDate) }} ← {{ fmt(s.plannedEndDate) }}
             </small>
           </div>
           <app-study-status-chip kind="progress" [status]="s.status" [name]="s.statusName" />

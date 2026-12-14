@@ -33,8 +33,8 @@
     <form [formGroup]="form" (ngSubmit)="save()">
       <div class="modal-body form-stack">
         <app-alert [message]="crud.formError()" />
-        <label class="form-field"><span class="form-label">الاسم</span><input formControlName="name" maxlength="100"></label>
-        <label class="form-field"><span class="form-label">الوصف <small class="hint">(اختياري)</small></span><input formControlName="description" maxlength="500"></label>
+        <label class="form-field"><span class="form-label">الاسم</span><input autocomplete="off" formControlName="name" maxlength="100"></label>
+        <label class="form-field"><span class="form-label">الوصف <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="description" maxlength="500"></label>
         <label class="form-field"><span class="form-label">الدفع</span>
           <app-select formControlName="isPaid"><option [ngValue]="true">نوع مدفوع</option><option [ngValue]="false">نوع غير مدفوع</option></app-select>
         </label>

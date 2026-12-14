@@ -12,7 +12,7 @@
           <span class="label">آخر إجازة</span>
           @if (c.lastVacation; as l) {
             <strong>{{ l.vacationTypeName }}</strong>
-            <span>{{ l.startVac | date:'yyyy/MM/dd' }} — {{ l.endVac | date:'yyyy/MM/dd' }} · {{ days(l.vacDayCount) }}</span>
+            <span>{{ l.startVac | date:'yyyy/MM/dd' }} — {{ l.endVac | date:'yyyy/MM/dd' }}، {{ days(l.vacDayCount) }}</span>
             <span class="muted">{{ c.daysSinceLastVacation === 0 ? 'في إجازة الآن' : 'قبل ' + days(c.daysSinceLastVacation ?? 0) }}</span>
           } @else { <span class="muted">لا توجد إجازات معتمدة سابقة</span> }
           @if (c.upcomingApproved.length; as n) {
@@ -31,7 +31,7 @@
           @if (!c.typeIsPaid) {
             <strong>غير مدفوعة</strong><span class="muted">نوع الإجازة غير مدفوع — {{ days(c.projectedWorkingDays) }}</span>
           } @else {
-            <strong>{{ c.projectedPaidDays }} مدفوع @if (c.projectedUnpaidDays) { · {{ c.projectedUnpaidDays }} غير مدفوع }</strong>
+            <strong>{{ c.projectedPaidDays }} مدفوع @if (c.projectedUnpaidDays) {، {{ c.projectedUnpaidDays }} غير مدفوع }</strong>
             @for (q of c.monthlyQuota; track q.year + '-' + q.month) {
               <span class="muted">الرصيد المدفوع {{ q.month }}/{{ q.year }}: استُخدم {{ q.paidUsed }} من {{ c.maxPaidDaysPerMonth }}</span>
             }
@@ -45,7 +45,7 @@
         @if (c.colleaguesOnLeave.length) {
           <ul>
             @for (x of c.colleaguesOnLeave; track x.id) {
-              <li><strong>{{ x.userName }}</strong> · {{ x.vacationTypeName }} · {{ x.startVac | date:'MM/dd' }} — {{ x.endVac | date:'MM/dd' }}
+              <li><strong>{{ x.userName }}</strong>، {{ x.vacationTypeName }}، {{ x.startVac | date:'MM/dd' }} — {{ x.endVac | date:'MM/dd' }}
                 <span class="status-badge" [class.status-active]="x.status === 'Approved'" [class.status-pending]="x.status !== 'Approved'">{{ x.statusAr }}</span></li>
             }
           </ul>
@@ -57,7 +57,7 @@
         @if (c.otherPending.length) {
           <ul>
             @for (x of c.otherPending; track x.id) {
-              <li>{{ x.vacationTypeName }} · {{ x.startVac | date:'yyyy/MM/dd' }} — {{ x.endVac | date:'yyyy/MM/dd' }} · {{ days(x.vacDayCount) }}
+              <li>{{ x.vacationTypeName }}، {{ x.startVac | date:'yyyy/MM/dd' }} — {{ x.endVac | date:'yyyy/MM/dd' }}، {{ days(x.vacDayCount) }}
                 <span class="status-badge status-pending">{{ x.statusAr }}</span></li>
             }
           </ul>

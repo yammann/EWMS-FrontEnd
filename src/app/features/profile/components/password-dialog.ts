@@ -16,7 +16,7 @@ import { FormActions } from '@shared/ui/form-actions';
   selector: 'app-password-dialog',
   imports: [FormActions, Modal, Alert, Icon],
   template: `
-    <app-modal heading="تغيير كلمة المرور" kicker="الأمان" [busy]="saving()" (closed)="closed.emit()">
+    <app-modal heading="تغيير كلمة المرور" [busy]="saving()" (closed)="closed.emit()">
       <form (submit)="$event.preventDefault(); submit()">
         <div class="modal-body form-stack">
           <app-alert [message]="error()" />

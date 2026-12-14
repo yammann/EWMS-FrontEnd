@@ -39,7 +39,7 @@
     <form [formGroup]="form" (ngSubmit)="save()">
       <div class="modal-body form-stack">
         <app-alert [message]="crud.formError()" />
-        <label class="form-field"><span class="form-label">الاسم</span><input formControlName="name" maxlength="100" placeholder="مثال: عيد الفطر"></label>
+        <label class="form-field"><span class="form-label">الاسم</span><input autocomplete="off" formControlName="name" maxlength="100" placeholder="مثال: عيد الفطر"></label>
         <label class="form-field"><span class="form-label">من تاريخ</span><input type="date" formControlName="startVac"></label>
         <label class="form-field"><span class="form-label">إلى تاريخ <small class="hint">(اختياري)</small></span><input type="date" formControlName="endVac" [min]="form.controls.startVac.value"></label>
         <p class="hint">لعطلة من عدة أيام (كالعيد) حدّد المدة: تُحفظ بنداً واحداً يُعدَّل ويُحذف كاملاً. اتركه فارغاً لعطلة يوم واحد.</p>

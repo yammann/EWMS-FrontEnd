@@ -3,7 +3,7 @@
   @if (loading() && !definition()) { <p class="muted" role="status">جارٍ تحميل التقرير…</p> }
 
   @if (definition(); as d) {
-    <app-page-header [eyebrow]="'التقارير · ' + d.group" [heading]="d.title" [subtitle]="d.description">
+    <app-page-header [eyebrow]="'التقارير / ' + d.group" [heading]="d.title" [subtitle]="d.description">
       <button class="btn btn-ghost" type="button" (click)="openPrint()" [disabled]="!ready() || tooManyForPrint()"
               [title]="tooManyForPrint() ? 'الطباعة حتى ' + d.maxPrintRows.toLocaleString('en-US') + ' صف — ضيّق الفلاتر' : 'نسخة A4 للطباعة أو الحفظ PDF'">
         <app-icon name="printer" [size]="16" /> طباعة
@@ -22,11 +22,11 @@
                   <input #i type="date" [value]="values()[f.key] ?? ''" [required]="f.required" (change)="set(f.key, i.value)">
                 }
                 @case ('number') {
-                  <input #i type="number" min="0" inputmode="numeric" [value]="values()[f.key] ?? ''" [placeholder]="f.hint ?? ''"
+                  <input autocomplete="off" #i type="number" min="0" inputmode="numeric" [value]="values()[f.key] ?? ''" [placeholder]="f.hint ?? ''"
                          (change)="set(f.key, i.value)" (keydown.enter)="set(f.key, i.value)">
                 }
                 @case ('text') {
-                  <input #i type="search" [value]="values()[f.key] ?? ''" [placeholder]="f.hint ?? ''"
+                  <input autocomplete="off" #i type="search" [value]="values()[f.key] ?? ''" [placeholder]="f.hint ?? ''"
                          (change)="set(f.key, i.value)" (keydown.enter)="set(f.key, i.value)">
                 }
                 @default {

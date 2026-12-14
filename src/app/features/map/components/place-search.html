@@ -15,7 +15,7 @@
             <li role="option" [id]="inputId + '-opt-' + $index" [class.on]="$index === active()" [attr.aria-selected]="$index === active()"
                 (mousedown)="$event.preventDefault(); choose(p)" (mouseenter)="active.set($index)">
               <span class="name">{{ p.nameAr || p.nameEn }}@if (p.nameAr && p.nameEn) { <small dir="ltr">{{ p.nameEn }}</small> }</span>
-              <span class="meta">{{ typeLabel[p.type] }} · {{ governorateName(p.governorate) }}</span>
+              <span class="meta">{{ typeLabel[p.type] }}، {{ governorateName(p.governorate) }}</span>
             </li>
           }
         }

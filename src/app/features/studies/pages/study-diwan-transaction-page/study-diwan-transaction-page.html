@@ -1,12 +1,12 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <span class="eyebrow">فرع الدراسات · معاملة ديوان</span>
+      <span class="eyebrow">فرع الدراسات / معاملة ديوان</span>
       <h1 class="title">
         @if (item(); as t) { <span class="mono">{{ t.transactionNumber }}</span> <app-study-status-chip [status]="t.status" [name]="t.stageName" /> }
         @else { {{ loading() ? 'جارٍ التحميل…' : 'معاملة ديوان' }} }
       </h1>
-      <p class="muted">@if (item(); as t) { {{ t.branchName }} · {{ t.mainBeneficiary }}@if (t.subBeneficiary) { — {{ t.subBeneficiary }} } · الجولة {{ t.roundNumber }} } @else { &nbsp; }</p>
+      <p class="muted">@if (item(); as t) { {{ t.branchName }}، {{ t.mainBeneficiary }}@if (t.subBeneficiary) { — {{ t.subBeneficiary }} }، الجولة {{ t.roundNumber }} } @else { &nbsp; }</p>
     </div>
     <div class="header-actions">
       <a class="btn btn-ghost" [routerLink]="['/studies/documents']" [queryParams]="{ type: 'diwan' }">كل المعاملات</a>
@@ -47,11 +47,11 @@
         @for (a of t.approvals; track a.id) {
           <div><dt>{{ a.signerRoleName }}</dt><dd>
             {{ a.signerName || 'لم يقرّر بعد' }}
-            @if (a.decidedAt) { <small class="muted"> · {{ a.decisionName }} · {{ a.decidedAt | date:'yyyy/MM/dd' }}</small> }
+            @if (a.decidedAt) {<small class="muted">، {{ a.decisionName }}، {{ a.decidedAt | date:'yyyy/MM/dd' }}</small> }
           </dd></div>
         }
         @if (t.notes) { <div class="wide"><dt>ملاحظات</dt><dd>{{ t.notes }}</dd></div> }
-        <div><dt>أنشأها</dt><dd>{{ t.createdByName }} · {{ t.createdAt | utc | date:'yyyy/MM/dd' }}</dd></div>
+        <div><dt>أنشأها</dt><dd>{{ t.createdByName }}، {{ t.createdAt | utc | date:'yyyy/MM/dd' }}</dd></div>
       </dl>
     </section>
 

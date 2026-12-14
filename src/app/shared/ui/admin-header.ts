@@ -12,7 +12,7 @@ import { ActionButton } from './action-button';
   template: `
     <header class="page-header">
       <div class="page-title">
-        <span class="eyebrow"><span class="eyebrow-dot"></span>{{ eyebrow() }}</span>
+        <span class="eyebrow">{{ eyebrow() }}</span>
         <h1>{{ heading() }}</h1>
         <p>{{ subtitle() }}</p>
       </div>

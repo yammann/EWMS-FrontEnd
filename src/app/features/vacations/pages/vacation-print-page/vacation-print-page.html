@@ -61,7 +61,7 @@
       </div>
       <div class="signer">
         <strong>رئيس {{ d.branchName }}</strong>
-        @if (d.signerSignature) { <img [src]="d.signerSignature" alt="التوقيع"> } @else { <span class="sign-space"></span> }
+        @if (d.signerSignature) { <img width="240" height="60" [src]="d.signerSignature" alt="التوقيع"> } @else { <span class="sign-space"></span> }
         <span class="name">{{ d.signerName || '' }}</span>
         <span class="stamp">مكان الختم</span>
       </div>
@@ -69,7 +69,7 @@
 
     <footer class="foot">
       <span class="employee-sign">توقيع مقدم الطلب:
-        <span class="sig-box">@if (d.requesterSignature) { <img [src]="d.requesterSignature" alt="توقيع مقدم الطلب"> }</span></span>
+        <span class="sig-box">@if (d.requesterSignature) { <img width="240" height="60" [src]="d.requesterSignature" alt="توقيع مقدم الطلب"> }</span></span>
       <p class="copy">نسخة إلى:<br>- أرشيف {{ d.branchName }}</p>
     </footer>
   </article>
