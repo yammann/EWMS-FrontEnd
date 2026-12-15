@@ -333,12 +333,11 @@ export interface StudyItemInput {
   note?: string | null;
 }
 
-export interface StartOrderEngineer {
-  engineerUserId: number;
-  engineerName: string;
-  disciplineId: number;
-  disciplineName: string;
-}
+/**
+ * كادر أمر البدء: عدد المهندسين المخصصين من كل اختصاص، بلا أسماء (قرار المستخدم 2026-12-15)،
+ * بشكل تقدير الكوادر في الرد نفسه. فريق المشروع يُبنى لاحقاً من أعضائه.
+ */
+export type StartOrderStaff = ResponseStaff;
 
 /** أمر بدء الدراسة (PIO) */
 export interface StudyStartOrder extends StudyDocumentBase {
@@ -363,7 +362,8 @@ export interface StudyStartOrder extends StudyDocumentBase {
   orderDate: string;
   studyStartDate: string;
   studyDeadline: string;
-  engineers: StartOrderEngineer[];
+  /** مرتبة بالاختصاص؛ فارغة مسموحة في الفرع الجغرافي، والمركزية تحتاج عدداً > 0 قبل الإرسال */
+  staff: StartOrderStaff[];
   resources: StudyItem[];
   canCreateProject: boolean;
 }
@@ -376,7 +376,8 @@ export interface StudyStartOrderInput {
   orderDate: string;
   studyStartDate: string;
   studyDeadline: string;
-  engineers: { engineerUserId: number; disciplineId: number }[];
+  /** اختصاص مرة واحدة، والعدد 0–1000، و100 سطر على الأكثر */
+  staff: { disciplineId: number; staffCount: number }[];
   resources: StudyItemInput[];
   rowVersion?: string | null;
 }

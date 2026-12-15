@@ -15,9 +15,14 @@
               <option [ngValue]="0" disabled>اختر القسم…</option>
               @for (d of departments(); track d.id) { <option [ngValue]="d.id">{{ d.name }}</option> }
             </app-select>
-            @if (form.controls.competentDepartmentId.touched && form.controls.competentDepartmentId.invalid) { <small class="form-error">اختر القسم المختص</small> }
-            @else if (regional()) { <small class="hint">فرع جغرافي: قسم التكليف المتابع (التنسيق والارتباط)</small> }</label>
-          <label class="form-field"><span class="form-label">مدير المشروع</span>
+            @if (form.controls.competentDepartmentId.touched && form.controls.competentDepartmentId.invalid) {
+              <small class="form-error">@if (staleCompetent()) { القسم المحفوظ «{{ staleCompetent() }}» ليس «مركزياً إدارياً»، فاختر القسم المختص من جديد }
+                @else { اختر القسم المختص }</small>
+            }
+            @if (regional()) { <small class="hint">فرع جغرافي: قسم التكليف المتابع (التنسيق والارتباط)</small> }
+            @else if (!departments().length && !missing().length) { <small class="form-error">لا قسم «مركزياً إدارياً» في الفرع. يحدَّد نوع القسم من صفحة الأقسام.</small> }
+            @else { <small class="hint">الأقسام «المركزية الإدارية» وحدها (إدارة المشاريع أو إدارة التصميم)</small> }</label>
+          <label class="form-field"><span class="form-label">منسق المشروع</span>
             <app-select formControlName="projectManagerUserId">
               <option [ngValue]="0" disabled>اختر…</option>
               <option [ngValue]="outsideValue">{{ outsideOption }}</option>
@@ -40,12 +45,13 @@
           <label class="form-field"><span class="form-label">تاريخ بدء الدراسة</span><input type="date" formControlName="studyStartDate"></label>
           <label class="form-field"><span class="form-label">الحد الأقصى للإنهاء (Deadline)</span><input type="date" formControlName="studyDeadline">
             @if (form.controls.studyDeadline.touched && form.controls.studyDeadline.invalid) { <small class="form-error">الحد الأقصى للإنهاء مطلوب</small> }
-            @else if (form.hasError('deadline')) { <small class="form-error">لا يسبق تاريخ البدء</small> }</label>
+            @else if (form.hasError('deadline')) { <small class="form-error">لا يسبق تاريخ البدء</small> }
+            @else if (fromResponse().days) { <small class="hint">تاريخ البدء + المدة اللازمة في إشعار الرد ({{ fromResponse().days }} يوم تقويمي)</small> }</label>
         </div>
       </section>
 
       <section class="form-section" formArrayName="resources">
-        <h3>الموارد المخصصة لإعداد الدراسة</h3>
+        <h3>الموارد المخصصة لإعداد الدراسة @if (fromResponse().resources) { <small class="hint">(من الموارد اللوجستية في إشعار الرد)</small> }</h3>
         @if (!form.controls.resources.length) { <p class="rows-empty">لا موارد بعد.</p> }
         <div class="rows">
           @for (r of form.controls.resources.controls; track r; let i = $index) {
@@ -60,30 +66,28 @@
         <div class="rows-foot"><button type="button" class="btn btn-ghost btn-sm" (click)="addResource()">+ مورد</button></div>
       </section>
 
-      <section class="form-section" formArrayName="engineers">
-        <h3>الكوادر الهندسية المخصصة لإعداد الدراسة @if (regional()) { <small class="hint">(اختياري للفرع الجغرافي)</small> }</h3>
-        @if (!form.controls.engineers.length) { <p class="rows-empty">{{ regional() ? 'لا مهندسين — مهندسو الفرع الجغرافي ليسوا في النظام.' : 'لا مهندسين بعد.' }}</p> }
+      <section class="form-section" formArrayName="staff">
+        <h3>الكوادر الهندسية المخصصة لإعداد الدراسة
+          @if (fromResponse().staff) { <small class="hint">(من تقدير الكوادر في إشعار الرد)</small> }
+          @else if (regional()) { <small class="hint">(اختياري للفرع الجغرافي)</small> }</h3>
+        @if (!form.controls.staff.length) { <p class="rows-empty">لا كوادر بعد.@if (!regional()) { اختصاص واحد على الأقل مطلوب قبل الإرسال للاعتماد. }</p> }
         <div class="rows">
-          @for (e of form.controls.engineers.controls; track e; let i = $index) {
-            <div class="row engineer-row" [formGroupName]="i">
-              <label class="form-field"><span class="form-label">المهندس</span>
-                <app-select formControlName="engineerUserId">
-                  <option [ngValue]="0" disabled>اختر…</option>
-                  @for (u of employees(); track u.id) { <option [ngValue]="u.id">{{ u.fullName }}{{ u.departmentName ? ' — ' + u.departmentName : '' }}</option> }
-                </app-select></label>
+          @for (s of form.controls.staff.controls; track s; let i = $index) {
+            <div class="row staff-row" [formGroupName]="i">
               <label class="form-field"><span class="form-label">الاختصاص</span>
                 <app-select formControlName="disciplineId">
                   <option [ngValue]="0" disabled>اختر…</option>
                   @for (d of disciplines(); track d.id) { <option [ngValue]="d.id">{{ d.name }}</option> }
                 </app-select></label>
-              <button type="button" class="icon-btn row-remove" aria-label="حذف المهندس" (click)="remove(form.controls.engineers, i)"><app-icon name="trash" [size]="16" /></button>
+              <label class="form-field"><span class="form-label">العدد</span><input autocomplete="off" type="number" formControlName="staffCount" min="0" max="1000" step="1"></label>
+              <button type="button" class="icon-btn row-remove" aria-label="حذف الاختصاص" (click)="remove(form.controls.staff, i)"><app-icon name="trash" [size]="16" /></button>
             </div>
           }
         </div>
-        @if (duplicateEngineer()) { <small class="form-error">كل مهندس مرة واحدة في الأمر</small> }
-        <div class="rows-foot"><button type="button" class="btn btn-ghost btn-sm" (click)="addEngineer()" [disabled]="!employees().length || !disciplines().length">+ مهندس</button></div>
+        @if (duplicateStaff()) { <small class="form-error">كل اختصاص مرة واحدة فقط</small> }
+        <div class="rows-foot"><button type="button" class="btn btn-ghost btn-sm" (click)="addStaff()" [disabled]="!disciplines().length || form.controls.staff.length >= maxStaffRows">+ اختصاص</button></div>
       </section>
     </div>
-    <app-form-actions [busy]="saving()" [disabled]="form.invalid || duplicateEngineer()" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
+    <app-form-actions [busy]="saving()" [disabled]="form.invalid || duplicateStaff()" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />
   </form>
 </app-modal>

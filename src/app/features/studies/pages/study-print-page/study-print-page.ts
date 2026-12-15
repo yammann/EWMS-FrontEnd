@@ -278,8 +278,8 @@ export class StudyPrintPage {
       return [
         {
           title: 'الكوادر الهندسية المخصصة',
-          head: ['المهندس', 'الاختصاص'],
-          rows: o.engineers.map((e) => [e.engineerName, e.disciplineName]),
+          head: ['الاختصاص', 'العدد'],
+          rows: (o.staff ?? []).map((x) => [x.disciplineName, text(x.staffCount)]),
         },
         {
           title: 'الموارد المخصصة',

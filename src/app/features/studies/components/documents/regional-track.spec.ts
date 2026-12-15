@@ -119,7 +119,7 @@ describe('regional study track', () => {
       expect.objectContaining({
         competentDepartmentId: 5,
         projectManagerUserId: 21,
-        engineers: [],
+        staff: [],
       }),
     );
   });

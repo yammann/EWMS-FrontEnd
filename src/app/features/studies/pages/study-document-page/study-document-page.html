@@ -242,9 +242,9 @@
         <div class="two-tables">
           <div>
             <h3>الكوادر الهندسية المخصصة</h3>
-            @if (!o.engineers.length) { <p class="muted">—</p> } @else {
-              <table><thead><tr><th>المهندس</th><th>الاختصاص</th></tr></thead>
-                <tbody>@for (e of o.engineers; track e.engineerUserId) { <tr><td>{{ e.engineerName }}</td><td>{{ e.disciplineName }}</td></tr> }</tbody></table>
+            @if (!o.staff?.length) { <p class="muted">—</p> } @else {
+              <table><thead><tr><th>الاختصاص</th><th>العدد</th></tr></thead>
+                <tbody>@for (x of o.staff; track x.disciplineId) { <tr><td>{{ x.disciplineName }}</td><td class="mono">{{ x.staffCount }}</td></tr> }</tbody></table>
             }
           </div>
           <div>

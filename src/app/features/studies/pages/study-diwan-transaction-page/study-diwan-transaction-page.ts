@@ -218,7 +218,10 @@ export class StudyDiwanTransactionPage {
     });
   }
 
-  /** أمر البدء من معاملة الموافقة، ويُقترح مدير المشروع المقترح في الرد إن أمكن قراءته */
+  /**
+   * أمر البدء من معاملة الموافقة، ويُقترح فيه ما حدده الرد إن أمكن قراءته: منسق المشروع،
+   * والمدة اللازمة (للحد الأقصى للإنهاء)، والموارد اللوجستية، وتقدير الكوادر
+   */
   openStartOrder() {
     const t = this.item()!;
     const parent = {
@@ -236,6 +239,10 @@ export class StudyDiwanTransactionPage {
           proposedExternalManagerName: r?.proposedExternalManagerName ?? null,
           track: t.chain?.track ?? r?.chain?.track,
           followingDepartmentId: r?.followingDepartmentId ?? null,
+          // تقدير جزء التخطيط، ثم تقدير مكتب التخطيط إن لم يُحدَّد
+          requiredDays: r?.requiredDays ?? r?.planningOfficeDays ?? null,
+          resources: r?.logisticItems ?? [],
+          staffEstimates: r?.staffEstimates ?? [],
         });
         this.open('startOrder');
       });

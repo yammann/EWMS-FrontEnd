@@ -12,9 +12,10 @@ import {
 } from '@angular/forms';
 import { map } from 'rxjs';
 import { orEmpty } from '@core/http/or-empty';
-import { Department } from '@core/models/ewms.models';
+import { Department, DepartmentKind } from '@core/models/ewms.models';
 import { LookupsService } from '@core/services/lookups.service';
 import { localDateInput } from '@core/utils/format';
+import { integer } from '@core/utils/validators';
 import { Alert } from '@shared/ui/alert';
 import { FormActions } from '@shared/ui/form-actions';
 import { Icon } from '@shared/ui/icon';
@@ -23,7 +24,9 @@ import { trackRequest } from '@shared/ui/track-request';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
 import { StudyLookupsService } from '../../data-access/study-lookups.service';
 import {
+  ResponseStaff,
   StudyEmployee,
+  StudyItem,
   StudyLookup,
   StudyStartOrder,
   StudyStartOrderInput,
@@ -51,16 +54,25 @@ export interface StartOrderParent {
   proposedManagerUserId: number | null;
   /** مدير مقترح في الرد من خارج النظام (بديل proposedManagerUserId) */
   proposedExternalManagerName?: string | null;
-  /** 2 = فرع جغرافي: القسم المختص = القسم المتابع (التنسيق والارتباط)، والمدير رئيسه، والمهندسون اختياريون */
+  /** 2 = فرع جغرافي: القسم المختص = القسم المتابع (التنسيق والارتباط)، والمدير رئيسه، والكوادر اختيارية */
   track?: number;
   /** القسم المتابع في التكليف: القسم المختص الوحيد المقبول لأمر بدء الفرع الجغرافي */
   followingDepartmentId?: number | null;
+  /** من جزء التخطيط في الرد: المدة اللازمة بالأيام التقويمية، تُحسب منها الحد الأقصى للإنهاء */
+  requiredDays?: number | null;
+  /** من الرد: الموارد اللوجستية، تُنسخ موارد للأمر */
+  resources?: StudyItem[];
+  /** من الرد: تقدير الكوادر (اختصاص وعدد)، يُنسخ كوادر للأمر */
+  staffEstimates?: ResponseStaff[];
 }
 
-type EngineerRow = FormGroup<{
-  engineerUserId: FormControl<number>;
-  disciplineId: FormControl<number>;
-}>;
+/** yyyy-MM-dd + أيام تقويمية */
+const plusDays = (date: string, days: number) => {
+  const [y, m, d] = date.split('-').map(Number);
+  return localDateInput(new Date(y, m - 1, d + days));
+};
+
+type StaffRow = FormGroup<{ disciplineId: FormControl<number>; staffCount: FormControl<number> }>;
 
 const deadlineAfterStart = (g: AbstractControl): ValidationErrors | null => {
   const { studyStartDate, studyDeadline } = g.getRawValue() as {
@@ -76,9 +88,10 @@ const managerPicked = (c: AbstractControl): ValidationErrors | null =>
   c.value ? null : { required: true };
 
 /**
- * أمر بدء دراسة المشروع (PIO) — حقول النموذج الورقي: القسم المختص، مدير المشروع، تاريخ البدء والحد الأقصى للإنهاء،
- * الموارد والكوادر الهندسية المخصصة. يوقّعه رئيس الفرع وحده؛ القسم المختص حقل في بياناته ويصير قسماً مشاركاً في المشروع.
- * الفرع الجغرافي: يصدره التنسيق والارتباط، قسمه المختص قسم التكليف المتابع، ومديره رئيس التنسيق، والمهندسون اختياريون.
+ * أمر بدء دراسة المشروع (PIO) — حقول النموذج الورقي: القسم المختص، منسق المشروع، تاريخ البدء والحد الأقصى للإنهاء،
+ * الموارد، والكوادر الهندسية المخصصة: عدد من كل اختصاص بلا أسماء (قرار المستخدم 2026-12-15، كتقدير الرد).
+ * يوقّعه رئيس الفرع وحده؛ القسم المختص حقل في بياناته ويصير قسماً مشاركاً في المشروع.
+ * الفرع الجغرافي: يصدره التنسيق والارتباط، قسمه المختص قسم التكليف المتابع، ومديره رئيس التنسيق، والكوادر اختيارية.
  */
 @Component({
   selector: 'app-study-start-order-form-dialog',
@@ -106,11 +119,22 @@ export class StudyStartOrderFormDialog implements OnInit {
   error = signal('');
   missing = signal<string[]>([]);
   departments = signal<Department[]>([]);
-  employees = signal<StudyEmployee[]>([]);
+  /** اسم القسم المختص المحفوظ حين لم يعد مقبولاً (ليس «مركزياً إدارياً») */
+  staleCompetent = signal('');
   disciplines = signal<StudyLookup[]>([]);
   /** منسق المشروع: موظفو الفرع، أو رؤساء التنسيق والارتباط للفرع الجغرافي */
   managers = signal<Pick<StudyEmployee, 'id' | 'fullName' | 'departmentName'>[]>([]);
   regional = computed(() => this.parent().track === StudyTrack.Coordination);
+  /** أمر جديد عُبّئ من الرد: تلميحات مصدر القيم */
+  fromResponse = computed(() => {
+    const p = this.parent();
+    if (this.order()) return { days: 0, resources: false, staff: false };
+    return {
+      days: p.requiredDays ?? 0,
+      resources: !!p.resources?.length,
+      staff: !!p.staffEstimates?.length,
+    };
+  });
   readonly outsideValue = OUTSIDE_MANAGER;
   readonly outsideOption = OUTSIDE_MANAGER_OPTION;
   readonly outsideHint = OUTSIDE_MANAGER_HINT;
@@ -124,7 +148,7 @@ export class StudyStartOrderFormDialog implements OnInit {
       orderDate: [localDateInput(), Validators.required],
       studyStartDate: [localDateInput(), Validators.required],
       studyDeadline: ['', Validators.required],
-      engineers: this.fb.array<EngineerRow>([]),
+      staff: this.fb.array<StaffRow>([]),
       resources: this.fb.array<ItemRow>([]),
     },
     {
@@ -140,13 +164,11 @@ export class StudyStartOrderFormDialog implements OnInit {
     { initialValue: false },
   );
 
-  private engineerValues = toSignal(this.form.controls.engineers.valueChanges, {
-    initialValue: [],
-  });
-  /** مهندس مكرر في الأمر (الخادم يرفضه) */
-  duplicateEngineer = computed(() => {
-    const ids = this.engineerValues()
-      .map((e) => e.engineerUserId ?? 0)
+  private staffValues = toSignal(this.form.controls.staff.valueChanges, { initialValue: [] });
+  /** اختصاص مكرر في الكوادر (الخادم يرفضه) */
+  duplicateStaff = computed(() => {
+    const ids = this.staffValues()
+      .map((s) => s.disciplineId ?? 0)
       .filter(Boolean);
     return new Set(ids).size !== ids.length;
   });
@@ -163,9 +185,7 @@ export class StudyStartOrderFormDialog implements OnInit {
         studyStartDate: dateOnly(o.studyStartDate),
         studyDeadline: dateOnly(o.studyDeadline),
       });
-      o.engineers.forEach((e) =>
-        this.form.controls.engineers.push(this.engineerRow(e.engineerUserId, e.disciplineId)),
-      );
+      (o.staff ?? []).forEach((s) => this.addStaff(s.disciplineId, s.staffCount));
       o.resources.forEach((r) => this.form.controls.resources.push(itemRow(this.fb, r)));
     } else {
       // المدير الذي اقترحه الرد (موظف أو من خارج النظام): يُقترح هنا ويُغيَّر إن لزم
@@ -178,6 +198,7 @@ export class StudyStartOrderFormDialog implements OnInit {
           projectManagerUserId: proposed.userId,
           externalManagerName: proposed.name,
         });
+      this.prefillFromResponse();
     }
 
     const branchId = this.parent().branchId;
@@ -190,16 +211,19 @@ export class StudyStartOrderFormDialog implements OnInit {
     this.lookups
       .departments()
       .pipe(
-        map((list) => list.filter((d) => d.branchId === branchId)),
+        // المركزية: القسم المختص «مركزي إداري» وحده (إدارة المشاريع أو التصميم)، وإلا رده الخادم بـ 400
+        map((list) =>
+          list.filter(
+            (d) =>
+              d.branchId === branchId &&
+              (this.regional() || d.kind === DepartmentKind.CentralAdministrative),
+          ),
+        ),
         orEmpty(() => this.addMissing('الأقسام (تحتاج «عرض الأقسام»)')),
       )
-      .subscribe((list) => this.departments.set(list));
-    this.studyLookups
-      .employees({ branchId })
-      .pipe(orEmpty(() => this.addMissing('موظفو الفرع')))
       .subscribe((list) => {
-        this.employees.set(list);
-        if (!this.regional()) this.managers.set(list);
+        this.departments.set(list);
+        this.dropStaleCompetent(list);
       });
     if (this.regional()) {
       this.studyLookups
@@ -211,35 +235,76 @@ export class StudyStartOrderFormDialog implements OnInit {
           if (manager.value !== OUTSIDE_MANAGER && !list.some((h) => h.id === manager.value))
             manager.setValue(list.length === 1 ? list[0].id : 0);
         });
+    } else {
+      this.studyLookups
+        .employees({ branchId })
+        .pipe(orEmpty(() => this.addMissing('موظفو الفرع')))
+        .subscribe((list) => this.managers.set(list));
     }
     this.studyLookups
       .lookup('disciplines', true)
       .pipe(orEmpty(() => this.addMissing('الاختصاصات الهندسية (تحتاج «عرض قوائم الدراسات»)')))
       .subscribe((list) => {
-        const kept = (o?.engineers ?? [])
-          .filter((e) => !list.some((d) => d.id === e.disciplineId))
-          .map((e) => ({ id: e.disciplineId, name: e.disciplineName, isActive: false }));
-        this.disciplines.set([
-          ...list,
-          ...kept.filter((d, i) => kept.findIndex((x) => x.id === d.id) === i),
-        ]);
+        // اختصاصات الأمر المحفوظ أو تقدير الرد ولو أُوقفت: تبقى ظاهرة في أسطرها
+        const used = o ? (o.staff ?? []) : (this.parent().staffEstimates ?? []);
+        const kept = used
+          .filter((s) => !list.some((d) => d.id === s.disciplineId))
+          .map((s) => ({ id: s.disciplineId, name: s.disciplineName, isActive: false }));
+        this.disciplines.set([...list, ...kept]);
       });
+  }
+
+  /**
+   * أمر جديد: ما حدده إشعار الرد يُنقل كما فعلنا مع منسق المشروع، ويُعدَّل إن لزم —
+   * الحد الأقصى = تاريخ البدء + المدة اللازمة (ويتبع تاريخ البدء ما لم يُعدَّل يدوياً)،
+   * والموارد اللوجستية موارد، وتقدير الكوادر كوادر (اختصاص وعدد).
+   */
+  private prefillFromResponse() {
+    const p = this.parent();
+    const days = p.requiredDays;
+    if (days && days > 0) {
+      const { studyStartDate, studyDeadline } = this.form.controls;
+      studyDeadline.setValue(plusDays(studyStartDate.value, days));
+      studyStartDate.valueChanges.subscribe((start) => {
+        if (start && !studyDeadline.dirty) studyDeadline.setValue(plusDays(start, days));
+      });
+    }
+    (p.resources ?? []).forEach((r) => this.form.controls.resources.push(itemRow(this.fb, r)));
+    (p.staffEstimates ?? []).forEach((s) => this.addStaff(s.disciplineId, s.staffCount));
+  }
+
+  /**
+   * مسودة مركزية قسمها المختص ليس «مركزياً إدارياً» (قبل قاعدة نوع القسم 2026-12-15): لا يحفظها الخادم،
+   * فيُفرَّغ الحقل ويُذكر اسم القسم القديم ليختار المستخدم غيره.
+   */
+  private dropStaleCompetent(list: Department[]) {
+    const o = this.order();
+    const control = this.form.controls.competentDepartmentId;
+    if (this.regional() || !o || control.value !== o.competentDepartmentId) return;
+    if (list.some((d) => d.id === control.value)) return;
+    this.staleCompetent.set(o.competentDepartmentName);
+    control.setValue(0);
+    control.markAsTouched();
   }
 
   private addMissing(what: string) {
     this.missing.update((m) => [...m, what]);
   }
 
-  private engineerRow(engineerUserId = 0, disciplineId = 0): EngineerRow {
-    return this.fb.nonNullable.group({
-      engineerUserId: [engineerUserId, Validators.min(1)],
-      disciplineId: [disciplineId, Validators.min(1)],
-    });
-  }
+  /** حد الخادم لأسطر الكوادر */
+  readonly maxStaffRows = 100;
 
-  addEngineer() {
-    if (this.form.controls.engineers.length < 100)
-      this.form.controls.engineers.push(this.engineerRow());
+  addStaff(disciplineId = 0, staffCount = 1) {
+    if (this.form.controls.staff.length >= this.maxStaffRows) return;
+    this.form.controls.staff.push(
+      this.fb.nonNullable.group({
+        disciplineId: [disciplineId, Validators.min(1)],
+        staffCount: [
+          staffCount,
+          [Validators.required, Validators.min(0), Validators.max(1000), integer],
+        ],
+      }),
+    );
   }
   addResource() {
     if (this.form.controls.resources.length < 200)
@@ -252,7 +317,7 @@ export class StudyStartOrderFormDialog implements OnInit {
 
   save() {
     this.form.markAllAsTouched();
-    if (this.form.invalid || this.duplicateEngineer() || this.saving()) return;
+    if (this.form.invalid || this.duplicateStaff() || this.saving()) return;
     const v = this.form.getRawValue();
     const o = this.order();
     const manager = managerPayload(v.projectManagerUserId, v.externalManagerName);
@@ -264,10 +329,7 @@ export class StudyStartOrderFormDialog implements OnInit {
       orderDate: v.orderDate,
       studyStartDate: v.studyStartDate,
       studyDeadline: v.studyDeadline,
-      engineers: v.engineers.map((e) => ({
-        engineerUserId: e.engineerUserId,
-        disciplineId: e.disciplineId,
-      })),
+      staff: v.staff.map((s) => ({ disciplineId: s.disciplineId, staffCount: s.staffCount })),
       resources: this.form.controls.resources.controls.map(itemValue),
       rowVersion: o?.rowVersion ?? null,
     };
