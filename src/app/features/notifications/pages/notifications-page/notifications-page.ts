@@ -37,6 +37,8 @@ function kindOf(type: string): Kind {
   // 2026-12-09: قسمك مشارك في مشروع (عيّن فريقك)، ومرحلة جديدة لقسمك (قسّمها مهاماً)
   if (type === 'StudyProjectDepartmentAdded') return { icon: 'users', tone: 'purple' };
   if (type === 'StudyStageAssigned') return { icon: 'layers', tone: 'orange' };
+  // 2026-12-15: محطة في مشروع تتابعه (FollowStudyProjects)، تمييزاً لها عن «بانتظار توقيعك»
+  if (type === 'StudyProjectProgress') return { icon: 'folderChart', tone: 'purple' };
   if (type.startsWith('Study')) return { icon: 'docText', tone: 'blue' };
   if (type.startsWith('Task')) return { icon: 'clipboard', tone: 'blue' };
   if (type === 'LoginLocked') return { icon: 'lock', tone: 'red' };

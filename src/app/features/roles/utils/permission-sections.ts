@@ -226,6 +226,7 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
         title: 'المشاريع والفريق',
         names: [
           'ViewStudyProjects',
+          'FollowStudyProjects',
           'ViewFullStudyProject',
           'ViewDepartmentStudyTasks',
           'ViewOfficeStudyTasks',

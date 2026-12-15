@@ -216,6 +216,8 @@ export const AppPermission = {
   ViewDepartmentStudyTasks: 'ViewDepartmentStudyTasks',
   ViewOfficeStudyTasks: 'ViewOfficeStudyTasks',
   ViewStudyProjects: 'ViewStudyProjects',
+  /** متابعة مشاريع فرعه من إنشائها حتى تسليمها: إشعار StudyProjectProgress عند كل محطة (2026-12-15) */
+  FollowStudyProjects: 'FollowStudyProjects',
   CreateStudyProject: 'CreateStudyProject',
   EditStudyProject: 'EditStudyProject',
   DeleteStudyProject: 'DeleteStudyProject',
