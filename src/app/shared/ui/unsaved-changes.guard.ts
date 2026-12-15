@@ -6,14 +6,24 @@ import { hasUnsavedModal } from './modal';
 /**
  * مغادرة الصفحة داخل التطبيق (زر الرجوع في المتصفح، الضغط على إشعار…) ونافذة فيها نموذج معدَّل لم يُحفظ:
  * يُسأل المستخدم قبل ضياع ما كتبه. إغلاق التبويب أو تحديثه يعالجه Modal نفسه (beforeunload).
+ *
+ * بعد الحفظ تغلق الصفحة النافذة ثم تنتقل فوراً (مثل فتح الطلب المُنشأ)، والنافذة لا تُزال من DOM
+ * إلا في دورة الرسم التالية (zoneless): يُنتظر حتى تنتهي تلك الدورة ثم يُعاد الفحص، فلا يُسأل عن تعديلات حُفظت.
  */
-export const unsavedChangesGuard: CanDeactivateFn<unknown> = () =>
-  !hasUnsavedModal() ||
-  inject(ConfirmService).ask(
-    'في النافذة المفتوحة تعديلات لم تُحفظ. إن غادرت الصفحة ستضيع.',
-    'مغادرة دون حفظ',
-    'تعديلات غير محفوظة',
+export const unsavedChangesGuard: CanDeactivateFn<unknown> = async () => {
+  if (!hasUnsavedModal()) return true;
+  const confirm = inject(ConfirmService);
+  // رسم Angular المجدول عند إغلاق النافذة سبق هذا المؤقت، فيكون قد نُفّذ حين يعمل
+  await new Promise((resolve) => setTimeout(resolve));
+  return (
+    !hasUnsavedModal() ||
+    confirm.ask(
+      'في النافذة المفتوحة تعديلات لم تُحفظ. إن غادرت الصفحة ستضيع.',
+      'مغادرة دون حفظ',
+      'تعديلات غير محفوظة',
+    )
   );
+};
 
 /** يضيف الحارس لكل صفحة في الشجرة (المسارات المتداخلة أيضاً)، ما عدا التحويلات */
 export function withUnsavedChangesGuard(routes: Route[]): Route[] {

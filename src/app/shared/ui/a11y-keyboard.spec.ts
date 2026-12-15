@@ -4,6 +4,7 @@ import { ReactiveFormsModule, FormControl } from '@angular/forms';
 import type { Route } from '@angular/router';
 import { MonthCalendar } from './month-calendar';
 import { Modal, hasUnsavedModal } from './modal';
+import { ConfirmService } from './confirm.service';
 import { withUnsavedChangesGuard, unsavedChangesGuard } from './unsaved-changes.guard';
 import { tabDayKey } from './calendar-day-nav';
 
@@ -85,6 +86,38 @@ describe('unsaved changes in a modal', () => {
     fixture.componentInstance.open.set(false);
     fixture.detectChanges();
     expect(hasUnsavedModal()).toBe(false);
+  });
+
+  const runGuard = () =>
+    TestBed.runInInjectionContext(() =>
+      unsavedChangesGuard(null, null!, null!, null!),
+    ) as Promise<boolean>;
+
+  it('lets navigation through when the dirty modal was closed just before it (save then navigate)', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.name.markAsDirty();
+    fixture.detectChanges();
+    const confirm = TestBed.inject(ConfirmService);
+
+    // كما في created(): إغلاق النافذة ثم الانتقال فوراً قبل أي رسم
+    fixture.componentInstance.open.set(false);
+    expect(hasUnsavedModal()).toBe(true);
+    await expect(runGuard()).resolves.toBe(true);
+    expect(confirm.current()).toBeNull();
+  });
+
+  it('still asks when the dirty modal stays open', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.name.markAsDirty();
+    fixture.detectChanges();
+    const confirm = TestBed.inject(ConfirmService);
+
+    const result = runGuard();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(confirm.current()?.title).toBe('تعديلات غير محفوظة');
+    confirm.answer(false);
+    await expect(result).resolves.toBe(false);
+    fixture.destroy();
   });
 
   it('adds the guard to every page in the tree but not to redirects', () => {
