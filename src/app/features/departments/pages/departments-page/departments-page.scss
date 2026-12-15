@@ -11,5 +11,20 @@
 }
 
 .departments-skeleton {
-  grid-template-columns: 2.2fr 1.2fr 2.2fr 1fr;
+  grid-template-columns: 2.2fr 1.2fr 1fr 2.2fr 1fr;
+}
+
+/* البحث وفلتر النوع في سطر واحد */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+.filters app-list-search {
+  flex: 1 1 280px;
+}
+.filters app-select {
+  width: auto;
+  min-width: 160px;
 }

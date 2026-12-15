@@ -26,12 +26,19 @@
         <h2>قائمة الأقسام</h2>
         <p>اضغط أيقونة التعديل لتحديث بيانات قسم، أو الحذف لإزالته.</p>
       </div>
-      <span class="pill">{{ search() ? filtered().length + ' من ' + departments().length : departments().length }} قسم</span>
+      <span class="pill">{{ search() || kindFilter() ? filtered().length + ' من ' + departments().length : departments().length }} قسم</span>
     </div>
 
     @if (!crud.loading() && departments().length) {
-      <app-list-search [value]="search()" (valueChange)="setSearch($event)" label="بحث في الأقسام"
-        placeholder="بحث باسم القسم أو الفرع أو الوصف…" />
+      <div class="filters">
+        <app-list-search [value]="search()" (valueChange)="setSearch($event)" label="بحث في الأقسام"
+          placeholder="بحث باسم القسم أو الفرع أو النوع أو الوصف…" />
+        <app-select #kf [value]="kindFilter()" (change)="setKindFilter(kf.value)" aria-label="نوع القسم">
+          <option value="">كل الأنواع</option>
+          <option value="0">{{ generalKind }}</option>
+          @for (k of kinds; track k.id) { <option [value]="k.id">{{ k.name }}</option> }
+        </app-select>
+      </div>
     }
 
     @if (crud.loading()) {
@@ -46,7 +53,7 @@
       <app-empty-state>
         <div class="empty-icon"><app-icon name="search" /></div>
         <h3>لا توجد نتائج</h3>
-        <p>لا يطابق أي قسم «{{ search() }}».</p>
+        <p>@if (search()) { لا يطابق أي قسم «{{ search() }}». } @else { لا أقسام من هذا النوع. }</p>
       </app-empty-state>
     } @else if (departments().length) {
       <div class="table-wrap">
@@ -55,6 +62,7 @@
             <tr>
               <th>القسم</th>
               <th>الفرع</th>
+              <th>النوع</th>
               <th>الوصف</th>
               <th class="actions-th">الإجراءات</th>
             </tr>
@@ -76,6 +84,10 @@
                     <app-icon name="landmark" [size]="12" />
                     {{ department.branchName || branchName(department.branchId) }}
                   </span>
+                </td>
+                <td>
+                  @if (department.kind) { <span class="role-chip">{{ kindName(department) }}</span> }
+                  @else { <span class="muted-text">{{ generalKind }}</span> }
                 </td>
                 <td>
                   @if (department.description) {
@@ -128,6 +140,14 @@
                 <small class="form-error">اختر الفرع المرتبط بالقسم.</small>
               }
               @if (branchesMissing()) { <small class="form-error">تعذّر تحميل قائمة الفروع — اختيار الفرع يحتاج صلاحية «عرض الفروع» أو «عرض الأقسام».</small> }
+            </div>
+            <div class="form-field">
+              <label class="form-label" [attr.for]="dlg.mode + '-kind'">نوع القسم</label>
+              <app-select [id]="dlg.mode + '-kind'" formControlName="kind">
+                <option value="">{{ generalKind }}</option>
+                @for (k of kinds; track k.id) { <option [value]="k.id">{{ k.name }}</option> }
+              </app-select>
+              <small class="form-hint">القسم المختص في أمر بدء الدراسة المركزية يُختار من الأقسام «المركزية الإدارية» وحدها.</small>
             </div>
           </ng-container>
           </app-entity-form>

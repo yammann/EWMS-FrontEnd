@@ -10,7 +10,34 @@ export interface Department {
   description: string;
   branchId: number;
   branchName: string;
+  /** نوع القسم (DepartmentKind)، و null = «عام» */
+  kind?: DepartmentKind | null;
+  /** اسم النوع العربي جاهزاً للعرض من الخادم */
+  kindName?: string;
 }
+
+/**
+ * نوع القسم (تطابق DepartmentKind في الخادم، 2026-12-15). غيابه (null) = «عام».
+ * القسم المختص في أمر بدء الدراسة المركزية من النوع CentralAdministrative وحده.
+ */
+export const DepartmentKind = {
+  Central: 1,
+  CentralAdministrative: 2,
+  CentralGeographic: 3,
+  Geographic: 4,
+  GeographicAdministrative: 5,
+} as const;
+export type DepartmentKind = (typeof DepartmentKind)[keyof typeof DepartmentKind];
+
+/** خيارات نوع القسم بترتيب الخادم، و«عام» قبلها (القيمة null) */
+export const DEPARTMENT_KINDS: readonly { id: DepartmentKind; name: string }[] = [
+  { id: DepartmentKind.Central, name: 'مركزي' },
+  { id: DepartmentKind.CentralAdministrative, name: 'مركزي إداري' },
+  { id: DepartmentKind.CentralGeographic, name: 'مركزي جغرافي' },
+  { id: DepartmentKind.Geographic, name: 'جغرافي' },
+  { id: DepartmentKind.GeographicAdministrative, name: 'جغرافي إداري' },
+];
+export const GENERAL_DEPARTMENT_KIND = 'عام';
 
 export interface Permission {
   id: number;

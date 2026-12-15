@@ -5,7 +5,12 @@ import { forkJoin, map } from 'rxjs';
 import { Alert } from '@shared/ui/alert';
 import { orEmpty } from '@core/http/or-empty';
 import { AppPermission } from '@core/constants/access';
-import { Branch, Department } from '@core/models/ewms.models';
+import {
+  Branch,
+  DEPARTMENT_KINDS,
+  Department,
+  GENERAL_DEPARTMENT_KIND,
+} from '@core/models/ewms.models';
 import { AuthService } from '@core/services/auth.service';
 import { LookupsService } from '@core/services/lookups.service';
 import { Pagination } from '@core/utils/pagination';
@@ -68,7 +73,12 @@ export class DepartmentsPage {
     name: ['', [Validators.required, Validators.minLength(2)]],
     description: [''],
     branchId: ['', Validators.required],
+    /** '' = عام. يُرسل دائماً في التعديل: غيابه عند الخادم يعيد القسم «عاماً» */
+    kind: [''],
   });
+
+  kinds = DEPARTMENT_KINDS;
+  generalKind = GENERAL_DEPARTMENT_KIND;
 
   crud = new CrudPage<Department, FormData>({
     live: 'org',
@@ -94,6 +104,7 @@ export class DepartmentsPage {
         name: d?.name ?? '',
         description: d?.description ?? '',
         branchId: d ? String(d.branchId) : '',
+        kind: d?.kind ? String(d.kind) : '',
       }),
     onRefresh: () => this.lookups.invalidate(),
     messages: {
@@ -108,15 +119,29 @@ export class DepartmentsPage {
 
   departments = this.crud.items;
   search = signal('');
-  /** البحث باسم القسم أو وصفه أو فرعه */
+  /** فلتر النوع: '' = الكل، '0' = عام، وغيره رقم النوع */
+  kindFilter = signal('');
+  /** البحث باسم القسم أو وصفه أو فرعه أو نوعه، مع فلتر النوع */
   filtered = computed(() => {
     const match = searchMatcher(this.search());
-    return this.departments().filter((d) => match(d.name, d.description, d.branchName));
+    const kind = this.kindFilter();
+    return this.departments().filter(
+      (d) =>
+        (kind === '' || String(d.kind ?? 0) === kind) &&
+        match(d.name, d.description, d.branchName, this.kindName(d)),
+    );
   });
   pager = new Pagination(() => this.filtered());
   setSearch(text: string) {
     this.search.set(text);
     this.pager.reset();
+  }
+  setKindFilter(value: string) {
+    this.kindFilter.set(value);
+    this.pager.reset();
+  }
+  kindName(d: Department): string {
+    return d.kindName || this.kinds.find((k) => k.id === d.kind)?.name || this.generalKind;
   }
 
   stats = computed(() => {
@@ -140,6 +165,8 @@ export class DepartmentsPage {
     f.append('Name', v.name ?? '');
     f.append('Description', v.description ?? '');
     f.append('BranchId', v.branchId ?? '');
+    // «عام» = بلا الحقل (null عند الخادم)؛ وغيره يُرسل دائماً حتى لا يمسح التعديلُ النوعَ
+    if (v.kind) f.append('Kind', v.kind);
     this.crud.save(f);
   }
 
