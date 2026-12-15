@@ -37,6 +37,7 @@ import {
   StudyOwnerType,
   StudyPerson,
   StudyRecommendation,
+  diwanReplyNumber,
 } from '../../data-access/studies.models';
 import { peopleText } from '../../utils/route-note';
 import { liveReload } from '@core/services/live-reload';
@@ -45,7 +46,7 @@ type Dialog = 'edit' | 'return' | 'cancel' | 'startOrder' | DiwanDialogMode | nu
 
 /** ماذا يحدث في كل مرحلة */
 const STAGE_NOTES: Record<StudyDiwanStage, string> = {
-  1: 'يسجّل الديوان الصادر ثم رقم الرد المركزي وتاريخه، ويرفق صورة الكتاب، ثم يرسلها إلى رئيس الفرع.',
+  1: 'يسجّل الديوان الصادر ثم رقم الرد المركزي وتاريخه، ويرفق صورة الكتاب (أو يسجّله رداً شفهياً بتاريخه)، ثم يرسلها إلى رئيس الفرع.',
   2: 'يقرأ رئيس الفرع كتاب الرد المركزي، ثم يحيلها إلى مدير المشاريع بموافقة أو رفض، أو يعيدها إلى الديوان.',
   3: 'أعادها رئيس الفرع: يصحّح الديوان المعاملة أو مرفقاتها ثم يرسلها من جديد.',
   4: 'وافق الديوان المركزي: يصدر مدير المشاريع أمر البدء.',
@@ -96,6 +97,7 @@ export class StudyDiwanTransactionPage {
   access = inject(StudyAccess).can;
   ownerType = 14 as StudyOwnerType;
   stage = StudyDiwanStage;
+  replyNumber = diwanReplyNumber;
 
   id = signal(0);
   item = signal<StudyDiwanTransaction | null>(null);

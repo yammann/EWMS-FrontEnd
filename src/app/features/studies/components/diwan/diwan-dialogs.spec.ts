@@ -47,11 +47,48 @@ describe('Diwan dialogs', () => {
       dispatchDate: '2026-11-20',
       replyNumber: '55',
       replyDate: '2026-11-28',
+      replyIsVerbal: false,
       notes: null,
       rowVersion: 'v',
     });
     expect(request.request.body).not.toHaveProperty('centralDecision');
     request.flush(TRANSACTION);
+  });
+
+  it('saves a verbal reply with its date and no number', () => {
+    setup();
+    const fixture = TestBed.createComponent(StudyDiwanFormDialog);
+    fixture.componentRef.setInput('transaction', TRANSACTION);
+    fixture.detectChanges();
+    const dialog = fixture.componentInstance;
+    dialog.form.patchValue({ replyNumber: '#55', replyDate: '2026-11-28' });
+    dialog.form.controls.replyIsVerbal.setValue(true);
+    expect(dialog.form.controls.replyNumber.disabled).toBe(true);
+    expect(dialog.form.valid).toBe(true);
+    dialog.save();
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      '/api/StudyDiwanTransactions/Update/4',
+    );
+    expect(request.request.body).toMatchObject({
+      replyNumber: null,
+      replyDate: '2026-11-28',
+      replyIsVerbal: true,
+    });
+    request.flush(TRANSACTION);
+  });
+
+  it('opens a saved verbal reply with the number field disabled', () => {
+    setup();
+    const fixture = TestBed.createComponent(StudyDiwanFormDialog);
+    fixture.componentRef.setInput('transaction', {
+      ...TRANSACTION,
+      replyIsVerbal: true,
+      replyDate: '2026-11-28',
+    });
+    fixture.detectChanges();
+    const dialog = fixture.componentInstance;
+    expect(dialog.verbal()).toBe(true);
+    expect(dialog.form.controls.replyNumber.disabled).toBe(true);
   });
 
   it('rejects symbols in the dispatch and reply numbers', () => {

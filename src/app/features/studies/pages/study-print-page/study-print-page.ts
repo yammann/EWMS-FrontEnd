@@ -11,6 +11,7 @@ import {
   STUDY_PRINT_ROUTES,
   StudyPrint,
   StudyPrintSegment,
+  diwanReplyNumber,
 } from '../../data-access/studies.models';
 import { responseMoney } from '../../utils/response-pricing';
 import { managerPrintName } from '../../utils/external-manager';
@@ -68,7 +69,7 @@ export class StudyPrintPage {
         { label: 'التوصية الفنية', value: w.recommendationName },
         { label: 'رقم الصادر', value: w.dispatchNumber },
         { label: 'تاريخ الصادر', value: day(w.dispatchDate) },
-        { label: 'رقم الرد المركزي', value: text(w.replyNumber) },
+        { label: 'رقم الرد المركزي', value: text(diwanReplyNumber(w)) },
         { label: 'تاريخ الرد المركزي', value: day(w.replyDate) },
         { label: 'قرار الديوان المركزي', value: text(w.centralDecisionName) },
         { label: 'المرحلة', value: w.stageName },
@@ -206,7 +207,7 @@ export class StudyPrintPage {
           rows: w.rounds.map((x) => [
             text(x.roundNumber),
             x.dispatchNumber + ' — ' + day(x.dispatchDate),
-            x.replyNumber + ' — ' + day(x.replyDate),
+            text(diwanReplyNumber(x)) + ' — ' + day(x.replyDate),
             x.centralDecisionName,
             text(x.referralNote),
             [x.revisionKindName, x.revisionReason].filter(Boolean).join(': '),

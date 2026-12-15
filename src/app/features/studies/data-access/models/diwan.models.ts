@@ -27,6 +27,14 @@ export const DIWAN_STAGES: Record<StudyDiwanStage, string> = {
   9: 'ملغاة',
 };
 
+/** ما يُعرض مكان رقم الرد المركزي: «رد شفهي» للرد بلا رقم */
+export function diwanReplyNumber(x: {
+  replyNumber: string | null;
+  replyIsVerbal?: boolean;
+}): string | null {
+  return x.replyIsVerbal ? 'رد شفهي' : x.replyNumber;
+}
+
 /** قرار الديوان المركزي كما يحدده رئيس الفرع عند الإحالة */
 export const StudyDiwanDecision = { Approved: 1, Rejected: 2 } as const;
 export type StudyDiwanDecision = (typeof StudyDiwanDecision)[keyof typeof StudyDiwanDecision];
@@ -39,8 +47,11 @@ export interface StudyDiwanRound {
   roundNumber: number;
   dispatchNumber: string;
   dispatchDate: string;
-  replyNumber: string;
+  /** فارغ للرد الشفهي */
+  replyNumber: string | null;
   replyDate: string;
+  /** رد شفهي: بلا رقم ولا صورة كتاب */
+  replyIsVerbal?: boolean;
   centralDecision: StudyDiwanDecision;
   centralDecisionName: string;
   referredByName: string;
@@ -73,6 +84,8 @@ export interface StudyDiwanTransaction extends StudyDocumentBase {
   dispatchDate: string;
   replyNumber: string | null;
   replyDate: string | null;
+  /** رد شفهي: بلا رقم ولا صورة كتاب (الجولة الحالية) */
+  replyIsVerbal?: boolean;
   centralDecision: StudyDiwanDecision | null;
   centralDecisionName: string | null;
   notes: string | null;
@@ -93,6 +106,7 @@ export interface StudyDiwanInput {
   dispatchDate: string;
   replyNumber?: string | null;
   replyDate?: string | null;
+  replyIsVerbal?: boolean;
   notes?: string | null;
   rowVersion?: string | null;
 }

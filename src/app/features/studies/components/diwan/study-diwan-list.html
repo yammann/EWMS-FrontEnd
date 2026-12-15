@@ -30,7 +30,7 @@
             <td><span class="cell-strong">{{ t.mainBeneficiary || '—' }}</span>@if (t.projectCode) { <small class="mono">{{ t.projectCode }}</small> }</td>
             <td><app-study-status-chip [status]="t.status" [name]="t.stageName" /></td>
             <td><bdi>{{ t.dispatchNumber }}</bdi><small>{{ t.dispatchDate | date:'yyyy/MM/dd' }}</small></td>
-            <td><bdi>{{ t.replyNumber || '—' }}</bdi>@if (t.centralDecisionName) { <small>{{ t.centralDecisionName }}</small> }</td>
+            <td><bdi>{{ replyNumber(t) || '—' }}</bdi>@if (t.centralDecisionName) { <small>{{ t.centralDecisionName }}</small> }</td>
             <td><a class="btn btn-sm" [routerLink]="['/studies/diwan', t.id]">فتح</a></td>
           </tr>
         }

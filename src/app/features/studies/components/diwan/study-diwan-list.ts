@@ -14,6 +14,7 @@ import {
   DIWAN_STAGES,
   StudyDiwanStage,
   StudyDiwanTransaction,
+  diwanReplyNumber,
 } from '../../data-access/studies.models';
 import { liveReload } from '@core/services/live-reload';
 
@@ -57,6 +58,7 @@ export class StudyDiwanList {
     value: Number(value) as StudyDiwanStage,
     label,
   }));
+  replyNumber = diwanReplyNumber;
   stage = signal<StudyDiwanStage | 0>(0);
   search = signal('');
   rows = signal<StudyDiwanTransaction[]>([]);
