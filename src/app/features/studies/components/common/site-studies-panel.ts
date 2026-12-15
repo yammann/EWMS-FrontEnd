@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Alert } from '@shared/ui/alert';
 import { Pager } from '@shared/ui/pager';
@@ -77,20 +77,18 @@ export class SiteStudiesPanel {
   pageSize = PAGE_SIZE;
   rows = signal<StudyProject[]>([]);
   total = signal(0);
-  page = signal(1);
+  /** موقع آخر (النقر على نقطة مجاورة في خريطة الصفحة) يبدأ من الصفحة الأولى */
+  page = linkedSignal({ source: this.siteId, computation: () => 1 });
   loading = signal(false);
   error = signal('');
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
     liveReload('studies', () => this.load(), { keys: () => [`Site:${this.siteId()}`] });
-    // موقع آخر (النقر على نقطة مجاورة في خريطة الصفحة) يبدأ من الصفحة الأولى
+    // تحميل أول، ثم مع كل موقع آخر (الصفحة تعود للأولى عبر linkedSignal)
     effect(() => {
       this.siteId();
-      untracked(() => {
-        this.page.set(1);
-        this.load();
-      });
+      untracked(() => this.load());
     });
   }
 

@@ -1,5 +1,7 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { catchError, of } from 'rxjs';
 import { AssignedTaskService } from '../data-access/assigned-task.service';
 import { AuthService } from '@core/services/auth.service';
 import { AppPermission } from '@core/constants/access';
@@ -37,21 +39,19 @@ export class LinkedTasks {
 
   entityType = input.required<TaskLinkType>();
   entityId = input.required<number>();
-  tasks = signal<AssignedTaskCard[]>([]);
-
-  constructor() {
-    effect((onCleanup) => {
-      const [type, id] = [this.entityType(), this.entityId()];
-      if (!id || !this.auth.hasPermission(AppPermission.ViewTaskBoard)) {
-        this.tasks.set([]);
-        return;
-      }
-      const sub = this.service
-        .byLink(type, id)
-        .subscribe({ next: (t) => this.tasks.set(t), error: () => this.tasks.set([]) });
-      onCleanup(() => sub.unsubscribe());
-    });
-  }
+  /** يُعاد الجلب عند تغيّر السجل ويُلغى الطلب السابق تلقائياً؛ بلا صلاحية أو عند الخطأ = لا مهام */
+  private readonly tasksResource = rxResource({
+    params: () => {
+      const id = this.entityId();
+      return id && this.auth.hasPermission(AppPermission.ViewTaskBoard)
+        ? { type: this.entityType(), id }
+        : undefined;
+    },
+    stream: ({ params }) =>
+      this.service.byLink(params.type, params.id).pipe(catchError(() => of([]))),
+    defaultValue: [],
+  });
+  tasks = this.tasksResource.value;
 
   open(t: AssignedTaskCard) {
     this.router.navigateByUrl(`/task-board?task=${t.id}`);

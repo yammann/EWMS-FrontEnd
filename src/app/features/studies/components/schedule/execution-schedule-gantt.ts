@@ -6,6 +6,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
   untracked,
   viewChild,
@@ -89,13 +90,20 @@ export class ExecutionScheduleGantt {
   collapsed = signal<ReadonlySet<number>>(new Set());
   /** المستوى المختار من «حتى المستوى» (0 = الكل)؛ الطي بعده يدوي */
   level = signal(0);
-  selectedUid = signal<number | null>(null);
   hoverUid = signal<number | null>(null);
-  tip = signal<{ row: PlacedScheduleRow; x: number; y: number } | null>(null);
 
   /** يوم قياس التأخر: تاريخ الحالة في الملف، أو اليوم إن لم يذكره */
   asOf = computed(() => toDay(this.timeline().statusDate) ?? this.today);
   all = computed<ScheduleRow[]>(() => buildScheduleRows(this.timeline().tasks, this.asOf()));
+  /** ملف جديد يلغي التحديد والتلميح */
+  selectedUid = linkedSignal<ScheduleRow[], number | null>({
+    source: this.all,
+    computation: () => null,
+  });
+  tip = linkedSignal<ScheduleRow[], { row: PlacedScheduleRow; x: number; y: number } | null>({
+    source: this.all,
+    computation: () => null,
+  });
   byUid = computed(() => new Map(this.all().map((r) => [r.uid, r])));
   levels = computed(() => Array.from({ length: deepestLevel(this.all()) }, (_, i) => i + 1));
   hasBaseline = computed(() => this.all().some((r) => r.baselineEnd != null));
@@ -211,8 +219,6 @@ export class ExecutionScheduleGantt {
     effect(() => {
       const rows = this.all();
       untracked(() => {
-        this.selectedUid.set(null);
-        this.tip.set(null);
         let level = 0;
         if (rows.length > AUTO_LEVEL_TASKS)
           level = rows.filter((r) => r.level <= 2).length > AUTO_LEVEL_TASKS ? 1 : 2;

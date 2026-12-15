@@ -1,6 +1,8 @@
-import { Component, OnInit, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { catchError, of } from 'rxjs';
 import { AssignedTaskService } from '../data-access/assigned-task.service';
 import { AuthService } from '@core/services/auth.service';
 import { SiteLookupService, SiteOption } from '@core/services/site-lookup.service';
@@ -47,7 +49,13 @@ export class TaskLinks implements OnInit {
   canEdit = input(false);
 
   labels = LINK_TYPE_LABEL;
-  links = signal<TaskLink[]>([]);
+  /** تغيّر المهمة يلغي طلب روابط السابقة: لا يصل ردّ متأخر بروابط مهمة أخرى. الإضافة والإزالة تكتبان القيمة مباشرة */
+  private readonly linksResource = rxResource({
+    params: () => this.taskId(),
+    stream: ({ params }) => this.service.links(params).pipe(catchError(() => of<TaskLink[]>([]))),
+    defaultValue: [],
+  });
+  links = this.linksResource.value;
   sites = signal<SiteOption[]>([]);
   busy = signal(false);
   error = signal('');
@@ -56,16 +64,6 @@ export class TaskLinks implements OnInit {
   siteId = 0;
   canSites = computed(() => this.auth.hasAnyPermission(DEVICE_ACCESS));
   private canPrint = computed(() => this.auth.hasPermission(AppPermission.PrintVacation));
-
-  constructor() {
-    // تغيّر المهمة يلغي طلب روابط السابقة (effect يُعاد تشغيله): لا يصل ردّ متأخر بروابط مهمة أخرى
-    effect((onCleanup) => {
-      const sub = this.service
-        .links(this.taskId())
-        .subscribe({ next: (l) => this.links.set(l), error: () => this.links.set([]) });
-      onCleanup(() => sub.unsubscribe());
-    });
-  }
 
   ngOnInit() {
     if (this.canSites())

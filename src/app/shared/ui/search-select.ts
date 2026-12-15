@@ -133,8 +133,10 @@ let seq = 0;
                  [attr.aria-label]="searchPlaceholder()">
         </div>
         <div #list class="ss-list" role="listbox" [id]="listId" [attr.aria-label]="labelText() || placeholder() || null">
-          @for (item of filtered(); track $index; let i = $index) {
-            @if (item.group && item.group !== filtered()[i - 1]?.group) {
+          <!-- تُحسب القائمة مرة واحدة: filtered() تبني عناصر جديدة في كل استدعاء (لذلك التتبّع بالموضع) -->
+          @let shown = filtered();
+          @for (item of shown; track $index; let i = $index) {
+            @if (item.group && item.group !== shown[i - 1]?.group) {
               <div class="ss-group" role="presentation">{{ item.group }}</div>
             }
             <div class="ss-option" role="option" [id]="optionId(i)"

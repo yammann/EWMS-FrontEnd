@@ -33,7 +33,7 @@
           <button type="button" class="btn btn-ghost btn-sm" (click)="picker.click()" [disabled]="files().length >= attachRules.maxFiles || saving()">
             <app-action-icon kind="upload" [size]="16" /> إرفاق ملف
           </button>
-          @for (f of files(); track $index) {
+          @for (f of files(); track f) {
             <span class="file-chip">{{ f.name }}، {{ size(f.size) }}
               <button type="button" class="btn btn-ghost" (click)="removeFile($index)" [disabled]="saving()" [attr.aria-label]="'إزالة ' + f.name"><app-icon name="xmark" [size]="13" [weight]="2.2" /></button></span>
           }

@@ -1,4 +1,13 @@
-import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  DestroyRef,
+  Injectable,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { AuthService } from '@core/services/auth.service';
 import { IconName } from '@shared/ui/icon';
@@ -224,7 +233,8 @@ export class WorkdayCompanion {
 
   /* ---------------- التناوب ---------------- */
 
-  private readonly slot = signal(0);
+  /** موضع التناوب؛ تغيّر الفترة يعيده لأول عناصرها */
+  private readonly slot = linkedSignal({ source: this.period, computation: () => 0 });
   private readonly override = signal<{ item: TickerItem; until: number } | null>(null);
   private readonly firstName = computed(
     () => (this.auth.currentUser()?.fullName ?? '').trim().split(/\s+/)[0] ?? '',
@@ -328,11 +338,6 @@ export class WorkdayCompanion {
   private destroyRef = inject(DestroyRef);
 
   constructor() {
-    // الفترة تغيّرت: نبدأ من أول عناصرها
-    effect(() => {
-      this.period();
-      untracked(() => this.slot.set(0));
-    });
     // اليوم تغيّر (منتصف الليل): رسائل اليوم الجديد و«يومي» من جديد
     effect(() => {
       this.dateKey();

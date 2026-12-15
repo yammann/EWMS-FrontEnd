@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, output, signal, untracked } from '@angular/core';
+import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { GovernorateFeature, governorateOf } from '@core/utils/geo';
 import { MapPoint, SyriaSvgMap } from './syria-svg-map';
 import { PlaceSearch } from './place-search';
@@ -54,11 +54,14 @@ export class CoordinatePicker {
   features = signal<GovernorateFeature[]>([]);
   /** قيمة مكتوبة يدوياً لم تكتمل بعد (الإحداثي الآخر فارغ) — كي لا تضيع قبل كتابة الثاني */
   private typed: { lat: number | null; lng: number | null } = { lat: null, lng: null };
-  focus = signal<string | null>(null);
-
   private current = computed(() =>
     governorateOf(this.latitude(), this.longitude(), this.features()),
   );
+  /** المحافظة المعروضة: عند فتح نموذج تعديل (أو إدخال يدوي) نعرض محافظة النقطة ما لم يكن المستخدم قد اختار واحدة */
+  focus = linkedSignal<string | null, string | null>({
+    source: () => this.current()?.properties.code ?? null,
+    computation: (code, previous) => previous?.value ?? code,
+  });
   governorate = computed(() => this.current()?.properties.nameAr ?? '');
   focusName = computed(
     () => this.features().find((f) => f.properties.code === this.focus())?.properties.nameAr ?? '',
@@ -70,17 +73,6 @@ export class CoordinatePicker {
       ? []
       : [{ id: 0, latitude: lat, longitude: lng, label: 'النقطة المحددة', selected: true }];
   });
-
-  constructor() {
-    // عند فتح نموذج تعديل (أو إدخال يدوي) نعرض محافظة النقطة مباشرة
-    effect(() => {
-      const code = this.current()?.properties.code;
-      if (code)
-        untracked(() => {
-          if (!this.focus()) this.focus.set(code);
-        });
-    });
-  }
 
   /** نتيجة بحث: تقفز الخريطة لمحافظة المكان وتُحدَّد نقطته مبدئياً (ثم يضبطها المستخدم بالنقر) */
   onPlace(place: Place) {
