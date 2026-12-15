@@ -8,7 +8,7 @@
 
       <section class="form-section">
         <h3>بيان أمر البدء</h3>
-        <div class="form-grid-3">
+        <div class="form-grid-2">
           <label class="form-field"><span class="form-label">تاريخ الأمر</span><input type="date" formControlName="orderDate"></label>
           <label class="form-field"><span class="form-label">القسم المختص</span>
             <app-select formControlName="competentDepartmentId">
@@ -36,7 +36,7 @@
 
       <section class="form-section">
         <h3>المحددات الزمنية</h3>
-        <div class="form-grid-3">
+        <div class="form-grid-2">
           <label class="form-field"><span class="form-label">تاريخ بدء الدراسة</span><input type="date" formControlName="studyStartDate"></label>
           <label class="form-field"><span class="form-label">الحد الأقصى للإنهاء (Deadline)</span><input type="date" formControlName="studyDeadline">
             @if (form.controls.studyDeadline.touched && form.controls.studyDeadline.invalid) { <small class="form-error">الحد الأقصى للإنهاء مطلوب</small> }

@@ -14,7 +14,7 @@
       @if (doc(); as d) {
         @if (kind() === 'responses') {
           @if (response()?.canEditFollowingPart) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="dialog.set('edit')"><app-action-icon kind="edit" /> تعديل جزء القسم المتابع</button> }
-          @if (response()?.canEditPlanningPart) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="dialog.set('planning')"><app-action-icon kind="edit" /> جزء التخطيط</button> }
+          @if (response()?.canEditPlanningPart) { <button class="btn" type="button" [disabled]="busy()" (click)="dialog.set('planning')"><app-icon name="calendar" [size]="16" /> جزء التخطيط</button> }
         } @else if (d.canEdit) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="dialog.set('edit')"><app-action-icon kind="edit" /> تعديل</button> }
         @if (request()?.canSetOfficialNumber) { <button class="btn" type="button" [disabled]="busy()" (click)="dialog.set('officialNumber')">تسجيل الرقم الرسمي</button> }
         @if (d.canSubmit) {

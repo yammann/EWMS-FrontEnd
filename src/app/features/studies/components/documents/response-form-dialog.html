@@ -9,9 +9,12 @@
 
       <section class="form-section">
         <h3>القسم المتابع</h3>
-        <div class="form-grid-3">
+        <div class="form-grid-2">
           <label class="form-field"><span class="form-label">تاريخ الرد</span><input type="date" formControlName="responseDate"></label>
-          <label class="form-field"><span class="form-label">مدير المشروع المقترح <small class="hint">(اختياري)</small></span>
+          <label class="form-field"><span class="form-label">التوصية الفنية النهائية</span>
+            <app-select formControlName="recommendation">@for (r of recommendations; track r.value) { <option [ngValue]="r.value">{{ r.label }}</option> }</app-select>
+            @if (form.controls.recommendation.value === 3) { <small class="hint">«غير متاح»: لا يُصدر بعد هذا الرد أمر بدء.</small> }</label>
+          <label class="form-field"><span class="form-label">منسق المشروع المقترح <small class="hint">(اختياري)</small></span>
             <app-select formControlName="proposedManagerUserId">
               <option [ngValue]="0">— بلا اقتراح —</option>
               <option [ngValue]="outsideValue">{{ outsideOption }}</option>
@@ -23,9 +26,6 @@
               @if (form.hasError('outsideName') && form.controls.proposedExternalManagerName.touched) { <small class="form-error">اكتب اسم مدير المشروع المقترح</small> }
               @else { <small class="hint">{{ outsideHint }}</small> }</label>
           }
-          <label class="form-field"><span class="form-label">التوصية الفنية النهائية</span>
-            <app-select formControlName="recommendation">@for (r of recommendations; track r.value) { <option [ngValue]="r.value">{{ r.label }}</option> }</app-select>
-            @if (form.controls.recommendation.value === 3) { <small class="hint">«غير متاح»: لا يُصدر بعد هذا الرد أمر بدء.</small> }</label>
         </div>
       </section>
 
@@ -37,7 +37,7 @@
             <button type="button" class="btn btn-ghost btn-sm" (click)="enableUsdPricing()">إعادة التسعير بالدولار</button>
           </div>
         }
-        <div class="form-grid-3">
+        <div class="form-grid-2">
           <label class="form-field"><span class="form-label">مساحة الموقع العام (م²)</span><input autocomplete="off" type="number" formControlName="siteArea" min="0" step="any">
             @if (form.controls.recommendation.value !== 3 && !form.controls.siteArea.value) { <small class="hint">مطلوبة قبل الإرسال للاعتماد</small> }</label>
           <label class="form-field"><span class="form-label">ملاحظة الموقع العام <small class="hint">(اختياري)</small></span>
