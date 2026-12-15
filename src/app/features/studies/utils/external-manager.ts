@@ -2,7 +2,7 @@ import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { optional } from './form-rows';
 
 /**
- * مدير المشروع من خارج النظام (2026-12-12، طلب المستخدم): خيار في قائمة المدير نفسها بدل موظف، ومعه اسم يُكتب.
+ * منسق المشروع من خارج النظام (2026-12-12، طلب المستخدم): خيار في قائمة المدير نفسها بدل موظف، ومعه اسم يُكتب.
  * يبدأ في الرد (المدير المقترح) فيُقترح في أمر البدء، ومنه ينتقل إلى المشروع. لا حساب له: لا رؤية كاملة بصفته مديراً
  * ولا إشعارات ولا يظهر في «مشاريعي»؛ معرّف المستخدم عندها null والاسم في externalManagerName (أو proposedExternalManagerName).
  */
@@ -10,7 +10,7 @@ export const OUTSIDE_MANAGER = -1;
 export const OUTSIDE_MANAGER_OPTION = 'من خارج النظام…';
 export const OUTSIDE_MANAGER_TAG = 'من خارج النظام';
 export const OUTSIDE_MANAGER_HINT =
-  'لا حساب له في النظام: لا تصله الإشعارات ولا يرى المشروع بصفته مديراً.';
+  'لا حساب له في النظام: لا تصله الإشعارات ولا يرى المشروع بصفته منسقاً.';
 
 /** قيمتا النموذج من المحفوظ: موظف، أو «من خارج النظام» مع اسمه، أو لا شيء (0) */
 export function managerChoice(

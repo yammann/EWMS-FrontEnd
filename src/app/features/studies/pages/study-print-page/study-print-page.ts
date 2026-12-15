@@ -145,7 +145,7 @@ export class StudyPrintPage {
         { label: 'القسم المتابع', value: s.followingDepartmentName },
         { label: 'تاريخ الرد', value: day(s.responseDate) },
         {
-          label: 'مدير المشروع المقترح',
+          label: 'منسق المشروع المقترح',
           value: managerPrintName(s.proposedManagerName, s.proposedExternalManagerName),
         },
         { label: 'التوصية الفنية النهائية', value: s.recommendationName },
@@ -174,7 +174,7 @@ export class StudyPrintPage {
         { label: 'تاريخ الأمر', value: day(o.orderDate) },
         { label: 'القسم المختص', value: o.competentDepartmentName },
         {
-          label: 'مدير المشروع',
+          label: 'منسق المشروع',
           value: managerPrintName(o.projectManagerName, o.externalManagerName),
         },
         { label: 'تاريخ بدء الدراسة', value: day(o.studyStartDate) },

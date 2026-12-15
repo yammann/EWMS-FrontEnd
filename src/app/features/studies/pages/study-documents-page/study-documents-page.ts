@@ -61,7 +61,7 @@ const EXTRA_COLUMNS: Record<StudyDocumentKind, string[]> = {
   requests: ['المحافظة', 'نوع العمل', 'الاستعجال'],
   assignments: ['القسم المتابع', 'الأهمية', 'الحد الأقصى للرد'],
   responses: ['القسم المتابع', 'التوصية', 'التكلفة المبدئية', 'معاملة الديوان'],
-  startOrders: ['القسم المختص', 'مدير المشروع', 'البدء ← الحد الأقصى'],
+  startOrders: ['القسم المختص', 'منسق المشروع', 'البدء ← الحد الأقصى'],
 };
 
 function toRows(kind: StudyDocumentKind, result: PagedResult<unknown>): ListRow[] {

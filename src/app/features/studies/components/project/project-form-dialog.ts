@@ -56,16 +56,16 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
             <label class="form-field"><span class="form-label">بدء الدراسة المخطط</span><input type="date" formControlName="plannedStartDate"></label>
             <label class="form-field"><span class="form-label">نهاية الدراسة المخططة</span><input type="date" formControlName="plannedEndDate">
               @if (form.hasError('range')) { <small class="form-error">النهاية قبل البداية</small> }</label>
-            <label class="form-field"><span class="form-label">مدير المشروع</span>
+            <label class="form-field"><span class="form-label">منسق المشروع</span>
               <app-select formControlName="managerUserId">
-                <option [ngValue]="0">{{ project() ? '— بلا تغيير —' : '— مدير أمر البدء —' }}</option>
+                <option [ngValue]="0">{{ project() ? '— بلا تغيير —' : '— منسق أمر البدء —' }}</option>
                 @if (project()) { <option [ngValue]="outsideValue">{{ outsideOption }}</option> }
                 @for (e of employees(); track e.id) { <option [ngValue]="e.id">{{ e.fullName }}{{ e.departmentName ? ' — ' + e.departmentName : '' }}</option> }
               </app-select></label>
             @if (outside()) {
-              <label class="form-field"><span class="form-label">اسم مدير المشروع (من خارج النظام)</span>
+              <label class="form-field"><span class="form-label">اسم منسق المشروع (من خارج النظام)</span>
                 <input autocomplete="off" formControlName="externalManagerName" maxlength="200" placeholder="الاسم الثلاثي">
-                @if (form.hasError('outsideName') && form.controls.externalManagerName.touched) { <small class="form-error">اكتب اسم مدير المشروع</small> }
+                @if (form.hasError('outsideName') && form.controls.externalManagerName.touched) { <small class="form-error">اكتب اسم منسق المشروع</small> }
                 @else { <small class="hint">{{ outsideHint }}</small> }</label>
             }
             @if (project()) {
@@ -160,15 +160,15 @@ export class StudyProjectFormDialog implements OnInit {
     }
     const branchId = p?.branchId ?? o?.branchId;
     if (branchId && (p?.track ?? o?.chain?.track) === StudyTrack.Coordination) {
-      // مدير مشروع الفرع الجغرافي رئيس قسم التنسيق والارتباط فقط
+      // منسق مشروع الفرع الجغرافي رئيس قسم التنسيق والارتباط فقط
       this.lookups
         .coordinationHeads(this.orgWide ? branchId : null)
-        .pipe(orEmpty(() => this.missing.set('تعذّر تحميل رؤساء التنسيق — يبقى المدير كما هو.')))
+        .pipe(orEmpty(() => this.missing.set('تعذّر تحميل رؤساء التنسيق — يبقى المنسق كما هو.')))
         .subscribe((list) => this.employees.set(list));
     } else if (branchId) {
       this.lookups
         .employees({ branchId })
-        .pipe(orEmpty(() => this.missing.set('تعذّر تحميل موظفي الفرع — يبقى المدير كما هو.')))
+        .pipe(orEmpty(() => this.missing.set('تعذّر تحميل موظفي الفرع — يبقى المنسق كما هو.')))
         .subscribe((list) => this.employees.set(list));
     }
   }

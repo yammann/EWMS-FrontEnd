@@ -108,7 +108,7 @@ export class StudyStartOrderFormDialog implements OnInit {
   departments = signal<Department[]>([]);
   employees = signal<StudyEmployee[]>([]);
   disciplines = signal<StudyLookup[]>([]);
-  /** مدير المشروع: موظفو الفرع، أو رؤساء التنسيق والارتباط للفرع الجغرافي */
+  /** منسق المشروع: موظفو الفرع، أو رؤساء التنسيق والارتباط للفرع الجغرافي */
   managers = signal<Pick<StudyEmployee, 'id' | 'fullName' | 'departmentName'>[]>([]);
   regional = computed(() => this.parent().track === StudyTrack.Coordination);
   readonly outsideValue = OUTSIDE_MANAGER;

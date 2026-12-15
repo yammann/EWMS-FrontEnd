@@ -70,7 +70,7 @@ const waiting: StudyProjectArchive = {
   track: 1,
   trackName: 'دورة كاملة (المركزية)',
   studyBranchName: 'المركزية',
-  managerName: 'مدير المشروع',
+  managerName: 'منسق المشروع',
   scheduleSubmittedAt: '2026-12-04T08:00:00',
   scheduleSubmittedByName: 'مخطط المشاريع',
   scheduleApprovedAt: '2026-12-04T10:00:00',

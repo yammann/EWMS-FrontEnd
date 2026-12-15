@@ -38,7 +38,7 @@ const signing: StudyProject = {
   branchId: 1,
   branchName: 'الدراسات',
   managerUserId: 2,
-  managerName: 'مدير المشروع',
+  managerName: 'منسق المشروع',
   plannedStartDate: '2026-01-01',
   plannedEndDate: '2026-12-01',
   actualStartDate: '2026-01-05',

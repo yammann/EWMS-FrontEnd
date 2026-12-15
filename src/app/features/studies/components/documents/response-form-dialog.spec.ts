@@ -406,7 +406,7 @@ describe('StudyResponseFormDialog', () => {
     dialog.save();
     http.expectNone('/api/StudyResponses/Create');
     fixture.detectChanges();
-    expect(root.textContent).toContain('اكتب اسم مدير المشروع المقترح');
+    expect(root.textContent).toContain('اكتب اسم منسق المشروع المقترح');
 
     name!.value = ' سامر الأحمد ';
     name!.dispatchEvent(new Event('input'));

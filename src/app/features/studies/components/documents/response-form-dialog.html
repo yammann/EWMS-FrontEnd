@@ -21,9 +21,9 @@
               @for (e of employees(); track e.id) { <option [ngValue]="e.id">{{ e.fullName }}{{ e.departmentName ? ' — ' + e.departmentName : '' }}</option> }
             </app-select></label>
           @if (outside()) {
-            <label class="form-field"><span class="form-label">اسم مدير المشروع المقترح (من خارج النظام)</span>
+            <label class="form-field"><span class="form-label">اسم المنسق المقترح <small class="hint">(من خارج النظام)</small></span>
               <input autocomplete="off" formControlName="proposedExternalManagerName" maxlength="200" placeholder="الاسم الثلاثي">
-              @if (form.hasError('outsideName') && form.controls.proposedExternalManagerName.touched) { <small class="form-error">اكتب اسم مدير المشروع المقترح</small> }
+              @if (form.hasError('outsideName') && form.controls.proposedExternalManagerName.touched) { <small class="form-error">اكتب اسم منسق المشروع المقترح</small> }
               @else { <small class="hint">{{ outsideHint }}</small> }</label>
           }
         </div>

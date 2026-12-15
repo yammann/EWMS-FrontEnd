@@ -23,12 +23,12 @@
               <option [ngValue]="outsideValue">{{ outsideOption }}</option>
               @for (e of managers(); track e.id) { <option [ngValue]="e.id">{{ e.fullName }}{{ e.departmentName ? ' — ' + e.departmentName : '' }}</option> }
             </app-select>
-            @if (form.controls.projectManagerUserId.touched && form.controls.projectManagerUserId.invalid) { <small class="form-error">اختر مدير المشروع</small> }
+            @if (form.controls.projectManagerUserId.touched && form.controls.projectManagerUserId.invalid) { <small class="form-error">اختر منسق المشروع</small> }
             @else if (regional() && !outside()) { <small class="hint">رئيس قسم التنسيق والارتباط</small> }</label>
           @if (outside()) {
-            <label class="form-field"><span class="form-label">اسم مدير المشروع (من خارج النظام)</span>
+            <label class="form-field"><span class="form-label">اسم منسق المشروع (من خارج النظام)</span>
               <input autocomplete="off" formControlName="externalManagerName" maxlength="200" placeholder="الاسم الثلاثي">
-              @if (form.hasError('outsideName') && form.controls.externalManagerName.touched) { <small class="form-error">اكتب اسم مدير المشروع</small> }
+              @if (form.hasError('outsideName') && form.controls.externalManagerName.touched) { <small class="form-error">اكتب اسم منسق المشروع</small> }
               @else { <small class="hint">{{ outsideHint }}</small> }</label>
           }
         </div>
