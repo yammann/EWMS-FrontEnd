@@ -42,7 +42,7 @@ export interface StudyChain {
   projectQualityReturned?: boolean;
   /** اعتمده ضبط الجودة وينتظر توقيع رئيس الفرع (الخطوة 2) — 2026-12-12 */
   projectQualityAwaitingBranchHead?: boolean;
-  /** اكتملت تواقيع مخطط التنفيذ الزمني (الخطوة 4 بلا اكتمالها = قيد التوقيع) — 2026-12-10 */
+  /** اكتملت تواقيع الجدول الزمني لتنفيذ المشروع (الخطوة 4 بلا اكتمالها = قيد التوقيع) — 2026-12-10 */
   projectScheduleApproved?: boolean;
 }
 

@@ -328,12 +328,12 @@ export function notificationRoute(
   if (n.relatedEntityType === 'TaskRecurrence') return '/task-board/recurring';
   if (n.relatedEntityType === 'StudyTask') return '/studies/my-tasks';
   if (n.relatedEntityType === 'StudyProjectApproval') return '/studies/approvals';
-  // خطوتا ما بعد مخطط التنفيذ (2026-12-05): مخططات جاهزة للطباعة ← صفحة الأرشفة، وتسليم بانتظار توقيعك ← صفحة التسليم
+  // خطوتا ما بعد الجدول الزمني لتنفيذ المشروع (2026-12-05): مخططات جاهزة للطباعة ← صفحة الأرشفة، وتسليم بانتظار توقيعك ← صفحة التسليم
   if (n.relatedEntityType === 'StudyProjectArchive' && n.relatedEntityId)
     return `/studies/projects/${n.relatedEntityId}/archive`;
   if (n.relatedEntityType === 'StudyProjectHandover' && n.relatedEntityId)
     return `/studies/projects/${n.relatedEntityId}/handover`;
-  // حان دورك في تواقيع مخطط التنفيذ الزمني (2026-12-10): تبويب المخطط في صفحة المشروع
+  // حان دورك في تواقيع الجدول الزمني لتنفيذ المشروع (2026-12-10): تبويب المخطط في صفحة المشروع
   if (
     n.type === 'StudyApprovalRequested' &&
     n.relatedEntityType === 'StudyProject' &&

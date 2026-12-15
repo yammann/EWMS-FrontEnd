@@ -115,7 +115,7 @@ describe('project steps after the execution schedule (2026-12-10)', () => {
     expect(ownerLink(5, 7)).toBe('/studies/projects/7/handover');
     expect(ownerLink(14, 3)).toBe('/studies/diwan/3');
     expect(ownerLink(2, 4)).toBe('/studies/assignments/4');
-    // تواقيع مخطط التنفيذ الزمني: تبويب المخطط في صفحة المشروع
+    // تواقيع الجدول الزمني لتنفيذ المشروع: تبويب المخطط في صفحة المشروع
     expect(ownerLink(15, 7)).toBe('/studies/projects/7');
     expect(ownerQuery(15)).toEqual({ tab: 'schedule' });
     expect(ownerQuery(5)).toBeNull();

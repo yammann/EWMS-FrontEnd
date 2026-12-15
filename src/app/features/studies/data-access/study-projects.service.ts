@@ -81,7 +81,7 @@ export class StudyProjectsService {
       reason: reason.trim(),
     });
   }
-  /** رئيس الفرع يوقّع اعتماد ضبط الجودة فينتقل المشروع إلى مخطط التنفيذ الزمني (SignStudyAsBranchHead) — 2026-12-12 */
+  /** رئيس الفرع يوقّع اعتماد ضبط الجودة فينتقل المشروع إلى الجدول الزمني لتنفيذ المشروع (SignStudyAsBranchHead) — 2026-12-12 */
   approveQualityAsBranchHead(id: number) {
     return this.api.put<StudyProject>(`/StudyProjects/QualityBranchHead/${id}/Approve`, {});
   }
@@ -123,7 +123,7 @@ export class StudyProjectsService {
     );
   }
 
-  // ─────────── مخطط التنفيذ الزمني (خطوة إلزامية بعد اعتماد ضبط الجودة) ───────────
+  // ─────────── الجدول الزمني لتنفيذ المشروع (خطوة إلزامية بعد اعتماد ضبط الجودة) ───────────
   /**
    * يرفع ملف PDF (kind 1) أو XML من Primavera P6 أو MS Project (kind 2) ويستبدل السابق من نوعه؛ أحداث HTTP لشريط التقدّم، وآخرها تفاصيل المشروع.
    * النوع في العنوان كي يفحص الخادم الصلاحية والحالة قبل استقبال الملف.

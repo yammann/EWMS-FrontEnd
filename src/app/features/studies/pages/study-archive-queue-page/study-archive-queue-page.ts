@@ -32,7 +32,7 @@ const VIEWS: { key: View; label: string; phase: StudyQualityPhase; empty: string
 ];
 
 /**
- * قائمة عمل مكتب الطباعة والأرشفة: المشاريع التي أُكّد مخطط تنفيذها الزمني (الخطوة 4) فتنتظر طباعة مخططاتها، وما طُبع
+ * قائمة عمل مكتب الطباعة والأرشفة: المشاريع التي أُكّد الجدول الزمني لتنفيذها (الخطوة 4) فتنتظر طباعة مخططاتها، وما طُبع
  * وأُرشف (الخطوة 5: التسليم قيد التوقيع أو سُلِّم). كل بطاقة تفتح صفحة الطباعة والأرشفة للمشروع.
  * القائمة من StudyProjects/GetAll فتحتاج عرض المشاريع أيضاً (يمنحها الخادم لدور المكتب)، وإلا تظهر رسالته.
  */
@@ -42,7 +42,7 @@ const VIEWS: { key: View; label: string; phase: StudyQualityPhase; empty: string
   template: `
     <div class="page">
       <app-page-header eyebrow="فرع الدراسات" heading="الطباعة والأرشفة"
-                       subtitle="مشاريع أُكّد مخطط تنفيذها الزمني: تُطبع مخططاتها وتُؤرشف، ثم يُرسل تسليم المشروع للتوقيع">
+                       subtitle="مشاريع أُكّد الجدول الزمني لتنفيذها: تُطبع مخططاتها وتُؤرشف، ثم يُرسل تسليم المشروع للتوقيع">
         <button class="btn btn-ghost" type="button" (click)="load()" [disabled]="loading()">تحديث</button>
       </app-page-header>
 
@@ -64,7 +64,7 @@ const VIEWS: { key: View; label: string; phase: StudyQualityPhase; empty: string
         <section class="panel"><app-empty-state>جارٍ التحميل…</app-empty-state></section>
       } @else if (!rows().length && !error()) {
         <section class="panel"><div class="empty-state"><h3>{{ search().trim() ? 'لا نتائج مطابقة' : current().empty }}</h3>
-          <p>يُشعَر المكتب كلما أُكّد مخطط التنفيذ الزمني لمشروع في فرعه.</p></div></section>
+          <p>يُشعَر المكتب كلما أُكّد الجدول الزمني لتنفيذ مشروع في فرعه.</p></div></section>
       } @else if (rows().length) {
         <div class="cards" [class.dim]="loading()">
           @for (p of rows(); track p.id) { <app-study-project-card [project]="p" [showBranch]="orgWide()" [link]="['/studies/projects', p.id, 'archive']" /> }

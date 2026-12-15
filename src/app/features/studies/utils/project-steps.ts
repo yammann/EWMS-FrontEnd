@@ -7,7 +7,7 @@ import {
   StudyTrack,
 } from '../data-access/studies.models';
 
-/** موقّعو اعتماد مخطط التنفيذ الزمني بحسب المسار (StudyRules في الخادم، 2026-12-10) */
+/** موقّعو اعتماد الجدول الزمني لتنفيذ المشروع بحسب المسار (StudyRules في الخادم، 2026-12-10) */
 export function scheduleSigners(track: number | null | undefined): string {
   return track === StudyTrack.Coordination
     ? 'ضبط الجودة ثم التنسيق والارتباط ثم إدارة المشاريع ثم رئيس الفرع'

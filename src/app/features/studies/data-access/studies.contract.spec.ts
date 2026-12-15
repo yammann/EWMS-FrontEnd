@@ -145,7 +145,7 @@ describe('Central studies API contract', () => {
     http
       .expectOne('/api/StudyProjects/GetAll?qualityPhase=2')
       .flush({ items: [], totalCount: 0, page: 1, pageSize: 20 });
-    // مخطط التنفيذ الزمني بعد الجودة: رفع كل ملف بنوعه في الاستعلام (ملف واحد باسم file)، ثم التأكيد والعرض التفاعلي ومعاينة PDF
+    // الجدول الزمني لتنفيذ المشروع بعد الجودة: رفع كل ملف بنوعه في الاستعلام (ملف واحد باسم file)، ثم التأكيد والعرض التفاعلي ومعاينة PDF
     const pdf = new File(['%PDF-1.7'], 'مخطط.pdf', { type: 'application/pdf' });
     service.uploadSchedule(2, 1, pdf).subscribe();
     const upload = http.expectOne('/api/StudyProjects/Schedule/2/Upload?kind=1');

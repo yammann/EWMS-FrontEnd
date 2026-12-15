@@ -138,7 +138,7 @@ export type StudyLinkedDocument = (typeof StudyLinkedDocument)[keyof typeof Stud
 
 /**
  * خطوات المشروع الإلزامية بعد عمل الأقسام (المساران): 1 عمل الأقسام ← إحالة ← 2 عند ضبط الجودة (قسمه وحده يدير مراحله
- * ومهامها، ومراحل العمل مقفلة) ← اعتماد بتوقيع ← 3 اعتمده ضبط الجودة (ينتظر مخطط التنفيذ الزمني) ← رفع PDF (وXML اختياري) وتأكيده
+ * ومهامها، ومراحل العمل مقفلة) ← اعتماد بتوقيع ← 3 اعتمده ضبط الجودة (ينتظر الجدول الزمني لتنفيذ المشروع) ← رفع PDF (وXML اختياري) وتأكيده
  * ← 4 بانتظار الطباعة والأرشفة (مكتب الطباعة يطبع المخططات) ← «تمّت الطباعة والأرشفة» ← 5 طُبعت وأُرشفت: تسليم المشروع
  * قيد التوقيع، وبآخر توقيع يكتمل المشروع ويبقى في 5 (مكتمل + 5 = سُلِّم). الإعادة من الجودة أو رفض التسليم يعيدان إلى 1.
  */
@@ -153,12 +153,12 @@ export type StudyQualityPhase = (typeof StudyQualityPhase)[keyof typeof StudyQua
 export const QUALITY_PHASES: readonly EnumOption<StudyQualityPhase>[] = [
   { value: 1, label: 'عمل الأقسام' },
   { value: 2, label: 'عند ضبط الجودة' },
-  { value: 3, label: 'بانتظار مخطط التنفيذ الزمني' },
+  { value: 3, label: 'بانتظار الجدول الزمني لتنفيذ المشروع' },
   { value: 4, label: 'بانتظار الطباعة والأرشفة' },
   { value: 5, label: 'طُبعت المخططات وأُرشفت' },
 ];
 
-/** ملفا مخطط التنفيذ الزمني: 1 PDF للعرض والطباعة (مطلوب)، 2 XML من Primavera P6 أو MS Project يُعرض تفاعلياً (اختياري) */
+/** ملفا الجدول الزمني لتنفيذ المشروع: 1 PDF للعرض والطباعة (مطلوب)، 2 XML من Primavera P6 أو MS Project يُعرض تفاعلياً (اختياري) */
 export const StudyScheduleFileKind = { Pdf: 1, Xml: 2 } as const;
 export type StudyScheduleFileKind =
   (typeof StudyScheduleFileKind)[keyof typeof StudyScheduleFileKind];
@@ -182,7 +182,7 @@ export const StudyOwnerType = {
   Version: 9,
   DesignApproval: 10,
   DiwanTransaction: 14,
-  /** تواقيع اعتماد مخطط التنفيذ الزمني (ownerId = رقم المشروع) — 2026-12-10 */
+  /** تواقيع اعتماد الجدول الزمني لتنفيذ المشروع (ownerId = رقم المشروع) — 2026-12-10 */
   ExecutionSchedule: 15,
   /** اعتماد خطوة ضبط الجودة: ضبط الجودة ثم رئيس الفرع (ownerId = رقم المشروع) — 2026-12-12 */
   QualityApproval: 16,

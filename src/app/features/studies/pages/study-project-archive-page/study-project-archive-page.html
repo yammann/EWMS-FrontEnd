@@ -37,19 +37,19 @@
       </p>
     } @else if (a.qualityPhase === phases.ScheduleUploaded && a.scheduleApprovedAt) {
       <p class="alert state-note" role="status"><app-icon name="printer" [size]="16" />
-        <span><strong>اعتُمد مخطط التنفيذ الزمني بكامل تواقيعه</strong>@if (a.scheduleApprovedByName) {<span> — {{ a.scheduleApprovedByName }}</span>}<span>، {{ a.scheduleApprovedAt | utc | date:'yyyy/MM/dd' }}</span>.
+        <span><strong>اعتُمد الجدول الزمني لتنفيذ المشروع بكامل تواقيعه</strong>@if (a.scheduleApprovedByName) {<span> — {{ a.scheduleApprovedByName }}</span>}<span>، {{ a.scheduleApprovedAt | utc | date:'yyyy/MM/dd' }}</span>.
           @if (a.canConfirm) { اطبع المخططات أدناه وأرشفها، ثم أكّد «تمّت الطباعة والأرشفة». }
           @else { بانتظار مكتب الطباعة والأرشفة ليطبع المخططات ويؤكد. }
           بعدها يؤكد {{ confirmers }} التسليم.</span>
       </p>
     } @else if (a.qualityPhase === phases.ScheduleUploaded) {
       <p class="alert alert-warning state-note" role="status"><app-icon name="clock" [size]="16" />
-        <span><strong>بانتظار اعتماد مخطط التنفيذ الزمني</strong>@if (a.scheduleSubmittedByName) {<span> — أكّده {{ a.scheduleSubmittedByName }}</span>}@if (a.scheduleSubmittedAt) {<span>، {{ a.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }}</span>}:
+        <span><strong>بانتظار اعتماد الجدول الزمني لتنفيذ المشروع</strong>@if (a.scheduleSubmittedByName) {<span> — أكّده {{ a.scheduleSubmittedByName }}</span>}@if (a.scheduleSubmittedAt) {<span>، {{ a.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }}</span>}:
           تُعرض المخططات للقراءة، وتبدأ الطباعة والأرشفة بعد اكتمال تواقيعه ({{ scheduleSigners() }}).</span>
       </p>
     } @else {
       <p class="alert alert-warning state-note" role="status"><app-icon name="clock" [size]="16" />
-        <span><strong>لم يُؤكَّد مخطط التنفيذ الزمني بعد</strong> ({{ a.qualityPhaseName }}): تُعرض المخططات للقراءة، وتبدأ الطباعة والأرشفة بعد تأكيده.</span></p>
+        <span><strong>لم يُؤكَّد الجدول الزمني لتنفيذ المشروع بعد</strong> ({{ a.qualityPhaseName }}): تُعرض المخططات للقراءة، وتبدأ الطباعة والأرشفة بعد تأكيده.</span></p>
     }
 
     <section class="panel summary">
@@ -57,7 +57,7 @@
         <div><dt>منسق المشروع</dt><dd>{{ a.managerName | managerName: null : a.externalManagerName }}</dd></div>
         <div><dt>المسار</dt><dd>{{ a.trackName }}</dd></div>
         <div><dt>فرع الدراسة</dt><dd>{{ a.studyBranchName }}</dd></div>
-        <div><dt>أكّد مخطط التنفيذ</dt><dd>@if (a.scheduleSubmittedByName) { {{ a.scheduleSubmittedByName }}@if (a.scheduleSubmittedAt) {، {{ a.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }} } } @else { — }</dd></div>
+        <div><dt>أكّد الجدول الزمني لتنفيذ المشروع</dt><dd>@if (a.scheduleSubmittedByName) { {{ a.scheduleSubmittedByName }}@if (a.scheduleSubmittedAt) {، {{ a.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }} } } @else { — }</dd></div>
         <div><dt>المخططات</dt><dd>{{ tally().drawings }}</dd></div>
         <div><dt>الملفات</dt><dd>{{ tally().files }} <small class="muted">({{ tally().printable }} للطباعة، {{ tally().downloadOnly }} للتنزيل)</small></dd></div>
       </dl>
@@ -98,7 +98,7 @@
       <section class="panel finish">
         <div>
           <h2>انتهت الطباعة؟</h2>
-          <p>بعد التأكيد تُقفل المخططات وملفاتها ومخطط التنفيذ الزمني، ويصبح المشروع بانتظار تأكيد التسليم من {{ confirmers }}.</p>
+          <p>بعد التأكيد تُقفل المخططات وملفاتها والجدول الزمني لتنفيذ المشروع، ويصبح المشروع بانتظار تأكيد التسليم من {{ confirmers }}.</p>
         </div>
         <button class="btn" type="button" appAction="send" [busy]="confirming()" [disabled]="confirming()" (click)="confirmArchive(a)">تمّت الطباعة والأرشفة</button>
       </section>

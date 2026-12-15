@@ -233,10 +233,10 @@ describe('StudyChainView', () => {
         phase: StudyQualityPhase.ScheduleUploaded,
         approved: true,
         tone: 'done',
-        text: 'اعتُمد المخطط',
+        text: 'اعتُمد الجدول',
       },
       // بعد الطباعة والأرشفة يبقى المخطط منجزاً
-      { phase: StudyQualityPhase.Archived, tone: 'done', text: 'اعتُمد المخطط' },
+      { phase: StudyQualityPhase.Archived, tone: 'done', text: 'اعتُمد الجدول' },
     ] as const;
     for (const q of states) {
       const approved = 'approved' in q ? q.approved : false;
@@ -245,7 +245,7 @@ describe('StudyChainView', () => {
         'project',
       );
       const at = view.steps().findIndex((s) => s.key === 'schedule');
-      expect(view.steps()[at].label).toBe('مخطط التنفيذ الزمني');
+      expect(view.steps()[at].label).toBe('الجدول الزمني لتنفيذ المشروع');
       expect(view.tone(view.steps()[at])).toBe(q.tone);
       expect(stateOf(steps[at])).toBe(q.text);
     }
@@ -315,7 +315,7 @@ describe('StudyChainView', () => {
         phase: StudyQualityPhase.ScheduleUploaded,
         status: 1,
         approved: true,
-        approval: ['done', 'اعتُمد المخطط'],
+        approval: ['done', 'اعتُمد الجدول'],
         archive: ['wait', 'بانتظار الطباعة'],
         handover: ['missing', null],
       },
@@ -323,7 +323,7 @@ describe('StudyChainView', () => {
         phase: StudyQualityPhase.Archived,
         status: 1,
         approved: true,
-        approval: ['done', 'اعتُمد المخطط'],
+        approval: ['done', 'اعتُمد الجدول'],
         archive: ['done', 'طُبعت وأُرشفت'],
         handover: ['wait', 'بانتظار التأكيد'],
       },
@@ -331,7 +331,7 @@ describe('StudyChainView', () => {
         phase: StudyQualityPhase.Archived,
         status: 3,
         approved: true,
-        approval: ['done', 'اعتُمد المخطط'],
+        approval: ['done', 'اعتُمد الجدول'],
         archive: ['done', 'طُبعت وأُرشفت'],
         handover: ['done', 'سُلِّم'],
       },
@@ -339,7 +339,7 @@ describe('StudyChainView', () => {
         phase: StudyQualityPhase.Archived,
         status: 4,
         approved: true,
-        approval: ['done', 'اعتُمد المخطط'],
+        approval: ['done', 'اعتُمد الجدول'],
         archive: ['done', 'طُبعت وأُرشفت'],
         handover: ['off', 'أُلغي المشروع'],
       },

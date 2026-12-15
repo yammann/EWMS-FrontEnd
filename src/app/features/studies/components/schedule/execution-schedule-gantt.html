@@ -6,7 +6,7 @@
     </div>
   }
   @if (anySummary()) {
-    <app-select #lv class="level" [value]="'' + level()" (change)="setLevel(+lv.value)" aria-label="إظهار المخطط حتى المستوى">
+    <app-select #lv class="level" [value]="'' + level()" (change)="setLevel(+lv.value)" aria-label="إظهار الجدول حتى المستوى">
       <option value="0">كل المستويات</option>
       @for (l of levels(); track l) { <option [value]="'' + l">حتى المستوى {{ l }}</option> }
     </app-select>
@@ -69,8 +69,8 @@
         }
       </div>
 
-      <div #scroller class="scroller" tabindex="0" role="region" aria-label="مخطط التنفيذ الزمني: يُمرَّر أفقياً">
-        <svg [attr.width]="W()" [attr.height]="totalH()" [attr.viewBox]="'0 0 ' + W() + ' ' + totalH()" role="img" aria-label="مخطط التنفيذ الزمني">
+      <div #scroller class="scroller" tabindex="0" role="region" aria-label="الجدول الزمني لتنفيذ المشروع: يُمرَّر أفقياً">
+        <svg [attr.width]="W()" [attr.height]="totalH()" [attr.viewBox]="'0 0 ' + W() + ' ' + totalH()" role="img" aria-label="الجدول الزمني لتنفيذ المشروع">
           <defs>
             <marker id="sched-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L8,4L0,8Z" class="arrow" /></marker>
             <marker id="sched-arrow-crit" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L8,4L0,8Z" class="arrow crit" /></marker>

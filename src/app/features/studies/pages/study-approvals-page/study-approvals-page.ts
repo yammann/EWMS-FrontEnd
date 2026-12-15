@@ -93,7 +93,7 @@ export class StudyApprovalsPage {
   link(a: StudyApprovalQueueItem) {
     return ownerLink(a.ownerType, a.ownerId);
   }
-  /** تواقيع مخطط التنفيذ الزمني تفتح تبويبه في صفحة المشروع */
+  /** تواقيع الجدول الزمني لتنفيذ المشروع تفتح تبويبه في صفحة المشروع */
   query(a: StudyApprovalQueueItem) {
     return ownerQuery(a.ownerType);
   }

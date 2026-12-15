@@ -40,7 +40,7 @@ type Tab = 'stages' | 'team' | 'schedule' | 'drawings';
 const TABS: { key: Tab; label: string }[] = [
   { key: 'stages', label: 'المراحل' },
   { key: 'team', label: 'الفريق' },
-  { key: 'schedule', label: 'مخطط التنفيذ' },
+  { key: 'schedule', label: 'الجدول الزمني لتنفيذ المشروع' },
   { key: 'drawings', label: 'المخططات' },
 ];
 /** حالة التسليم للافتة أعلى الصفحة */

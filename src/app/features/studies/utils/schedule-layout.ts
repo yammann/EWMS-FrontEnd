@@ -2,7 +2,7 @@ import { StudyScheduleTask } from '../data-access/studies.models';
 import { AxisRange, HEAD_H, axisAround, fmtDay, rightEdge, toDay } from './gantt-layout';
 
 /**
- * حسابات مخطط التنفيذ الزمني المرفوع من Primavera P6 أو MS Project (بلا Angular): شجرة المهام (WBS) والطي والفلاتر، مدى المحور، المواضع،
+ * حسابات الجدول الزمني لتنفيذ المشروع المرفوع من Primavera P6 أو MS Project (بلا Angular): شجرة المهام (WBS) والطي والفلاتر، مدى المحور، المواضع،
  * وأسهم الارتباطات. المحور والشهور والأسابيع من gantt-layout نفسه (الزمن يجري من اليمين إلى اليسار).
  * المكوّن ExecutionScheduleGantt يحمل الإشارات والرسم فقط.
  */

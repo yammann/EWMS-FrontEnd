@@ -60,7 +60,7 @@ type Dialog =
 const TABS: { key: Tab; label: string }[] = [
   { key: 'stages', label: 'المراحل والمهام' },
   { key: 'gantt', label: 'المخطط الزمني' },
-  { key: 'schedule', label: 'مخطط التنفيذ' },
+  { key: 'schedule', label: 'الجدول الزمني لتنفيذ المشروع' },
   { key: 'team', label: 'الفريق' },
   { key: 'drawings', label: 'المخططات' },
   { key: 'more', label: 'التواقيع والمرفقات والسجل' },
@@ -68,10 +68,10 @@ const TABS: { key: Tab; label: string }[] = [
 
 /**
  * صفحة مشروع دراسة: ترويسة بنسبة الإنجاز وإجراءات المشروع، ثم تبويبات:
- * المراحل والمهام، المخطط الزمني (Gantt)، مخطط التنفيذ الزمني (PDF، وXML اختياري من Primavera P6 أو MS Project، بعد اعتماد الجودة)، الفريق،
+ * المراحل والمهام، المخطط الزمني (Gantt)، الجدول الزمني لتنفيذ المشروع (PDF، وXML اختياري من Primavera P6 أو MS Project، بعد اعتماد الجودة)، الفريق،
  * والتواقيع (تسليم المشروع) والمرفقات والسجل. المشروع ومهامه يُحمَّلان معاً
  * ويُعاد تحميلهما بعد أي تغيير في المراحل والمهام؛ وعمليات الفريق تعيد المشروع كاملاً. الأعلام من الخادم.
- * بعد مخطط التنفيذ: الطباعة والأرشفة ثم تسليم المشروع في صفحتيهما (لا طلب إنجاز منفصل منذ 2026-12-05)، وتشير إليهما ملاحظة الخطوة.
+ * بعد الجدول الزمني لتنفيذ المشروع: الطباعة والأرشفة ثم تسليم المشروع في صفحتيهما (لا طلب إنجاز منفصل منذ 2026-12-05)، وتشير إليهما ملاحظة الخطوة.
  */
 @Component({
   selector: 'app-study-project-page',
@@ -150,7 +150,7 @@ export class StudyProjectPage {
     branchHeadReturn: signal(false),
   };
   busy = computed(() => Object.values(this.pending).some((p) => p()));
-  /** لوحة مخطط التنفيذ (إن كان تبويبها مفتوحاً): لا يُؤكَّد المخطط أثناء رفع ملف */
+  /** لوحة الجدول الزمني لتنفيذ المشروع (إن كان تبويبها مفتوحاً): لا يُؤكَّد المخطط أثناء رفع ملف */
   private schedulePanel = viewChild(StudyProjectSchedulePanel);
   scheduleUploading = computed(() => this.schedulePanel()?.uploading() ?? false);
   actionError = signal('');
@@ -162,7 +162,7 @@ export class StudyProjectPage {
   regional = computed(() => this.project()?.track === StudyTrack.Coordination);
   /** المخططات: لمن يملك عرضها، في المسارين (الفرع الجغرافي منذ 2026-12-05) */
   private showDrawings = computed(() => this.access().viewDrawings);
-  /** مخطط التنفيذ الزمني: لمن يراه (الرؤية الكاملة) أو يرفعه — الخادم يحسبهما */
+  /** الجدول الزمني لتنفيذ المشروع: لمن يراه (الرؤية الكاملة) أو يرفعه — الخادم يحسبهما */
   showSchedule = computed(() => {
     const p = this.project();
     return !!p && (p.canViewSchedule || p.canUploadSchedule);
@@ -174,7 +174,7 @@ export class StudyProjectPage {
         (t.key !== 'schedule' || this.showSchedule()),
     ),
   );
-  /** خطوة الصفحة في السلسلة: تبويب مخطط التنفيذ خطوته، وما سواه المشروع */
+  /** خطوة الصفحة في السلسلة: تبويب الجدول الزمني لتنفيذ المشروع خطوته، وما سواه المشروع */
   chainPage = computed(() =>
     this.activeTab() === 'schedule' ? ('schedule' as const) : ('project' as const),
   );
@@ -215,7 +215,7 @@ export class StudyProjectPage {
     [...(this.project()?.qualityApprovals ?? [])].sort((a, b) => a.sortOrder - b.sortOrder),
   );
   readonly qualityApprovalsHint =
-    'يعتمد قسم ضبط الجودة بتوقيعه ثم يوقّع رئيس الفرع: توقيعه ينقل المشروع إلى مخطط التنفيذ الزمني، ' +
+    'يعتمد قسم ضبط الجودة بتوقيعه ثم يوقّع رئيس الفرع: توقيعه ينقل المشروع إلى الجدول الزمني لتنفيذ المشروع، ' +
     'وإعادته (بسبب) ترجعه إلى ضبط الجودة ليعتمد من جديد.';
   /** مرحلة «تقرير ضبط الجودة» الإلزامية مفتوحة: لا اعتماد للجودة حتى يُرفع التقرير وتُغلق المرحلة */
   qualityReportOpen = computed(() =>
@@ -355,11 +355,11 @@ export class StudyProjectPage {
     );
   }
 
-  /** رئيس الفرع يوقّع اعتماد ضبط الجودة: ينتقل المشروع إلى مخطط التنفيذ الزمني (2026-12-12) */
+  /** رئيس الفرع يوقّع اعتماد ضبط الجودة: ينتقل المشروع إلى الجدول الزمني لتنفيذ المشروع (2026-12-12) */
   async approveQualityAsBranchHead(p: StudyProject) {
     if (
       !(await this.confirm.ask(
-        `توقيع اعتماد ضبط الجودة للمشروع «⁦${p.code}⁩» بصفتك رئيس الفرع؟ ينتقل المشروع إلى مخطط التنفيذ الزمني ويُشعَر التخطيط وإدارة المشاريع.`,
+        `توقيع اعتماد ضبط الجودة للمشروع «⁦${p.code}⁩» بصفتك رئيس الفرع؟ ينتقل المشروع إلى الجدول الزمني لتنفيذ المشروع ويُشعَر التخطيط وإدارة المشاريع.`,
         'توقيع',
         undefined,
         'save',
@@ -379,13 +379,13 @@ export class StudyProjectPage {
   }
 
   /**
-   * تأكيد رفع مخطط التنفيذ الزمني (من الترويسة): تبدأ تواقيع اعتماده من أولها (2026-12-10)، فيبقى المستخدم في تبويب المخطط
+   * تأكيد رفع الجدول الزمني لتنفيذ المشروع (من الترويسة): تبدأ تواقيع اعتماده من أولها (2026-12-10)، فيبقى المستخدم في تبويب المخطط
    * ليرى جدول التواقيع (الطباعة والأرشفة بعد اكتمالها).
    */
   async submitSchedule(p: StudyProject) {
     if (
       !(await this.confirm.ask(
-        `تأكيد رفع مخطط التنفيذ الزمني للمشروع «⁦${p.code}⁩»؟ بعده يُعتمد بتواقيع ${scheduleSigners(p.track)}، ` +
+        `تأكيد رفع الجدول الزمني لتنفيذ المشروع «⁦${p.code}⁩»؟ بعده يُعتمد بتواقيع ${scheduleSigners(p.track)}، ` +
           'ولا يُستبدل ملف PDF أثناءها (يبقى إضافة XML ممكناً حتى تكتمل).',
         'تأكيد',
         undefined,
@@ -396,7 +396,7 @@ export class StudyProjectPage {
     )
       return;
     this.run('schedule', this.service.submitSchedule(p.id), (u) => {
-      this.updated(u, 'أُكّد مخطط التنفيذ الزمني وأُرسل لتواقيع الاعتماد', 'send');
+      this.updated(u, 'أُكّد الجدول الزمني لتنفيذ المشروع وأُرسل لتواقيع الاعتماد', 'send');
       if (this.showSchedule()) this.setTab('schedule');
     });
   }
@@ -405,7 +405,7 @@ export class StudyProjectPage {
   async approveSchedule(p: StudyProject) {
     if (
       !(await this.confirm.ask(
-        `اعتماد مخطط التنفيذ الزمني للمشروع «⁦${p.code}⁩» بتوقيعك؟`,
+        `اعتماد الجدول الزمني لتنفيذ المشروع «⁦${p.code}⁩» بتوقيعك؟`,
         'اعتماد',
         undefined,
         'save',
@@ -414,13 +414,13 @@ export class StudyProjectPage {
     )
       return;
     this.run('scheduleApprove', this.service.approveSchedule(p.id), (u) =>
-      this.updated(u, 'وُقِّع اعتماد المخطط', 'save'),
+      this.updated(u, 'وُقِّع اعتماد الجدول', 'save'),
     );
   }
 
   returnSchedule(reason: string) {
     this.run('scheduleReturn', this.service.returnSchedule(this.id(), reason), (u) =>
-      this.updated(u, 'أُعيد المخطط إلى التخطيط وإدارة المشاريع', 'reactivate'),
+      this.updated(u, 'أُعيد الجدول إلى التخطيط وإدارة المشاريع', 'reactivate'),
     );
   }
 

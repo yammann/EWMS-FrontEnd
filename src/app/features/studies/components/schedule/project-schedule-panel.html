@@ -1,8 +1,8 @@
 <section class="panel">
   <div class="panel-heading">
     <div>
-      <h2>مخطط التنفيذ الزمني</h2>
-      <p>خطوة إلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع المخطط بصيغة PDF، ومعه اختيارياً ملف XML من Primavera P6 أو MS Project للعرض التفاعلي، ثم يؤكد الرفع فيُعتمد المخطط بتواقيع {{ signers() }}، ثم الطباعة والأرشفة وتأكيد التسليم.</p>
+      <h2>الجدول الزمني لتنفيذ المشروع</h2>
+      <p>خطوة إلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع الجدول بصيغة PDF، ومعه اختيارياً ملف XML من Primavera P6 أو MS Project للعرض التفاعلي، ثم يؤكد الرفع فيُعتمد الجدول بتواقيع {{ signers() }}، ثم الطباعة والأرشفة وتأكيد التسليم.</p>
     </div>
   </div>
 
@@ -52,20 +52,20 @@
 </section>
 
 @if (phase() >= 4 || approvals().length) {
-  <app-study-approvals-panel heading="تواقيع اعتماد المخطط" [hint]="approvalsHint()" [approvals]="approvals()"
-                             emptyText="تظهر سطور التواقيع لمن يرى المخطط أو يوقّع أحدها."
-                             [documentLabel]="'مخطط التنفيذ الزمني ' + project().code" (decided)="decided.emit()" />
+  <app-study-approvals-panel heading="تواقيع اعتماد الجدول" [hint]="approvalsHint()" [approvals]="approvals()"
+                             emptyText="تظهر سطور التواقيع لمن يرى الجدول أو يوقّع أحدها."
+                             [documentLabel]="'الجدول الزمني لتنفيذ المشروع ' + project().code" (decided)="decided.emit()" />
 }
 
 @if (xml()) {
   <section class="panel">
     <div class="panel-heading"><div>
-      <h2>المخطط التفاعلي @if (timeline()?.title; as t) { <small class="count">— {{ t }}</small> }</h2>
+      <h2>الجدول التفاعلي @if (timeline()?.title; as t) { <small class="count">— {{ t }}</small> }</h2>
       <p>من ملف XML المرفوع: انقر مهمة لتفاصيلها وارتباطاتها، واطوِ المهام الملخّصة أو ابحث فيها.</p>
     </div></div>
     <app-alert [message]="timelineError()" retryLabel="إعادة المحاولة" (retry)="loadTimeline()" />
     @if (timeline(); as t) { <app-execution-schedule-gantt [timeline]="t" /> }
-    @else if (timelineLoading()) { <p class="muted">جارٍ قراءة المخطط…</p> }
+    @else if (timelineLoading()) { <p class="muted">جارٍ قراءة الجدول…</p> }
   </section>
 }
 

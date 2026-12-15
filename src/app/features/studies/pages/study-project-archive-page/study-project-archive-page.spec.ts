@@ -163,7 +163,7 @@ describe('StudyProjectArchivePage', () => {
     // لا رفع ولا حذف في هذه الصفحة
     expect(buttons('حذف')).toHaveLength(0);
     expect(buttons('تمّت الطباعة والأرشفة').length).toBeGreaterThan(0);
-    expect(text).toContain('اعتُمد مخطط التنفيذ الزمني بكامل تواقيعه');
+    expect(text).toContain('اعتُمد الجدول الزمني لتنفيذ المشروع بكامل تواقيعه');
   });
 
   it('confirms and stays on the page: the handover now waits for the diwan or coordination (2026-12-10)', async () => {
@@ -191,7 +191,7 @@ describe('StudyProjectArchivePage', () => {
       track: 2,
     });
     const text = harness.routeNativeElement!.textContent!;
-    expect(text).toContain('بانتظار اعتماد مخطط التنفيذ الزمني');
+    expect(text).toContain('بانتظار اعتماد الجدول الزمني لتنفيذ المشروع');
     expect(text).toContain('ضبط الجودة ثم التنسيق والارتباط ثم إدارة المشاريع ثم رئيس الفرع');
     expect(buttons('تمّت الطباعة والأرشفة')).toHaveLength(0);
   });
@@ -228,10 +228,10 @@ describe('StudyProjectArchivePage', () => {
     const { harness, buttons } = await openArchive({
       ...waiting,
       qualityPhase: 3,
-      qualityPhaseName: 'بانتظار مخطط التنفيذ الزمني',
+      qualityPhaseName: 'بانتظار الجدول الزمني لتنفيذ المشروع',
       canConfirm: false,
     });
-    expect(harness.routeNativeElement!.textContent).toContain('لم يُؤكَّد مخطط التنفيذ الزمني بعد');
+    expect(harness.routeNativeElement!.textContent).toContain('لم يُؤكَّد الجدول الزمني لتنفيذ المشروع بعد');
     expect(buttons('تمّت الطباعة والأرشفة')).toHaveLength(0);
   });
 

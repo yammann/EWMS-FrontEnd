@@ -50,7 +50,7 @@ interface Slot {
 const SLOTS: readonly Slot[] = [
   {
     kind: StudyScheduleFileKind.Pdf,
-    title: 'المخطط بصيغة PDF',
+    title: 'الجدول بصيغة PDF',
     hint: 'مطلوب — للعرض والطباعة كما صدر من برنامج الجدولة',
     accept: '.pdf,application/pdf',
     icon: 'docText',
@@ -77,7 +77,7 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
 }
 
 /**
- * خطوة مخطط التنفيذ الزمني الإلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع ملف PDF (مطلوب) وملف XML اختيارياً
+ * خطوة الجدول الزمني لتنفيذ المشروع الإلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع ملف PDF (مطلوب) وملف XML اختيارياً
  * من Primavera P6 أو MS Project، ثم «تأكيد رفع المخطط» فتبدأ تواقيع اعتماده (2026-12-10) بحسب المسار، وبعد اكتمالها الطباعة
  * والأرشفة. أثناء التواقيع يُقبل ملف XML وحده، وبعد اكتمالها لا يُرفع شيء. أي رفض يعيد المشروع إلى الخطوة 3 بسببه.
  * جدول التواقيع هنا (StudyApprovalsPanel، والتوقيع عبر StudyApprovals/Decide ومنه «معتمد مع ملاحظات»)، وزرّا الموافقة والإعادة
@@ -133,7 +133,7 @@ export class StudyProjectSchedulePanel implements OnDestroy {
   project = input.required<StudyProject>();
   /** رفع أو تأكيد نجح: تفاصيل المشروع المحدَّثة */
   updated = output<StudyProject>();
-  /** حُفظ قرار على أحد سطور تواقيع المخطط (من الجدول): تعيد الصفحة تحميل المشروع */
+  /** حُفظ قرار على أحد سطور تواقيع الجدول (من الجدول): تعيد الصفحة تحميل المشروع */
   decided = output<void>();
 
   readonly slots = SLOTS;
@@ -151,16 +151,16 @@ export class StudyProjectSchedulePanel implements OnDestroy {
   signers = computed(() => scheduleSigners(this.project().track));
   approvalsHint = computed(
     () =>
-      `تُوقَّع بالترتيب: ${this.signers()}. اكتمالها يعتمد المخطط ويُشعر مكتب الطباعة والأرشفة، ` +
+      `تُوقَّع بالترتيب: ${this.signers()}. اكتمالها يعتمد الجدول ويُشعر مكتب الطباعة والأرشفة، ` +
       'وأي رفض (بسبب) يعيده إلى التخطيط ليستبدل الملف ويؤكد من جديد فتبدأ التواقيع من أولها.',
   );
-  /** اكتملت تواقيع المخطط (الخطوة 4 مع scheduleApprovedAt، أو ما بعدها) */
+  /** اكتملت تواقيع الجدول (الخطوة 4 مع scheduleApprovedAt، أو ما بعدها) */
   approved = computed(
     () =>
       this.phase() === StudyQualityPhase.Archived ||
       (this.phase() === StudyQualityPhase.ScheduleUploaded && !!this.project().scheduleApprovedAt),
   );
-  /** رُفض المخطط وعاد إلى الخطوة 3 */
+  /** رُفض الجدول وعاد إلى الخطوة 3 */
   rejection = computed(() => scheduleRejection(this.project()));
   /** الخطوة 4 قبل اكتمال التواقيع: يُقبل ملف XML وحده (قيد الخادم)، فلا يُعرض استبدال PDF */
   canUploadKind = (kind: StudyScheduleFileKind) =>
@@ -176,41 +176,41 @@ export class StudyProjectSchedulePanel implements OnDestroy {
     const approvedBy = p.scheduleApprovedByName ? ` (آخر موقّع: ${p.scheduleApprovedByName})` : '';
     if (p.qualityPhase === StudyQualityPhase.Archived)
       return (
-        `اعتُمد المخطط بكامل تواقيعه${approvedBy}، وطُبعت المخططات وأُرشفت. ` +
+        `اعتُمد الجدول بكامل تواقيعه${approvedBy}، وطُبعت المخططات وأُرشفت. ` +
         (p.status === StudyProjectStatus.Completed
           ? 'سُلِّم المشروع.'
           : 'المشروع بانتظار تأكيد التسليم، فلا تُستبدل الملفات.')
       );
     if (p.qualityPhase === StudyQualityPhase.ScheduleUploaded) {
       if (p.scheduleApprovedAt)
-        return `اعتُمد المخطط بكامل تواقيعه${approvedBy}. الخطوة التالية: الطباعة والأرشفة، ولا تُستبدل الملفات بعد الاعتماد.`;
+        return `اعتُمد الجدول بكامل تواقيعه${approvedBy}. الخطوة التالية: الطباعة والأرشفة، ولا تُستبدل الملفات بعد الاعتماد.`;
       const n = nextSigner(this.approvals());
       return (
-        `أُكّد مخطط التنفيذ الزمني${by}، وهو قيد تواقيع الاعتماد${n ? `: بانتظار توقيع «${n.signerRoleName}»` : ''}.` +
+        `أُكّد الجدول الزمني لتنفيذ المشروع${by}، وهو قيد تواقيع الاعتماد${n ? `: بانتظار توقيع «${n.signerRoleName}»` : ''}.` +
         (p.canUploadSchedule ? ' يمكن إضافة ملف XML أو استبداله حتى تكتمل التواقيع.' : '')
       );
     }
     if (p.qualityPhase === StudyQualityPhase.QualityApproved) {
       const r = this.rejection();
       const returned = r
-        ? `أُعيد المخطط${r.signer ? ` — ${r.signer.signerRoleName}${r.signer.signerName ? ` (${r.signer.signerName})` : ''}` : ''}: «${r.reason}». `
+        ? `أُعيد الجدول${r.signer ? ` — ${r.signer.signerRoleName}${r.signer.signerName ? ` (${r.signer.signerName})` : ''}` : ''}: «${r.reason}». `
         : '';
       return (
         returned +
         (p.canSubmitSchedule
           ? hasXml
-            ? 'رُفع الملفان: راجعهما ثم أكّد رفع المخطط لتبدأ تواقيع اعتماده.'
-            : 'رُفع ملف PDF: أكّد رفع المخطط لتبدأ تواقيع اعتماده، أو أضف أولاً ملف XML (اختياري) للعرض التفاعلي.'
+            ? 'رُفع الملفان: راجعهما ثم أكّد رفع الجدول لتبدأ تواقيع اعتماده.'
+            : 'رُفع ملف PDF: أكّد رفع الجدول لتبدأ تواقيع اعتماده، أو أضف أولاً ملف XML (اختياري) للعرض التفاعلي.'
           : p.canUploadSchedule
             ? r
               ? 'استبدل الملف ثم أكّد الرفع من جديد.'
-              : 'اعتمد ضبط الجودة المشروع: ارفع المخطط بصيغة PDF (وملف XML اختياري من Primavera P6 أو MS Project)، ثم أكّد الرفع.'
+              : 'اعتمد ضبط الجودة المشروع: ارفع الجدول بصيغة PDF (وملف XML اختياري من Primavera P6 أو MS Project)، ثم أكّد الرفع.'
             : r
-              ? 'ينتظر استبدال المخطط من التخطيط وإدارة المشاريع.'
-              : 'اعتمد ضبط الجودة المشروع، وينتظر رفع مخطط التنفيذ الزمني من التخطيط وإدارة المشاريع.')
+              ? 'ينتظر استبدال الجدول من التخطيط وإدارة المشاريع.'
+              : 'اعتمد ضبط الجودة المشروع، وينتظر رفع الجدول الزمني لتنفيذ المشروع من التخطيط وإدارة المشاريع.')
       );
     }
-    return 'يُرفع مخطط التنفيذ الزمني بعد اعتماد ضبط الجودة المشروع.';
+    return 'يُرفع الجدول الزمني لتنفيذ المشروع بعد اعتماد ضبط الجودة المشروع.';
   });
 
   error = signal('');

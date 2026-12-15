@@ -81,11 +81,11 @@ const atQuality: StudyProject = {
   canReturnFromQuality: true,
 };
 
-/** اعتمدته الجودة ولم يُرفع مخطط التنفيذ: التخطيط يرفع ملف PDF (وXML اختياري) */
+/** اعتمدته الجودة ولم يُرفع الجدول الزمني لتنفيذ المشروع: التخطيط يرفع ملف PDF (وXML اختياري) */
 const awaitingSchedule: StudyProject = {
   ...atQuality,
   qualityPhase: 3,
-  qualityPhaseName: 'بانتظار مخطط التنفيذ الزمني',
+  qualityPhaseName: 'بانتظار الجدول الزمني لتنفيذ المشروع',
   qualityApprovedAt: '2026-11-25T08:00:00',
   qualityApprovedByName: 'رئيس الجودة',
   canApproveQuality: false,
@@ -370,12 +370,12 @@ describe('StudyProjectPage execution schedule step', () => {
     const { harness, page, navigate } = await openProject(awaitingSchedule);
     const text = harness.routeNativeElement!.textContent!;
     expect(text).toContain('اعتمد ضبط الجودة المشروع');
-    expect(text).toContain('رفع مخطط التنفيذ الزمني');
-    expect(tabs(harness)).toContain('مخطط التنفيذ');
+    expect(text).toContain('رفع الجدول الزمني لتنفيذ المشروع');
+    expect(tabs(harness)).toContain('الجدول الزمني لتنفيذ المشروع');
 
     const open = [
       ...harness.routeNativeElement!.querySelectorAll<HTMLButtonElement>('.state-note button'),
-    ].find((b) => b.textContent!.includes('مخطط التنفيذ'))!;
+    ].find((b) => b.textContent!.includes('الجدول الزمني لتنفيذ المشروع'))!;
     open.click();
     expect(navigate).toHaveBeenCalledWith(
       [],
@@ -391,7 +391,7 @@ describe('StudyProjectPage execution schedule step', () => {
 
   it('hides the tab from whoever can neither view nor upload the schedule', async () => {
     const { harness, page } = await openProject({ ...awaitingSchedule, canUploadSchedule: false });
-    expect(tabs(harness)).not.toContain('مخطط التنفيذ');
+    expect(tabs(harness)).not.toContain('الجدول الزمني لتنفيذ المشروع');
     page.tab.set('schedule');
     harness.detectChanges();
     expect(page.activeTab()).toBe('stages');
@@ -400,7 +400,7 @@ describe('StudyProjectPage execution schedule step', () => {
   const signing: StudyProject = {
     ...awaitingSchedule,
     qualityPhase: 4,
-    qualityPhaseName: 'بانتظار اعتماد مخطط التنفيذ الزمني',
+    qualityPhaseName: 'بانتظار اعتماد الجدول الزمني لتنفيذ المشروع',
     canUploadSchedule: false,
     canViewSchedule: true,
     scheduleSubmittedAt: '2026-11-28T09:00:00',
@@ -411,14 +411,14 @@ describe('StudyProjectPage execution schedule step', () => {
   it('waits for the schedule signatures by track, with no print-and-archive link yet (2026-12-10)', async () => {
     const { harness } = await openProject(signing, { viewArchive: true });
     const text = harness.routeNativeElement!.textContent!;
-    expect(text).toContain('بانتظار اعتماد مخطط التنفيذ الزمني');
+    expect(text).toContain('بانتظار اعتماد الجدول الزمني لتنفيذ المشروع');
     expect(text).toContain('مخطط المشاريع');
     expect(text).toContain('إدارة التصميم ثم إدارة المشاريع ثم رئيس الفرع');
     const links = [...harness.routeNativeElement!.querySelectorAll('a')].map((a) =>
       a.getAttribute('href'),
     );
     expect(links).not.toContain('/studies/projects/7/archive');
-    expect(tabs(harness)).toContain('مخطط التنفيذ');
+    expect(tabs(harness)).toContain('الجدول الزمني لتنفيذ المشروع');
   });
 
   it('names the four regional schedule signers', async () => {
@@ -437,7 +437,7 @@ describe('StudyProjectPage execution schedule step', () => {
     const labels = [...harness.routeNativeElement!.querySelectorAll('.header-actions button')].map(
       (b) => b.textContent!.trim(),
     );
-    expect(labels).toEqual(expect.arrayContaining(['اعتماد المخطط', 'إعادة المخطط']));
+    expect(labels).toEqual(expect.arrayContaining(['اعتماد الجدول', 'إعادة الجدول']));
     const done = page.approveSchedule(page.project()!);
     confirm.answer(true);
     await done;
@@ -469,7 +469,7 @@ describe('StudyProjectPage execution schedule step', () => {
       scheduleApprovals: [rejectedRow],
     });
     const text = harness.routeNativeElement!.textContent!;
-    expect(text).toContain('أُعيد المخطط');
+    expect(text).toContain('أُعيد الجدول');
     expect(text).toContain('إدارة التصميم');
     expect(text).toContain('«التواريخ ناقصة»');
   });
@@ -484,7 +484,7 @@ describe('StudyProjectPage execution schedule step', () => {
       { viewArchive: true },
     );
     const text = harness.routeNativeElement!.textContent!;
-    expect(text).toContain('اعتُمد المخطط بكامل تواقيعه');
+    expect(text).toContain('اعتُمد الجدول بكامل تواقيعه');
     expect(text).toContain('الخطوة التالية: الطباعة والأرشفة');
     const links = [...harness.routeNativeElement!.querySelectorAll('a')].map((a) =>
       a.getAttribute('href'),
