@@ -31,6 +31,7 @@ import { dateOnly } from '../../utils/document-meta';
 import { optional } from '../../utils/form-rows';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
+import { DateInput } from '@shared/ui/date-input';
 /** قيمة خيار النص القديم للجهة الفرعية (قبل جدول الجهات الفرعية) */
 const LEGACY_SUB = -1;
 type SubOption = Pick<StudySubBeneficiary, 'id' | 'mainBeneficiaryId' | 'name' | 'isActive'>;
@@ -42,7 +43,7 @@ type SubOption = Pick<StudySubBeneficiary, 'id' | 'mainBeneficiaryId' | 'name' |
  */
 @Component({
   selector: 'app-study-request-form-dialog',
-  imports: [SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
+  imports: [DateInput, SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
   styleUrls: ['../../../../shared/styles/data-tools.scss', '../../styles/study-form.scss'],
   styles: [
     `
@@ -70,6 +71,11 @@ export class StudyRequestFormDialog implements OnInit {
   governorates = GOVERNORATES;
   lettersHint = LETTERS_AND_DIGITS_HINT;
   verbalNumber = VERBAL_REQUEST_NUMBER;
+  /**
+   * أُلغي تقديم طلب شفهي جديد (قرار المستخدم 2026-12-19): كل طلب جديد برقم الديوان الرسمي.
+   * الطلب الشفهي المحفوظ يبقى شفهياً حتى يُسجَّل رقمه الرسمي (من هنا أو من «تسجيل الرقم الرسمي»).
+   */
+  allowVerbal = computed(() => !!this.request()?.isVerbal);
   urgencies = URGENCIES;
   workTypes = WORK_TYPES;
   saving = signal(false);
@@ -366,9 +372,10 @@ export class StudyRequestFormDialog implements OnInit {
     const r = this.request();
     const beneficiary = this.beneficiaryOptions().find((b) => b.id === v.mainBeneficiaryId);
     if (!beneficiary?.code?.trim()) return;
+    const verbal = v.isVerbal && this.allowVerbal();
     const body: StudyRequestInput = {
-      isVerbal: v.isVerbal,
-      requestNumber: v.isVerbal ? VERBAL_REQUEST_NUMBER : v.requestNumber.trim(),
+      isVerbal: verbal,
+      requestNumber: verbal ? VERBAL_REQUEST_NUMBER : v.requestNumber.trim(),
       requestDate: v.requestDate,
       urgency: v.urgency,
       workType: v.workType,

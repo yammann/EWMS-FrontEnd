@@ -27,6 +27,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { FormActions } from '@shared/ui/form-actions';
 import { liveReload } from '@core/services/live-reload';
 
+import { DateInput } from '@shared/ui/date-input';
 const PAGE_SIZE = 20;
 
 /**
@@ -36,6 +37,7 @@ const PAGE_SIZE = 20;
 @Component({
   selector: 'app-maintenance-tasks-page',
   imports: [
+    DateInput,
     FormActions,
     SearchSelect,
     SelectOption,
@@ -60,7 +62,7 @@ const PAGE_SIZE = 20;
     `
     .clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .with-btn { display: flex; gap: 8px; align-items: center; }
-    .with-btn input { flex: 1; min-width: 0; }
+    .with-btn app-date-input { flex: 1; min-width: 0; }
   `,
   ],
 })

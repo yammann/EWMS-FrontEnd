@@ -24,6 +24,7 @@ import { ActivatedRoute } from '@angular/router';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { liveReload } from '@core/services/live-reload';
 
+import { DateInput } from '@shared/ui/date-input';
 const PAGE_SIZE = 20;
 
 /**
@@ -34,7 +35,16 @@ const PAGE_SIZE = 20;
  */
 @Component({
   selector: 'app-study-projects-page',
-  imports: [SearchSelect, SelectOption, PageHeader, Alert, EmptyState, Pager, StudyProjectCard],
+  imports: [
+    DateInput,
+    SearchSelect,
+    SelectOption,
+    PageHeader,
+    Alert,
+    EmptyState,
+    Pager,
+    StudyProjectCard,
+  ],
   templateUrl: './study-projects-page.html',
   styleUrls: [
     '../../../../shared/styles/page-base.scss',

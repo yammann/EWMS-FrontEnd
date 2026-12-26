@@ -10,6 +10,7 @@ import { ArchitecturalVersion, StudyDrawing } from '../../data-access/studies.mo
 import { dateOnly } from '../../utils/document-meta';
 import { optional } from '../../utils/form-rows';
 
+import { DateInput } from '@shared/ui/date-input';
 /**
  * نسخة جديدة (Draft-N) من المخطط المعماري أو تعديل نسخة قيد الإعداد: تاريخها ووصف محتواها.
  * لا تُنشأ نسخة جديدة وفي المخطط نسخة قيد الإعداد أو بانتظار الاعتماد (يرفضه الخادم).
@@ -17,14 +18,14 @@ import { optional } from '../../utils/form-rows';
  */
 @Component({
   selector: 'app-study-version-form-dialog',
-  imports: [ReactiveFormsModule, Modal, Alert, FormActions],
+  imports: [DateInput, ReactiveFormsModule, Modal, Alert, FormActions],
   styleUrls: ['../../../../shared/styles/data-tools.scss', '../../styles/study-form.scss'],
   template: `
     <app-modal [heading]="version() ? 'تعديل النسخة ' + version()!.label : 'نسخة معمارية جديدة'" [subheading]="drawing().name" [busy]="saving()" (closed)="closed.emit()">
       <form [formGroup]="form" (ngSubmit)="save()">
         <div class="modal-body form-stack">
           <app-alert [message]="error()" />
-          <label class="form-field"><span class="form-label">تاريخ النسخة</span><input type="date" formControlName="versionDate"></label>
+          <label class="form-field"><span class="form-label">تاريخ النسخة</span><app-date-input formControlName="versionDate" /></label>
           <label class="form-field"><span class="form-label">المحتوى <small class="hint">(ما تضمنته النسخة)</small></span><textarea formControlName="content" rows="4" maxlength="4000"></textarea></label>
         </div>
         <app-form-actions [busy]="saving()" [disabled]="form.invalid" label="حفظ" busyLabel="جارٍ الحفظ…" (dismissed)="closed.emit()" />

@@ -25,6 +25,7 @@ import { Icon } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { DAY_MS } from '@core/utils/format';
 
+import { DateInput } from '@shared/ui/date-input';
 export type TaskFormMode = 'create' | 'edit' | 'delegate';
 
 const TARGET_LABEL: Record<TaskTargetKind, string> = {
@@ -37,6 +38,7 @@ const TARGET_LABEL: Record<TaskTargetKind, string> = {
 @Component({
   selector: 'app-task-form-dialog',
   imports: [
+    DateInput,
     SearchSelect,
     SelectOption,
     Icon,

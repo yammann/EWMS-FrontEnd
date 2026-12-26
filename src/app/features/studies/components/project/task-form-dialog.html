@@ -50,8 +50,8 @@
         }
 
         <label class="form-field"><span class="form-label">الوزن في نسبة المرحلة</span><input autocomplete="off" type="number" formControlName="weight" min="0" step="any"></label>
-        <label class="form-field"><span class="form-label">بدء مخطط</span><input type="date" formControlName="plannedStartDate"></label>
-        <label class="form-field"><span class="form-label">نهاية مخططة</span><input type="date" formControlName="plannedEndDate">
+        <label class="form-field"><span class="form-label">بدء مخطط</span><app-date-input formControlName="plannedStartDate" /></label>
+        <label class="form-field"><span class="form-label">نهاية مخططة</span><app-date-input formControlName="plannedEndDate" />
           @if (form.hasError('range')) { <small class="form-error">النهاية قبل البداية</small> }</label>
       </div>
     </div>

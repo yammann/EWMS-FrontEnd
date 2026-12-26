@@ -17,11 +17,8 @@
             </app-select>
             @if (form.controls.followingDepartmentId.touched && form.controls.followingDepartmentId.invalid) { <small class="form-error">اختر القسم المتابع</small> }
             @else if (regional()) { <small class="hint">فرع جغرافي: القسم المتابع قسم التنسيق والارتباط</small> }</label>
-          <label class="form-field"><span class="form-label">تاريخ التكليف</span><input type="date" formControlName="assignmentDate"></label>
-          <label class="form-field"><span class="form-label">الميزانية المخصصة <small class="hint">(ل.س، اختياري)</small></span>
-            <input autocomplete="off" type="number" formControlName="allocatedBudget" min="0" step="any">
-            @if (form.controls.allocatedBudget.invalid) { <small class="form-error">لا تكون سالبة</small> }</label>
-          <label class="form-field"><span class="form-label">ميزانية مرصودة للجهة المستفيدة <small class="hint">(ل.س، اختياري)</small></span>
+          <label class="form-field"><span class="form-label">تاريخ التكليف</span><app-date-input formControlName="assignmentDate" /></label>
+          <label class="form-field full"><span class="form-label">ميزانية مرصودة للجهة المستفيدة <small class="hint">(ل.س، اختياري)</small></span>
             <input autocomplete="off" type="number" formControlName="beneficiaryBudget" min="0" step="0.01">
             @if (form.controls.beneficiaryBudget.invalid) { <small class="form-error">لا تكون سالبة</small> }</label>
           @if (needsArchiveNumber()) {
@@ -56,8 +53,8 @@
       <section class="form-section">
         <h3>المحددات الزمنية والأولوية</h3>
         <div class="form-grid-3">
-          <label class="form-field"><span class="form-label">تاريخ الإحالة الداخلي</span><input type="date" formControlName="referralDate"></label>
-          <label class="form-field"><span class="form-label">الحد الأقصى للرد</span><input type="date" formControlName="responseDeadline">
+          <label class="form-field"><span class="form-label">تاريخ الإحالة الداخلي</span><app-date-input formControlName="referralDate" /></label>
+          <label class="form-field"><span class="form-label">الحد الأقصى للرد</span><app-date-input formControlName="responseDeadline" />
             @if (form.controls.responseDeadline.touched && form.controls.responseDeadline.invalid) { <small class="form-error">الحد الأقصى للرد مطلوب</small> }
             @else if (form.hasError('deadline')) { <small class="form-error">لا يسبق تاريخ الإحالة</small> }</label>
           <label class="form-field"><span class="form-label">درجة الأهمية</span>

@@ -164,9 +164,7 @@ export interface StudyAssignment extends StudyDocumentBase {
   assignmentNumber: string;
   assignmentDate: string;
   projectCode: string | null;
-  /** الميزانية المخصصة */
-  allocatedBudget: number | null;
-  /** الميزانية المرصودة للجهة المستفيدة (2026-12-10)، مستقلة عن المخصصة */
+  /** الميزانية المرصودة للجهة المستفيدة (2026-12-10). «الميزانية المخصصة» حُذفت من الواجهة (قرار المستخدم 2026-12-19) */
   beneficiaryBudget?: number | null;
   scopeSummary: string;
   needsTechnicalEvaluation: boolean;
@@ -184,7 +182,6 @@ export interface StudyAssignmentInput {
   followingDepartmentId: number;
   assignmentDate: string;
   adminArchiveNumber?: string;
-  allocatedBudget?: number | null;
   beneficiaryBudget?: number | null;
   scopeSummary: string;
   needsTechnicalEvaluation: boolean;

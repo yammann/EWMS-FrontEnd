@@ -12,6 +12,7 @@ import { StudyDiwanStage, StudyDiwanTransaction } from '../../data-access/studie
 import { dateOnly } from '../../utils/document-meta';
 import { optional } from '../../utils/form-rows';
 
+import { DateInput } from '@shared/ui/date-input';
 /**
  * نموذج موظف الديوان (بلا قرار):
  * - معاملة جديدة: الصادر إلى الديوان المركزي لرد معتمد.
@@ -20,7 +21,7 @@ import { optional } from '../../utils/form-rows';
  */
 @Component({
   selector: 'app-study-diwan-form-dialog',
-  imports: [ReactiveFormsModule, Modal, Alert, FormActions],
+  imports: [DateInput, ReactiveFormsModule, Modal, Alert, FormActions],
   styleUrls: ['../../../../shared/styles/data-tools.scss', '../../styles/study-form.scss'],
   template: `
     <app-modal [heading]="heading()" [subheading]="subheading()" [busy]="saving()" (closed)="closed.emit()">
@@ -33,14 +34,14 @@ import { optional } from '../../utils/form-rows';
               <label class="form-field"><span class="form-label">رقم الرد المركزي</span><input autocomplete="off" formControlName="replyNumber" maxlength="50" dir="auto"
                      [placeholder]="verbal() ? 'رد شفهي — بلا رقم' : ''">
                 @if (form.controls.replyNumber.invalid) { <small class="form-error">{{ lettersHint }}</small> }</label>
-              <label class="form-field"><span class="form-label">تاريخ الرد المركزي</span><input type="date" formControlName="replyDate">
+              <label class="form-field"><span class="form-label">تاريخ الرد المركزي</span><app-date-input formControlName="replyDate" />
                 @if (form.hasError('range')) { <small class="form-error">لا يسبق تاريخ الصادر ({{ form.controls.dispatchDate.value }})</small> }</label>
               <label class="check full"><input type="checkbox" formControlName="replyIsVerbal">
                 <span>رد شفهي <small class="hint">— بلا رقم ولا كتاب: يكفي تاريخه</small></span></label>
             } @else {
               <label class="form-field"><span class="form-label">رقم الصادر</span><input autocomplete="off" formControlName="dispatchNumber" maxlength="50" dir="auto">
                 @if (form.controls.dispatchNumber.touched && form.controls.dispatchNumber.invalid) { <small class="form-error">{{ form.controls.dispatchNumber.hasError('lettersAndDigits') ? lettersHint : 'رقم الصادر مطلوب' }}</small> }</label>
-              <label class="form-field"><span class="form-label">تاريخ الصادر</span><input type="date" formControlName="dispatchDate"></label>
+              <label class="form-field"><span class="form-label">تاريخ الصادر</span><app-date-input formControlName="dispatchDate" /></label>
             }
             <label class="form-field full"><span class="form-label">ملاحظات <small class="hint">(اختياري)</small></span>
               <textarea formControlName="notes" rows="3" maxlength="1000"></textarea></label>

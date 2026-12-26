@@ -7,8 +7,8 @@
 
   <div class="filters">
     <div class="filters-row">
-      <label class="period">من <input #t1 type="date" [value]="from()" [max]="to()" (change)="from.set(t1.value); load()"></label>
-      <label class="period">إلى <input #t2 type="date" [value]="to()" [min]="from()" [max]="today" (change)="to.set(t2.value); load()"></label>
+      <label class="period">من <app-date-input #t1 [value]="from()" [max]="to()" (change)="from.set(t1.value); load()" /></label>
+      <label class="period">إلى <app-date-input #t2 [value]="to()" [min]="from()" [max]="today" (change)="to.set(t2.value); load()" /></label>
       @if (departments().length > 1) {
         <app-select #t3 (change)="departmentId.set(+t3.value); load()" aria-label="القسم">
           <option [value]="0">كل الأقسام</option>

@@ -8,10 +8,11 @@ import { MoneyPipe, QtyPipe } from '@shared/pipes/format.pipes';
 import { Alert } from '@shared/ui/alert';
 import { FormActions } from '@shared/ui/form-actions';
 
+import { DateInput } from '@shared/ui/date-input';
 /** إدخال (استلام كمية بسعرها وتاريخها ومصدرها) أو تسوية (جرد / تالف) */
 @Component({
   selector: 'app-spare-part-stock-dialog',
-  imports: [FormActions, Alert, QtyPipe, MoneyPipe, ReactiveFormsModule, Modal],
+  imports: [DateInput, FormActions, Alert, QtyPipe, MoneyPipe, ReactiveFormsModule, Modal],
   templateUrl: './spare-part-stock-dialog.html',
   styles: [`.segmented { justify-self: start; }`],
 })

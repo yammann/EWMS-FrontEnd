@@ -54,6 +54,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { ActionButton } from '@shared/ui/action-button';
 import { liveReload } from '@core/services/live-reload';
 
+import { DateInput } from '@shared/ui/date-input';
 const PAGE_SIZE = 50;
 
 /** البوابة (اختيارية) داخل شبكة الجهاز */
@@ -74,6 +75,7 @@ function gatewayInSubnet(group: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-installations-page',
   imports: [
+    DateInput,
     ActionButton,
     SearchSelect,
     SelectOption,

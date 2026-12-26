@@ -27,8 +27,8 @@
           @for (x of studyBranchOptions(); track x.id) { <option [value]="x.id">{{ x.label }}</option> }
         </app-select>
       }
-      <label class="inline-field" title="تاريخ البدء المخطط للمشروع">البدء من <input #f type="date" [value]="from()" [max]="to()" (change)="from.set(f.value); changed()" aria-label="البدء المخطط من تاريخ"></label>
-      <label class="inline-field">إلى <input #t type="date" [value]="to()" [min]="from()" (change)="to.set(t.value); changed()" aria-label="البدء المخطط إلى تاريخ"></label>
+      <label class="inline-field" title="تاريخ البدء المخطط للمشروع">البدء من <app-date-input #f [value]="from()" [max]="to()" (change)="from.set(f.value); changed()" aria-label="البدء المخطط من تاريخ" /></label>
+      <label class="inline-field">إلى <app-date-input #t [value]="to()" [min]="from()" (change)="to.set(t.value); changed()" aria-label="البدء المخطط إلى تاريخ" /></label>
       @if (hasFilter()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">مسح الفلاتر</button> }
     </div>
   </div>

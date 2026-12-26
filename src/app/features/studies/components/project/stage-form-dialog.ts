@@ -21,6 +21,7 @@ import {
 import { dateOnly } from '../../utils/document-meta';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
+import { DateInput } from '@shared/ui/date-input';
 const sameName = (a: string, b: string) =>
   a.trim().toLocaleLowerCase('ar') === b.trim().toLocaleLowerCase('ar');
 
@@ -33,7 +34,7 @@ const sameName = (a: string, b: string) =>
  */
 @Component({
   selector: 'app-study-stage-form-dialog',
-  imports: [SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
+  imports: [DateInput, SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
   styleUrls: ['../../../../shared/styles/data-tools.scss', '../../styles/study-form.scss'],
   template: `
     <app-modal [heading]="(stage() ? 'تعديل المرحلة' : 'إضافة مرحلة') + (qualityStage() ? ' جودة' : '')" [subheading]="project().code" [busy]="saving()" (closed)="closed.emit()">
@@ -58,11 +59,11 @@ const sameName = (a: string, b: string) =>
                   @for (d of project().departments; track d.departmentId) { <option [ngValue]="d.departmentId">{{ d.departmentName }}</option> }
                 </app-select>
               }</label>
-            <label class="form-field"><span class="form-label">بدء مخطط</span><input type="date" formControlName="plannedStartDate"></label>
-            <label class="form-field"><span class="form-label">نهاية مخططة</span><input type="date" formControlName="plannedEndDate">
+            <label class="form-field"><span class="form-label">بدء مخطط</span><app-date-input formControlName="plannedStartDate" /></label>
+            <label class="form-field"><span class="form-label">نهاية مخططة</span><app-date-input formControlName="plannedEndDate" />
               @if (form.hasError('range')) { <small class="form-error">النهاية قبل البداية</small> }</label>
             @if (stage()) {
-              <label class="form-field"><span class="form-label">بدء فعلي</span><input type="date" formControlName="actualStartDate"></label>
+              <label class="form-field"><span class="form-label">بدء فعلي</span><app-date-input formControlName="actualStartDate" /></label>
               <label class="form-field"><span class="form-label">الحالة</span>
                 <app-select formControlName="status"><option [ngValue]="1">لم تبدأ</option><option [ngValue]="2">قيد التنفيذ</option></app-select></label>
             }

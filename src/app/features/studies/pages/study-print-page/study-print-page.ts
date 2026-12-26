@@ -12,6 +12,7 @@ import {
   StudyPrint,
   StudyPrintSegment,
   diwanReplyNumber,
+  priorityLabel,
 } from '../../data-access/studies.models';
 import { responseMoney } from '../../utils/response-pricing';
 import { managerPrintName } from '../../utils/external-manager';
@@ -107,17 +108,14 @@ export class StudyPrintPage {
         { label: 'الطلب المرجعي', value: a.requestNumber },
         { label: 'كود المشروع', value: text(a.projectCode) },
         { label: 'تاريخ التكليف', value: day(a.assignmentDate) },
-        { label: 'درجة الأهمية', value: a.priorityName },
-        {
-          label: 'الميزانية المخصصة',
-          value: a.allocatedBudget != null ? money(a.allocatedBudget) : '',
-        },
+        { label: 'درجة الأهمية', value: priorityLabel(a) },
         {
           label: 'ميزانية مرصودة للجهة المستفيدة',
           value: a.beneficiaryBudget != null ? money(a.beneficiaryBudget) : '',
         },
         { label: 'تاريخ الإحالة الداخلي', value: day(a.referralDate) },
-        { label: 'الحد الأقصى للرد', value: day(a.responseDeadline), wide: true },
+        // بجانب تاريخ الإحالة: بعد حذف «الميزانية المخصصة» صار عدد الحقول القصيرة فردياً
+        { label: 'الحد الأقصى للرد', value: day(a.responseDeadline) },
         { label: 'ملخص نطاق العمل والمتطلبات', value: a.scopeSummary, wide: true },
         {
           label: 'المخرجات المطلوبة',

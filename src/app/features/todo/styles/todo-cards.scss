@@ -391,7 +391,7 @@ a.t-chip:hover {
   gap: 8px;
   align-items: center;
 }
-.t-add .f-row input[type='date'] {
+.t-add .f-row app-date-input {
   flex: 1;
   min-width: 130px;
 }

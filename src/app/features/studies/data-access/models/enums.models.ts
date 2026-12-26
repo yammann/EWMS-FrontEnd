@@ -30,11 +30,16 @@ export const WORK_TYPES: readonly EnumOption[] = [
   { value: 2, label: 'صيانة وترميم' },
   { value: 3, label: 'إنشاء جديد / صيانة وترميم' },
 ];
+/** درجة أهمية التكليف الداخلي — كل الدرجات «سرية» (قرار المستخدم 2026-12-19) */
 export const PRIORITIES: readonly EnumOption[] = [
   { value: 1, label: 'عاجل جداً وسري' },
-  { value: 2, label: 'عاجل' },
-  { value: 3, label: 'عادي' },
+  { value: 2, label: 'عاجل وسري' },
+  { value: 3, label: 'عادي وسري' },
 ];
+/** اسم درجة الأهمية للعرض من PRIORITIES لا من priorityName في رد الخادم (اسمه احتياطاً لقيمة غير معروفة) */
+export function priorityLabel(a: { priority: number; priorityName: string }): string {
+  return PRIORITIES.find((p) => p.value === a.priority)?.label ?? a.priorityName;
+}
 
 /** توصية الرد: «غير متاح» (3) لا يُصدر بعدها أمر بدء */
 export const StudyRecommendation = { Accept: 1, Modify: 2, NotAvailable: 3 } as const;

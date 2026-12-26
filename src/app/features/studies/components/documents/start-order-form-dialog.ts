@@ -46,6 +46,7 @@ import {
 } from '../../utils/external-manager';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
+import { DateInput } from '@shared/ui/date-input';
 /** معاملة الديوان الموافَق عليها لإصدار أمر البدء، مع بيانات التكليف الموروثة */
 export interface StartOrderParent {
   diwanTransactionId?: number;
@@ -95,7 +96,16 @@ const managerPicked = (c: AbstractControl): ValidationErrors | null =>
  */
 @Component({
   selector: 'app-study-start-order-form-dialog',
-  imports: [SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions, Icon],
+  imports: [
+    DateInput,
+    SearchSelect,
+    SelectOption,
+    ReactiveFormsModule,
+    Modal,
+    Alert,
+    FormActions,
+    Icon,
+  ],
   styleUrls: ['../../../../shared/styles/data-tools.scss', '../../styles/study-form.scss'],
   templateUrl: './start-order-form-dialog.html',
 })

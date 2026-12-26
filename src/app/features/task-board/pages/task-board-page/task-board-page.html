@@ -62,8 +62,8 @@
         <app-select #t5 [value]="targetFilter()" (change)="targetFilter.set(t5.value)">
           <option value="">الكل</option>@for (t of targets(); track t) { <option [value]="t">{{ t }}</option> }
         </app-select></label>
-      <label>التسليم من <input #t6 type="date" [value]="dueFrom()" (change)="dueFrom.set(t6.value)"></label>
-      <label>التسليم إلى <input #t7 type="date" [value]="dueTo()" (change)="dueTo.set(t7.value)"></label>
+      <label>التسليم من <app-date-input #t6 [value]="dueFrom()" (change)="dueFrom.set(t6.value)" /></label>
+      <label>التسليم إلى <app-date-input #t7 [value]="dueTo()" (change)="dueTo.set(t7.value)" /></label>
       <label>المنجزة المعروضة
         <app-select #t8 [value]="doneDays()" (change)="setDoneDays(+t8.value)">
           <option value="30">آخر 30 يوماً</option><option value="90">آخر 3 أشهر</option><option value="365">آخر سنة</option><option value="3650">الكل</option>

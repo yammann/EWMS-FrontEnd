@@ -16,10 +16,12 @@ import { FormActions } from '@shared/ui/form-actions';
 import { Icon } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
+import { DateInput } from '@shared/ui/date-input';
+import { isBeforeAppMinDate } from '@core/constants/dates';
 /** تعديل بند: العنوان والملاحظة والموعد والتكرار والأهمية واللون (المهمة المرتبطة تُعرض للاطلاع) */
 @Component({
   selector: 'app-todo-item-dialog',
-  imports: [SearchSelect, SelectOption, Icon, FormActions, Alert, FormsModule, Modal],
+  imports: [DateInput, SearchSelect, SelectOption, Icon, FormActions, Alert, FormsModule, Modal],
   templateUrl: './todo-item-dialog.html',
   styles: [
     `
@@ -69,7 +71,7 @@ export class TodoItemDialog implements OnInit {
 
   save() {
     const i = this.item();
-    if (this.saving() || !this.title.trim()) return;
+    if (this.saving() || !this.title.trim() || isBeforeAppMinDate(this.due)) return;
     const change = {
       title: this.title.trim(),
       note: this.note.trim(),

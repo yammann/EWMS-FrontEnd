@@ -27,6 +27,7 @@ import {
   timeToMinutes,
 } from '@features/workday';
 
+import { DateInput } from '@shared/ui/date-input';
 /** معاملات الطريقتين (نسخة من PrayerMethodParamsDto في الباك) لمعاينة فورية عند تغيير الطريقة قبل الحفظ */
 const METHODS = [
   {
@@ -95,6 +96,7 @@ const int = (min: number, max: number) => [
 @Component({
   selector: 'app-workday-settings-page',
   imports: [
+    DateInput,
     ReactiveFormsModule,
     AdminHeader,
     Alert,

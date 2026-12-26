@@ -8,7 +8,7 @@
         <label class="form-field"><span class="form-label">الكمية المستلمة ({{ part().unit }})</span><input autocomplete="off" type="number" formControlName="quantity" min="0.01" step="0.01" dir="ltr"></label>
         <label class="form-field"><span class="form-label">سعر الوحدة (ل.س)</span><input autocomplete="off" type="number" formControlName="unitCost" min="0" step="0.01" dir="ltr">
           <small class="hint">يدخل في متوسط السعر المرجّح — بعده {{ newAverage() | money }}</small></label>
-        <label class="form-field"><span class="form-label">تاريخ الاستلام</span><input type="date" formControlName="date" [max]="today"></label>
+        <label class="form-field"><span class="form-label">تاريخ الاستلام</span><app-date-input formControlName="date" [max]="today" /></label>
         <label class="form-field"><span class="form-label">المصدر <small class="hint">(المورّد أو الجهة — اختياري)</small></span><input autocomplete="off" formControlName="note" maxlength="500"></label>
       } @else {
         <div class="segmented" role="radiogroup" aria-label="نوع التسوية">

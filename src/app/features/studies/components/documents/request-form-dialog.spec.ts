@@ -354,15 +354,16 @@ describe('StudyRequestFormDialog study branch and follower number', () => {
     update.flush({ id: 10 });
   });
 
-  it('saves a verbal request without a number, and refuses XXX as an official number', () => {
-    const { http, form, c } = open(false);
+  it('offers no verbal option for a new request, and refuses XXX as an official number', () => {
+    const { http, form, c, fixture } = open(false);
+    expect(c.allowVerbal()).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('طلب شفهي');
     form.patchValue({ mainBeneficiaryId: 7, governorateCode: 'SY02', requestNumber: 'xxx' });
     expect(form.controls.requestNumber.hasError('verbalNumber')).toBe(true);
-    form.controls.isVerbal.setValue(true);
-    expect(form.controls.requestNumber.disabled).toBe(true);
+    form.controls.requestNumber.setValue('4150/ص');
     c.save();
     const create = http.expectOne('/api/StudyRequests/Create');
-    expect(create.request.body).toMatchObject({ isVerbal: true, requestNumber: 'XXX' });
+    expect(create.request.body).toMatchObject({ isVerbal: false, requestNumber: '4150/ص' });
     create.flush({ id: 1 });
   });
 

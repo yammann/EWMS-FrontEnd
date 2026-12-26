@@ -32,6 +32,7 @@ import { kindIcon } from './entry-files';
 import { Icon } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
+import { DateInput } from '@shared/ui/date-input';
 /** حدود الخادم (MapLayerRules) */
 const TEXT_MAX = 500;
 const LONG_TEXT_MAX = 4000;
@@ -51,7 +52,7 @@ interface Upload {
  */
 @Component({
   selector: 'app-entry-form-dialog',
-  imports: [SearchSelect, SelectOption, Icon, Modal, FormActions, Alert],
+  imports: [DateInput, SearchSelect, SelectOption, Icon, Modal, FormActions, Alert],
   templateUrl: './entry-form-dialog.html',
   styleUrls: ['../../../shared/styles/data-tools.scss', './entry-form-dialog.scss'],
 })

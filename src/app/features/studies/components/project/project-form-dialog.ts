@@ -31,6 +31,7 @@ import {
 } from '../../utils/external-manager';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
+import { DateInput } from '@shared/ui/date-input';
 /**
  * مشروع الدراسة: يُنشأ من أمر بدء معتمد (الاسم، تواريخ التخطيط، وكوده إن لم يكن للتكليف كود)،
  * ويُعدَّل اسمه وتواريخه ومديره وحالته (جارٍ/معلّق). الإكمال والإلغاء بإجراءاتهما من صفحة المشروع.
@@ -38,7 +39,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
  */
 @Component({
   selector: 'app-study-project-form-dialog',
-  imports: [SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
+  imports: [DateInput, SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
   styleUrls: ['../../../../shared/styles/data-tools.scss', '../../styles/study-form.scss'],
   template: `
     <app-modal [heading]="project() ? 'تعديل المشروع' : 'إنشاء مشروع من أمر البدء'" [subheading]="subheading()" [busy]="saving()" (closed)="closed.emit()">
@@ -53,8 +54,8 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
               <label class="form-field"><span class="form-label">كود المشروع</span><input autocomplete="off" formControlName="code" maxlength="50" dir="ltr">
                 @if (form.controls.code.touched && form.controls.code.invalid) { <small class="form-error">التكليف بلا كود: اكتب كود المشروع</small> }</label>
             }
-            <label class="form-field"><span class="form-label">بدء الدراسة المخطط</span><input type="date" formControlName="plannedStartDate"></label>
-            <label class="form-field"><span class="form-label">نهاية الدراسة المخططة</span><input type="date" formControlName="plannedEndDate">
+            <label class="form-field"><span class="form-label">بدء الدراسة المخطط</span><app-date-input formControlName="plannedStartDate" /></label>
+            <label class="form-field"><span class="form-label">نهاية الدراسة المخططة</span><app-date-input formControlName="plannedEndDate" />
               @if (form.hasError('range')) { <small class="form-error">النهاية قبل البداية</small> }</label>
             <label class="form-field"><span class="form-label">منسق المشروع</span>
               <app-select formControlName="managerUserId">

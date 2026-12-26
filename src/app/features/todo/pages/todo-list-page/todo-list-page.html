@@ -62,7 +62,7 @@
               <input id="todo-new" name="title" [maxlength]="limits.titleLength" [(ngModel)]="newTitle" placeholder="عنوان البند… (الصق عدة أسطر لإضافتها دفعة واحدة)"
                      autocomplete="off" [disabled]="busy()" (paste)="onPaste($event)" (keydown.escape)="cancelAdd()">
               <div class="f-row">
-                <input name="due" type="date" [(ngModel)]="newDue" aria-label="موعد البند" title="موعد (اختياري)">
+                <app-date-input name="due" [(ngModel)]="newDue" aria-label="موعد البند" title="موعد (اختياري)" />
                 <button type="button" class="t-star-toggle" [class.on]="newImportant" [attr.aria-pressed]="newImportant" (click)="newImportant = !newImportant" title="مهم" aria-label="مهم"><app-icon name="starFill" /></button>
               </div>
               <div class="f-row t-colors" role="radiogroup" aria-label="لون البند">

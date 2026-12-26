@@ -10,6 +10,7 @@ import { DesignApproval } from '../../data-access/studies.models';
 import { dateOnly } from '../../utils/document-meta';
 import { optional } from '../../utils/form-rows';
 
+import { DateInput } from '@shared/ui/date-input';
 /** النسخة التي يُصدَر لها اعتماد المخططات الأولي */
 export interface CdaVersion {
   id: number;
@@ -23,7 +24,7 @@ export interface CdaVersion {
  */
 @Component({
   selector: 'app-study-design-approval-form-dialog',
-  imports: [ReactiveFormsModule, Modal, Alert, FormActions],
+  imports: [DateInput, ReactiveFormsModule, Modal, Alert, FormActions],
   styleUrls: ['../../../../shared/styles/data-tools.scss', '../../styles/study-form.scss'],
   template: `
     <app-modal [heading]="approval() ? 'تعديل اعتماد المخططات الأولي' : 'إصدار اعتماد المخططات الأولي (CDA)'" [subheading]="subheading()" [busy]="saving()" (closed)="closed.emit()">
@@ -31,7 +32,7 @@ export interface CdaVersion {
         <div class="modal-body form-stack">
           <app-alert [message]="error()" />
           @if (!approval()) { <p class="context">يُنشأ للنسخة <strong>{{ version()?.label }}</strong> من «{{ version()?.drawingName }}»، وتُنشأ معه سطور التواقيع الثلاثة فوراً.</p> }
-          <label class="form-field"><span class="form-label">تاريخ الاعتماد</span><input type="date" formControlName="cdaDate"></label>
+          <label class="form-field"><span class="form-label">تاريخ الاعتماد</span><app-date-input formControlName="cdaDate" /></label>
           <label class="form-field"><span class="form-label">المحتوى <small class="hint">(اختياري)</small></span><textarea formControlName="content" rows="3" maxlength="4000"></textarea></label>
           <label class="form-field"><span class="form-label">الملاحظات الفنية <small class="hint">(اختياري)</small></span><textarea formControlName="technicalNotes" rows="3" maxlength="4000"></textarea></label>
         </div>

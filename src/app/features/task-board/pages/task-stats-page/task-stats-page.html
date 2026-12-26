@@ -4,8 +4,8 @@
     </app-page-header>
 
     <div class="range">
-      <label>من <input type="date" [ngModel]="from()" (ngModelChange)="from.set($event)" [max]="to()"></label>
-      <label>إلى <input type="date" [ngModel]="to()" (ngModelChange)="to.set($event)" [min]="from()"></label>
+      <label>من <app-date-input #f [value]="from()" (change)="from.set(f.value)" [max]="to()" /></label>
+      <label>إلى <app-date-input #t [value]="to()" (change)="to.set(t.value)" [min]="from()" /></label>
       <button type="button" class="btn btn-sm" (click)="load()" [disabled]="loading()">عرض</button>
       <button type="button" class="btn btn-ghost btn-sm" (click)="preset(30)">30 يوماً</button>
       <button type="button" class="btn btn-ghost btn-sm" (click)="preset(90)">3 أشهر</button>

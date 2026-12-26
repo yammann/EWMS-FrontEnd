@@ -37,6 +37,8 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { liveReload } from '@core/services/live-reload';
 import { DAY_MS } from '@core/utils/format';
 
+import { DateInput } from '@shared/ui/date-input';
+import { isBeforeAppMinDate } from '@core/constants/dates';
 type Filter = 'all' | 'today' | 'tomorrow' | 'late' | 'done' | 'important';
 type Sort = 'manual' | 'due';
 interface DueLabel {
@@ -56,6 +58,7 @@ const dayOf = (iso: string) => new Date(iso).setHours(0, 0, 0, 0);
 @Component({
   selector: 'app-todo-list-page',
   imports: [
+    DateInput,
     SearchSelect,
     SelectOption,
     Alert,
@@ -275,7 +278,7 @@ export class TodoListPage {
   add() {
     const l = this.list(),
       title = this.newTitle.trim();
-    if (!l || !title || this.busy()) return;
+    if (!l || !title || this.busy() || isBeforeAppMinDate(this.newDue)) return;
     // تبقى بطاقة الإضافة مفتوحة لإدخال بند تلو آخر
     // البند الجديد يُضاف أولاً (بجانب بطاقة الإضافة)، فنعود إلى الصفحة الأولى لرؤيته
     this.run(
@@ -391,7 +394,12 @@ export class TodoListPage {
 
   /** بديل السحب من لوحة المفاتيح: الأسهم على مقبض البند تنقله خطوة (RTL: اليمين/الأعلى قبله، اليسار/الأسفل بعده) */
   nudge(event: KeyboardEvent, index: number) {
-    const steps: Record<string, number> = { ArrowUp: -1, ArrowRight: -1, ArrowDown: 1, ArrowLeft: 1 };
+    const steps: Record<string, number> = {
+      ArrowUp: -1,
+      ArrowRight: -1,
+      ArrowDown: 1,
+      ArrowLeft: 1,
+    };
     const delta = steps[event.key];
     if (!delta) return;
     event.preventDefault();

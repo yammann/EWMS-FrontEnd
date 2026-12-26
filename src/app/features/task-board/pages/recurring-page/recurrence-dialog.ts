@@ -18,6 +18,8 @@ import { FormActions } from '@shared/ui/form-actions';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { localDateInput } from '@core/utils/format';
 
+import { DateInput } from '@shared/ui/date-input';
+import { isBeforeAppMinDate } from '@core/constants/dates';
 const TARGET_LABEL: Record<TaskTargetKind, string> = {
   Department: 'قسم',
   Office: 'مكتب',
@@ -27,7 +29,7 @@ const TARGET_LABEL: Record<TaskTargetKind, string> = {
 /** نافذة مهمة دورية: قالب + جهة + جدول */
 @Component({
   selector: 'app-recurrence-dialog',
-  imports: [SearchSelect, SelectOption, FormActions, Alert, FormsModule, Modal],
+  imports: [DateInput, SearchSelect, SelectOption, FormActions, Alert, FormsModule, Modal],
   templateUrl: './recurrence-dialog.html',
   styles: [
     `
@@ -109,7 +111,9 @@ export class RecurrenceDialog implements OnInit {
   }
 
   save() {
-    if (this.saving()) return;
+    // تاريخ أقدم من المسموح مكتوب باليد: الحقل يعرض الرسالة ولا نحفظ
+    if (this.saving() || isBeforeAppMinDate(this.startDate) || isBeforeAppMinDate(this.endDate))
+      return;
     const body: SaveRecurrenceRequest = {
       templateId: Number(this.templateId),
       targetType: this.kind(),

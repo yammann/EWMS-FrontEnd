@@ -39,6 +39,7 @@ import {
 import { responseMoney, syrianEquivalent } from '../../utils/response-pricing';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
+import { DateInput } from '@shared/ui/date-input';
 /** التكليف الذي يُكتب له الرد */
 export interface ResponseParent {
   assignmentId: number;
@@ -88,6 +89,7 @@ type PricedBuildingGroup = FormGroup<{
 @Component({
   selector: 'app-study-response-form-dialog',
   imports: [
+    DateInput,
     FormActions,
     SearchSelect,
     SelectOption,

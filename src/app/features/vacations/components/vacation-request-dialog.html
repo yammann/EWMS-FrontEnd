@@ -13,8 +13,8 @@
         </app-select>
       </label>
       <div class="two">
-        <label class="form-field"><span class="form-label">من تاريخ</span><input type="date" formControlName="startVac" [min]="today"></label>
-        <label class="form-field"><span class="form-label">إلى تاريخ</span><input type="date" formControlName="endVac" [min]="form.controls.startVac.value || today"></label>
+        <label class="form-field"><span class="form-label">من تاريخ</span><app-date-input formControlName="startVac" [min]="today" /></label>
+        <label class="form-field"><span class="form-label">إلى تاريخ</span><app-date-input formControlName="endVac" [min]="form.controls.startVac.value || today" /></label>
       </div>
       @if (form.controls.startVac.hasError('past')) { <p class="form-error">لا يمكن تقديم إجازة بتاريخ سابق، أقرب تاريخ للبداية هو اليوم.</p> }
       @if (form.hasError('dateRange')) { <p class="form-error">تاريخ النهاية يجب أن يساوي تاريخ البداية أو يليه.</p> }

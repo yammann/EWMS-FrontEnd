@@ -17,13 +17,16 @@
                    [attr.aria-invalid]="invalidNumber" [attr.aria-describedby]="invalidNumber ? 'study-request-number-error' : null">
             @if (invalidNumber) {
               <small class="form-error" id="study-request-number-error">{{ requestNumber.hasError('maxlength') ? 'الحد الأقصى 30 حرفاً.' : requestNumber.hasError('lettersAndDigits') ? lettersHint + '.'
-                : requestNumber.hasError('verbalNumber') ? '«' + verbalNumber + '» للطلب الشفهي: اختر «طلب شفهي» أو أدخل الرقم الرسمي.' : 'أدخل رقم الطلب.' }}</small>
+                : requestNumber.hasError('verbalNumber') ? (allowVerbal() ? '«' + verbalNumber + '» للطلب الشفهي: اختر «طلب شفهي» أو أدخل الرقم الرسمي.' : '«' + verbalNumber + '» ليس رقماً رسمياً: أدخل رقم الديوان المركزي.') : 'أدخل رقم الطلب.' }}</small>
             }
           </label>
-          <label class="check-inline"><input type="checkbox" formControlName="isVerbal">
-            <span>طلب شفهي <small class="hint">— لم يصل كتابه بعد: يُحفظ برقم «{{ verbalNumber }}» ويُسجَّل الرقم الرسمي لاحقاً</small></span></label>
+          <!-- لا طلب شفهي جديد (قرار المستخدم 2026-12-19): الخيار يظهر لطلب شفهي محفوظ فقط -->
+          @if (allowVerbal()) {
+            <label class="check-inline"><input type="checkbox" formControlName="isVerbal">
+              <span>طلب شفهي <small class="hint">— لم يصل كتابه بعد: يُحفظ برقم «{{ verbalNumber }}» ويُسجَّل الرقم الرسمي لاحقاً</small></span></label>
+          }
           </div>
-          <label class="form-field"><span class="form-label">تاريخ الطلب</span><input type="date" formControlName="requestDate"></label>
+          <label class="form-field"><span class="form-label">تاريخ الطلب</span><app-date-input formControlName="requestDate" /></label>
         </div>
         <div class="request-options form-grid-3">
           <label class="form-field"><span class="form-label">الاستعجال</span>
@@ -50,11 +53,11 @@
         <h3>الأرشيف</h3>
         <div class="form-grid-3">
           <label class="form-field"><span class="form-label">رقم أرشيف ديوان الوزارة</span><input autocomplete="off" formControlName="ministryArchiveNumber" maxlength="50"></label>
-          <label class="form-field"><span class="form-label">تاريخ أرشيف ديوان الوزارة</span><input type="date" formControlName="ministryArchiveDate"></label>
+          <label class="form-field"><span class="form-label">تاريخ أرشيف ديوان الوزارة</span><app-date-input formControlName="ministryArchiveDate" /></label>
           <label class="form-field"><span class="form-label">رقم أرشيف الجهة المستفيدة</span><input autocomplete="off" formControlName="beneficiaryArchiveNumber" maxlength="50"></label>
           <label class="form-field"><span class="form-label">رقم أرشيف ديوان الإدارة</span><input autocomplete="off" formControlName="adminArchiveNumber" maxlength="50"></label>
-          <label class="form-field"><span class="form-label">تاريخ أرشيف ديوان الإدارة</span><input type="date" formControlName="adminArchiveDate"></label>
-          <label class="form-field"><span class="form-label">تاريخ الإضافة</span><input type="date" formControlName="addedDate"></label>
+          <label class="form-field"><span class="form-label">تاريخ أرشيف ديوان الإدارة</span><app-date-input formControlName="adminArchiveDate" /></label>
+          <label class="form-field"><span class="form-label">تاريخ الإضافة</span><app-date-input formControlName="addedDate" /></label>
         </div>
       </section>
 

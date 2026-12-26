@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { money } from '@core/utils/format';
+import { priorityLabel } from '../../data-access/studies.models';
 import { UtcPipe } from '@shared/pipes/format.pipes';
 import { Alert } from '@shared/ui/alert';
 import { ConfirmService } from '@shared/ui/confirm.service';
@@ -144,6 +145,7 @@ export class StudyDocumentPage {
   dialog = signal<Dialog>(null);
 
   money = money;
+  priorityLabel = priorityLabel;
   responseMoney = responseMoney;
   syrianEquivalent = syrianEquivalent;
   notAvailable = StudyRecommendation.NotAvailable;

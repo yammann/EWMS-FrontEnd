@@ -18,6 +18,7 @@ import { dateOnly } from '../../utils/document-meta';
 import { optional } from '../../utils/form-rows';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
+import { DateInput } from '@shared/ui/date-input';
 /**
  * مهمة في مرحلة: توجَّه إلى قسم مشارك، أو مكتب من قسم مشارك، أو عضو في الفريق (جهة واحدة فقط).
  * الاختيارات من تفاصيل المشروع نفسها (الأقسام ومكاتبها وأعضاؤها) فلا تحتاج قوائم الهيكل، وتقتصر على القسم المسؤول عن المرحلة
@@ -26,7 +27,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
  */
 @Component({
   selector: 'app-study-task-form-dialog',
-  imports: [SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
+  imports: [DateInput, SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
   styleUrls: ['../../../../shared/styles/data-tools.scss', '../../styles/study-form.scss'],
   templateUrl: './task-form-dialog.html',
 })

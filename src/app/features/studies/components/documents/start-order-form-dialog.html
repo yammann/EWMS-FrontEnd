@@ -9,7 +9,7 @@
       <section class="form-section">
         <h3>بيان أمر البدء</h3>
         <div class="form-grid-2">
-          <label class="form-field"><span class="form-label">تاريخ الأمر</span><input type="date" formControlName="orderDate"></label>
+          <label class="form-field"><span class="form-label">تاريخ الأمر</span><app-date-input formControlName="orderDate" /></label>
           <label class="form-field"><span class="form-label">القسم المختص</span>
             <app-select formControlName="competentDepartmentId">
               <option [ngValue]="0" disabled>اختر القسم…</option>
@@ -42,8 +42,8 @@
       <section class="form-section">
         <h3>المحددات الزمنية</h3>
         <div class="form-grid-2">
-          <label class="form-field"><span class="form-label">تاريخ بدء الدراسة</span><input type="date" formControlName="studyStartDate"></label>
-          <label class="form-field"><span class="form-label">الحد الأقصى للإنهاء (Deadline)</span><input type="date" formControlName="studyDeadline">
+          <label class="form-field"><span class="form-label">تاريخ بدء الدراسة</span><app-date-input formControlName="studyStartDate" /></label>
+          <label class="form-field"><span class="form-label">الحد الأقصى للإنهاء (Deadline)</span><app-date-input formControlName="studyDeadline" />
             @if (form.controls.studyDeadline.touched && form.controls.studyDeadline.invalid) { <small class="form-error">الحد الأقصى للإنهاء مطلوب</small> }
             @else if (form.hasError('deadline')) { <small class="form-error">لا يسبق تاريخ البدء</small> }
             @else if (fromResponse().days) { <small class="hint">تاريخ البدء + المدة اللازمة في إشعار الرد ({{ fromResponse().days }} يوم تقويمي)</small> }</label>

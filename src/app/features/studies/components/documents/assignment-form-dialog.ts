@@ -38,6 +38,7 @@ import {
 import { dateOnly } from '../../utils/document-meta';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
+import { DateInput } from '@shared/ui/date-input';
 /** الطلب الذي يُصدر له التكليف (من صفحة الطلب، أو من التكليف نفسه عند التعديل) */
 export interface AssignmentParent {
   requestId: number;
@@ -60,13 +61,13 @@ const deadlineAfterReferral = (g: AbstractControl): ValidationErrors | null => {
 };
 
 /**
- * التكليف الداخلي (IPA) لطلب معتمد — حقول النموذج الورقي: القسم المتابع، الكود، الميزانية، ملخص النطاق،
+ * التكليف الداخلي (IPA) لطلب معتمد — حقول النموذج الورقي: القسم المتابع، الكود، الميزانية المرصودة للجهة المستفيدة، ملخص النطاق،
  * المخرجات المطلوبة، تاريخ الإحالة والحد الأقصى للرد، ودرجة الأهمية. يوقّعه رئيس الفرع بعد الإرسال.
  * طلب الفرع الجغرافي: تصدره إدارة المشاريع كالمركزية، وقسمه المتابع قسم التنسيق والارتباط (يرفض الخادم غيره).
  */
 @Component({
   selector: 'app-study-assignment-form-dialog',
-  imports: [SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
+  imports: [DateInput, SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
   styleUrls: ['../../../../shared/styles/data-tools.scss', '../../styles/study-form.scss'],
   templateUrl: './assignment-form-dialog.html',
 })
@@ -106,7 +107,6 @@ export class StudyAssignmentFormDialog implements OnInit {
       followingDepartmentId: [0, Validators.min(1)],
       assignmentDate: [localDateInput(), Validators.required],
       adminArchiveNumber: ['', Validators.maxLength(50)],
-      allocatedBudget: [null as number | null, Validators.min(0)],
       beneficiaryBudget: [null as number | null, Validators.min(0)],
       scopeSummary: ['', [Validators.required, Validators.maxLength(4000)]],
       needsTechnicalEvaluation: [true],
@@ -127,7 +127,6 @@ export class StudyAssignmentFormDialog implements OnInit {
       this.form.reset({
         followingDepartmentId: a.followingDepartmentId,
         assignmentDate: dateOnly(a.assignmentDate),
-        allocatedBudget: a.allocatedBudget,
         beneficiaryBudget: a.beneficiaryBudget ?? null,
         scopeSummary: a.scopeSummary,
         needsTechnicalEvaluation: a.needsTechnicalEvaluation,
@@ -229,7 +228,6 @@ export class StudyAssignmentFormDialog implements OnInit {
       followingDepartmentId: v.followingDepartmentId,
       assignmentDate: v.assignmentDate,
       ...(this.needsArchiveNumber() ? { adminArchiveNumber: v.adminArchiveNumber.trim() } : {}),
-      allocatedBudget: v.allocatedBudget,
       beneficiaryBudget: v.beneficiaryBudget,
       scopeSummary: v.scopeSummary.trim(),
       needsTechnicalEvaluation: v.needsTechnicalEvaluation,

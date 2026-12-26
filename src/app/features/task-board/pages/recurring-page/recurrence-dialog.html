@@ -35,8 +35,8 @@
         }
       </div>
       <div class="two">
-        <label class="form-field"><span class="form-label">البدء من</span><input name="start" type="date" [(ngModel)]="startDate"></label>
-        <label class="form-field"><span class="form-label">الانتهاء <small class="muted">(اختياري)</small></span><input name="end" type="date" [(ngModel)]="endDate" [min]="startDate"></label>
+        <label class="form-field"><span class="form-label">البدء من</span><app-date-input name="start" [(ngModel)]="startDate" /></label>
+        <label class="form-field"><span class="form-label">الانتهاء <small class="muted">(اختياري)</small></span><app-date-input name="end" [(ngModel)]="endDate" [min]="startDate" /></label>
       </div>
       <label class="form-field"><span class="form-label">مدة التسليم <small class="muted">(أيام من يوم الإنشاء — فارغ = مدة القالب)</small></span>
         <input autocomplete="off" name="due" type="number" min="0" max="365" [(ngModel)]="dueAfterDays"></label>

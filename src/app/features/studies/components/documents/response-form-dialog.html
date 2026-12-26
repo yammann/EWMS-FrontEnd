@@ -10,7 +10,7 @@
       <section class="form-section">
         <h3>القسم المتابع</h3>
         <div class="form-grid-2">
-          <label class="form-field"><span class="form-label">تاريخ الرد</span><input type="date" formControlName="responseDate"></label>
+          <label class="form-field"><span class="form-label">تاريخ الرد</span><app-date-input formControlName="responseDate" /></label>
           <label class="form-field"><span class="form-label">التوصية الفنية النهائية</span>
             <app-select formControlName="recommendation">@for (r of recommendations; track r.value) { <option [ngValue]="r.value">{{ r.label }}</option> }</app-select>
             @if (form.controls.recommendation.value === 3) { <small class="hint">«غير متاح»: لا يُصدر بعد هذا الرد أمر بدء.</small> }</label>

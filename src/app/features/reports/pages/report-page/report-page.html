@@ -19,7 +19,7 @@
               <span class="field-label">{{ f.label }}@if (f.required) { <b class="req" aria-hidden="true">*</b> }</span>
               @switch (f.type) {
                 @case ('date') {
-                  <input #i type="date" [value]="values()[f.key] ?? ''" [required]="f.required" (change)="set(f.key, i.value)">
+                  <app-date-input #i [value]="values()[f.key] ?? ''" [required]="f.required" (change)="set(f.key, i.value)" />
                 }
                 @case ('number') {
                   <input autocomplete="off" #i type="number" min="0" inputmode="numeric" [value]="values()[f.key] ?? ''" [placeholder]="f.hint ?? ''"

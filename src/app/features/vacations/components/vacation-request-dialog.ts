@@ -21,6 +21,7 @@ import {
 import { notInPast, vacationDateRange } from '../utils/vacation-validators';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
+import { DateInput } from '@shared/ui/date-input';
 /**
  * نافذة «تقديم طلب إجازة» (صفحة «إجازاتي»، 2026-10-13): النوع والمدة ومعاينة أيام العمل والسبب والمرفقات.
  * تُحسب المدة بأيام العمل (بلا الجمعة والعطل الرسمية)، ولا تقديم بأثر رجعي. تُطلق submitted بالطلب المقدَّم.
@@ -28,6 +29,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 @Component({
   selector: 'app-vacation-request-dialog',
   imports: [
+    DateInput,
     SearchSelect,
     SelectOption,
     Modal,

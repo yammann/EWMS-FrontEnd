@@ -25,7 +25,7 @@
             }
             @case (4) {
               <label class="form-field"><span class="form-label">{{ f.label }}@if (f.isRequired) {<b class="req">*</b>}</span>
-                <input #dt type="date" [value]="text(f)" (input)="set(f, dt.value || null)"></label>
+                <app-date-input #dt [value]="text(f)" (change)="set(f, dt.value || null)" /></label>
             }
             @case (5) {
               <label class="form-field"><span class="form-label">{{ f.label }}@if (f.isRequired) {<b class="req">*</b>}</span>

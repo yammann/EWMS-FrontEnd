@@ -36,8 +36,8 @@
       <label class="toggle-row"><input type="checkbox" formControlName="ramadanEnabled"><span class="toggle-text"><strong>تفعيل دوام رمضان ورسائله</strong><small>بلا تاريخ لا يُعتبر أي يوم من رمضان</small></span></label>
       @if (form.controls.ramadanEnabled.value) {
         <div class="grid-4">
-          <label class="form-field"><span class="form-label">أول رمضان</span><input type="date" formControlName="ramadanStart"></label>
-          <label class="form-field"><span class="form-label">آخر رمضان</span><input type="date" formControlName="ramadanEnd"></label>
+          <label class="form-field"><span class="form-label">أول رمضان</span><app-date-input formControlName="ramadanStart" /></label>
+          <label class="form-field"><span class="form-label">آخر رمضان</span><app-date-input formControlName="ramadanEnd" /></label>
           <label class="form-field"><span class="form-label">بداية دوام رمضان</span><input type="time" formControlName="ramadanWorkStart"></label>
           <label class="form-field"><span class="form-label">نهاية دوام رمضان</span><input type="time" formControlName="ramadanWorkEnd"></label>
         </div>

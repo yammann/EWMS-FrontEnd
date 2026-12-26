@@ -11,13 +11,24 @@ import { ReportLogEntry, ReportOption } from '../../data-access/report.models';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { liveReload } from '@core/services/live-reload';
 
+import { DateInput } from '@shared/ui/date-input';
 /**
  * سجل سحب التقارير (ViewReportLog): من سحب أي تقرير، بأي فلاتر، وكم صفاً، ومتى — Excel والطباعة، ومعها تصدير
  * صفحة التركيبات ولوحة المهام (المعاينة لا تُسجَّل). الحد في الخادم: سحوبات موظفي فرعي، والمؤسسة كلها لنظرتها.
  */
 @Component({
   selector: 'app-report-log-page',
-  imports: [SearchSelect, SelectOption, PageHeader, Alert, EmptyState, Pager, DatePipe, UtcPipe],
+  imports: [
+    DateInput,
+    SearchSelect,
+    SelectOption,
+    PageHeader,
+    Alert,
+    EmptyState,
+    Pager,
+    DatePipe,
+    UtcPipe,
+  ],
   styleUrls: [
     '../../../../shared/styles/page-base.scss',
     '../../../../shared/styles/data-tools.scss',
@@ -35,8 +46,8 @@ import { liveReload } from '@core/services/live-reload';
           </app-select>
           <input autocomplete="off" #q class="search" type="search" placeholder="اسم المستخدم" [value]="search()" aria-label="اسم المستخدم"
                  (change)="search.set(q.value.trim()); reload()" (keydown.enter)="search.set(q.value.trim()); reload()">
-          <label class="period">من <input #f type="date" [value]="from()" (change)="from.set(f.value); reload()"></label>
-          <label class="period">إلى <input #t type="date" [value]="to()" (change)="to.set(t.value); reload()"></label>
+          <label class="period">من <app-date-input #f [value]="from()" (change)="from.set(f.value); reload()" /></label>
+          <label class="period">إلى <app-date-input #t [value]="to()" (change)="to.set(t.value); reload()" /></label>
         </div>
       </div>
 

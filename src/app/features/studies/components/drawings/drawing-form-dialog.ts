@@ -25,6 +25,7 @@ import { dateOnly } from '../../utils/document-meta';
 import { optional } from '../../utils/form-rows';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
+import { DateInput } from '@shared/ui/date-input';
 /**
  * مخطط في المشروع (معماري، إنشائي، كهرباء وميكانيك، تصميم داخلي، تقني): الاسم والرقم والتاريخ والوصف.
  * غير المعماري «مبني على» نسخة معمارية معتمدة من المشروع. لا خانة حالة (2026-12-10): الإرسال للمراجعة بزر
@@ -34,7 +35,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
  */
 @Component({
   selector: 'app-study-drawing-form-dialog',
-  imports: [SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
+  imports: [DateInput, SearchSelect, SelectOption, ReactiveFormsModule, Modal, Alert, FormActions],
   styleUrls: ['../../../../shared/styles/data-tools.scss', '../../styles/study-form.scss'],
   template: `
     <app-modal [heading]="drawing() ? 'تعديل المخطط' : 'مخطط جديد'" [subheading]="project().code" [busy]="saving()" (closed)="closed.emit()">
@@ -51,7 +52,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
               @if (form.controls.drawingNumber.touched && form.controls.drawingNumber.invalid) { <small class="form-error">رقم المخطط مطلوب</small> }</label>
             <label class="form-field full"><span class="form-label">اسم المخطط</span><input autocomplete="off" formControlName="name" maxlength="200">
               @if (form.controls.name.touched && form.controls.name.invalid) { <small class="form-error">اسم المخطط مطلوب</small> }</label>
-            <label class="form-field"><span class="form-label">تاريخ المخطط</span><input type="date" formControlName="drawingDate"></label>
+            <label class="form-field"><span class="form-label">تاريخ المخطط</span><app-date-input formControlName="drawingDate" /></label>
             @if (orgWide() && !drawing()) {
               <label class="form-field"><span class="form-label">القسم المُصدِر</span>
                 <app-select formControlName="departmentId">

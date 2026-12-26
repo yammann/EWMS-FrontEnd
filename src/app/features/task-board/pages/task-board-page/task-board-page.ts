@@ -39,6 +39,7 @@ import { DAY_MS } from '@core/utils/format';
 import { readChoice, writeStored } from '@core/utils/storage';
 import { Alert } from '@shared/ui/alert';
 
+import { DateInput } from '@shared/ui/date-input';
 const VIEW_KEY = 'ewms_task_view';
 const VIEWS = ['board', 'calendar'] as const;
 
@@ -56,6 +57,7 @@ interface Column {
 @Component({
   selector: 'app-task-board',
   imports: [
+    DateInput,
     Alert,
     ActionButton,
     SearchSelect,

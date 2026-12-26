@@ -113,7 +113,7 @@
             <button type="button" class="icon-btn-sm" (click)="showPass.set(!showPass())" [attr.aria-label]="showPass() ? 'إخفاء' : 'إظهار'"><app-icon [name]="showPass() ? 'eyeSlash' : 'eye'" /></button>
           </span></label>
         <label class="form-field"><span class="form-label">إصدار البرنامج الثابت <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="firmware" dir="ltr" maxlength="100"></label>
-        <label class="form-field"><span class="form-label">تاريخ التركيب <small class="hint">(اختياري)</small></span><input type="date" formControlName="installDate" [max]="today"></label>
+        <label class="form-field"><span class="form-label">تاريخ التركيب <small class="hint">(اختياري)</small></span><app-date-input formControlName="installDate" [max]="today" /></label>
         <label class="form-field"><span class="form-label">الحالة</span>
           <app-select formControlName="status">@for (s of statuses; track s.value) { <option [ngValue]="s.value">{{ s.label }}</option> }</app-select>
           <small class="hint">«أُزيل» للأجهزة المفكوكة مع بقاء سجلها؛ الحذف لأخطاء الإدخال فقط</small></label>

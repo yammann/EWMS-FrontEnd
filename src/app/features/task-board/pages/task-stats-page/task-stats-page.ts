@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { AssignedTaskService } from '../../data-access/assigned-task.service';
 import { TaskStats } from '../../data-access/assigned-task.models';
 import { StatTile } from '@shared/ui/stat-tile';
@@ -10,13 +9,14 @@ import { latestRequest } from '@shared/ui/track-request';
 import { liveReload } from '@core/services/live-reload';
 import { AR_MONTHS, DAY_MS, localDateInput } from '@core/utils/format';
 
+import { DateInput } from '@shared/ui/date-input';
 /**
  * إحصائيات المهام لمن يملك ViewTaskStats، ضمن مهام نطاقه فقط: الإنجاز في الموعد، متوسط زمن التنفيذ، المتأخرات،
  * وجدول لكل جهة (قسم/مكتب/موظف) وحركة الأشهر. الفترة تُحسب على تاريخ إنشاء المهمة.
  */
 @Component({
   selector: 'app-task-stats-page',
-  imports: [PageHeader, EmptyState, Alert, FormsModule, StatTile],
+  imports: [DateInput, PageHeader, EmptyState, Alert, StatTile],
   styleUrls: [
     '../../../../shared/styles/page-base.scss',
     '../../../../shared/styles/data-tools.scss',

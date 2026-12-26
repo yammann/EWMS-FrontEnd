@@ -27,13 +27,23 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { ActionButton } from '@shared/ui/action-button';
 import { liveReload } from '@core/services/live-reload';
 
+import { DateInput } from '@shared/ui/date-input';
 /**
  * صفحة تقرير: فلاتر يبنيها الخادم (خياراتها ضمن حدود المستخدم) ← معاينة أول الصفوف مع العدد الكلي ← Excel أو طباعة A4.
  * الفلاتر في عنوان الصفحة (?department=3…) فتبقى عند التحديث والرجوع من الطباعة. المعاينة لا تُسجَّل؛ Excel والطباعة يُسجَّلان.
  */
 @Component({
   selector: 'app-report-page',
-  imports: [ActionButton, SearchSelect, SelectOption, PageHeader, Alert, EmptyState, Icon],
+  imports: [
+    DateInput,
+    ActionButton,
+    SearchSelect,
+    SelectOption,
+    PageHeader,
+    Alert,
+    EmptyState,
+    Icon,
+  ],
   styleUrls: [
     '../../../../shared/styles/page-base.scss',
     '../../../../shared/styles/data-tools.scss',

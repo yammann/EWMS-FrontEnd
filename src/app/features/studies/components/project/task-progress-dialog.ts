@@ -11,6 +11,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 /**
  * تحديث إنجاز مهمة (للمكلَّف أو مكتبه أو موظفي قسمه، علم canUpdateProgress): النسبة 0–100 والحالة.
  * تتبدّل الحالة تلقائياً مع النسبة (0 لم تبدأ، 100 منجزة، بينهما قيد التنفيذ) ويمكن تعديلها يدوياً.
+ * لا رجوع (قرار المستخدم 2026-12-19): النسبة تزيد ولا تنقص عن المحفوظة، والحالة لا تعود إلى ما قبل الحالية.
  * أول تقدّم يحرّك مرحلة المهمة إلى «قيد التنفيذ»، والخادم يحسب نسبة المرحلة والمشروع من الأوزان.
  */
 @Component({
@@ -27,9 +28,12 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
             <p class="alert alert-warning" role="status">تكتمل المهمة برفع تقرير ضبط الجودة (PDF) من صفحة المشروع، ولا تُنجَز يدوياً دونه.</p>
           }
           <label class="form-field"><span class="form-label">نسبة الإنجاز: <strong>{{ form.controls.progress.value }}%</strong></span>
-            <input type="range" formControlName="progress" min="0" [max]="maxProgress()" step="5" (input)="sync()">
-            <input autocomplete="off" type="number" formControlName="progress" min="0" [max]="maxProgress()" step="1" (input)="sync()" aria-label="نسبة الإنجاز">
-            @if (form.hasError('needsReport')) { <small class="form-error">تكتمل المهمة برفع التقرير</small> }</label>
+            <!-- الشريط يبقى من 0 كي يطابق موضعه النسبة؛ السحب دون المحفوظة يُعاد إليها -->
+            <input type="range" formControlName="progress" min="0" [max]="maxProgress()" step="5" (input)="slide()">
+            <input autocomplete="off" type="number" formControlName="progress" [min]="minProgress()" [max]="maxProgress()" step="1" (input)="sync()" aria-label="نسبة الإنجاز">
+            @if (form.hasError('needsReport')) { <small class="form-error">تكتمل المهمة برفع التقرير</small> }
+            @else if (form.hasError('decrease')) { <small class="form-error">لا يمكن إنقاص نسبة الإنجاز عن {{ minProgress() }}%</small> }
+            @else if (minProgress() > 0) { <small class="hint">يمكن زيادة النسبة فقط (المحفوظة {{ minProgress() }}%)</small> }</label>
           <label class="form-field"><span class="form-label">الحالة</span>
             <app-select formControlName="status">@for (s of statusOptions(); track s.value) { <option [ngValue]="s.value">{{ s.label }}</option> }</app-select></label>
         </div>
@@ -52,10 +56,14 @@ export class StudyTaskProgressDialog implements OnInit {
   /** مهمة «رفع تقرير ضبط الجودة» بلا تقرير بعد: كل نسبة دون الإنجاز مسموحة، والإنجاز برفع التقرير فقط */
   needsReport = computed(() => !!this.task().isQualityReport && !this.task().qualityReport);
   maxProgress = computed(() => (this.needsReport() ? 99 : 100));
+  /** النسبة المحفوظة: لا يُنزل عنها */
+  minProgress = computed(() => this.task().progress ?? 0);
+  /** لا عودة إلى حالة قبل الحالية (منجزة لا تعود قيد التنفيذ، وقيد التنفيذ لا تعود لم تبدأ) */
   statusOptions = computed(() =>
-    this.needsReport()
-      ? TASK_STATUSES.filter((s) => s.value !== StudyTaskStatus.Done)
-      : TASK_STATUSES,
+    TASK_STATUSES.filter(
+      (s) =>
+        s.value >= this.task().status && !(this.needsReport() && s.value === StudyTaskStatus.Done),
+    ),
   );
 
   form = this.fb.nonNullable.group(
@@ -64,32 +72,48 @@ export class StudyTaskProgressDialog implements OnInit {
       status: [StudyTaskStatus.NotStarted as StudyTaskStatus],
     },
     {
-      validators: (group) =>
-        this.reportRequired &&
-        (Number(group.get('progress')?.value) >= 100 ||
-          group.get('status')?.value === StudyTaskStatus.Done)
-          ? { needsReport: true }
-          : null,
+      validators: (group) => {
+        const progress = Number(group.get('progress')?.value);
+        if (
+          this.reportRequired &&
+          (progress >= 100 || group.get('status')?.value === StudyTaskStatus.Done)
+        )
+          return { needsReport: true };
+        if (progress < this.floor || Number(group.get('status')?.value) < this.statusFloor)
+          return { decrease: true };
+        return null;
+      },
     },
   );
-  /** يُضبط في ngOnInit: المدخل task لا يُقرأ عند إنشاء النموذج */
+  /** تُضبط في ngOnInit: المدخل task لا يُقرأ عند إنشاء النموذج */
   private reportRequired = false;
+  private floor = 0;
+  private statusFloor: number = StudyTaskStatus.NotStarted;
 
   ngOnInit() {
     this.reportRequired = this.needsReport();
+    this.floor = this.minProgress();
+    this.statusFloor = this.task().status;
     this.form.setValue({ progress: this.task().progress, status: this.task().status });
   }
 
-  /** الحالة تتبع النسبة */
+  /** الحالة تتبع النسبة — دون أن تعود إلى ما قبل الحالة المحفوظة */
   sync() {
     const p = Number(this.form.controls.progress.value) || 0;
-    this.form.controls.status.setValue(
+    const byProgress =
       p >= 100
         ? StudyTaskStatus.Done
         : p > 0
           ? StudyTaskStatus.InProgress
-          : StudyTaskStatus.NotStarted,
-    );
+          : StudyTaskStatus.NotStarted;
+    this.form.controls.status.setValue(Math.max(byProgress, this.statusFloor) as StudyTaskStatus);
+  }
+
+  /** السحب دون النسبة المحفوظة يُعاد إليها (الحقل الرقمي يُظهر خطأً بدلاً من ذلك كي لا تنقطع الكتابة) */
+  slide() {
+    if (Number(this.form.controls.progress.value) < this.floor)
+      this.form.controls.progress.setValue(this.floor);
+    this.sync();
   }
 
   save() {

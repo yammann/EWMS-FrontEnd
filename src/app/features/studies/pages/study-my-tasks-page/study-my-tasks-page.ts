@@ -220,26 +220,22 @@ export class StudyMyTasksPage {
   }
 
   // ─────────── السحب والإفلات ───────────
-  /** السحب لمن يحدّث الإنجاز فقط؛ والخادم يرفض ما لا يجوز (مرحلة مغلقة، مشروع غير جارٍ) فتعود البطاقة */
-  canDrop = (drag: CdkDrag<StageTask>) => drag.data.canUpdateProgress;
+  /**
+   * السحب لمن يحدّث الإنجاز فقط، وإلى الأمام فقط (قرار المستخدم 2026-12-19: الإنجاز يزيد ولا ينقص)؛
+   * والخادم يرفض ما لا يجوز (مرحلة مغلقة، مشروع غير جارٍ) فتعود البطاقة
+   */
+  canDrop = (drag: CdkDrag<StageTask>, drop: CdkDropList<StudyTaskStatus>) =>
+    drag.data.canUpdateProgress && drop.data >= drag.data.status;
 
   async drop(event: CdkDragDrop<StudyTaskStatus>) {
     if (event.previousContainer === event.container) return;
     const task = event.item.data as StageTask;
     const to = event.container.data;
+    if (to < task.status) return;
 
     if (to === StudyTaskStatus.Done) {
       if (!(await this.confirm.ask(`تسجيل «${task.title}» منجزة بنسبة 100%؟`, 'تأكيد'))) return;
       this.apply(task, 100, to);
-    } else if (to === StudyTaskStatus.NotStarted) {
-      if (
-        !(await this.confirm.ask(
-          `إعادة «${task.title}» إلى «لم تبدأ»؟ تُصفَّر نسبة إنجازها.`,
-          'تصفير',
-        ))
-      )
-        return;
-      this.apply(task, 0, to);
     } else if (task.progress > 0 && task.progress < 100) {
       this.apply(task, task.progress, to);
     } else {

@@ -12,6 +12,14 @@ import { ownerLink, ownerQuery } from '../../utils/document-meta';
 import { liveReload } from '@core/services/live-reload';
 
 /**
+ * الأحدث أولاً: الخادم يرتّب بالأقدم (Id تصاعدياً) فتنزل المستندات الجديدة إلى أسفل القائمة.
+ * سطور التواقيع تُنشأ عند إرسال المستند (وتُعاد عند إعادة إرساله)، فرقمها الأكبر هو الأحدث.
+ */
+function newestFirst(list: readonly StudyApprovalQueueItem[]): StudyApprovalQueueItem[] {
+  return [...list].sort((a, b) => b.approvalId - a.approvalId);
+}
+
+/**
  * «بانتظار توقيعي»: سطور التواقيع التي يستطيع المستخدم التوقيع عليها الآن (صفته وحدّها ودوره في الترتيب).
  * يُفتح المستند للمراجعة قبل القرار؛ وما لم تُبنَ صفحته بعد (المشروع وCDA) يُقرَّر من هنا مباشرة.
  */
@@ -87,7 +95,9 @@ export class StudyApprovalsPage {
   }
 
   load() {
-    this.latest(this.service.pending(), this.loading, this.error, (list) => this.items.set(list));
+    this.latest(this.service.pending(), this.loading, this.error, (list) =>
+      this.items.set(newestFirst(list)),
+    );
   }
 
   link(a: StudyApprovalQueueItem) {

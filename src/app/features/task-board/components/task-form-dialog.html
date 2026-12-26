@@ -61,7 +61,7 @@
 
         <label class="form-field">
           <span class="form-label">تاريخ التسليم <small class="muted">(اختياري)</small></span>
-          <input type="date" formControlName="dueDate" [min]="mode() === 'edit' ? '' : today">
+          <app-date-input formControlName="dueDate" [min]="mode() === 'edit' ? '' : today" />
         </label>
 
         <label class="form-field">

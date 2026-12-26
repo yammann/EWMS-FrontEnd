@@ -12,6 +12,7 @@ import { latestRequest } from '@shared/ui/track-request';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { liveReload } from '@core/services/live-reload';
 
+import { DateInput } from '@shared/ui/date-input';
 /**
  * تقارير قطع الغيار (قرار المستخدم 2026-10-05 — بلا نسب التكلفة للأقسام): قيمة المخزون، أكثر القطع صرفاً في الفترة،
  * وأعلى الأجهزة تكلفة على مدى عمرها مع تنبيه «إصلاحه أغلى من استبداله» حسب حد نوع الجهاز.
@@ -19,6 +20,7 @@ import { liveReload } from '@core/services/live-reload';
 @Component({
   selector: 'app-spare-parts-report-page',
   imports: [
+    DateInput,
     SearchSelect,
     SelectOption,
     PageHeader,

@@ -33,7 +33,7 @@
   min-width: 140px;
 }
 /* حقل تاريخ داخل شريط الفلاتر: «من [تاريخ]» «إلى [تاريخ]» */
-.filters-row input[type='date'] {
+.filters-row app-date-input {
   width: auto;
 }
 .inline-field {

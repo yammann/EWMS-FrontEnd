@@ -27,6 +27,7 @@ import {
   StudyRequest,
   StudyResponse,
   StudyStartOrder,
+  priorityLabel,
 } from '../../data-access/studies.models';
 import {
   DOCUMENT_KINDS,
@@ -39,6 +40,7 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { liveReload } from '@core/services/live-reload';
 import { dayText } from '@core/utils/format';
 
+import { DateInput } from '@shared/ui/date-input';
 const PAGE_SIZE = 20;
 
 /** تبويبات الصفحة: المستندات الأربعة، ومعاملات الديوان بين الردود وأوامر البدء (ترتيب السلسلة) */
@@ -97,7 +99,7 @@ function toRows(kind: StudyDocumentKind, result: PagedResult<unknown>): ListRow[
           date,
           title: a.mainBeneficiary,
           subtitle: 'الطلب ' + a.requestNumber,
-          extra: [a.followingDepartmentName, a.priorityName, dayText(a.responseDeadline)],
+          extra: [a.followingDepartmentName, priorityLabel(a), dayText(a.responseDeadline)],
         };
       }
       case 'responses': {
@@ -143,6 +145,7 @@ function toRows(kind: StudyDocumentKind, result: PagedResult<unknown>): ListRow[
 @Component({
   selector: 'app-study-documents-page',
   imports: [
+    DateInput,
     SearchSelect,
     SelectOption,
     DatePipe,

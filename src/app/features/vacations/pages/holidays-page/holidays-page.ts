@@ -17,6 +17,7 @@ import { vacationDateRange } from '../../utils/vacation-validators';
 import { daysAr, fridaysAr } from '@core/utils/arabic-count';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
+import { DateInput } from '@shared/ui/date-input';
 const DAY_NAMES = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
 type HolidayBody = { name: string; startDate: string; endDate: string | null };
@@ -28,6 +29,7 @@ type HolidayBody = { name: string; startDate: string; endDate: string | null };
 @Component({
   selector: 'app-holidays-page',
   imports: [
+    DateInput,
     SearchSelect,
     SelectOption,
     PageHeader,
