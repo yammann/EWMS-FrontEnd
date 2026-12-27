@@ -53,7 +53,7 @@ const FOCUSABLE =
             <div>
               @if (kicker()) { <span class="panel-kicker">{{ kicker() }}</span> }
               <h2 [id]="titleId">{{ heading() }}</h2>
-              @if (subheading()) { <p class="modal-sub">{{ subheading() }}</p> }
+              @if (subheading()) { <p class="modal-sub"><bdi>{{ subheading() }}</bdi></p> }
             </div>
             <button type="button" class="modal-close" aria-label="إغلاق" (click)="requestClose()" [disabled]="busy()">
               <app-icon name="xmark" [weight]="2.2" />
@@ -72,7 +72,7 @@ const FOCUSABLE =
 export class Modal implements OnDestroy {
   heading = input('');
   kicker = input('');
-  /** سطر توضيحي تحت العنوان */
+  /** سطر توضيحي تحت العنوان (كود لاتيني غالباً: يُعزل اتجاهه كي لا تنقلب مقاطعه) */
   subheading = input('');
   size = input<'md' | 'lg'>('md');
   role = input<'dialog' | 'alertdialog'>('dialog');
