@@ -1,6 +1,12 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { Alert } from '@shared/ui/alert';
 import { FormActions } from '@shared/ui/form-actions';
 import { Modal } from '@shared/ui/modal';
@@ -17,15 +23,19 @@ import {
 import { dateOnly } from '../../utils/document-meta';
 import { endDateLockHint, endDateLocked } from '../../utils/end-date';
 import { optional } from '../../utils/form-rows';
+import { budgetHint, exceedsBudget, weightBudget } from '../../utils/weights';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
 import { DateInput } from '@shared/ui/date-input';
+/** وزن مقترح لمهمة جديدة (أو المتاح إن كان أقل) */
+const DEFAULT_WEIGHT = 10;
+
 /**
  * مهمة في مرحلة: توجَّه إلى قسم مشارك، أو مكتب من قسم مشارك، أو عضو في الفريق (جهة واحدة فقط).
  * الاختيارات من تفاصيل المشروع نفسها (الأقسام ومكاتبها وأعضاؤها) فلا تحتاج قوائم الهيكل، وتقتصر على القسم المسؤول عن المرحلة
  * (قسمه ومكاتبه وأعضاؤه) إن كان لها قسم مسؤول — كما يشترط الخادم؛ ومرحلة ضبط الجودة تُسند إلى أي قسم مشارك أو عضو في الفريق.
  * تحديث نسبة الإنجاز للمكلَّف وحده من نافذته (TaskProgressDialog).
- * نهاية مخططة محددة تُعدَّل بسبب من زر «تعديل النهاية» لا من هنا (2026-12-20).
+ * الوزن: مجموع أوزان مهام المرحلة لا يتجاوز 100%. ونهاية مخططة محددة تُعدَّل بسبب من زر «تعديل النهاية» لا من هنا (2026-12-20).
  */
 @Component({
   selector: 'app-study-task-form-dialog',
@@ -41,6 +51,8 @@ export class StudyTaskFormDialog implements OnInit {
   stage = input.required<ProjectStage>();
   /** null = مهمة جديدة */
   task = input<StageTask | null>(null);
+  /** مهام المرحلة التي يراها المستخدم (لحساب المتاح من وزنها) */
+  tasks = input<readonly StageTask[]>([]);
   saved = output<StageTask>();
   closed = output<void>();
 
@@ -48,6 +60,19 @@ export class StudyTaskFormDialog implements OnInit {
   saving = signal(false);
   error = signal('');
 
+  private budget = computed(() =>
+    weightBudget(
+      this.tasks()
+        .filter((t) => t.id !== this.task()?.id)
+        .map((t) => t.weight),
+    ),
+  );
+  /** المتاح يُعرض لمن تصله مهام المرحلة كلها؛ وغيره يرى المتاح في رسالة الخادم إن تجاوزه */
+  weightHint = computed(() =>
+    this.tasks().length >= this.stage().tasksTotal ? budgetHint(this.budget()) : '',
+  );
+  private weightFits = (c: AbstractControl): ValidationErrors | null =>
+    exceedsBudget(c.value, this.budget(), this.task()?.weight) ? { budget: true } : null;
   endLocked = computed(() => endDateLocked(this.task()));
   endLockHint = computed(() => endDateLockHint(this.task()));
 
@@ -60,7 +85,7 @@ export class StudyTaskFormDialog implements OnInit {
       officeDepartmentId: [0],
       officeId: [0],
       assigneeUserId: [0],
-      weight: [10, [Validators.required, Validators.min(0)]],
+      weight: [0, [Validators.required, Validators.min(0), this.weightFits]],
       plannedStartDate: [''],
       plannedEndDate: [''],
     },
@@ -123,6 +148,7 @@ export class StudyTaskFormDialog implements OnInit {
   ngOnInit() {
     const t = this.task();
     if (!t) {
+      this.form.controls.weight.setValue(Math.min(DEFAULT_WEIGHT, this.budget().available));
       // مهمة جديدة: القسم المسؤول عن المرحلة معبّأ مسبقاً (وحده إن كان الخيار الوحيد)؛ مرحلة الجودة تُترك ليختار القسم المقصود
       const resp = this.stage().responsibleDepartmentId;
       if (resp && this.scoped() && this.departments().some((d) => d.departmentId === resp))

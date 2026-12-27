@@ -98,7 +98,7 @@
   @defer (on immediate) { <app-study-stage-form-dialog [project]="project()" [stage]="d.stage" (closed)="stageDialog.set(null)" (saved)="done('حُفظت المرحلة', 'save'); stageDialog.set(null)" /> }
 }
 @if (taskDialog(); as d) {
-  @defer (on immediate) { <app-study-task-form-dialog [project]="project()" [stage]="d.stage" [task]="d.task" (closed)="taskDialog.set(null)" (saved)="done('حُفظت المهمة', 'save'); taskDialog.set(null)" /> }
+  @defer (on immediate) { <app-study-task-form-dialog [project]="project()" [stage]="d.stage" [task]="d.task" [tasks]="tasksOf(d.stage.id)" (closed)="taskDialog.set(null)" (saved)="done('حُفظت المهمة', 'save'); taskDialog.set(null)" /> }
 }
 @if (endDateDialog(); as d) {
   @defer (on immediate) { <app-study-date-reason-dialog [heading]="d.kind === 'stage' ? 'تعديل نهاية المرحلة' : 'تعديل نهاية المهمة'" [subheading]="d.name"

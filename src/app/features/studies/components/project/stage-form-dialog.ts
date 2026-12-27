@@ -20,9 +20,13 @@ import {
 } from '../../data-access/studies.models';
 import { dateOnly } from '../../utils/document-meta';
 import { endDateLockHint, endDateLocked } from '../../utils/end-date';
+import { inVersion } from '../../utils/project-steps';
+import { budgetHint, exceedsBudget, weightBudget } from '../../utils/weights';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
 import { DateInput } from '@shared/ui/date-input';
+/** وزن مقترح لمرحلة جديدة (أو المتاح إن كان أقل) */
+const DEFAULT_WEIGHT = 10;
 const sameName = (a: string, b: string) =>
   a.trim().toLocaleLowerCase('ar') === b.trim().toLocaleLowerCase('ar');
 
@@ -31,7 +35,7 @@ const sameName = (a: string, b: string) =>
  * وتواريخها المخططة، والقسم المسؤول عنها. مراحل المستندات يُنشئها النظام مع المشروع ولا تُعدَّل هنا.
  * القسم المسؤول: مرحلة الجودة (المشروع عند ضبط الجودة) لقسم ضبط الجودة، ومرحلة عمل الفرع الجغرافي للتنسيق والارتباط
  * (يملؤهما الخادم)، ومرحلة عمل المركزية من الأقسام المشاركة.
- * نهاية مخططة محددة تُعدَّل بسبب من زر «تعديل النهاية» لا من هنا (2026-12-20).
+ * الوزن: مجموع أوزان المراحل لا يتجاوز 100%. ونهاية مخططة محددة تُعدَّل بسبب من زر «تعديل النهاية» لا من هنا (2026-12-20).
  * التحرير: الاسم قابل للتعديل، والحالة «لم تبدأ/قيد التنفيذ» فقط (الإغلاق بإجرائه).
  */
 @Component({
@@ -50,7 +54,8 @@ const sameName = (a: string, b: string) =>
               @if (form.controls.name.hasError('duplicate')) { <small class="form-error">في المشروع مرحلة بهذا الاسم</small> }
               @if (stage()?.isQualityReport) { <small class="hint">مرحلة إلزامية: اسمها ثابت ولا تُحذف.</small> }</label>
             <label class="form-field"><span class="form-label">الوزن في نسبة المشروع</span><input autocomplete="off" type="number" formControlName="weight" min="0" step="any">
-              <small class="hint">حصّتها من إنجاز المشروع بين مراحل العمل</small></label>
+              @if (form.controls.weight.hasError('budget')) { <small class="form-error">مجموع أوزان المراحل لا يتجاوز 100%. {{ weightHint() }}</small> }
+              @else { <small class="hint">{{ weightHint() || 'حصّتها من إنجاز المشروع، ومجموع أوزان المراحل لا يتجاوز 100%' }}</small> }</label>
             <label class="form-field"><span class="form-label">القسم المسؤول</span>
               @if (fixedDepartment(); as fixed) {
                 <input autocomplete="off" [value]="fixed.name" disabled>
@@ -122,6 +127,22 @@ export class StudyStageFormDialog implements OnInit {
         : null,
   );
 
+  /** أوزان المراحل الأخرى كما يحسبها الخادم: العمل والجودة معاً من إصدار المرحلة نفسها (والجديدة من إصدار المشروع) */
+  private budget = computed(() => {
+    const p = this.project(),
+      s = this.stage(),
+      version = s ? s.projectVersion : p.version;
+    return weightBudget(
+      p.stages.filter((x) => x.id !== s?.id && inVersion(x, version)).map((x) => x.weight),
+    );
+  });
+  /** المتاح يُعرض لمن يرى مراحل المشروع كلها؛ وغيره يصله في رسالة الخادم إن تجاوزه */
+  weightHint = computed(() => (this.project().canViewFull ? budgetHint(this.budget()) : ''));
+  /** الصفر مقبول دائماً، ويُفحص عند إنشاء النموذج قبل أن يصل المشروع (input) */
+  private weightFits = (c: AbstractControl): ValidationErrors | null =>
+    c.value > 0 && exceedsBudget(c.value, this.budget(), this.stage()?.weight)
+      ? { budget: true }
+      : null;
   endLocked = computed(() => endDateLocked(this.stage()));
   endLockHint = computed(() => endDateLockHint(this.stage()));
 
@@ -141,7 +162,7 @@ export class StudyStageFormDialog implements OnInit {
         '',
         [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200), this.uniqueName],
       ],
-      weight: [10, [Validators.required, Validators.min(0)]],
+      weight: [0, [Validators.required, Validators.min(0), this.weightFits]],
       responsibleDepartmentId: [0],
       plannedStartDate: [''],
       plannedEndDate: [''],
@@ -172,6 +193,8 @@ export class StudyStageFormDialog implements OnInit {
       // مرحلة «تقرير ضبط الجودة» الإلزامية: اسمها ثابت (يُرسل كما هو)
       if (s.isQualityReport) this.form.controls.name.disable();
       if (this.endLocked()) this.form.controls.plannedEndDate.disable();
+    } else {
+      this.form.controls.weight.setValue(Math.min(DEFAULT_WEIGHT, this.budget().available));
     }
   }
 
