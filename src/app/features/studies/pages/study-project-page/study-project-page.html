@@ -12,6 +12,7 @@
       <a class="btn btn-ghost" routerLink="/studies/projects">كل المشاريع</a>
       @if (project(); as p) {
         @if (p.canEdit) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="dialog.set('edit')"><app-action-icon kind="edit" /> تعديل</button> }
+        @if (p.canChangeEndDate) { <button class="btn btn-ghost" type="button" [disabled]="busy()" (click)="actionError.set(''); dialog.set('endDate')"><app-icon name="calendar" [size]="18" /> تعديل النهاية</button> }
         @if (p.canReferToQuality) {
           <button class="btn" type="button" appAction="send" [busy]="pending.refer()" [disabled]="busy()" (click)="referToQuality(p)">إحالة إلى ضبط الجودة</button>
         }
@@ -144,7 +145,7 @@
           <div><dt>أمر البدء</dt><dd>@if (p.chain?.startOrderId) { <a class="mono" [routerLink]="['/studies/start-orders', p.chain!.startOrderId]">{{ p.startOrderNumber }}</a> } @else { {{ p.startOrderNumber }} }</dd></div>
         }
         <div><dt>{{ p.canViewFull ? 'المراحل' : 'مراحلك' }}</dt><dd>{{ p.stages.length }}</dd></div>
-        <div><dt>التخطيط</dt><dd>{{ fmt(p.plannedStartDate) }} ← {{ fmt(p.plannedEndDate) }}</dd></div>
+        <div><dt>التخطيط</dt><dd>{{ fmt(p.plannedStartDate) }} ← {{ fmt(p.plannedEndDate) }}@if (p.endDateHistory?.length) {&nbsp; <button type="button" class="cell-link" (click)="setTab('more')">تعديلات المدة ({{ p.endDateHistory!.length }})</button> }</dd></div>
         <div><dt>الفعلي</dt><dd>{{ fmt(p.actualStartDate) }} ← {{ fmt(p.actualEndDate) }}</dd></div>
         <div><dt>أنشأه</dt><dd>{{ p.createdByName }}، {{ p.createdAt | utc | date:'yyyy/MM/dd' }}</dd></div>
       </dl>
@@ -196,6 +197,7 @@
       @case ('team') { <app-study-project-team-panel [project]="p" (updated)="teamUpdated($event)" /> }
       @case ('drawings') { <app-study-project-drawings-panel [project]="p" /> }
       @case ('more') {
+        @if (p.endDateHistory?.length) { <app-study-end-date-history [changes]="p.endDateHistory!" /> }
         @if (p.approvals.length) {
           <!-- سطور تسليم قديمة (قبل 2026-12-10) للقراءة: التسليم اليوم تأكيد واحد في صفحة التسليم -->
           <app-study-approvals-panel heading="تواقيع تسليم المشروع (سابقة)" [approvals]="p.approvals" [documentLabel]="'تسليم المشروع ' + p.code" (decided)="decided()"
@@ -230,6 +232,11 @@
 @if (project(); as p) {
   @switch (dialog()) {
     @case ('edit') { @defer (on immediate) { <app-study-project-form-dialog [project]="p" (closed)="dialog.set(null)" (saved)="edited($event)" /> } }
+    @case ('endDate') {
+      @defer (on immediate) { <app-study-date-reason-dialog heading="تعديل نهاية المشروع" [subheading]="p.code"
+        [current]="p.plannedEndDate" [min]="p.plannedStartDate"
+        [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="changeEndDate(p, $event)" /> }
+    }
     @case ('cancel') {
       @defer (on immediate) { <app-study-reason-dialog heading="إلغاء المشروع" [subheading]="p.code" label="سبب الإلغاء" confirmLabel="إلغاء المشروع"
         hint="يبقى المشروع للأرشيف ويُسجَّل السبب في سجل الدراسة."

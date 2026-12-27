@@ -5,6 +5,7 @@ import { Alert } from '@shared/ui/alert';
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { Icon } from '@shared/ui/icon';
 import { ToastService } from '@shared/ui/toast.service';
+import { trackRequest } from '@shared/ui/track-request';
 import { StudyAccess } from '../../data-access/study-access';
 import { StudyProjectsService } from '../../data-access/study-projects.service';
 import {
@@ -14,6 +15,7 @@ import {
   StudyQualityPhase,
   StudyTaskStatus,
 } from '../../data-access/studies.models';
+import { DateReason, StudyDateReasonDialog } from '../common/date-reason-dialog';
 import { StudyProgress } from './progress-bar';
 import { StudyQualityReportFile } from './quality-report-file';
 import { StudyStageFormDialog } from './stage-form-dialog';
@@ -23,6 +25,16 @@ import { StudyTaskProgressDialog } from './task-progress-dialog';
 import { ActionButton } from '@shared/ui/action-button';
 import { Pager } from '@shared/ui/pager';
 import { dayText } from '@core/utils/format';
+
+/** مرحلة أو مهمة يُعدَّل تاريخ نهايتها بسبب */
+interface EndDateTarget {
+  kind: 'stage' | 'task';
+  id: number;
+  name: string;
+  start: string | null;
+  end: string | null;
+  rowVersion: string;
+}
 
 /** عدد المهام في صفحة المرحلة الواحدة */
 const TASKS_PER_PAGE = 10;
@@ -46,6 +58,7 @@ const TASKS_PER_PAGE = 10;
     StudyStageFormDialog,
     StudyTaskFormDialog,
     StudyTaskProgressDialog,
+    StudyDateReasonDialog,
     StudyQualityReportFile,
     Pager,
   ],
@@ -92,6 +105,35 @@ export class StudyProjectStagesPanel {
   stageDialog = signal<{ stage: ProjectStage | null } | null>(null);
   taskDialog = signal<{ stage: ProjectStage; task: StageTask | null } | null>(null);
   progressDialog = signal<StageTask | null>(null);
+
+  // ─────────── تعديل تاريخ نهاية مرحلة أو مهمة بسبب (2026-12-20) ───────────
+  endDateDialog = signal<EndDateTarget | null>(null);
+  endDateBusy = signal(false);
+  endDateError = signal('');
+  openEndDate(kind: EndDateTarget['kind'], x: ProjectStage | StageTask) {
+    this.endDateError.set('');
+    this.endDateDialog.set({
+      kind,
+      id: x.id,
+      name: 'title' in x ? x.title : x.name,
+      start: x.plannedStartDate,
+      end: x.plannedEndDate,
+      rowVersion: x.rowVersion,
+    });
+  }
+  saveEndDate(v: DateReason) {
+    const d = this.endDateDialog();
+    if (!d || this.endDateBusy()) return;
+    const body = { endDate: v.date, reason: v.reason, rowVersion: d.rowVersion };
+    const call: Observable<unknown> =
+      d.kind === 'stage'
+        ? this.service.changeStageEndDate(d.id, body)
+        : this.service.changeTaskEndDate(d.id, body);
+    trackRequest(call, this.endDateBusy, this.endDateError, () => {
+      this.endDateDialog.set(null);
+      this.done('عُدِّل تاريخ النهاية', 'save');
+    });
+  }
 
   fmt = dayText;
   private byStage = computed(() => {

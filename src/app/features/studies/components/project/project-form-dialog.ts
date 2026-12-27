@@ -20,6 +20,7 @@ import {
   StudyTrack,
 } from '../../data-access/studies.models';
 import { dateOnly } from '../../utils/document-meta';
+import { endDateLockHint, endDateLocked } from '../../utils/end-date';
 import { optional } from '../../utils/form-rows';
 import {
   OUTSIDE_MANAGER,
@@ -57,7 +58,8 @@ import { DateInput } from '@shared/ui/date-input';
             }
             <label class="form-field"><span class="form-label">بدء الدراسة المخطط</span><app-date-input formControlName="plannedStartDate" /></label>
             <label class="form-field"><span class="form-label">نهاية الدراسة المخططة</span><app-date-input formControlName="plannedEndDate" />
-              @if (form.hasError('range')) { <small class="form-error">النهاية قبل البداية</small> }</label>
+              @if (form.hasError('range')) { <small class="form-error">النهاية قبل البداية</small> }
+              @if (endLocked()) { <small class="hint">{{ endLockHint() }}</small> }</label>
             <label class="form-field"><span class="form-label">منسق المشروع</span>
               <app-select formControlName="managerUserId">
                 <option [ngValue]="0">{{ project() ? '— بلا تغيير —' : '— منسق أمر البدء —' }}</option>
@@ -107,6 +109,9 @@ export class StudyProjectFormDialog implements OnInit {
     ) ?? false;
 
   needsCode = computed(() => !this.project() && !this.startOrder()?.projectCode);
+  /** نهاية المشروع تُعدَّل بسبب من زر «تعديل النهاية» في صفحته لا من هنا (2026-12-20) */
+  endLocked = computed(() => endDateLocked(this.project()));
+  endLockHint = computed(() => endDateLockHint(this.project()));
   subheading = computed(
     () => this.project()?.code ?? 'أمر البدء ' + (this.startOrder()?.orderNumber ?? ''),
   );
@@ -149,6 +154,7 @@ export class StudyProjectFormDialog implements OnInit {
         plannedEndDate: dateOnly(p.plannedEndDate),
         status: p.status === 2 ? 2 : 1,
       });
+      if (this.endLocked()) this.form.controls.plannedEndDate.disable();
       // مدير من خارج النظام يظهر مختاراً باسمه؛ الموظف يبقى «بلا تغيير»
       const manager = managerChoice(null, p.managerUserId ? null : p.externalManagerName);
       if (manager.userId)

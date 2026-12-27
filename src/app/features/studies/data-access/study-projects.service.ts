@@ -14,6 +14,7 @@ import {
   StageTaskInput,
   StageTaskProgressInput,
   StudyActivityLog,
+  StudyEndDateInput,
   StudyProject,
   StudyProjectArchive,
   StudyProjectFilter,
@@ -65,6 +66,10 @@ export class StudyProjectsService {
   }
   reactivate(id: number) {
     return this.api.put<StudyProject>(`/StudyProjects/Reactivate/${id}`, {});
+  }
+  /** تعديل تاريخ نهاية المشروع بسبب يُحفظ في سجل التعديلات */
+  changeProjectEndDate(id: number, body: StudyEndDateInput) {
+    return this.api.put<StudyProject>(`/StudyProjects/EndDate/${id}`, body);
   }
 
   // ─────────── خطوة ضبط الجودة الإلزامية ───────────
@@ -243,6 +248,9 @@ export class StudyProjectsService {
   reopenStage(id: number) {
     return this.api.put<ProjectStage>(`/StudyStages/Reopen/${id}`, {});
   }
+  changeStageEndDate(id: number, body: StudyEndDateInput) {
+    return this.api.put<ProjectStage>(`/StudyStages/EndDate/${id}`, body);
+  }
 
   // ─────────── المهام ───────────
   tasks(stageId: number) {
@@ -279,6 +287,9 @@ export class StudyProjectsService {
   }
   removeTask(id: number) {
     return this.api.delete<{ message: string }>(`/StudyTasks/Delete/${id}`);
+  }
+  changeTaskEndDate(id: number, body: StudyEndDateInput) {
+    return this.api.put<StageTask>(`/StudyTasks/EndDate/${id}`, body);
   }
   updateProgress(id: number, body: StageTaskProgressInput) {
     return this.api.put<StageTask>(`/StudyTasks/Progress/${id}`, body);

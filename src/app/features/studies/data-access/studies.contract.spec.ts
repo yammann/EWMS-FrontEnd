@@ -120,6 +120,13 @@ describe('Central studies API contract', () => {
     expect(http.expectOne('/api/StudyStages/Reorder/2').request.body).toEqual({
       stageIds: [5, 3, 4],
     });
+    // تعديل النهاية بسبب للمشروع والمرحلة والمهمة (2026-12-20)
+    const endDate = { endDate: '2027-03-01', reason: 'تأخر المسح', rowVersion: 'AA==' };
+    service.changeProjectEndDate(2, endDate).subscribe();
+    service.changeStageEndDate(5, endDate).subscribe();
+    service.changeTaskEndDate(9, endDate).subscribe();
+    for (const url of ['StudyProjects/EndDate/2', 'StudyStages/EndDate/5', 'StudyTasks/EndDate/9'])
+      expect(http.expectOne(`/api/${url}`).request.body).toEqual(endDate);
     service.closeStage(5).subscribe();
     expect(http.expectOne('/api/StudyStages/Close/5').request.method).toBe('PUT');
     // خطوة ضبط الجودة: الإحالة والاعتماد والإعادة بسبب، وقائمة عمل قسم الجودة

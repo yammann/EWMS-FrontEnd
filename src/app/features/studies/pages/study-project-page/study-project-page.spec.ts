@@ -111,6 +111,7 @@ async function openProject(
     returnSchedule: vi.fn(() => of(project)),
     approveQualityAsBranchHead: vi.fn(() => of(project)),
     returnQualityAsBranchHead: vi.fn(() => of(project)),
+    changeProjectEndDate: vi.fn(() => of(project)),
   };
   TestBed.configureTestingModule({
     providers: [
@@ -595,6 +596,45 @@ describe('StudyProjectPage print-and-archive and handover steps', () => {
       a.getAttribute('href'),
     );
     expect(links).toContain('/studies/projects/7/handover');
+  });
+});
+
+describe('StudyProjectPage end date (2026-12-20)', () => {
+  const datedProject: StudyProject = {
+    ...cancelled,
+    status: 1,
+    statusName: 'جارٍ',
+    canDelete: false,
+    canReactivate: false,
+    rowVersion: 'AA==',
+    canChangeEndDate: true,
+    endDateHistory: [
+      {
+        id: 1,
+        entityType: 5,
+        entityTypeName: 'مشروع',
+        entityId: 7,
+        title: 'مشروع تجريبي',
+        oldEndDate: '2026-11-01',
+        newEndDate: '2026-12-01',
+        reason: 'تأخر المسح',
+        changedByName: 'مدير المشاريع',
+        changedAt: '2026-10-20T08:00:00',
+      },
+    ],
+  };
+  const text = (harness: RouterTestingHarness) => harness.routeNativeElement!.textContent!;
+
+  it('sends the end date with its reason and row version', async () => {
+    const { harness, page, service } = await openProject(datedProject);
+    expect(text(harness)).toContain('تعديل النهاية');
+    expect(text(harness)).toContain('تعديلات المدة (1)');
+    page.changeEndDate(datedProject, { date: '2027-01-15', reason: 'تأخر المسح' });
+    expect(service.changeProjectEndDate).toHaveBeenCalledWith(7, {
+      endDate: '2027-01-15',
+      reason: 'تأخر المسح',
+      rowVersion: 'AA==',
+    });
   });
 });
 

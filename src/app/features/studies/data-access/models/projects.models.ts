@@ -83,6 +83,29 @@ export interface ProjectStage {
   rowVersion: string;
   /** إضافة مهمة: للقسم المسؤول عن المرحلة (أو مدير النظام) والمشروع والمرحلة مفتوحان */
   canAddTask: boolean;
+  /** تعديل تاريخ النهاية بسبب (StudyStages/EndDate): مرحلة عمل أو جودة غير مغلقة، لمن يدير مراحل الخطوة الحالية */
+  canChangeEndDate?: boolean;
+}
+
+/** تعديل تاريخ نهاية مخطط بسببه: entityType من StudyOwnerType (5 المشروع، 6 مرحلة، 7 مهمة) */
+export interface StudyEndDateChange {
+  id: number;
+  entityType: number;
+  entityTypeName: string;
+  entityId: number;
+  title: string;
+  oldEndDate: string | null;
+  newEndDate: string;
+  reason: string;
+  changedByName: string;
+  changedAt: string;
+}
+
+/** تعديل تاريخ النهاية لمشروع أو مرحلة أو مهمة: السبب إلزامي (≤ 500) */
+export interface StudyEndDateInput {
+  endDate: string;
+  reason: string;
+  rowVersion?: string | null;
 }
 
 export interface StudyProject {
@@ -153,6 +176,10 @@ export interface StudyProject {
   handedOverByName?: string | null;
   /** زر «تأكيد التسليم»: ConfirmStudyProjectHandover والمشروع جارٍ في الخطوة 5 (في القائمة والتفاصيل) */
   canConfirmHandover?: boolean;
+  /** تعديل تاريخ نهاية المشروع بسبب (StudyProjects/EndDate): جارٍ أو معلّق، لمن يعدّله ويدير خطته */
+  canChangeEndDate?: boolean;
+  /** في التفاصيل فقط ولصاحب الرؤية الكاملة: تعديلات تواريخ النهاية في المشروع ومراحله ومهامه، الأحدث أولاً */
+  endDateHistory?: StudyEndDateChange[];
   createdByName: string;
   createdAt: string;
   updatedAt: string | null;
@@ -407,6 +434,8 @@ export interface StageTask {
   rowVersion: string;
   canEdit: boolean;
   canUpdateProgress: boolean;
+  /** تعديل تاريخ النهاية بسبب (StudyTasks/EndDate): canEdit والمهمة غير منجزة */
+  canChangeEndDate?: boolean;
   /** canEdit وليست مهمة رفع تقرير ضبط الجودة الإلزامية (2026-12-10): زر الحذف يتبعه لا canEdit */
   canDelete: boolean;
   /** مهمة «رفع تقرير ضبط الجودة» الإلزامية: تكتمل برفع التقرير PDF فقط، ولا يتغير عنوانها */

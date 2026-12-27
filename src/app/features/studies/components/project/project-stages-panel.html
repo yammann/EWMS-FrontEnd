@@ -39,6 +39,7 @@
           }
           @if (s.canAddTask) { <button type="button" class="btn btn-ghost btn-sm" (click)="taskDialog.set({ stage: s, task: null })">+ مهمة</button> }
           @if (project().canEditStages && s.status !== 3 && !s.linkedDocument) { <button type="button" class="btn btn-ghost btn-sm" (click)="stageDialog.set({ stage: s })"><app-action-icon kind="edit" [size]="15" /> تعديل</button> }
+          @if (s.canChangeEndDate && s.plannedEndDate) { <button type="button" class="btn btn-ghost btn-sm" (click)="openEndDate('stage', s)"><app-icon name="calendar" [size]="15" /> تعديل النهاية</button> }
           @if (project().canEditStages && !s.linkedDocument && s.status !== 3) {
             <button type="button" class="icon-btn" aria-label="تقديم المرحلة" [disabled]="!canMove(s, -1) || busy()" (click)="move(s, -1)"><app-icon name="turnUp" [size]="15" /></button>
             <button type="button" class="icon-btn down" aria-label="تأخير المرحلة" [disabled]="!canMove(s, 1) || busy()" (click)="move(s, 1)"><app-icon name="turnUp" [size]="15" /></button>
@@ -62,7 +63,7 @@
                           emptyText="لم يُرفع التقرير بعد — تكتمل المهمة برفعه." (uploaded)="done('رُفع تقرير ضبط الجودة', 'save')" />
                       }</td>
                     <td>{{ t.targetTypeName }}: {{ t.targetName }}</td>
-                    <td class="mono">{{ fmt(t.plannedStartDate) }} ← {{ fmt(t.plannedEndDate) }}</td>
+                    <td>{{ fmt(t.plannedStartDate) }} ← {{ fmt(t.plannedEndDate) }}</td>
                     <td class="mono">{{ t.weight }}</td>
                     <td><app-study-progress [percent]="t.progress" /></td>
                     <td><app-study-status-chip kind="progress" [status]="t.status" [name]="t.statusName" /></td>
@@ -71,6 +72,7 @@
                         <!-- مهمة التقرير تكتمل برفعه لا بتحديث النسبة -->
                         @if (t.canUpdateProgress && !t.isQualityReport) { <button type="button" class="btn btn-sm" (click)="progressDialog.set(t)">تحديث الإنجاز</button> }
                         @if (t.canEdit && can().editTask) { <button type="button" class="btn btn-ghost btn-sm" (click)="taskDialog.set({ stage: s, task: t })"><app-action-icon kind="edit" [size]="15" /> تعديل</button> }
+                        @if (t.canChangeEndDate && t.plannedEndDate) { <button type="button" class="icon-btn" aria-label="تعديل النهاية" title="تعديل النهاية" (click)="openEndDate('task', t)"><app-icon name="calendar" [size]="15" /></button> }
                         @if (t.canDelete && can().deleteTask) {
                           @let removing = pending().has('delete-task-' + t.id);
                           <button type="button" class="icon-btn del" aria-label="حذف المهمة" appAction="delete" [iconSize]="15" [busy]="removing" (click)="removeTask(t)"></button>
@@ -97,6 +99,10 @@
 }
 @if (taskDialog(); as d) {
   @defer (on immediate) { <app-study-task-form-dialog [project]="project()" [stage]="d.stage" [task]="d.task" (closed)="taskDialog.set(null)" (saved)="done('حُفظت المهمة', 'save'); taskDialog.set(null)" /> }
+}
+@if (endDateDialog(); as d) {
+  @defer (on immediate) { <app-study-date-reason-dialog [heading]="d.kind === 'stage' ? 'تعديل نهاية المرحلة' : 'تعديل نهاية المهمة'" [subheading]="d.name"
+    [current]="d.end" [min]="d.start" [busy]="endDateBusy()" [error]="endDateError()" (closed)="endDateDialog.set(null)" (submitted)="saveEndDate($event)" /> }
 }
 @if (progressDialog(); as t) {
   @defer (on immediate) { <app-study-task-progress-dialog [task]="t" (closed)="progressDialog.set(null)" (saved)="done('حُدّث الإنجاز', 'save'); progressDialog.set(null)" /> }

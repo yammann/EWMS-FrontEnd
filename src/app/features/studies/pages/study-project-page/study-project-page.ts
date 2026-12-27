@@ -24,6 +24,8 @@ import { StudyProjectTeamPanel } from '../../components/project/project-team-pan
 import { StudyProjectSchedulePanel } from '../../components/schedule/project-schedule-panel';
 import { StudyQualityReportFile } from '../../components/project/quality-report-file';
 import { StudyReasonDialog } from '../../components/common/reason-dialog';
+import { DateReason, StudyDateReasonDialog } from '../../components/common/date-reason-dialog';
+import { StudyEndDateHistory } from '../../components/project/end-date-history';
 import { StudyActivity } from '../../components/common/study-activity';
 import { StudyAttachments } from '../../components/common/study-attachments';
 import { StudyChainView } from '../../components/chain/study-chain';
@@ -56,7 +58,13 @@ import { dayText } from '@core/utils/format';
 
 type Tab = 'stages' | 'gantt' | 'schedule' | 'team' | 'drawings' | 'more';
 type Dialog =
-  'edit' | 'cancel' | 'qualityReturn' | 'qualityBranchHeadReturn' | 'scheduleReturn' | null;
+  | 'edit'
+  | 'cancel'
+  | 'qualityReturn'
+  | 'qualityBranchHeadReturn'
+  | 'scheduleReturn'
+  | 'endDate'
+  | null;
 const TABS: { key: Tab; label: string }[] = [
   { key: 'stages', label: 'المراحل والمهام' },
   { key: 'gantt', label: 'المخطط الزمني' },
@@ -72,6 +80,7 @@ const TABS: { key: Tab; label: string }[] = [
  * والتواقيع (تسليم المشروع) والمرفقات والسجل. المشروع ومهامه يُحمَّلان معاً
  * ويُعاد تحميلهما بعد أي تغيير في المراحل والمهام؛ وعمليات الفريق تعيد المشروع كاملاً. الأعلام من الخادم.
  * بعد الجدول الزمني لتنفيذ المشروع: الطباعة والأرشفة ثم تسليم المشروع في صفحتيهما (لا طلب إنجاز منفصل منذ 2026-12-05)، وتشير إليهما ملاحظة الخطوة.
+ * وتاريخ النهاية يُعدَّل بسبب، ويُعرض سجلّ تعديلاته في التبويب الأخير.
  */
 @Component({
   selector: 'app-study-project-page',
@@ -97,6 +106,8 @@ const TABS: { key: Tab; label: string }[] = [
     StudyProjectSchedulePanel,
     StudyGantt,
     StudyReasonDialog,
+    StudyDateReasonDialog,
+    StudyEndDateHistory,
     StudyAttachments,
     StudyActivity,
     StudyQualityReportFile,
@@ -148,6 +159,7 @@ export class StudyProjectPage {
     scheduleReturn: signal(false),
     branchHeadApprove: signal(false),
     branchHeadReturn: signal(false),
+    endDate: signal(false),
   };
   busy = computed(() => Object.values(this.pending).some((p) => p()));
   /** لوحة الجدول الزمني لتنفيذ المشروع (إن كان تبويبها مفتوحاً): لا يُؤكَّد المخطط أثناء رفع ملف */
@@ -369,6 +381,19 @@ export class StudyProjectPage {
       return;
     this.run('branchHeadApprove', this.service.approveQualityAsBranchHead(p.id), (u) =>
       this.updated(u, 'وُقِّع اعتماد ضبط الجودة', 'save'),
+    );
+  }
+
+  /** تعديل تاريخ نهاية المشروع بسبب يُحفظ في «تعديلات المدة» (2026-12-20) */
+  changeEndDate(p: StudyProject, v: DateReason) {
+    this.run(
+      'endDate',
+      this.service.changeProjectEndDate(p.id, {
+        endDate: v.date,
+        reason: v.reason,
+        rowVersion: p.rowVersion,
+      }),
+      (u) => this.updated(u, 'عُدِّل تاريخ نهاية المشروع', 'save'),
     );
   }
 

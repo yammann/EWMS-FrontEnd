@@ -19,6 +19,7 @@ import {
   StudyTrack,
 } from '../../data-access/studies.models';
 import { dateOnly } from '../../utils/document-meta';
+import { endDateLockHint, endDateLocked } from '../../utils/end-date';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
 import { DateInput } from '@shared/ui/date-input';
@@ -30,6 +31,7 @@ const sameName = (a: string, b: string) =>
  * وتواريخها المخططة، والقسم المسؤول عنها. مراحل المستندات يُنشئها النظام مع المشروع ولا تُعدَّل هنا.
  * القسم المسؤول: مرحلة الجودة (المشروع عند ضبط الجودة) لقسم ضبط الجودة، ومرحلة عمل الفرع الجغرافي للتنسيق والارتباط
  * (يملؤهما الخادم)، ومرحلة عمل المركزية من الأقسام المشاركة.
+ * نهاية مخططة محددة تُعدَّل بسبب من زر «تعديل النهاية» لا من هنا (2026-12-20).
  * التحرير: الاسم قابل للتعديل، والحالة «لم تبدأ/قيد التنفيذ» فقط (الإغلاق بإجرائه).
  */
 @Component({
@@ -61,7 +63,8 @@ const sameName = (a: string, b: string) =>
               }</label>
             <label class="form-field"><span class="form-label">بدء مخطط</span><app-date-input formControlName="plannedStartDate" /></label>
             <label class="form-field"><span class="form-label">نهاية مخططة</span><app-date-input formControlName="plannedEndDate" />
-              @if (form.hasError('range')) { <small class="form-error">النهاية قبل البداية</small> }</label>
+              @if (form.hasError('range')) { <small class="form-error">النهاية قبل البداية</small> }
+              @if (endLocked()) { <small class="hint">{{ endLockHint() }}</small> }</label>
             @if (stage()) {
               <label class="form-field"><span class="form-label">بدء فعلي</span><app-date-input formControlName="actualStartDate" /></label>
               <label class="form-field"><span class="form-label">الحالة</span>
@@ -119,6 +122,9 @@ export class StudyStageFormDialog implements OnInit {
         : null,
   );
 
+  endLocked = computed(() => endDateLocked(this.stage()));
+  endLockHint = computed(() => endDateLockHint(this.stage()));
+
   /** الاسم فريد في المشروع (يتحقق الخادم أيضاً) */
   private uniqueName = (c: AbstractControl): ValidationErrors | null => {
     const name = (c.value as string) ?? '';
@@ -165,6 +171,7 @@ export class StudyStageFormDialog implements OnInit {
       });
       // مرحلة «تقرير ضبط الجودة» الإلزامية: اسمها ثابت (يُرسل كما هو)
       if (s.isQualityReport) this.form.controls.name.disable();
+      if (this.endLocked()) this.form.controls.plannedEndDate.disable();
     }
   }
 

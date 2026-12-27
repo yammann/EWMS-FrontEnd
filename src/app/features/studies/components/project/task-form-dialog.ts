@@ -15,6 +15,7 @@ import {
   TASK_TARGETS,
 } from '../../data-access/studies.models';
 import { dateOnly } from '../../utils/document-meta';
+import { endDateLockHint, endDateLocked } from '../../utils/end-date';
 import { optional } from '../../utils/form-rows';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
@@ -24,6 +25,7 @@ import { DateInput } from '@shared/ui/date-input';
  * الاختيارات من تفاصيل المشروع نفسها (الأقسام ومكاتبها وأعضاؤها) فلا تحتاج قوائم الهيكل، وتقتصر على القسم المسؤول عن المرحلة
  * (قسمه ومكاتبه وأعضاؤه) إن كان لها قسم مسؤول — كما يشترط الخادم؛ ومرحلة ضبط الجودة تُسند إلى أي قسم مشارك أو عضو في الفريق.
  * تحديث نسبة الإنجاز للمكلَّف وحده من نافذته (TaskProgressDialog).
+ * نهاية مخططة محددة تُعدَّل بسبب من زر «تعديل النهاية» لا من هنا (2026-12-20).
  */
 @Component({
   selector: 'app-study-task-form-dialog',
@@ -45,6 +47,9 @@ export class StudyTaskFormDialog implements OnInit {
   targets = TASK_TARGETS;
   saving = signal(false);
   error = signal('');
+
+  endLocked = computed(() => endDateLocked(this.task()));
+  endLockHint = computed(() => endDateLockHint(this.task()));
 
   form = this.fb.nonNullable.group(
     {
@@ -142,6 +147,7 @@ export class StudyTaskFormDialog implements OnInit {
     });
     // مهمة «رفع تقرير ضبط الجودة» الإلزامية: عنوانها ثابت (يُرسل كما هو)
     if (t.isQualityReport) this.form.controls.title.disable();
+    if (this.endLocked()) this.form.controls.plannedEndDate.disable();
   }
 
   save() {
