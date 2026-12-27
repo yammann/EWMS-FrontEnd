@@ -35,6 +35,8 @@ const ENTER: Record<TickerItem['kind'], string> = {
 /** سرعة الانزلاق (بكسل في الثانية) والمسافة بين نهاية النص وتكراره */
 const MARQUEE_SPEED = 38;
 const MARQUEE_GAP = 64;
+/** ننتظر انتهاء حركة الدخول قبل قياس النص */
+const MEASURE_DELAY = 900;
 
 /**
  * «رفيق الدوام» في وسط الشريط العلوي (2026-12-06): العبارة الحالية بلا إطار، بحركة دخول تناسب نوعها.
@@ -92,27 +94,42 @@ export class WorkdayTicker {
 
   private box = viewChild<ElementRef<HTMLElement>>('box');
   private first = viewChild<ElementRef<HTMLElement>>('first');
+  /** أثناء العدّ يتجدد كائن العبارة كل ثانية ومفتاحه ثابت: القياس يتبع المفتاح وحده، وإلا انقطع الانزلاق كل ثانية */
+  private itemKey = computed(() => this.item()?.key);
 
   constructor() {
     this.c.start();
-    // بعد دخول كل عبارة: نقيسها، فإن كانت أطول من مكانها تبدأ بالانزلاق
-    effect(() => {
-      const key = this.item()?.key;
+    // بعد دخول كل عبارة: نقيسها، فإن كانت أطول من مكانها تبدأ بالانزلاق. ويُعاد القياس مع تغيّر عرض الشاشة
+    effect((onCleanup) => {
+      const key = this.itemKey();
       const box = this.box()?.nativeElement;
       const text = this.first()?.nativeElement;
       this.marquee.set(false);
       if (!key || !box || !text) return;
-      setTimeout(() => {
-        const overflow = text.scrollWidth > box.clientWidth + 4;
-        if (overflow) {
-          const loop = text.scrollWidth + MARQUEE_GAP;
-          box.style.setProperty('--loop', `${loop}px`);
-          box.style.setProperty('--gap', `${MARQUEE_GAP}px`);
-          box.style.setProperty('--loop-time', `${(loop / MARQUEE_SPEED).toFixed(1)}s`);
-        }
-        this.marquee.set(overflow);
-      }, 900);
+      let observer: ResizeObserver | undefined;
+      const timer = setTimeout(() => {
+        this.measure(box, text);
+        if (typeof ResizeObserver !== 'function') return;
+        observer = new ResizeObserver(() => this.measure(box, text));
+        observer.observe(box);
+        observer.observe(text);
+      }, MEASURE_DELAY);
+      onCleanup(() => {
+        clearTimeout(timer);
+        observer?.disconnect();
+      });
     });
+  }
+
+  private measure(box: HTMLElement, text: HTMLElement) {
+    const overflow = text.scrollWidth > box.clientWidth + 4;
+    if (overflow) {
+      const loop = text.scrollWidth + MARQUEE_GAP;
+      box.style.setProperty('--loop', `${loop}px`);
+      box.style.setProperty('--gap', `${MARQUEE_GAP}px`);
+      box.style.setProperty('--loop-time', `${(loop / MARQUEE_SPEED).toFixed(1)}s`);
+    }
+    this.marquee.set(overflow);
   }
 
   protected isMuted(c: MessageCategory) {
