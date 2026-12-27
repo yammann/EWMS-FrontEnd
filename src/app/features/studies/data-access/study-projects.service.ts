@@ -142,7 +142,7 @@ export class StudyProjectsService {
       { reportProgress: true, observe: 'events' },
     );
   }
-  /** تأكيد رفع المخطط بعد رفع ملف PDF (XML اختياري): ينتقل المشروع إلى الخطوة 4 وتبدأ تواقيع اعتماده من أولها */
+  /** تأكيد رفع المخطط بعد رفع الملفين PDF وXML: ينتقل المشروع إلى الخطوة 4 وتبدأ تواقيع اعتماده من أولها */
   submitSchedule(id: number) {
     return this.api.put<StudyProject>(`/StudyProjects/Schedule/${id}/Submit`, {});
   }

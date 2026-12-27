@@ -2,7 +2,7 @@
   <div class="panel-heading">
     <div>
       <h2>الجدول الزمني لتنفيذ المشروع</h2>
-      <p>خطوة إلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع الجدول بصيغة PDF، ومعه اختيارياً ملف XML من Primavera P6 أو MS Project للعرض التفاعلي، ثم يؤكد الرفع فيُعتمد الجدول بتواقيع {{ signers() }}، ثم الطباعة والأرشفة وتأكيد التسليم.</p>
+      <p>خطوة إلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع الجدول بملفين مطلوبين، PDF وXML (من Primavera P6 أو MS Project، للعرض التفاعلي)، ثم يؤكد الرفع فيُعتمد الجدول بتواقيع {{ signers() }}، ثم الطباعة والأرشفة وتأكيد التسليم.</p>
     </div>
   </div>
 
@@ -23,7 +23,7 @@
             <span class="file-name" [title]="f.fileName">{{ f.fileName }}</span>
             <small class="muted">{{ size(f.size) }}، {{ f.uploadedByName }}، {{ f.uploadedAt | utc | date:'yyyy/MM/dd HH:mm' }}</small>
           } @else {
-            <small class="muted">لم يُرفع بعد — {{ s.hint }}</small>
+            <small class="muted">لم يُرفع بعد. {{ s.hint }}</small>
           }
           @if (progress()[s.kind] !== undefined) {
             <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress()[s.kind]"><span [style.width.%]="progress()[s.kind]"></span></div>

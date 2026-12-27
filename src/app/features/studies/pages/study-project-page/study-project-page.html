@@ -93,7 +93,7 @@
           } @else {
             <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
               <span><strong>اعتمد ضبط الجودة المشروع</strong>@if (p.qualityApprovedByName) {<span> — {{ p.qualityApprovedByName }}</span>}@if (p.qualityApprovedAt) {<span>، {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}@if (p.qualityBranchHeadApprovedAt) {<span>، ووقّعه رئيس الفرع، {{ p.qualityBranchHeadApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}.
-              الخطوة التالية الإلزامية: رفع الجدول الزمني لتنفيذ المشروع (ملف PDF، وXML اختياري للعرض التفاعلي) من التخطيط وإدارة المشاريع وتأكيده، ثم تواقيع اعتماده والطباعة والأرشفة وتأكيد التسليم.</span>
+              الخطوة التالية الإلزامية: رفع الجدول الزمني لتنفيذ المشروع بملفيه PDF وXML من التخطيط وإدارة المشاريع وتأكيده، ثم تواقيع اعتماده والطباعة والأرشفة وتأكيد التسليم.</span>
               @if (showSchedule() && activeTab() !== 'schedule') { <button type="button" class="btn btn-ghost btn-sm" (click)="setTab('schedule')">الجدول الزمني لتنفيذ المشروع</button> }</p>
           }
         }

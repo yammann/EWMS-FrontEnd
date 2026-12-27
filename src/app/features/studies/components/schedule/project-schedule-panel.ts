@@ -42,6 +42,8 @@ export const MAX_SCHEDULE_XML_BYTES = 50 * 1024 * 1024;
 
 interface Slot {
   kind: StudyScheduleFileKind;
+  /** اسم الملف في نص الحالة */
+  name: 'PDF' | 'XML';
   title: string;
   hint: string;
   accept: string;
@@ -50,17 +52,19 @@ interface Slot {
 const SLOTS: readonly Slot[] = [
   {
     kind: StudyScheduleFileKind.Pdf,
+    name: 'PDF',
     title: 'الجدول بصيغة PDF',
-    hint: 'مطلوب — للعرض والطباعة كما صدر من برنامج الجدولة',
+    hint: 'مطلوب للعرض والطباعة كما صدر من برنامج الجدولة',
     accept: '.pdf,application/pdf',
     icon: 'docText',
   },
   {
     kind: StudyScheduleFileKind.Xml,
-    title: 'ملف XML (اختياري)',
+    name: 'XML',
+    title: 'الجدول بصيغة XML',
     accept: '.xml,text/xml,application/xml',
     icon: 'chart',
-    hint: 'من Primavera P6 (File ← Export ← XML) أو MS Project (حفظ باسم ← XML)؛ يُعرض تفاعلياً هنا',
+    hint: 'مطلوب للعرض التفاعلي هنا؛ من Primavera P6 (File ← Export ← XML) أو MS Project (حفظ باسم ← XML)',
   },
 ];
 
@@ -77,9 +81,9 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
 }
 
 /**
- * خطوة الجدول الزمني لتنفيذ المشروع الإلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع ملف PDF (مطلوب) وملف XML اختيارياً
- * من Primavera P6 أو MS Project، ثم «تأكيد رفع المخطط» فتبدأ تواقيع اعتماده (2026-12-10) بحسب المسار، وبعد اكتمالها الطباعة
- * والأرشفة. أثناء التواقيع يُقبل ملف XML وحده، وبعد اكتمالها لا يُرفع شيء. أي رفض يعيد المشروع إلى الخطوة 3 بسببه.
+ * خطوة الجدول الزمني لتنفيذ المشروع الإلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع ملفي PDF وXML (من Primavera P6
+ * أو MS Project؛ كلاهما مطلوب منذ 2026-12-20)، ثم «تأكيد رفع المخطط» فتبدأ تواقيع اعتماده (2026-12-10) بحسب المسار، وبعد اكتمالها
+ * الطباعة والأرشفة. أثناء التواقيع يُستبدل ملف XML وحده، وبعد اكتمالها لا يُرفع شيء. أي رفض يعيد المشروع إلى الخطوة 3 بسببه.
  * جدول التواقيع هنا (StudyApprovalsPanel، والتوقيع عبر StudyApprovals/Decide ومنه «معتمد مع ملاحظات»)، وزرّا الموافقة والإعادة
  * السريعان في ترويسة صفحة المشروع (canApproveSchedule، canReturnSchedule).
  * زر التأكيد في ترويسة صفحة المشروع (طلب المستخدم 2026-12-06)، والصفحة تمرّر حالة التأكيد (submitting) لتعطيل الرفع أثناءه،
@@ -169,9 +173,13 @@ export class StudyProjectSchedulePanel implements OnDestroy {
   /** صفحة الطباعة والأرشفة: لمن يرى المخططات أو مكتب الطباعة */
   canOpenArchive = computed(() => this.access().viewArchive);
 
+  /** ما لم يُرفع من الملفين المطلوبين */
+  private missing = computed(() => SLOTS.filter((s) => !this.fileOf(s.kind)).map((s) => s.name));
+
   stateText = computed(() => {
     const p = this.project(),
-      hasXml = !!this.xml();
+      hasXml = !!this.xml(),
+      missing = this.missing();
     const by = p.scheduleSubmittedByName ? ' — ' + p.scheduleSubmittedByName : '';
     const approvedBy = p.scheduleApprovedByName ? ` (آخر موقّع: ${p.scheduleApprovedByName})` : '';
     if (p.qualityPhase === StudyQualityPhase.Archived)
@@ -187,7 +195,9 @@ export class StudyProjectSchedulePanel implements OnDestroy {
       const n = nextSigner(this.approvals());
       return (
         `أُكّد الجدول الزمني لتنفيذ المشروع${by}، وهو قيد تواقيع الاعتماد${n ? `: بانتظار توقيع «${n.signerRoleName}»` : ''}.` +
-        (p.canUploadSchedule ? ' يمكن إضافة ملف XML أو استبداله حتى تكتمل التواقيع.' : '')
+        (p.canUploadSchedule
+          ? ` يمكن ${hasXml ? 'استبدال' : 'إضافة'} ملف XML حتى تكتمل التواقيع.`
+          : '')
       );
     }
     if (p.qualityPhase === StudyQualityPhase.QualityApproved) {
@@ -198,13 +208,13 @@ export class StudyProjectSchedulePanel implements OnDestroy {
       return (
         returned +
         (p.canSubmitSchedule
-          ? hasXml
-            ? 'رُفع الملفان: راجعهما ثم أكّد رفع الجدول لتبدأ تواقيع اعتماده.'
-            : 'رُفع ملف PDF: أكّد رفع الجدول لتبدأ تواقيع اعتماده، أو أضف أولاً ملف XML (اختياري) للعرض التفاعلي.'
+          ? 'رُفع الملفان: راجعهما ثم أكّد رفع الجدول لتبدأ تواقيع اعتماده.'
           : p.canUploadSchedule
-            ? r
-              ? 'استبدل الملف ثم أكّد الرفع من جديد.'
-              : 'اعتمد ضبط الجودة المشروع: ارفع الجدول بصيغة PDF (وملف XML اختياري من Primavera P6 أو MS Project)، ثم أكّد الرفع.'
+            ? missing.length === 1
+              ? `بقي ملف ${missing[0]}: الملفان PDF وXML مطلوبان قبل تأكيد رفع الجدول.`
+              : r
+                ? 'استبدل الملف ثم أكّد الرفع من جديد.'
+                : 'اعتمد ضبط الجودة المشروع: ارفع الجدول بملفيه PDF وXML (من Primavera P6 أو MS Project)، ثم أكّد الرفع.'
             : r
               ? 'ينتظر استبدال الجدول من التخطيط وإدارة المشاريع.'
               : 'اعتمد ضبط الجودة المشروع، وينتظر رفع الجدول الزمني لتنفيذ المشروع من التخطيط وإدارة المشاريع.')

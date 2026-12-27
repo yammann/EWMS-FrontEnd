@@ -1,7 +1,60 @@
-import { StudyScheduleFileKind } from '../../data-access/studies.models';
-import { MAX_SCHEDULE_XML_BYTES, scheduleFileProblem } from './project-schedule-panel';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { NEVER } from 'rxjs';
+import { StudyAccess } from '../../data-access/study-access';
+import { StudyProjectsService } from '../../data-access/study-projects.service';
+import {
+  StudyProject,
+  StudyScheduleFile,
+  StudyScheduleFileKind,
+} from '../../data-access/studies.models';
+import {
+  MAX_SCHEDULE_XML_BYTES,
+  StudyProjectSchedulePanel,
+  scheduleFileProblem,
+} from './project-schedule-panel';
 
 const file = (name: string, size = 10) => ({ name, size }) as File;
+
+describe('schedule state (الملفان PDF وXML مطلوبان، 2026-12-20)', () => {
+  const uploaded = (kind: StudyScheduleFileKind) =>
+    ({ id: kind, kind, fileName: 'f', size: 1, uploadedAt: '2026-12-26' }) as StudyScheduleFile;
+  const open = (over: Partial<StudyProject>) => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: StudyProjectsService, useValue: { scheduleTimeline: () => NEVER } },
+        { provide: StudyAccess, useValue: { can: () => ({}) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(StudyProjectSchedulePanel);
+    fixture.componentRef.setInput('project', {
+      id: 7,
+      code: 'ST-007',
+      status: 1,
+      qualityPhase: 3,
+      canUploadSchedule: true,
+      canSubmitSchedule: false,
+      scheduleFiles: [],
+      ...over,
+    });
+    fixture.detectChanges();
+    return fixture.componentInstance;
+  };
+
+  it('asks for both files, then names the one still missing', () => {
+    expect(open({}).stateText()).toContain('بملفيه PDF وXML');
+    TestBed.resetTestingModule();
+    const pdfOnly = open({ scheduleFiles: [uploaded(StudyScheduleFileKind.Pdf)] });
+    expect(pdfOnly.stateText()).toContain('بقي ملف XML');
+    TestBed.resetTestingModule();
+    const both = open({
+      canSubmitSchedule: true,
+      scheduleFiles: [uploaded(StudyScheduleFileKind.Pdf), uploaded(StudyScheduleFileKind.Xml)],
+    });
+    expect(both.stateText()).toContain('رُفع الملفان');
+  });
+});
 
 describe('scheduleFileProblem (فحص ملف المخطط قبل الرفع)', () => {
   const { Pdf, Xml } = StudyScheduleFileKind;

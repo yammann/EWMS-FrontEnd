@@ -143,7 +143,7 @@ export type StudyLinkedDocument = (typeof StudyLinkedDocument)[keyof typeof Stud
 
 /**
  * خطوات المشروع الإلزامية بعد عمل الأقسام (المساران): 1 عمل الأقسام ← إحالة ← 2 عند ضبط الجودة (قسمه وحده يدير مراحله
- * ومهامها، ومراحل العمل مقفلة) ← اعتماد بتوقيع ← 3 اعتمده ضبط الجودة (ينتظر الجدول الزمني لتنفيذ المشروع) ← رفع PDF (وXML اختياري) وتأكيده
+ * ومهامها، ومراحل العمل مقفلة) ← اعتماد بتوقيع ← 3 اعتمده ضبط الجودة (ينتظر الجدول الزمني لتنفيذ المشروع) ← رفع PDF وXML وتأكيدهما
  * ← 4 بانتظار الطباعة والأرشفة (مكتب الطباعة يطبع المخططات) ← «تمّت الطباعة والأرشفة» ← 5 طُبعت وأُرشفت: تسليم المشروع
  * قيد التوقيع، وبآخر توقيع يكتمل المشروع ويبقى في 5 (مكتمل + 5 = سُلِّم). الإعادة من الجودة أو رفض التسليم يعيدان إلى 1.
  */
@@ -163,7 +163,7 @@ export const QUALITY_PHASES: readonly EnumOption<StudyQualityPhase>[] = [
   { value: 5, label: 'طُبعت المخططات وأُرشفت' },
 ];
 
-/** ملفا الجدول الزمني لتنفيذ المشروع: 1 PDF للعرض والطباعة (مطلوب)، 2 XML من Primavera P6 أو MS Project يُعرض تفاعلياً (اختياري) */
+/** ملفا الجدول الزمني لتنفيذ المشروع (كلاهما مطلوب): 1 PDF للعرض والطباعة، 2 XML من Primavera P6 أو MS Project يُعرض تفاعلياً */
 export const StudyScheduleFileKind = { Pdf: 1, Xml: 2 } as const;
 export type StudyScheduleFileKind =
   (typeof StudyScheduleFileKind)[keyof typeof StudyScheduleFileKind];

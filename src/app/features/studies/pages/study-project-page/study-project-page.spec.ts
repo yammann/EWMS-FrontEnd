@@ -81,7 +81,7 @@ const atQuality: StudyProject = {
   canReturnFromQuality: true,
 };
 
-/** اعتمدته الجودة ولم يُرفع الجدول الزمني لتنفيذ المشروع: التخطيط يرفع ملف PDF (وXML اختياري) */
+/** اعتمدته الجودة ولم يُرفع الجدول الزمني لتنفيذ المشروع: التخطيط يرفع ملفي PDF وXML */
 const awaitingSchedule: StudyProject = {
   ...atQuality,
   qualityPhase: 3,
