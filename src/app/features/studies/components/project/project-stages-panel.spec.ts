@@ -13,6 +13,7 @@ const stage = (id: number, over: Partial<ProjectStage> = {}) =>
     name: `مرحلة ${id}`,
     linkedDocument: 0,
     isQualityControl: false,
+    projectVersion: 1,
     sortOrder: id,
     weight: 20,
     plannedStartDate: '2026-11-01T00:00:00',
@@ -42,6 +43,7 @@ function open(stages: ProjectStage[], over: Partial<StudyProject> = {}) {
   fixture.componentRef.setInput('project', {
     id: 7,
     code: 'ST-007',
+    version: 1,
     qualityPhase: 1,
     canViewFull: true,
     canCloseStages: true,
@@ -54,6 +56,38 @@ function open(stages: ProjectStage[], over: Partial<StudyProject> = {}) {
   fixture.detectChanges();
   return { c: fixture.componentInstance, el: fixture.nativeElement as HTMLElement, service };
 }
+
+describe('StudyProjectStagesPanel reopening a stage', () => {
+  it('offers the last closed work stage even with quality stages after it', () => {
+    const stages = [stage(1), stage(2), stage(3, { isQualityControl: true })];
+    const { c, el } = open(stages);
+    expect(stages.map((s) => c.canReopen(s))).toEqual([false, true, false]);
+    expect(el.textContent!.match(/إعادة فتح/g)).toHaveLength(1);
+  });
+
+  it('skips open stages after it, and offers quality stages at quality control', () => {
+    const stages = [stage(1), stage(2, { status: 2 }), stage(3, { isQualityControl: true })];
+    const inWork = open(stages);
+    expect(stages.map((s) => inWork.c.canReopen(s))).toEqual([true, false, false]);
+    TestBed.resetTestingModule();
+    const atQuality = open(stages, { qualityPhase: 2 });
+    expect(stages.map((s) => atQuality.c.canReopen(s))).toEqual([false, false, true]);
+  });
+
+  it('badges earlier-version stages and lets the reopenable one be edited to fit the new cap', () => {
+    const stages = [stage(1), stage(2), stage(3, { projectVersion: 2, status: 2 })];
+    const { c, el } = open(stages, { version: 2 });
+    expect(stages.map((s) => c.previousVersion(s))).toEqual(['V1', 'V1', null]);
+    expect(stages.map((s) => c.canEditStage(s))).toEqual([false, true, true]);
+    expect(el.querySelectorAll('.tag.version')).toHaveLength(2);
+  });
+
+  it('keeps closed stages of the current version locked', () => {
+    const stages = [stage(1), stage(2)];
+    const { c } = open(stages);
+    expect(stages.map((s) => c.canEditStage(s))).toEqual([false, false]);
+  });
+});
 
 describe('StudyProjectStagesPanel end date', () => {
   it('changes the stage end with a reason and reloads', () => {

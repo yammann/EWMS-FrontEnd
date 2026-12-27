@@ -19,6 +19,7 @@ import {
   StudyProjectArchive,
   StudyProjectFilter,
   StudyProjectInput,
+  StudyProjectReopenInput,
   StudyQualityReport,
   StudyScheduleFile,
   StudyScheduleFileKind,
@@ -66,6 +67,10 @@ export class StudyProjectsService {
   }
   reactivate(id: number) {
     return this.api.put<StudyProject>(`/StudyProjects/Reactivate/${id}`, {});
+  }
+  /** إعادة فتح مشروع مسلَّم كإصدار جديد (ReopenStudyProject): يعود إلى عمل الأقسام ومراحله السابقة مغلقة */
+  reopen(id: number, body: StudyProjectReopenInput) {
+    return this.api.put<StudyProject>(`/StudyProjects/Reopen/${id}`, body);
   }
   /** تعديل تاريخ نهاية المشروع بسبب يُحفظ في سجل التعديلات */
   changeProjectEndDate(id: number, body: StudyEndDateInput) {

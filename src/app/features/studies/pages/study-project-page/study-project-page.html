@@ -3,7 +3,7 @@
     <div>
       <span class="eyebrow">فرع الدراسات / مشروع</span>
       <h1 class="title">
-        @if (project(); as p) { <span class="mono">{{ p.code }}</span> <app-study-status-chip kind="project" [status]="p.status" [name]="p.statusName" /> }
+        @if (project(); as p) { <span class="mono">{{ p.code }}</span> <app-study-version-badge [project]="p" /> <app-study-status-chip kind="project" [status]="p.status" [name]="p.statusName" /> }
         @else { {{ loading() ? 'جارٍ التحميل…' : 'مشروع' }} }
       </h1>
       <p class="muted">@if (project(); as p) { {{ p.name }}، {{ p.branchName }} } @else { &nbsp; }</p>
@@ -37,10 +37,13 @@
         @if (p.canApproveSchedule) {
           <button class="btn" type="button" appAction="save" [busy]="pending.scheduleApprove()" [disabled]="busy()" (click)="approveSchedule(p)">اعتماد الجدول</button>
         }
-        @if (p.qualityPhase === phases.Archived && p.status !== 4) {
+        @if (p.qualityPhase === phases.Archived && p.status !== 4 && !reopened()) {
           <a class="btn" [class.btn-ghost]="!p.canConfirmHandover" [routerLink]="['/studies/projects', p.id, 'handover']">{{ p.canConfirmHandover ? 'تأكيد التسليم' : 'تسليم المشروع' }}</a>
         } @else if (p.qualityPhase === phases.ScheduleUploaded && p.scheduleApprovedAt && access().viewArchive) {
           <a class="btn" [routerLink]="['/studies/projects', p.id, 'archive']">الطباعة والأرشفة</a>
+        }
+        @if (p.canReopen) {
+          <button class="btn" type="button" appAction="reactivate" [disabled]="busy()" (click)="actionError.set(''); dialog.set('reopen')">إعادة فتح المشروع</button>
         }
         @if (p.canReactivate) {
           <button class="btn" type="button" appAction="reactivate" [busy]="pending.reactivate()" [disabled]="busy()" (click)="reactivateProject(p)">إعادة تفعيل المشروع</button>
@@ -59,7 +62,9 @@
       <p class="alert state-note" role="status"><app-icon name="lock" [size]="16" /> المشروع ملغى.</p>
     } @else if (p.status === 3) {
       <p class="alert state-note" role="status"><app-icon name="checkmark" [size]="16" />
-        <span>المشروع مكتمل@if (p.qualityPhase === phases.Archived) {<span> وسُلِّم@if (p.actualEndDate) {<span> في {{ fmt(p.actualEndDate) }}</span>}</span>}.</span></p>
+        <span>@if (reopened()) { <strong>اكتمل الإصدار {{ versionLabel() }}</strong>@if (p.actualEndDate) {<span> في {{ fmt(p.actualEndDate) }}</span>} بتوقيع رئيس الفرع على اعتماد ضبط الجودة. الجدول الزمني والطباعة والتسليم من الإصدار الأول. }
+        @else { المشروع مكتمل@if (p.qualityPhase === phases.Archived) {<span> وسُلِّم@if (p.actualEndDate) {<span> في {{ fmt(p.actualEndDate) }}</span>}</span>}. }
+        @if (p.canReopen) { لإدخال تعديلات بعد التسليم أعد فتحه كإصدار {{ nextVersion() }}. }</span></p>
     } @else if (p.status === 2) {
       <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" /> المشروع معلّق: لا تُضاف مراحل ومهام جديدة حتى يُستأنف.</p>
     }
@@ -70,8 +75,8 @@
           @if (awaitingBranchHead()) {
             <p class="alert state-note" role="status"><app-icon name="clock" [size]="16" />
               <span><strong>اعتمده ضبط الجودة — بانتظار توقيع رئيس الفرع</strong>@if (p.qualityApprovedByName) {<span> — اعتمده {{ p.qualityApprovedByName }}</span>}@if (p.qualityApprovedAt) {<span>، {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }}</span>}.
-              @if (p.canApproveQualityAsBranchHead) { راجع تقرير ضبط الجودة ومراحله ثم وقّع الاعتماد فينتقل المشروع إلى الجدول الزمني لتنفيذ المشروع، أو أعده إلى ضبط الجودة بسبب. }
-              @else { توقيع رئيس الفرع ينقل المشروع إلى الجدول الزمني لتنفيذ المشروع، وإعادته (بسبب) ترجعه إلى ضبط الجودة. }
+              @if (p.canApproveQualityAsBranchHead) { راجع تقرير ضبط الجودة ومراحله ثم وقّع الاعتماد: توقيعك {{ branchHeadOutcome() }}، أو أعده إلى ضبط الجودة بسبب. }
+              @else { توقيع رئيس الفرع {{ branchHeadOutcome() }}، وإعادته (بسبب) ترجعه إلى ضبط الجودة. }
               المراحل مقفلة حتى يقرّر.</span></p>
           } @else {
             @if (branchHeadReturned(); as r) {
@@ -124,6 +129,10 @@
             <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
               <span><strong>أعاد ضبط الجودة المشروع إلى الأقسام</strong>@if (p.qualityReturnedAt) { في {{ p.qualityReturnedAt | utc | date:'yyyy/MM/dd' }} }:
               «{{ p.qualityReturnReason }}». صحّحوا مراحل العمل ثم أحيلوه إلى ضبط الجودة من جديد.</span></p>
+          } @else if (reopened()) {
+            <p class="alert state-note" role="status"><app-icon name="info" [size]="16" />
+              <span><strong>أُعيد فتح المشروع كإصدار {{ versionLabel() }}</strong>@if (revision(); as r) {<span> — {{ r.reopenedByName }}، {{ r.reopenedAt | utc | date:'yyyy/MM/dd' }}: «{{ r.reason }}»</span>}.
+              مراحل الإصدار السابق مغلقة ولا تُحسب في إنجاز هذا الإصدار: أضيفوا مرحلة عمل جديدة أو أعيدوا فتح آخر مرحلة، ثم أغلقوها وأحيلوا المشروع إلى ضبط الجودة. يكتمل الإصدار بتوقيع رئيس الفرع، بلا جدول زمني ولا طباعة ولا تسليم.</span></p>
           }
         }
       }
@@ -134,10 +143,10 @@
     }
 
     <section class="panel summary">
-      <div class="overall"><span class="muted">نسبة إنجاز المشروع</span><app-study-progress [percent]="p.progress" label="نسبة إنجاز المشروع" /></div>
+      <div class="overall"><span class="muted">{{ reopened() ? 'نسبة إنجاز الإصدار ' + versionLabel() : 'نسبة إنجاز المشروع' }}</span><app-study-progress [percent]="p.progress" [label]="reopened() ? 'نسبة إنجاز الإصدار ' + versionLabel() : 'نسبة إنجاز المشروع'" /></div>
       <dl class="facts">
         <div><dt>منسق المشروع</dt><dd>{{ p.managerName | managerName: p.managerUserId : p.externalManagerName }}</dd></div>
-        <div><dt>الخطوة</dt><dd><app-study-status-chip class="wrap" kind="quality" [status]="p.qualityPhase" [name]="p.qualityPhaseName" /></dd></div>
+        <div><dt>الخطوة</dt><dd><app-study-status-chip class="wrap" kind="quality" [status]="p.qualityPhase" [name]="phaseName()" /></dd></div>
         @if (regional()) { <div><dt>فرع الدراسة</dt><dd>{{ p.studyBranchName }}</dd></div> }
         @if (regional() && !p.startOrderId) {
           <div><dt>طلب الدراسة</dt><dd><a class="mono" [routerLink]="['/studies/requests', p.requestId]">{{ p.requestNumber }}</a></dd></div>
@@ -165,12 +174,12 @@
     @switch (activeTab()) {
       @case ('stages') {
         @if (awaitingBranchHead() && qualityApprovals().length) {
-          <app-study-approvals-panel heading="تواقيع اعتماد ضبط الجودة" [hint]="qualityApprovalsHint" [approvals]="qualityApprovals()"
+          <app-study-approvals-panel heading="تواقيع اعتماد ضبط الجودة" [hint]="qualityApprovalsHint()" [approvals]="qualityApprovals()"
                                      [documentLabel]="'اعتماد ضبط الجودة ' + p.code" (decided)="decided()" />
         }
         <app-study-project-stages-panel [project]="p" [tasks]="tasks()" (changed)="reload()" />
         @if (!awaitingBranchHead() && qualityApprovals().length) {
-          <app-study-approvals-panel heading="تواقيع اعتماد ضبط الجودة" [hint]="qualityApprovalsHint" [approvals]="qualityApprovals()"
+          <app-study-approvals-panel heading="تواقيع اعتماد ضبط الجودة" [hint]="qualityApprovalsHint()" [approvals]="qualityApprovals()"
                                      [documentLabel]="'اعتماد ضبط الجودة ' + p.code" (decided)="decided()" />
         }
         @if (p.qualityReports?.length) {
@@ -197,6 +206,7 @@
       @case ('team') { <app-study-project-team-panel [project]="p" (updated)="teamUpdated($event)" /> }
       @case ('drawings') { <app-study-project-drawings-panel [project]="p" /> }
       @case ('more') {
+        @if (p.versionHistory?.length) { <app-study-version-history [project]="p" /> }
         @if (p.endDateHistory?.length) { <app-study-end-date-history [changes]="p.endDateHistory!" /> }
         @if (p.approvals.length) {
           <!-- سطور تسليم قديمة (قبل 2026-12-10) للقراءة: التسليم اليوم تأكيد واحد في صفحة التسليم -->
@@ -236,6 +246,13 @@
       @defer (on immediate) { <app-study-date-reason-dialog heading="تعديل نهاية المشروع" [subheading]="p.code"
         [current]="p.plannedEndDate" [min]="p.plannedStartDate"
         [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="changeEndDate(p, $event)" /> }
+    }
+    @case ('reopen') {
+      @defer (on immediate) { <app-study-date-reason-dialog [heading]="'إعادة فتح المشروع كإصدار ' + nextVersion()" [subheading]="p.code"
+        hint="يعود المشروع إلى عمل الأقسام وتبقى مراحله السابقة مغلقة، ثم يمرّ بضبط الجودة ويكتمل بتوقيع رئيس الفرع. الجدول الزمني والطباعة والتسليم من الإصدار الأول ولا تُعاد. يُشعَر رئيس الفرع والأقسام المشاركة ومتابعو المشروع."
+        dateLabel="النهاية المخططة للإصدار الجديد" [min]="today" minError="لا تسبق اليوم" reasonLabel="سبب إعادة الفتح" [maxReason]="1000"
+        action="reactivate" confirmLabel="إعادة فتح المشروع"
+        [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="reopenProject(p, $event)" /> }
     }
     @case ('cancel') {
       @defer (on immediate) { <app-study-reason-dialog heading="إلغاء المشروع" [subheading]="p.code" label="سبب الإلغاء" confirmLabel="إلغاء المشروع"

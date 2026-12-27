@@ -1,4 +1,5 @@
 import {
+  ProjectStage,
   StudyApproval,
   StudyDecision,
   StudyProject,
@@ -16,6 +17,41 @@ export function scheduleSigners(track: number | null | undefined): string {
 
 /** من يؤكد تسليم المشروع (2026-12-10: تأكيد واحد بلا رفض، أي مسار) */
 export const HANDOVER_CONFIRMERS = 'الديوان أو التنسيق والارتباط';
+
+/** أُعيد فتح المشروع بعد تسليمه (V2…): يكتمل بتوقيع رئيس الفرع على اعتماد الجودة، بلا جدول زمني ولا طباعة ولا تسليم (2026-12-20) */
+export function isReopened(p: Pick<StudyProject, 'version'> | null | undefined): boolean {
+  return (p?.version ?? 1) > 1;
+}
+
+/** شارة الإصدار بجانب الكود («V2»)؛ الإصدار الأول بلا شارة */
+export function versionBadge(
+  p: Pick<StudyProject, 'version' | 'versionLabel'> | null | undefined,
+): string | null {
+  return isReopened(p) ? p!.versionLabel || `V${p!.version}` : null;
+}
+
+/**
+ * مرحلة عمل أو جودة (لا مستند) محسوبة على الإصدار المعطى: منها وحدها نسبة الإنجاز وسقف الأوزان والإحالة إلى الجودة
+ * (StudyRules.InCurrentVersion في الخادم، 2026-12-26)
+ */
+export function inVersion(
+  s: Pick<ProjectStage, 'linkedDocument' | 'projectVersion'>,
+  version: number | undefined,
+): boolean {
+  return !s.linkedDocument && (s.projectVersion ?? 1) === (version ?? 1);
+}
+
+/** اسم خطوة المشروع للعرض: اسم الخطوة 5 من الخادم «بانتظار تأكيد التسليم» ولو اكتمل المشروع، فيُستبدل بما انتهى إليه */
+export function phaseLabel(
+  p: Pick<
+    StudyProject,
+    'status' | 'qualityPhase' | 'qualityPhaseName' | 'version' | 'versionLabel'
+  >,
+): string {
+  if (p.status !== StudyProjectStatus.Completed || p.qualityPhase !== StudyQualityPhase.Archived)
+    return p.qualityPhaseName;
+  return isReopened(p) ? `اكتمل الإصدار ${versionBadge(p)}` : 'سُلِّم المشروع';
+}
 
 const time = (v: string | null | undefined) => (v ? Date.parse(v) : NaN);
 

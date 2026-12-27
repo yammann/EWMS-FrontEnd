@@ -182,6 +182,28 @@ describe('StudyProjectArchivePage', () => {
     );
   });
 
+  it('is the print record of the first version once the project is reopened (V2)', async () => {
+    const { harness } = await openArchive({
+      ...archived,
+      qualityPhase: 1,
+      qualityPhaseName: 'عمل الأقسام',
+      chain: {
+        requestId: 1,
+        requestNumber: 'REQ-1',
+        requestStatus: 3,
+        projectId: 7,
+        projectCode: 'ST-007',
+        projectStatus: 1,
+        projectVersion: 2,
+        projectQualityPhase: 1,
+      } as StudyProjectArchive['chain'],
+    });
+    const text = harness.routeNativeElement!.textContent!;
+    expect(text).toContain('طُبعت مخططات الإصدار الأول وأُرشفت — مكتب الطباعة');
+    expect(text).toContain('إصدار V2');
+    expect(text).not.toContain('لم يُؤكَّد الجدول الزمني');
+  });
+
   it('waits for the schedule signatures before printing', async () => {
     const { harness, buttons } = await openArchive({
       ...waiting,
@@ -231,7 +253,9 @@ describe('StudyProjectArchivePage', () => {
       qualityPhaseName: 'بانتظار الجدول الزمني لتنفيذ المشروع',
       canConfirm: false,
     });
-    expect(harness.routeNativeElement!.textContent).toContain('لم يُؤكَّد الجدول الزمني لتنفيذ المشروع بعد');
+    expect(harness.routeNativeElement!.textContent).toContain(
+      'لم يُؤكَّد الجدول الزمني لتنفيذ المشروع بعد',
+    );
     expect(buttons('تمّت الطباعة والأرشفة')).toHaveLength(0);
   });
 

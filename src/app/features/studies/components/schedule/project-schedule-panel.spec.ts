@@ -54,6 +54,20 @@ describe('schedule state (الملفان PDF وXML مطلوبان، 2026-12-20)'
     });
     expect(both.stateText()).toContain('رُفع الملفان');
   });
+
+  it('shows the first version schedule as a record in a reopened project', () => {
+    const panel = open({
+      version: 2,
+      versionLabel: 'V2',
+      qualityPhase: 1,
+      canUploadSchedule: false,
+      scheduleApprovedAt: '2026-11-01T08:00:00',
+      scheduleFiles: [uploaded(StudyScheduleFileKind.Pdf)],
+    });
+    expect(panel.stateText()).toContain('الجدول الزمني من الإصدار الأول');
+    expect(panel.approved()).toBe(true);
+    expect(panel.slots().map((s) => s.kind)).toEqual([StudyScheduleFileKind.Pdf]);
+  });
 });
 
 describe('scheduleFileProblem (فحص ملف المخطط قبل الرفع)', () => {

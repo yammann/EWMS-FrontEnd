@@ -3,7 +3,7 @@
     <div>
       <span class="eyebrow">فرع الدراسات / تسليم المشروع</span>
       <h1 class="title">
-        @if (project(); as p) { <span class="mono">{{ p.code }}</span> <app-study-status-chip kind="project" [status]="p.status" [name]="p.statusName" /> }
+        @if (project(); as p) { <span class="mono">{{ p.code }}</span> <app-study-version-badge [project]="p" /> <app-study-status-chip kind="project" [status]="p.status" [name]="p.statusName" /> }
         @else { {{ loading() ? 'جارٍ التحميل…' : 'تسليم المشروع' }} }
       </h1>
       <p class="muted">@if (project(); as p) { {{ p.name }}، {{ p.branchName }} } @else { &nbsp; }</p>
@@ -11,7 +11,7 @@
     <div class="header-actions">
       @if (project(); as p) {
         <a class="btn btn-ghost" [routerLink]="['/studies/projects', p.id]">صفحة المشروع</a>
-        @if (access().viewArchive && p.qualityPhase >= phases.ScheduleUploaded) {
+        @if (access().viewArchive && reached(phases.ScheduleUploaded)) {
           <a class="btn btn-ghost" [routerLink]="['/studies/projects', p.id, 'archive']">الطباعة والأرشفة</a>
         }
         @if (p.canConfirmHandover) {
@@ -30,6 +30,12 @@
     @switch (state()) {
       @case ('cancelled') {
         <p class="alert state-note" role="status"><app-icon name="lock" [size]="16" /> المشروع ملغى.</p>
+      }
+      @case ('reopened') {
+        <p class="alert state-note" role="status"><app-icon name="info" [size]="16" />
+          <span><strong>سُلِّم الإصدار الأول</strong>@if (p.handedOverByName) {<span> — أكّد التسليم: {{ p.handedOverByName }}@if (p.handedOverAt) {<span>، {{ p.handedOverAt | utc | date:'yyyy/MM/dd HH:mm' }}</span>}</span>}.
+            ثم أُعيد فتح المشروع كإصدار {{ versionLabel() }}، ويكتمل بتوقيع رئيس الفرع على اعتماد ضبط الجودة بلا تسليم جديد.
+            @if (signedBy().length) { وقّع تسليم الإصدار الأول: {{ signedByText() }}. }</span></p>
       }
       @case ('delivered') {
         <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
@@ -62,7 +68,7 @@
 
     <section class="panel summary">
       <div class="panel-heading"><div><h2>ملف التسليم</h2><p>ما يُسلَّم: المشروع بمراحله وفريقه والجدول الزمني لتنفيذه ومخططاته المطبوعة.</p></div></div>
-      <div class="overall"><span class="muted">نسبة إنجاز المشروع</span><app-study-progress [percent]="p.progress" label="نسبة إنجاز المشروع" /></div>
+      <div class="overall"><span class="muted">{{ reopened() ? 'نسبة إنجاز الإصدار ' + versionLabel() : 'نسبة إنجاز المشروع' }}</span><app-study-progress [percent]="p.progress" [label]="reopened() ? 'نسبة إنجاز الإصدار ' + versionLabel() : 'نسبة إنجاز المشروع'" /></div>
       <dl class="facts">
         <div><dt>منسق المشروع</dt><dd>{{ p.managerName | managerName: p.managerUserId : p.externalManagerName }}</dd></div>
         <div><dt>المسار</dt><dd>@if (regional()) { فرع جغرافي@if (p.studyBranchName) { — {{ p.studyBranchName }} } } @else { المركزية }</dd></div>
@@ -72,17 +78,18 @@
         <div><dt>الفريق</dt><dd>{{ p.departments.length }} قسم، {{ members() }} عضو</dd></div>
       </dl>
       <ol class="milestones" aria-label="خطوات الإغلاق">
-        <li [class.done]="!!p.qualityApprovedAt && p.qualityPhase >= phases.QualityApproved">
+        <li [class.done]="reopened() || (!!p.qualityApprovedAt && p.qualityPhase >= phases.QualityApproved)">
           <span class="mark" aria-hidden="true"><app-icon name="checkmark" [size]="13" [weight]="2.4" /></span>
           <span><strong>اعتمده ضبط الجودة</strong>
-            @if (p.qualityPhase >= phases.QualityApproved && p.qualityApprovedByName) { {{ p.qualityApprovedByName }}@if (p.qualityApprovedAt) {، {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }} }@if (p.qualityBranchHeadApprovedAt) {، ووقّعه رئيس الفرع } }
+            @if (reopened()) { <small>في الإصدار الأول</small> }
+            @else if (p.qualityPhase >= phases.QualityApproved && p.qualityApprovedByName) { {{ p.qualityApprovedByName }}@if (p.qualityApprovedAt) {، {{ p.qualityApprovedAt | utc | date:'yyyy/MM/dd' }} }@if (p.qualityBranchHeadApprovedAt) {، ووقّعه رئيس الفرع } }
             @else { <small>لم يُعتمد بعد</small> }</span>
         </li>
-        <li [class.done]="p.qualityPhase >= phases.ScheduleUploaded">
+        <li [class.done]="reached(phases.ScheduleUploaded)">
           <span class="mark" aria-hidden="true"><app-icon name="checkmark" [size]="13" [weight]="2.4" /></span>
           <span><strong>أُكّد الجدول الزمني لتنفيذ المشروع</strong>
-            @if (p.qualityPhase >= phases.ScheduleUploaded && p.scheduleSubmittedByName) { {{ p.scheduleSubmittedByName }}@if (p.scheduleSubmittedAt) {، {{ p.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }} } }
-            @else { <small>لم يُؤكَّد بعد</small> }</span>
+            @if (reached(phases.ScheduleUploaded) && p.scheduleSubmittedByName) { {{ p.scheduleSubmittedByName }}@if (p.scheduleSubmittedAt) {، {{ p.scheduleSubmittedAt | utc | date:'yyyy/MM/dd' }} } }
+            @else if (!reached(phases.ScheduleUploaded)) { <small>لم يُؤكَّد بعد</small> }</span>
         </li>
         <li [class.done]="scheduleApproved()">
           <span class="mark" aria-hidden="true"><app-icon name="checkmark" [size]="13" [weight]="2.4" /></span>
@@ -90,11 +97,11 @@
             @if (scheduleApproved() && p.scheduleApprovedByName) { {{ p.scheduleApprovedByName }}@if (p.scheduleApprovedAt) {، {{ p.scheduleApprovedAt | utc | date:'yyyy/MM/dd' }} } }
             @else if (!scheduleApproved()) { <small>لم يكتمل بعد</small> }</span>
         </li>
-        <li [class.done]="p.qualityPhase === phases.Archived">
+        <li [class.done]="reached(phases.Archived)">
           <span class="mark" aria-hidden="true"><app-icon name="checkmark" [size]="13" [weight]="2.4" /></span>
           <span><strong>طُبعت المخططات وأُرشفت</strong>
-            @if (p.qualityPhase === phases.Archived && p.archivedByName) { {{ p.archivedByName }}@if (p.archivedAt) {، {{ p.archivedAt | utc | date:'yyyy/MM/dd' }} } }
-            @else { <small>لم تُؤكَّد بعد</small> }</span>
+            @if (reached(phases.Archived) && p.archivedByName) { {{ p.archivedByName }}@if (p.archivedAt) {، {{ p.archivedAt | utc | date:'yyyy/MM/dd' }} } }
+            @else if (!reached(phases.Archived)) { <small>لم تُؤكَّد بعد</small> }</span>
         </li>
       </ol>
     </section>

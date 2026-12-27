@@ -33,7 +33,13 @@ import {
   StudyScheduleFileKind,
   StudyScheduleTimeline,
 } from '../../data-access/studies.models';
-import { nextSigner, scheduleRejection, scheduleSigners } from '../../utils/project-steps';
+import {
+  isReopened,
+  nextSigner,
+  scheduleRejection,
+  scheduleSigners,
+  versionBadge,
+} from '../../utils/project-steps';
 import { StudyApprovalsPanel } from '../common/approvals-panel';
 import { ExecutionScheduleGantt } from './execution-schedule-gantt';
 
@@ -84,6 +90,7 @@ export function scheduleFileProblem(kind: StudyScheduleFileKind, file: File): st
  * خطوة الجدول الزمني لتنفيذ المشروع الإلزامية بعد اعتماد ضبط الجودة: يرفع التخطيط وإدارة المشاريع ملفي PDF وXML (من Primavera P6
  * أو MS Project؛ كلاهما مطلوب منذ 2026-12-20)، ثم «تأكيد رفع المخطط» فتبدأ تواقيع اعتماده (2026-12-10) بحسب المسار، وبعد اكتمالها
  * الطباعة والأرشفة. أثناء التواقيع يُستبدل ملف XML وحده، وبعد اكتمالها لا يُرفع شيء. أي رفض يعيد المشروع إلى الخطوة 3 بسببه.
+ * مشروع أُعيد فتحه (V2…): الجدول من الإصدار الأول للقراءة، ولا يُرفع جدول جديد.
  * جدول التواقيع هنا (StudyApprovalsPanel، والتوقيع عبر StudyApprovals/Decide ومنه «معتمد مع ملاحظات»)، وزرّا الموافقة والإعادة
  * السريعان في ترويسة صفحة المشروع (canApproveSchedule، canReturnSchedule).
  * زر التأكيد في ترويسة صفحة المشروع (طلب المستخدم 2026-12-06)، والصفحة تمرّر حالة التأكيد (submitting) لتعطيل الرفع أثناءه،
@@ -140,8 +147,10 @@ export class StudyProjectSchedulePanel implements OnDestroy {
   /** حُفظ قرار على أحد سطور تواقيع الجدول (من الجدول): تعيد الصفحة تحميل المشروع */
   decided = output<void>();
 
-  readonly slots = SLOTS;
   size = fileSize;
+  /** إصدار بعد الأول: الجدول المعروض من الإصدار الأول ولا يُرفع غيره، فلا تُعرض خانة ملف لم يُرفع فيه */
+  reopened = computed(() => isReopened(this.project()));
+  slots = computed(() => (this.reopened() ? SLOTS.filter((s) => this.fileOf(s.kind)) : SLOTS));
 
   phase = computed(() => this.project().qualityPhase);
   fileOf = (kind: StudyScheduleFileKind) =>
@@ -153,15 +162,17 @@ export class StudyProjectSchedulePanel implements OnDestroy {
     [...(this.project().scheduleApprovals ?? [])].sort((a, b) => a.sortOrder - b.sortOrder),
   );
   signers = computed(() => scheduleSigners(this.project().track));
-  approvalsHint = computed(
-    () =>
-      `تُوقَّع بالترتيب: ${this.signers()}. اكتمالها يعتمد الجدول ويُشعر مكتب الطباعة والأرشفة، ` +
-      'وأي رفض (بسبب) يعيده إلى التخطيط ليستبدل الملف ويؤكد من جديد فتبدأ التواقيع من أولها.',
+  approvalsHint = computed(() =>
+    this.reopened()
+      ? 'تواقيع جدول الإصدار الأول، تبقى سجلاً.'
+      : `تُوقَّع بالترتيب: ${this.signers()}. اكتمالها يعتمد الجدول ويُشعر مكتب الطباعة والأرشفة، ` +
+        'وأي رفض (بسبب) يعيده إلى التخطيط ليستبدل الملف ويؤكد من جديد فتبدأ التواقيع من أولها.',
   );
-  /** اكتملت تواقيع الجدول (الخطوة 4 مع scheduleApprovedAt، أو ما بعدها) */
+  /** اكتملت تواقيع الجدول (الخطوة 4 مع scheduleApprovedAt، أو ما بعدها)؛ وجدول مشروع أُعيد فتحه معتمد من الإصدار الأول */
   approved = computed(
     () =>
       this.phase() === StudyQualityPhase.Archived ||
+      (this.reopened() && !!this.project().scheduleApprovedAt) ||
       (this.phase() === StudyQualityPhase.ScheduleUploaded && !!this.project().scheduleApprovedAt),
   );
   /** رُفض الجدول وعاد إلى الخطوة 3 */
@@ -180,6 +191,10 @@ export class StudyProjectSchedulePanel implements OnDestroy {
     const p = this.project(),
       hasXml = !!this.xml(),
       missing = this.missing();
+    if (this.reopened())
+      return missing.length === SLOTS.length
+        ? `لا ملفات للجدول الزمني في الإصدار الأول. الإصدار ${versionBadge(p)} لا يحتاج جدولاً زمنياً.`
+        : `الجدول الزمني من الإصدار الأول. الإصدار ${versionBadge(p)} لا يحتاج جدولاً جديداً: يكتمل بتوقيع رئيس الفرع على اعتماد ضبط الجودة.`;
     const by = p.scheduleSubmittedByName ? ' — ' + p.scheduleSubmittedByName : '';
     const approvedBy = p.scheduleApprovedByName ? ` (آخر موقّع: ${p.scheduleApprovedByName})` : '';
     if (p.qualityPhase === StudyQualityPhase.Archived)

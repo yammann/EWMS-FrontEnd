@@ -120,7 +120,13 @@ describe('Central studies API contract', () => {
     expect(http.expectOne('/api/StudyStages/Reorder/2').request.body).toEqual({
       stageIds: [5, 3, 4],
     });
-    // تعديل النهاية بسبب للمشروع والمرحلة والمهمة (2026-12-20)
+    // إعادة فتح المسلَّم كإصدار جديد، وتعديل النهاية بسبب للمشروع والمرحلة والمهمة (2026-12-20)
+    service.reopen(2, { reason: 'ملاحظات الجهة', plannedEndDate: '2027-02-01' }).subscribe();
+    const reopen = http.expectOne('/api/StudyProjects/Reopen/2');
+    expect([reopen.request.method, reopen.request.body]).toEqual([
+      'PUT',
+      { reason: 'ملاحظات الجهة', plannedEndDate: '2027-02-01' },
+    ]);
     const endDate = { endDate: '2027-03-01', reason: 'تأخر المسح', rowVersion: 'AA==' };
     service.changeProjectEndDate(2, endDate).subscribe();
     service.changeStageEndDate(5, endDate).subscribe();

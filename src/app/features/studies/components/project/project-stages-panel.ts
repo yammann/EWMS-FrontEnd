@@ -13,8 +13,10 @@ import {
   StageTask,
   StudyProject,
   StudyQualityPhase,
+  StudyStageStatus,
   StudyTaskStatus,
 } from '../../data-access/studies.models';
+import { inVersion } from '../../utils/project-steps';
 import { DateReason, StudyDateReasonDialog } from '../common/date-reason-dialog';
 import { StudyProgress } from './progress-bar';
 import { StudyQualityReportFile } from './quality-report-file';
@@ -41,7 +43,7 @@ const TASKS_PER_PAGE = 10;
 
 /**
  * مراحل المشروع بمهامها: كل مرحلة بطاقة فيها نسبتها ووزنها وتواريخها وقسمها المسؤول ومهامها.
- * المراحل متتابعة: تُغلق بالترتيب بعد إنجاز كل مهامها، ولا يُعاد فتح إلا الأخيرة المغلقة. مراحل المستندات يصنعها النظام
+ * المراحل متتابعة: تُغلق بالترتيب بعد إنجاز كل مهامها، ولا يُعاد فتح إلا الأخيرة المغلقة من مراحل الخطوة. مراحل المستندات يصنعها النظام
  * مغلقة ولا تُعدَّل ولا تُحذف ولا تدخل في النسبة. أزرار المراحل بأعلام المشروع (canAddStage/canEditStages/canDeleteStages/
  * canCloseStages: الصلاحية + قاعدة المسار — الجغرافي للتنسيق وحده)، والخادم يرفض ما لا يجوز برسالة عربية.
  * عند أي تغيير يُطلق `changed` فتعيد صفحة المشروع تحميل المشروع ومهامه.
@@ -73,6 +75,7 @@ const TASKS_PER_PAGE = 10;
     .tag { margin-inline-start: 8px; padding: 1px 8px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; vertical-align: middle;
       color: var(--warning-700); background: var(--warning-100); }
     .tag.required { color: var(--danger-700); background: var(--danger-100); }
+    .tag.version { color: var(--ink-600); background: var(--fill-strong); }
     .task-report { margin-top: 8px; min-width: 260px; }
     .stage.doc header { grid-template-columns: 32px minmax(0, 1fr) auto; }
     header { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto minmax(140px, 220px); align-items: center; gap: 12px; }
@@ -180,6 +183,38 @@ export class StudyProjectStagesPanel {
   hasQualityStage = computed(() => this.project().stages.some((s) => s.isQualityControl));
   /** المشروع عند ضبط الجودة: «إضافة مرحلة» تضيف مرحلة جودة */
   qualityStep = computed(() => this.project().qualityPhase === StudyQualityPhase.QualityControl);
+  /**
+   * إعادة فتح مرحلة: آخر مرحلة مغلقة من مراحل الخطوة الحالية (العمل، أو الجودة عند ضبط الجودة) كما يشترط الخادم؛ فمراحل الجودة
+   * الباقية بعد إعادة المشروع إلى الأقسام أو إعادة فتحه كإصدار جديد لا تحجب آخر مرحلة عمل.
+   */
+  private reopenableId = computed(() => {
+    const p = this.project();
+    if (!p.canCloseStages) return null;
+    return p.stages
+      .filter(
+        (s) =>
+          !s.linkedDocument &&
+          s.isQualityControl === this.qualityStep() &&
+          s.status === StudyStageStatus.Closed,
+      )
+      .reduce<ProjectStage | null>((a, b) => (a && a.sortOrder > b.sortOrder ? a : b), null)?.id;
+  });
+  canReopen(s: ProjectStage) {
+    return s.id === this.reopenableId();
+  }
+  /** شارة إصدار سابق («V1») على مرحلة لا تُحسب في الإصدار الحالي؛ مراحله بلا شارة */
+  previousVersion(s: ProjectStage) {
+    return s.linkedDocument || inVersion(s, this.project().version)
+      ? null
+      : `V${s.projectVersion ?? 1}`;
+  }
+  /**
+   * التعديل للمرحلة المفتوحة، ولمرحلة إصدار سابق يمكن إعادة فتحها: يدخل وزنها في سقف الإصدار الحالي، فقد يلزم تخفيضه أولاً
+   */
+  canEditStage(s: ProjectStage) {
+    if (!this.project().canEditStages || s.linkedDocument) return false;
+    return s.status !== StudyStageStatus.Closed || (this.canReopen(s) && !!this.previousVersion(s));
+  }
   /** مهام في المرحلة لا تظهر لي (عددها الكلي أكبر مما يصلني) — لا يكون إلا لمن لا يرى المشروع كاملاً */
   hidden(s: ProjectStage) {
     return !this.project().canViewFull && s.tasksTotal > this.tasksOf(s.id).length;

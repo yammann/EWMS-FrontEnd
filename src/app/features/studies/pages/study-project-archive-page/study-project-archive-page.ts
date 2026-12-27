@@ -23,7 +23,14 @@ import {
   StudyProjectStatus,
   StudyQualityPhase,
 } from '../../data-access/studies.models';
-import { HANDOVER_CONFIRMERS, scheduleSigners } from '../../utils/project-steps';
+import {
+  HANDOVER_CONFIRMERS,
+  isReopened,
+  phaseLabel,
+  scheduleSigners,
+  versionBadge,
+} from '../../utils/project-steps';
+import { StudyVersionBadge } from '../../components/common/version-badge';
 import { StudyDrawingsZipButton } from '../../components/drawings/drawings-zip-button';
 import { StudyQualityReportFile } from '../../components/project/quality-report-file';
 import { liveReload } from '@core/services/live-reload';
@@ -33,6 +40,7 @@ import { liveReload } from '@core/services/live-reload';
  * مخططات المشروع (PDF والصور من المتصفح، وغيرها يُنزَّل، وكلها بملف ZIP)، ثم يؤكد «تمّت الطباعة والأرشفة» فتُقفل المخططات
  * ويصبح المشروع بانتظار تأكيد التسليم من الديوان أو التنسيق والارتباط (لا تُفتح صفحة التسليم تلقائياً). تفتحها صلاحية عرض
  * المخططات أو صلاحية المكتب (قد لا يملك عرض المشاريع)، وقبل اكتمال التواقيع للقراءة فقط.
+ * مشروع أُعيد فتحه (V2…): الصفحة سجلّ طباعة الإصدار الأول، ولا طباعة ولا أرشفة لما بعده.
  */
 @Component({
   selector: 'app-study-project-archive-page',
@@ -47,6 +55,7 @@ import { liveReload } from '@core/services/live-reload';
     Icon,
     StudyChainView,
     StudyStatusChip,
+    StudyVersionBadge,
     StudyArchiveDrawings,
     StudyDrawingsZipButton,
     StudyQualityReportFile,
@@ -85,6 +94,14 @@ export class StudyProjectArchivePage {
   tally = computed(() => archiveTally(this.archive()?.drawings ?? []));
   readonly confirmers = HANDOVER_CONFIRMERS;
   scheduleSigners = computed(() => scheduleSigners(this.archive()?.track));
+  /** الإصدار من السلسلة. أُعيد فتح المشروع (V2…): الطباعة والأرشفة سجلّ إصداره الأول ولا تُعاد */
+  version = computed(() => ({ version: this.archive()?.chain?.projectVersion ?? 1 }));
+  reopened = computed(() => isReopened(this.version()));
+  versionLabel = computed(() => versionBadge(this.version()) ?? '');
+  phaseName = computed(() => {
+    const a = this.archive();
+    return a ? phaseLabel({ ...a, ...this.version() }) : '';
+  });
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة

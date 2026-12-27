@@ -112,6 +112,7 @@ async function openProject(
     approveQualityAsBranchHead: vi.fn(() => of(project)),
     returnQualityAsBranchHead: vi.fn(() => of(project)),
     changeProjectEndDate: vi.fn(() => of(project)),
+    reopen: vi.fn(() => of({ ...project, version: 2, versionLabel: 'V2' })),
   };
   TestBed.configureTestingModule({
     providers: [
@@ -599,15 +600,42 @@ describe('StudyProjectPage print-and-archive and handover steps', () => {
   });
 });
 
-describe('StudyProjectPage end date (2026-12-20)', () => {
-  const datedProject: StudyProject = {
+describe('StudyProjectPage versions and end date (2026-12-20)', () => {
+  const delivered: StudyProject = {
+    ...cancelled,
+    status: 3,
+    statusName: 'مكتمل',
+    canDelete: false,
+    canReactivate: false,
+    qualityPhase: 5,
+    qualityPhaseName: 'طُبعت المخططات وأُرشفت — بانتظار تأكيد التسليم',
+    actualEndDate: '2026-12-10',
+    version: 1,
+    versionLabel: 'V1',
+    canReopen: true,
+  };
+  const reopenedProject: StudyProject = {
     ...cancelled,
     status: 1,
     statusName: 'جارٍ',
     canDelete: false,
     canReactivate: false,
     rowVersion: 'AA==',
+    version: 2,
+    versionLabel: 'V2',
     canChangeEndDate: true,
+    versionHistory: [
+      {
+        version: 2,
+        versionLabel: 'V2',
+        reason: 'ملاحظات الجهة المستفيدة',
+        reopenedByName: 'مدير المشاريع',
+        reopenedAt: '2026-12-22T08:00:00',
+        previousPlannedEndDate: '2026-12-01',
+        previousActualEndDate: '2026-12-10',
+        completedAt: null,
+      },
+    ],
     endDateHistory: [
       {
         id: 1,
@@ -624,12 +652,57 @@ describe('StudyProjectPage end date (2026-12-20)', () => {
     ],
   };
   const text = (harness: RouterTestingHarness) => harness.routeNativeElement!.textContent!;
+  const links = (harness: RouterTestingHarness) =>
+    [...harness.routeNativeElement!.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+
+  it('reopens a delivered project as the next version with a reason and a new end', async () => {
+    const { harness, page, service, toasts } = await openProject(delivered);
+    expect(text(harness)).toContain('إعادة فتح المشروع');
+    expect(page.nextVersion()).toBe('V2');
+    page.reopenProject(delivered, { date: '2027-02-01', reason: 'ملاحظات' });
+    expect(service.reopen).toHaveBeenCalledWith(7, {
+      reason: 'ملاحظات',
+      plannedEndDate: '2027-02-01',
+    });
+    expect(toasts().at(-1)?.message).toBe('أُعيد فتح المشروع كإصدار V2');
+  });
+
+  it('explains the reopened round and never points to a new handover', async () => {
+    const { harness, page } = await openProject(reopenedProject);
+    expect(text(harness)).toContain('أُعيد فتح المشروع كإصدار V2');
+    expect(text(harness)).toContain('«ملاحظات الجهة المستفيدة»');
+    expect(text(harness)).toContain('نسبة إنجاز الإصدار V2');
+    expect(links(harness)).not.toContain('/studies/projects/7/handover');
+    expect(page.qualityApprovalsHint()).toContain('يكمل الإصدار V2');
+  });
+
+  it('says a finished V2 was completed by the branch head signature', async () => {
+    const { harness } = await openProject({
+      ...delivered,
+      version: 2,
+      versionLabel: 'V2',
+      canReopen: false,
+    });
+    expect(text(harness)).toContain('اكتمل الإصدار V2 في 2026/12/10');
+    expect(text(harness)).not.toContain('بانتظار تأكيد التسليم');
+    expect(links(harness)).not.toContain('/studies/projects/7/handover');
+  });
+
+  it('asks the branch head to complete the version, not to move it to the schedule', async () => {
+    const waiting = { ...reopenedProject, qualityPhase: 2 as const };
+    const { page, confirm, service } = await openProject(waiting);
+    const signing = page.approveQualityAsBranchHead(waiting);
+    expect(confirm.current()?.message).toContain('يكتمل الإصدار V2 بتوقيعك');
+    confirm.answer(true);
+    await signing;
+    expect(service.approveQualityAsBranchHead).toHaveBeenCalledWith(7);
+  });
 
   it('sends the end date with its reason and row version', async () => {
-    const { harness, page, service } = await openProject(datedProject);
+    const { harness, page, service } = await openProject(reopenedProject);
     expect(text(harness)).toContain('تعديل النهاية');
     expect(text(harness)).toContain('تعديلات المدة (1)');
-    page.changeEndDate(datedProject, { date: '2027-01-15', reason: 'تأخر المسح' });
+    page.changeEndDate(reopenedProject, { date: '2027-01-15', reason: 'تأخر المسح' });
     expect(service.changeProjectEndDate).toHaveBeenCalledWith(7, {
       endDate: '2027-01-15',
       reason: 'تأخر المسح',

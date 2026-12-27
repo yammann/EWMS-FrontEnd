@@ -356,6 +356,26 @@ describe('StudyProjectHandoverPage', () => {
     expect(text()).toContain('رئيس الفرع الأول');
   });
 
+  it('is the handover record of the first version once the project is reopened (V2)', async () => {
+    const { text, harness } = await openHandover({
+      ...signing,
+      status: 1,
+      version: 2,
+      versionLabel: 'V2',
+      qualityPhase: 1,
+      qualityPhaseName: 'عمل الأقسام',
+      qualityApprovedAt: null,
+      canConfirmHandover: false,
+      approvals: [],
+      handedOverAt: '2026-12-10T08:00:00',
+      handedOverByName: 'موظف الديوان',
+    });
+    expect(text()).toContain('سُلِّم الإصدار الأول — أكّد التسليم: موظف الديوان');
+    expect(text()).toContain('إصدار V2');
+    expect(text()).not.toContain('لم تُؤكَّد الطباعة والأرشفة بعد');
+    expect(harness.routeNativeElement!.querySelectorAll('.milestones li.done')).toHaveLength(4);
+  });
+
   it('explains a rejected handover sent back to the departments', async () => {
     const rejected: StudyProject = {
       ...signing,

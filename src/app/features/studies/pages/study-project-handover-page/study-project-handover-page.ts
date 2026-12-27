@@ -30,7 +30,13 @@ import {
   StudyStageStatus,
   StudyTrack,
 } from '../../data-access/studies.models';
-import { HANDOVER_CONFIRMERS, handoverRejection } from '../../utils/project-steps';
+import {
+  HANDOVER_CONFIRMERS,
+  handoverRejection,
+  isReopened,
+  versionBadge,
+} from '../../utils/project-steps';
+import { StudyVersionBadge } from '../../components/common/version-badge';
 import { ActionButton } from '@shared/ui/action-button';
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { liveReload } from '@core/services/live-reload';
@@ -44,12 +50,14 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'drawings', label: 'المخططات' },
 ];
 /** حالة التسليم للافتة أعلى الصفحة */
-export type HandoverState = 'cancelled' | 'delivered' | 'awaiting' | 'rejected' | 'notYet';
+export type HandoverState =
+  'cancelled' | 'reopened' | 'delivered' | 'awaiting' | 'rejected' | 'notYet';
 
 /**
  * صفحة «تسليم المشروع»: ملف المشروع للقراءة ثم «تأكيد التسليم» (2026-12-10: تأكيد واحد بدل التواقيع، بلا رفض).
  * بعد تأكيد الطباعة والأرشفة (الخطوة 5) يؤكد الديوان أو التنسيق والارتباط (ConfirmStudyProjectHandover، canConfirmHandover)
  * فيكتمل المشروع. المشاريع التي سُلِّمت بالتواقيع قبل التغيير تعرض سطورها (approvals) للقراءة فقط.
+ * مشروع أُعيد فتحه (V2…): الصفحة سجلّ تسليم الإصدار الأول؛ ما بعده يكتمل بتوقيع رئيس الفرع بلا تسليم.
  * تفاصيل المشروع (StudyProjects/Get) ومخططاته من صفحة الأرشفة إن أمكن رؤيتها (وإلا يُخفى تبويبها).
  */
 @Component({
@@ -65,6 +73,7 @@ export type HandoverState = 'cancelled' | 'delivered' | 'awaiting' | 'rejected' 
     Icon,
     StudyChainView,
     StudyStatusChip,
+    StudyVersionBadge,
     StudyProgress,
     StudyApprovalsPanel,
     StudyProjectSchedulePanel,
@@ -120,12 +129,20 @@ export class StudyProjectHandoverPage {
   readonlyApprovals = computed(() =>
     (this.project()?.approvals ?? []).map((a) => ({ ...a, canDecide: false })),
   );
+  /** أُعيد فتح المشروع بعد تسليمه: خطوات الإغلاق المعروضة كلها من الإصدار الأول وقد تمت */
+  reopened = computed(() => isReopened(this.project()));
+  versionLabel = computed(() => versionBadge(this.project()) ?? '');
+  /** بلغ المشروع الخطوة (أو بلغها إصداره الأول) */
+  reached(phase: StudyQualityPhase) {
+    return this.reopened() || (this.project()?.qualityPhase ?? 0) >= phase;
+  }
   /** اكتملت تواقيع المخطط الزمني (الخطوة 4 مع scheduleApprovedAt، أو ما بعدها) */
   scheduleApproved = computed(() => {
     const p = this.project();
     return (
       !!p &&
-      (p.qualityPhase === StudyQualityPhase.Archived ||
+      (this.reopened() ||
+        p.qualityPhase === StudyQualityPhase.Archived ||
         (p.qualityPhase === StudyQualityPhase.ScheduleUploaded && !!p.scheduleApprovedAt))
     );
   });
@@ -150,6 +167,7 @@ export class StudyProjectHandoverPage {
     const p = this.project();
     if (!p) return 'notYet';
     if (p.status === StudyProjectStatus.Cancelled) return 'cancelled';
+    if (this.reopened()) return 'reopened';
     if (p.status === StudyProjectStatus.Completed) return 'delivered';
     if (p.qualityPhase === StudyQualityPhase.Archived) return 'awaiting';
     return this.rejection() ? 'rejected' : 'notYet';

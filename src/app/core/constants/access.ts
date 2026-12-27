@@ -221,6 +221,8 @@ export const AppPermission = {
   CreateStudyProject: 'CreateStudyProject',
   EditStudyProject: 'EditStudyProject',
   DeleteStudyProject: 'DeleteStudyProject',
+  /** إعادة فتح مشروع مسلَّم كإصدار جديد (V2…) بسبب — مشاريع فرعه؛ لا تُمنح تلقائياً إلا لمدير النظام (2026-12-20) */
+  ReopenStudyProject: 'ReopenStudyProject',
   /** رفع الجدول الزمني لتنفيذ المشروع (PDF وXML) وتأكيده بعد اعتماد ضبط الجودة — للتخطيط وإدارة المشاريع، مشاريع فرعي */
   UploadStudyExecutionSchedule: 'UploadStudyExecutionSchedule',
   /**

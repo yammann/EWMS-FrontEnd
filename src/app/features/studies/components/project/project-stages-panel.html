@@ -15,12 +15,12 @@
     <p class="muted">لا مراحل جودة بعد{{ project().canAddStage ? ' — أضفها بزر «+ مرحلة جودة»' : '' }}. اعتماد ضبط الجودة يحتاج مرحلة جودة واحدة مغلقة على الأقل.</p>
   }
   <ol class="stages">
-    @for (s of project().stages; track s.id; let last = $last) {
+    @for (s of project().stages; track s.id) {
       <li class="stage" [class.closed]="s.status === 3" [class.doc]="s.linkedDocument !== 0" [class.quality]="s.isQualityControl">
         <header>
           <span class="order" aria-hidden="true">{{ s.sortOrder }}</span>
           <div class="title">
-            <strong>{{ s.name }}@if (s.isQualityControl) { <span class="tag">ضبط الجودة</span> }@if (s.isQualityReport) { <span class="tag required">إلزامية</span> }</strong>
+            <strong>{{ s.name }}@if (s.isQualityControl) { <span class="tag">ضبط الجودة</span> }@if (s.isQualityReport) { <span class="tag required">إلزامية</span> }@if (previousVersion(s); as v) { <span class="tag version" title="من إصدار سابق: لا تُحسب في إنجاز الإصدار الحالي ولا أوزانه">{{ v }}</span> }</strong>
             <small class="muted">
               @if (s.linkedDocument) { مرحلة مستند ({{ s.linkedDocumentName }})، لا تدخل في نسبة المشروع }
               @else { وزن {{ s.weight }}@if (s.responsibleDepartmentName) {، {{ s.responsibleDepartmentName }} } }،
@@ -33,12 +33,12 @@
 
         <div class="stage-actions">
           @if (project().canCloseStages && s.status !== 3 && !busy()) { <button type="button" class="btn btn-sm" (click)="close(s)">إغلاق المرحلة</button> }
-          @if (project().canCloseStages && s.status === 3 && !s.linkedDocument && last) {
+          @if (canReopen(s)) {
             @let reopening = pending().has('reopen-' + s.id);
             <button type="button" class="btn btn-ghost btn-sm" appAction="reactivate" [iconSize]="16" [busy]="reopening" (click)="reopen(s)">إعادة فتح</button>
           }
           @if (s.canAddTask) { <button type="button" class="btn btn-ghost btn-sm" (click)="taskDialog.set({ stage: s, task: null })">+ مهمة</button> }
-          @if (project().canEditStages && s.status !== 3 && !s.linkedDocument) { <button type="button" class="btn btn-ghost btn-sm" (click)="stageDialog.set({ stage: s })"><app-action-icon kind="edit" [size]="15" /> تعديل</button> }
+          @if (canEditStage(s)) { <button type="button" class="btn btn-ghost btn-sm" (click)="stageDialog.set({ stage: s })"><app-action-icon kind="edit" [size]="15" /> تعديل</button> }
           @if (s.canChangeEndDate && s.plannedEndDate) { <button type="button" class="btn btn-ghost btn-sm" (click)="openEndDate('stage', s)"><app-icon name="calendar" [size]="15" /> تعديل النهاية</button> }
           @if (project().canEditStages && !s.linkedDocument && s.status !== 3) {
             <button type="button" class="icon-btn" aria-label="تقديم المرحلة" [disabled]="!canMove(s, -1) || busy()" (click)="move(s, -1)"><app-icon name="turnUp" [size]="15" /></button>

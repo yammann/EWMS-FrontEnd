@@ -8,7 +8,9 @@ import {
   isProjectLate,
   stageStrip,
 } from '../../utils/project-card';
+import { inVersion, phaseLabel } from '../../utils/project-steps';
 import { StudyStatusChip } from '../common/study-status-chip';
+import { StudyVersionBadge } from '../common/version-badge';
 import { dayText } from '@core/utils/format';
 
 const RING = 2 * Math.PI * 21;
@@ -16,16 +18,17 @@ const RING = 2 * Math.PI * 21;
 /**
  * بطاقة مشروع دراسة في قائمة المشاريع: الكود والحالة (أو «متأخر»)، الاسم وأمر البدء، حلقة نسبة الإنجاز،
  * المدير والفترة المخططة والأيام الباقية، وخطوة ضبط الجودة إن بلغها، وشريط مراحل العمل ملوّناً بحالاتها مع المرحلة الحالية.
+ * مشروع أُعيد فتحه: شارة إصداره، وشريطه من مراحل هذا الإصدار وحدها كنسبة إنجازه.
  * البطاقة كلها رابط لصفحة المشروع. من لا يرى المشروع كاملاً يرى مراحله المتاحة له فقط (يقولها سطر تحت الشريط).
  */
 @Component({
   selector: 'app-study-project-card',
-  imports: [RouterLink, StudyStatusChip],
+  imports: [RouterLink, StudyStatusChip, StudyVersionBadge],
   template: `
     @let p = project();
     <a class="card" [class.late]="late()" [routerLink]="link() ?? ['/studies/projects', p.id]" [attr.aria-label]="p.code + ' — ' + p.name">
       <div class="top">
-        <span class="code mono">{{ p.code }}</span>
+        <span class="code"><span class="mono">{{ p.code }}</span> <app-study-version-badge [project]="p" /></span>
         @if (late()) { <span class="late-badge">متأخر</span> }
         @else { <app-study-status-chip kind="project" [status]="p.status" [name]="p.statusName" /> }
       </div>
@@ -47,7 +50,7 @@ const RING = 2 * Math.PI * 21;
           <div><dt>التخطيط</dt><dd class="nowrap">{{ fmt(p.plannedStartDate) }} ← {{ fmt(p.plannedEndDate) }}</dd></div>
           @if (remaining()) { <div><dt>المدة</dt><dd [class.warn]="late()">{{ remaining() }}</dd></div> }
           @if (p.qualityPhase > 1 && p.status !== 4) {
-            <div><dt>الخطوة</dt><dd><app-study-status-chip class="wrap" kind="quality" [status]="p.qualityPhase" [name]="p.qualityPhaseName" /></dd></div>
+            <div><dt>الخطوة</dt><dd><app-study-status-chip class="wrap" kind="quality" [status]="p.qualityPhase" [name]="phase()" /></dd></div>
           }
         </dl>
       </div>
@@ -78,7 +81,7 @@ const RING = 2 * Math.PI * 21;
     .card:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
     .card.late { border-color: color-mix(in srgb, var(--danger-500) 45%, var(--border)); }
     .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .code { font-size: var(--text-sm); color: var(--ink-500); }
+    .code { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); color: var(--ink-500); }
     .late-badge { padding: 2px 10px; border-radius: var(--radius-full); background: var(--danger-100); color: var(--danger-700); font-size: var(--text-sm); font-weight: 700; }
     .title { display: grid; gap: 2px; min-width: 0; }
     .title strong { font-size: var(--text-lg); line-height: 1.6; color: var(--ink-900); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -122,7 +125,11 @@ export class StudyProjectCard {
   dash = computed(() => `${(RING * this.percent()) / 100} ${RING}`);
   late = computed(() => isProjectLate(this.project()));
   remaining = computed(() => daysLeftText(daysLeft(this.project())));
-  strip = computed(() => stageStrip(this.project().stages ?? []));
+  phase = computed(() => phaseLabel(this.project()));
+  strip = computed(() => {
+    const p = this.project();
+    return stageStrip((p.stages ?? []).filter((s) => inVersion(s, p.version)));
+  });
   current = computed(() => currentStage(this.strip()));
   stripLabel = computed(() => {
     const s = this.strip(),

@@ -8,6 +8,7 @@ import {
   StudyProjectStatus,
   StudyQualityPhase,
 } from '../data-access/studies.models';
+import { isReopened } from './project-steps';
 
 /*
  * خطوات سلسلة الدراسة (منطق صرف، بلا عرض): الطلب ← التكليف ← الرد ← معاملة الديوان ← أمر البدء ← المشروع، ثم خطوات
@@ -162,7 +163,8 @@ function handoverStep(
 
 /** الخطوات بترتيبها لسلسلة الدراسة؛ responseNumber رقم الرد إن عُرف (وإلا يظهر اسم الخطوة) */
 export function chainSteps(c: StudyChain, responseNumber: string | null): ChainStep[] {
-  const stage = c.diwanStage;
+  const stage = c.diwanStage,
+    reopened = isReopened({ version: c.projectVersion ?? 1 });
   // خطوة ثابتة بعد الرد؛ الأوامر الأقدم من معاملات الديوان بلا معاملة فلا تظهر لها
   const diwan: ChainStep[] =
     c.diwanId || !c.startOrderId
@@ -213,7 +215,7 @@ export function chainSteps(c: StudyChain, responseNumber: string | null): ChainS
     },
     {
       key: 'project',
-      label: 'المشروع',
+      label: reopened ? `المشروع V${c.projectVersion}` : 'المشروع',
       number: c.projectCode,
       status: c.projectStatus ? PROJECT_TONE[c.projectStatus] : null,
       statusName: projectStatusName(c.projectStatus),
@@ -221,7 +223,8 @@ export function chainSteps(c: StudyChain, responseNumber: string | null): ChainS
     },
   ];
   // خطوات المشروع الإلزامية بعده متى وُجد (خادم أقدم لا يرسل الخطوة: لا عقد):
-  // الجودة ← المخطط (رفعه واعتماده بالتواقيع) ← الطباعة والأرشفة ← تأكيد التسليم
+  // الجودة ← المخطط (رفعه واعتماده بالتواقيع) ← الطباعة والأرشفة ← تأكيد التسليم. ومشروع أُعيد فتحه (V2…) يكتمل بتوقيع رئيس
+  // الفرع على اعتماد الجودة، فلا تُعرض بعدها خطوات منتظرة (وما تم منها في الإصدار الأول في صفحة المشروع)
   if (c.projectId && c.projectQualityPhase) {
     const phase = c.projectQualityPhase,
       approved = !!c.projectScheduleApproved;
@@ -232,10 +235,13 @@ export function chainSteps(c: StudyChain, responseNumber: string | null): ChainS
         !!c.projectQualityReturned,
         !!c.projectQualityAwaitingBranchHead,
       ),
-      scheduleStep(c.projectId, phase, approved),
-      archiveStep(c.projectId, phase, approved),
-      handoverStep(c.projectId, phase, c.projectStatus),
     );
+    if (!reopened)
+      all.push(
+        scheduleStep(c.projectId, phase, approved),
+        archiveStep(c.projectId, phase, approved),
+        handoverStep(c.projectId, phase, c.projectStatus),
+      );
   }
   // الفرع الجغرافي بالسلسلة كاملة (2026-11-29)؛ مشروع إحالة مباشرة قديم بلا تكليف: الطلب ثم المشروع ثم خطواته
   return c.track === 2 && c.projectId && !c.assignmentId

@@ -33,6 +33,8 @@ export interface StudyChain {
   projectId: number | null;
   projectCode: string | null;
   projectStatus: StudyProjectStatus | null;
+  /** إصدار المشروع (فارغ بلا مشروع)؛ من الثاني يكتمل بتوقيع رئيس الفرع على ضبط الجودة بلا جدول ولا طباعة ولا تسليم — 2026-12-26 */
+  projectVersion?: number | null;
   /**
    * خطوة المشروع (1 عمل الأقسام، 2 عند الجودة، 3 اعتمده، 4 أُكّد المخطط وينتظر الطباعة، 5 طُبعت وأُرشفت؛ فارغة بلا مشروع) —
    * لعقد الجودة والمخطط والطباعة والأرشفة وتسليم المشروع بعد المشروع (5 مع projectStatus مكتمل = سُلِّم)

@@ -64,6 +64,11 @@ export interface ProjectStage {
   isQualityControl: boolean;
   /** مرحلة «تقرير ضبط الجودة» الإلزامية: تُنشأ عند الإحالة إلى الجودة، لا تُحذف ولا يتغير اسمها */
   isQualityReport?: boolean;
+  /**
+   * إصدار المشروع الذي تُحسب فيه المرحلة: نسبة الإنجاز وسقف الأوزان والإحالة إلى الجودة من مراحل الإصدار الحالي وحدها، ومرحلة
+   * سابقة يُعاد فتحها تنتقل إليه (2026-12-26)
+   */
+  projectVersion?: number;
   sortOrder: number;
   weight: number;
   plannedStartDate: string | null;
@@ -87,6 +92,18 @@ export interface ProjectStage {
   canChangeEndDate?: boolean;
 }
 
+/** إصدار من إصدارات مشروع أُعيد فتحه بعد تسليمه (V2، V3…): من أعاد فتحه ولماذا، وتاريخا الإصدار السابق، ومتى اكتمل */
+export interface StudyProjectRevision {
+  version: number;
+  versionLabel: string;
+  reason: string;
+  reopenedByName: string;
+  reopenedAt: string;
+  previousPlannedEndDate: string;
+  previousActualEndDate: string | null;
+  completedAt: string | null;
+}
+
 /** تعديل تاريخ نهاية مخطط بسببه: entityType من StudyOwnerType (5 المشروع، 6 مرحلة، 7 مهمة) */
 export interface StudyEndDateChange {
   id: number;
@@ -106,6 +123,12 @@ export interface StudyEndDateInput {
   endDate: string;
   reason: string;
   rowVersion?: string | null;
+}
+
+/** إعادة فتح مشروع مسلَّم كإصدار جديد: السبب إلزامي (≤ 1000)، والنهاية المخططة اليوم أو بعده */
+export interface StudyProjectReopenInput {
+  reason: string;
+  plannedEndDate: string;
 }
 
 export interface StudyProject {
@@ -176,8 +199,18 @@ export interface StudyProject {
   handedOverByName?: string | null;
   /** زر «تأكيد التسليم»: ConfirmStudyProjectHandover والمشروع جارٍ في الخطوة 5 (في القائمة والتفاصيل) */
   canConfirmHandover?: boolean;
+  /**
+   * الإصدار (2026-12-20): 1، ويزيد بإعادة فتح المشروع المسلَّم؛ versionLabel = «V2»… بجانب الكود. الإصدار بعد الأول يكتمل بتوقيع
+   * رئيس الفرع على اعتماد الجودة (بلا جدول زمني ولا طباعة ولا تسليم)، وتبقى بيانات V1 منها في المشروع.
+   */
+  version?: number;
+  versionLabel?: string;
+  /** إعادة فتح المشروع المسلَّم كإصدار جديد: ReopenStudyProject والمشروع مكتمل */
+  canReopen?: boolean;
   /** تعديل تاريخ نهاية المشروع بسبب (StudyProjects/EndDate): جارٍ أو معلّق، لمن يعدّله ويدير خطته */
   canChangeEndDate?: boolean;
+  /** في التفاصيل فقط: إصدارات إعادة الفتح، الأحدث أولاً (فارغة لمشروع لم يُعَد فتحه) */
+  versionHistory?: StudyProjectRevision[];
   /** في التفاصيل فقط ولصاحب الرؤية الكاملة: تعديلات تواريخ النهاية في المشروع ومراحله ومهامه، الأحدث أولاً */
   endDateHistory?: StudyEndDateChange[];
   createdByName: string;

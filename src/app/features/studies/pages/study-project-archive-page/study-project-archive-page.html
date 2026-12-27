@@ -3,7 +3,7 @@
     <div>
       <span class="eyebrow">فرع الدراسات / الطباعة والأرشفة</span>
       <h1 class="title">
-        @if (archive(); as a) { <span class="mono">{{ a.code }}</span> <app-study-status-chip kind="quality" [status]="a.qualityPhase" [name]="a.qualityPhaseName" /> }
+        @if (archive(); as a) { <span class="mono">{{ a.code }}</span> <app-study-version-badge [project]="version()" /> <app-study-status-chip kind="quality" [status]="a.qualityPhase" [name]="phaseName()" /> }
         @else { {{ loading() ? 'جارٍ التحميل…' : 'الطباعة والأرشفة' }} }
       </h1>
       <p class="muted">@if (archive(); as a) { {{ a.name }}، {{ a.studyBranchName }} } @else { &nbsp; }</p>
@@ -12,7 +12,7 @@
       @if (archive(); as a) {
         @if (access().viewProjects) {
           <a class="btn btn-ghost" [routerLink]="['/studies/projects', a.projectId]">صفحة المشروع</a>
-          @if (a.qualityPhase === phases.Archived) { <a class="btn" [class.btn-ghost]="a.status === statuses.Completed" [routerLink]="['/studies/projects', a.projectId, 'handover']">تسليم المشروع</a> }
+          @if (a.qualityPhase === phases.Archived && !reopened()) { <a class="btn" [class.btn-ghost]="a.status === statuses.Completed" [routerLink]="['/studies/projects', a.projectId, 'handover']">تسليم المشروع</a> }
         }
         @if (a.canConfirm) {
           <button class="btn" type="button" appAction="send" [busy]="confirming()" [disabled]="confirming()" (click)="confirmArchive(a)">تمّت الطباعة والأرشفة</button>
@@ -29,6 +29,13 @@
   @if (archive(); as a) {
     @if (a.status === statuses.Cancelled) {
       <p class="alert state-note" role="status"><app-icon name="lock" [size]="16" /> المشروع ملغى: تُعرض مخططاته للقراءة فقط.</p>
+    } @else if (reopened()) {
+      <p class="alert state-note" role="status"><app-icon name="info" [size]="16" />
+        <span><strong>طُبعت مخططات الإصدار الأول وأُرشفت</strong>@if (a.archivedByName) {<span> — {{ a.archivedByName }}</span>}@if (a.archivedAt) {<span>، {{ a.archivedAt | utc | date:'yyyy/MM/dd' }}</span>}.
+          @if (a.status === statuses.Completed) { واكتمل الإصدار {{ versionLabel() }} بعده بتوقيع رئيس الفرع على اعتماد ضبط الجودة. }
+          @else { ثم أُعيد فتح المشروع كإصدار {{ versionLabel() }}، ويكتمل بتوقيع رئيس الفرع على اعتماد ضبط الجودة بلا طباعة ولا أرشفة جديدة. }
+          المخططات أدناه بحالتها الحالية.</span>
+      </p>
     } @else if (a.qualityPhase === phases.Archived) {
       <p class="alert alert-success state-note" role="status"><app-icon name="checkmark" [size]="16" />
         <span><strong>طُبعت المخططات وأُرشفت</strong>@if (a.archivedByName) {<span> — {{ a.archivedByName }}</span>}@if (a.archivedAt) {<span>، {{ a.archivedAt | utc | date:'yyyy/MM/dd' }}</span>}.

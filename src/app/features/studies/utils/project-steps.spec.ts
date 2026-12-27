@@ -2,10 +2,14 @@ import { StudyApproval } from '../data-access/studies.models';
 import { ownerLink, ownerQuery } from './document-meta';
 import {
   handoverRejection,
+  inVersion,
+  isReopened,
   nextSigner,
+  phaseLabel,
   qualityReturnPending,
   scheduleRejection,
   scheduleSigners,
+  versionBadge,
 } from './project-steps';
 
 const row = (over: Partial<StudyApproval>): StudyApproval => ({
@@ -23,6 +27,38 @@ const row = (over: Partial<StudyApproval>): StudyApproval => ({
   note: null,
   canDecide: false,
   ...over,
+});
+
+describe('project versions (إعادة فتح المشروع المسلَّم)', () => {
+  it('badges a reopened project only', () => {
+    expect([isReopened({}), isReopened({ version: 1 }), isReopened({ version: 2 })]).toEqual([
+      false,
+      false,
+      true,
+    ]);
+    expect(versionBadge({ version: 1, versionLabel: 'V1' })).toBeNull();
+    expect(versionBadge({ version: 3, versionLabel: 'V3' })).toBe('V3');
+    expect(versionBadge({ version: 2 })).toBe('V2');
+  });
+
+  it('counts a stage in its own version, never a document stage', () => {
+    expect(inVersion({ linkedDocument: 0, projectVersion: 1 }, 2)).toBe(false);
+    expect(inVersion({ linkedDocument: 0, projectVersion: 2 }, 2)).toBe(true);
+    expect(inVersion({ linkedDocument: 1, projectVersion: 2 }, 2)).toBe(false);
+    // خادم لا يرسل الإصدار: كل المراحل من الإصدار الأول
+    expect(inVersion({ linkedDocument: 0 }, undefined)).toBe(true);
+  });
+
+  it('does not say a finished project awaits its handover', () => {
+    const archived = {
+      status: 1,
+      qualityPhase: 5,
+      qualityPhaseName: 'طُبعت المخططات وأُرشفت — بانتظار تأكيد التسليم',
+    } as const;
+    expect(phaseLabel(archived)).toBe(archived.qualityPhaseName);
+    expect(phaseLabel({ ...archived, status: 3 })).toBe('سُلِّم المشروع');
+    expect(phaseLabel({ ...archived, status: 3, version: 2 })).toBe('اكتمل الإصدار V2');
+  });
 });
 
 describe('project steps after the execution schedule (2026-12-10)', () => {

@@ -87,6 +87,22 @@ describe('chainSteps (خطوات سلسلة الدراسة)', () => {
     expect(steps.at(-3)).toMatchObject({ statusName: 'بانتظار الرفع', query: { tab: 'schedule' } });
   });
 
+  it('ends a reopened project (V2) at quality control: no schedule, printing or handover to wait for', () => {
+    const v2 = chain({
+      projectId: 9,
+      projectCode: 'P-1',
+      projectStatus: StudyProjectStatus.Running,
+      projectVersion: 2,
+      projectQualityPhase: StudyQualityPhase.Execution,
+      projectScheduleApproved: true,
+    });
+    const steps = chainSteps(v2, null);
+    expect(steps.slice(-2).map((s) => s.key)).toEqual(['project', 'quality']);
+    expect(steps.at(-2)!.label).toBe('المشروع V2');
+    // الإصدار الأول كما كان، ومعه رقم إصداره
+    expect(keys({ ...v2, projectVersion: 1 }).slice(-1)).toEqual(['handover']);
+  });
+
   it('keeps only the request, the project and its steps for a legacy direct-referral project', () => {
     const c = chain({
       track: 2,

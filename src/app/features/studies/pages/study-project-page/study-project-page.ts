@@ -25,7 +25,9 @@ import { StudyProjectSchedulePanel } from '../../components/schedule/project-sch
 import { StudyQualityReportFile } from '../../components/project/quality-report-file';
 import { StudyReasonDialog } from '../../components/common/reason-dialog';
 import { DateReason, StudyDateReasonDialog } from '../../components/common/date-reason-dialog';
+import { StudyVersionBadge } from '../../components/common/version-badge';
 import { StudyEndDateHistory } from '../../components/project/end-date-history';
+import { StudyVersionHistory } from '../../components/project/version-history';
 import { StudyActivity } from '../../components/common/study-activity';
 import { StudyAttachments } from '../../components/common/study-attachments';
 import { StudyChainView } from '../../components/chain/study-chain';
@@ -46,15 +48,18 @@ import {
 import {
   HANDOVER_CONFIRMERS,
   handoverRejection,
+  isReopened,
+  phaseLabel,
   qualityAwaitingBranchHead,
   qualityBranchHeadReturn,
   qualityReturnPending,
   scheduleRejection,
   scheduleSigners,
+  versionBadge,
 } from '../../utils/project-steps';
 import { ActionButton } from '@shared/ui/action-button';
 import { liveReload } from '@core/services/live-reload';
-import { dayText } from '@core/utils/format';
+import { dayText, localDateInput } from '@core/utils/format';
 
 type Tab = 'stages' | 'gantt' | 'schedule' | 'team' | 'drawings' | 'more';
 type Dialog =
@@ -64,6 +69,7 @@ type Dialog =
   | 'qualityBranchHeadReturn'
   | 'scheduleReturn'
   | 'endDate'
+  | 'reopen'
   | null;
 const TABS: { key: Tab; label: string }[] = [
   { key: 'stages', label: 'المراحل والمهام' },
@@ -80,7 +86,8 @@ const TABS: { key: Tab; label: string }[] = [
  * والتواقيع (تسليم المشروع) والمرفقات والسجل. المشروع ومهامه يُحمَّلان معاً
  * ويُعاد تحميلهما بعد أي تغيير في المراحل والمهام؛ وعمليات الفريق تعيد المشروع كاملاً. الأعلام من الخادم.
  * بعد الجدول الزمني لتنفيذ المشروع: الطباعة والأرشفة ثم تسليم المشروع في صفحتيهما (لا طلب إنجاز منفصل منذ 2026-12-05)، وتشير إليهما ملاحظة الخطوة.
- * وتاريخ النهاية يُعدَّل بسبب، ويُعرض سجلّ تعديلاته في التبويب الأخير.
+ * المشروع المسلَّم يُعاد فتحه كإصدار جديد (V2…، 2026-12-20): جولة عمل ثم ضبط جودة تكتمل بتوقيع رئيس الفرع، بلا جدول ولا طباعة ولا تسليم.
+ * وتاريخ النهاية يُعدَّل بسبب، ويُعرض سجلّ تعديلاته وسجلّ الإصدارات في التبويب الأخير.
  */
 @Component({
   selector: 'app-study-project-page',
@@ -107,6 +114,8 @@ const TABS: { key: Tab; label: string }[] = [
     StudyGantt,
     StudyReasonDialog,
     StudyDateReasonDialog,
+    StudyVersionBadge,
+    StudyVersionHistory,
     StudyEndDateHistory,
     StudyAttachments,
     StudyActivity,
@@ -160,6 +169,7 @@ export class StudyProjectPage {
     branchHeadApprove: signal(false),
     branchHeadReturn: signal(false),
     endDate: signal(false),
+    reopen: signal(false),
   };
   busy = computed(() => Object.values(this.pending).some((p) => p()));
   /** لوحة الجدول الزمني لتنفيذ المشروع (إن كان تبويبها مفتوحاً): لا يُؤكَّد المخطط أثناء رفع ملف */
@@ -188,7 +198,9 @@ export class StudyProjectPage {
   );
   /** خطوة الصفحة في السلسلة: تبويب الجدول الزمني لتنفيذ المشروع خطوته، وما سواه المشروع */
   chainPage = computed(() =>
-    this.activeTab() === 'schedule' ? ('schedule' as const) : ('project' as const),
+    this.activeTab() === 'schedule' && !this.reopened()
+      ? ('schedule' as const)
+      : ('project' as const),
   );
   activeTab = computed<Tab>(() => {
     const t = this.tab();
@@ -206,6 +218,21 @@ export class StudyProjectPage {
       ] ?? 'مراحل قسمك ومهامك وزملاء مكتبك';
     return `تُعرض لك في هذا المشروع ${what} فقط. الرؤية الكاملة بصلاحية «رؤية المشروع كاملاً».`;
   });
+
+  // ─────────── الإصدار (V2…): أُعيد فتح المشروع بعد تسليمه ───────────
+  reopened = computed(() => isReopened(this.project()));
+  versionLabel = computed(() => versionBadge(this.project()) ?? '');
+  /** إعادة الفتح التي بدأت الإصدار الحالي: من أعاد فتحه ومتى ولماذا */
+  revision = computed(() => {
+    const p = this.project();
+    return p?.versionHistory?.find((r) => r.version === p.version) ?? null;
+  });
+  nextVersion = computed(() => `V${(this.project()?.version ?? 1) + 1}`);
+  phaseName = computed(() => {
+    const p = this.project();
+    return p ? phaseLabel(p) : '';
+  });
+  readonly today = localDateInput();
 
   /** إعادة الجودة القائمة (أُعيد بعد آخر إحالة) ورفض تسليم قديم أعاده إلى الأقسام: ملاحظتان في عمل الأقسام */
   qualityReturned = computed(() => {
@@ -226,9 +253,17 @@ export class StudyProjectPage {
   qualityApprovals = computed(() =>
     [...(this.project()?.qualityApprovals ?? [])].sort((a, b) => a.sortOrder - b.sortOrder),
   );
-  readonly qualityApprovalsHint =
-    'يعتمد قسم ضبط الجودة بتوقيعه ثم يوقّع رئيس الفرع: توقيعه ينقل المشروع إلى الجدول الزمني لتنفيذ المشروع، ' +
-    'وإعادته (بسبب) ترجعه إلى ضبط الجودة ليعتمد من جديد.';
+  /** ما ينتج عن توقيع رئيس الفرع: الانتقال إلى الجدول الزمني، أو اكتمال إصدار بعد الأول */
+  branchHeadOutcome = computed(() =>
+    this.reopened()
+      ? `يكمل الإصدار ${this.versionLabel()}`
+      : 'ينقل المشروع إلى الجدول الزمني لتنفيذ المشروع',
+  );
+  qualityApprovalsHint = computed(
+    () =>
+      `يعتمد قسم ضبط الجودة بتوقيعه ثم يوقّع رئيس الفرع: توقيعه ${this.branchHeadOutcome()}، ` +
+      'وإعادته (بسبب) ترجعه إلى ضبط الجودة ليعتمد من جديد.',
+  );
   /** مرحلة «تقرير ضبط الجودة» الإلزامية مفتوحة: لا اعتماد للجودة حتى يُرفع التقرير وتُغلق المرحلة */
   qualityReportOpen = computed(() =>
     (this.project()?.stages ?? []).some(
@@ -367,11 +402,15 @@ export class StudyProjectPage {
     );
   }
 
-  /** رئيس الفرع يوقّع اعتماد ضبط الجودة: ينتقل المشروع إلى الجدول الزمني لتنفيذ المشروع (2026-12-12) */
+  /** رئيس الفرع يوقّع اعتماد ضبط الجودة: ينتقل المشروع إلى الجدول الزمني (2026-12-12)، أو يكتمل إن أُعيد فتحه (V2…) */
   async approveQualityAsBranchHead(p: StudyProject) {
+    const version = versionBadge(p);
     if (
       !(await this.confirm.ask(
-        `توقيع اعتماد ضبط الجودة للمشروع «⁦${p.code}⁩» بصفتك رئيس الفرع؟ ينتقل المشروع إلى الجدول الزمني لتنفيذ المشروع ويُشعَر التخطيط وإدارة المشاريع.`,
+        `توقيع اعتماد ضبط الجودة للمشروع «⁦${p.code}⁩» بصفتك رئيس الفرع؟ ` +
+          (version
+            ? `يكتمل الإصدار ${version} بتوقيعك وتُقفل مراحله ومخططاته.`
+            : 'ينتقل المشروع إلى الجدول الزمني لتنفيذ المشروع ويُشعَر التخطيط وإدارة المشاريع.'),
         'توقيع',
         undefined,
         'save',
@@ -380,7 +419,11 @@ export class StudyProjectPage {
     )
       return;
     this.run('branchHeadApprove', this.service.approveQualityAsBranchHead(p.id), (u) =>
-      this.updated(u, 'وُقِّع اعتماد ضبط الجودة', 'save'),
+      this.updated(
+        u,
+        version ? `وُقِّع الاعتماد واكتمل الإصدار ${version}` : 'وُقِّع اعتماد ضبط الجودة',
+        'save',
+      ),
     );
   }
 
@@ -394,6 +437,18 @@ export class StudyProjectPage {
         rowVersion: p.rowVersion,
       }),
       (u) => this.updated(u, 'عُدِّل تاريخ نهاية المشروع', 'save'),
+    );
+  }
+
+  /** إعادة فتح المشروع المسلَّم كإصدار جديد: يعود إلى عمل الأقسام بنهاية جديدة ومراحله السابقة مغلقة (2026-12-20) */
+  reopenProject(p: StudyProject, v: DateReason) {
+    this.run(
+      'reopen',
+      this.service.reopen(p.id, { reason: v.reason, plannedEndDate: v.date }),
+      (u) => {
+        this.updated(u, `أُعيد فتح المشروع كإصدار ${versionBadge(u) ?? ''}`.trim(), 'reactivate');
+        if (this.id() === u.id) this.setTab('stages');
+      },
     );
   }
 

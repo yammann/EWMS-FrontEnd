@@ -233,6 +233,7 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
           'CreateStudyProject',
           'EditStudyProject',
           'DeleteStudyProject',
+          'ReopenStudyProject',
           'UploadStudyExecutionSchedule',
           'AddStudyProjectDepartment',
           'RemoveStudyProjectDepartment',
