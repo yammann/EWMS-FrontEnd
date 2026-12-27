@@ -39,7 +39,7 @@
     <section class="panel"><app-empty-state>جارٍ التحميل…</app-empty-state></section>
   } @else if (!rows().length && !error()) {
     <section class="panel"><app-empty-state><h3>{{ hasFilter() ? 'لا توجد نتائج مطابقة' : 'لا مشاريع بعد' }}</h3>
-      <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : 'يُنشأ المشروع من صفحة أمر البدء المعتمد بزر «إنشاء مشروع».' }}</p></app-empty-state></section>
+      <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : 'يُنشأ المشروع تلقائياً عند اعتماد أمر البدء.' }}</p></app-empty-state></section>
   } @else if (rows().length) {
     <div class="legend" aria-label="ألوان شريط المراحل">
       <span>شريط المراحل:</span>

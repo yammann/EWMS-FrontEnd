@@ -9,6 +9,9 @@
       <section class="form-section">
         <h3>بيان أمر البدء</h3>
         <div class="form-grid-2">
+          <label class="form-field full"><span class="form-label">اسم المشروع</span>
+            <input autocomplete="off" formControlName="projectName" maxlength="200">
+            <small class="hint">يُنشأ المشروع بهذا الاسم تلقائياً عند اعتماد الأمر، وتواريخه من مدة الدراسة أدناه. مطلوب قبل الإرسال للاعتماد.</small></label>
           <label class="form-field"><span class="form-label">تاريخ الأمر</span><app-date-input formControlName="orderDate" /></label>
           <label class="form-field"><span class="form-label">القسم المختص</span>
             <app-select formControlName="competentDepartmentId">

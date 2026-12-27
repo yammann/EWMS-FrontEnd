@@ -33,7 +33,8 @@ import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 
 import { DateInput } from '@shared/ui/date-input';
 /**
- * مشروع الدراسة: يُنشأ من أمر بدء معتمد (الاسم، تواريخ التخطيط، وكوده إن لم يكن للتكليف كود)،
+ * مشروع الدراسة: الأصل أن يُنشئه الخادم عند اعتماد أمر البدء، وهذا إنشاؤه اليدوي حين يتعذّر ذلك أو للأوامر الأقدم
+ * (الاسم، تواريخ التخطيط، وكوده إن لم يكن للتكليف كود)،
  * ويُعدَّل اسمه وتواريخه ومديره وحالته (جارٍ/معلّق). الإكمال والإلغاء بإجراءاتهما من صفحة المشروع.
  * المدير موظف نشط من فرع المشروع، أو «من خارج النظام» باسمه (التعديل فقط؛ الإنشاء يأخذ مدير أمر البدء).
  */
@@ -154,6 +155,7 @@ export class StudyProjectFormDialog implements OnInit {
         this.form.patchValue({ managerUserId: manager.userId, externalManagerName: manager.name });
     } else if (o) {
       this.form.patchValue({
+        name: o.projectName ?? '',
         plannedStartDate: dateOnly(o.studyStartDate),
         plannedEndDate: dateOnly(o.studyDeadline),
       });

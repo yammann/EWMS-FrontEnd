@@ -357,11 +357,14 @@ export interface StudyStartOrder extends StudyDocumentBase {
   externalManagerName?: string | null;
   orderNumber: string;
   orderDate: string;
+  /** اسم المشروع الذي يُنشأ تلقائياً عند اعتماد الأمر؛ null في الأوامر الأقدم من 2026-12-20 (يلزم قبل الإرسال) */
+  projectName?: string | null;
   studyStartDate: string;
   studyDeadline: string;
   /** مرتبة بالاختصاص؛ فارغة مسموحة في الفرع الجغرافي، والمركزية تحتاج عدداً > 0 قبل الإرسال */
   staff: StartOrderStaff[];
   resources: StudyItem[];
+  /** معتمد بلا مشروع (تعذّر الإنشاء التلقائي أو أمر أقدم منه): الإنشاء اليدوي لمن يملك صلاحيته */
   canCreateProject: boolean;
 }
 export interface StudyStartOrderInput {
@@ -370,6 +373,8 @@ export interface StudyStartOrderInput {
   competentDepartmentId: number;
   projectManagerUserId: number | null;
   externalManagerName?: string | null;
+  /** ≤ 200، وإلزامي عند الإرسال للاعتماد */
+  projectName?: string | null;
   orderDate: string;
   studyStartDate: string;
   studyDeadline: string;

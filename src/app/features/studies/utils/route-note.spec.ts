@@ -61,6 +61,31 @@ describe('routeNote', () => {
     );
   });
 
+  it('says the approval of a start order creates its project automatically', () => {
+    const draft = routeNote('startOrders', { status: 1, approvals: [], chain: null })!;
+    expect(draft.text).toContain('وباعتماده يُنشأ مشروع الدراسة تلقائياً');
+    const pending = { status: 2, approvals: [row(1, 1, 'رئيس الفرع')], chain: null };
+    expect(routeNote('startOrders', pending)!.text).toContain('يُنشأ مشروع الدراسة تلقائياً');
+    expect(routeNote('assignments', pending)!.text).toContain('تنتقل الدراسة إلى «إشعار الرد»');
+  });
+
+  it('links an approved start order to its project, or names who creates it by hand', () => {
+    const created = routeNote('startOrders', {
+      status: 3,
+      approvals: [],
+      chain: chain({ projectId: 8, projectCode: 'ST-26-008' }),
+    })!;
+    expect(created).toMatchObject({ tone: 'done', link: '/studies/projects/8' });
+    const failed = { status: 3, approvals: [], chain: chain() };
+    expect(routeNote('startOrders', failed)!.title).toContain('لم يُنشأ المشروع تلقائياً');
+    expect(routeNote('startOrders', failed)!.text).toContain('«إنشاء مشروع»');
+    const named = routeNote('startOrders', { ...failed, nextIssuers: [person('سامر حداد')] })!;
+    expect(named.text).toContain('يُنشئه يدوياً: سامر حداد');
+    expect(routeNote('startOrders', { ...failed, nextIssuers: [] })!.text).toContain(
+      'راجع مدير النظام',
+    );
+  });
+
   it('names the next pending signer and the progress', () => {
     const n = routeNote('startOrders', {
       status: 2,

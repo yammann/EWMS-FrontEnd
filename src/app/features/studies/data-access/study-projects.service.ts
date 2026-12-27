@@ -33,7 +33,7 @@ export interface ProjectTasks {
 }
 
 /**
- * مشاريع الدراسات: المشروع يُنشأ من أمر بدء معتمد، وفريقه أقسام مشاركة لكل منها أعضاء يعيّنهم رئيس القسم،
+ * مشاريع الدراسات: المشروع يُنشئه الخادم عند اعتماد أمر البدء، وفريقه أقسام مشاركة لكل منها أعضاء يعيّنهم رئيس القسم،
  * ومراحله متتابعة (تُغلق بالترتيب)، ومهام كل مرحلة لقسم مشارك أو مكتب منه أو عضو في الفريق.
  * نسب الإنجاز يحسبها الخادم من الأوزان؛ عمليات الفريق تعيد تفاصيل المشروع كاملة.
  */
@@ -50,6 +50,7 @@ export class StudyProjectsService {
   get(id: number) {
     return this.api.get<StudyProject>(`/StudyProjects/Get/${id}`);
   }
+  /** إنشاء يدوي لأمر بدء معتمد بلا مشروع (canCreateProject): الأصل أن يُنشأ تلقائياً عند اعتماد الأمر */
   create(body: StudyProjectInput) {
     return this.api.post<StudyProject>('/StudyProjects/Create', body);
   }

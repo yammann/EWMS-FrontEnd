@@ -228,6 +228,8 @@ export class StudyDiwanTransactionPage {
       diwanTransactionId: t.id,
       diwanNumber: t.transactionNumber,
       branchId: t.branchId,
+      mainBeneficiary: t.mainBeneficiary,
+      subBeneficiary: t.subBeneficiary,
     };
     this.documents
       .get('responses', t.responseId)

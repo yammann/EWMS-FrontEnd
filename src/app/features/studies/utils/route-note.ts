@@ -71,6 +71,10 @@ const NEXT: Record<StudyDocumentKind, { name: string; who: (d: RouteDoc) => stri
   },
 };
 
+/** ما يحدث باعتماد المستند: أمر البدء يُنشأ مشروعه تلقائياً (2026-12-20)، وما سواه ينتقل إلى مستنده التالي */
+const onApproval = (kind: StudyDocumentKind) =>
+  kind === 'startOrders' ? 'يُنشأ مشروع الدراسة تلقائياً' : `تنتقل الدراسة إلى «${NEXT[kind].name}»`;
+
 /** دراسة فرع جغرافي: سلسلتها كالمركزية ويعبّئها التنسيق والارتباط */
 const regional = (d: RouteDoc) => d.chain?.track === 2;
 
@@ -125,13 +129,13 @@ export function routeNote(kind: StudyDocumentKind, d: RouteDoc): RouteNote | nul
         : {
             tone: 'info',
             title: 'مسودة لم تُرسل بعد',
-            text: `بعد الإرسال يوقّعه بالترتيب: ${SIGNERS[kind]}. وباعتماده تنتقل الدراسة إلى «${next.name}».`,
+            text: `بعد الإرسال يوقّعه بالترتيب: ${SIGNERS[kind]}. وباعتماده ${onApproval(kind)}.`,
           };
     case 2: {
       const rows = [...d.approvals].sort((a, b) => a.sortOrder - b.sortOrder);
       const waiting = rows.find((r) => r.decision === StudyDecision.Pending);
       const done = rows.filter((r) => r.decision !== StudyDecision.Pending).length;
-      const progress = `اكتمل ${done} من ${rows.length} تواقيع، وباكتمالها يُعتمد المستند وتنتقل الدراسة إلى «${next.name}».`;
+      const progress = `اكتمل ${done} من ${rows.length} تواقيع، وباكتمالها يُعتمد المستند و${onApproval(kind)}.`;
       const who =
         d.nextSigners == null
           ? ''
@@ -157,6 +161,7 @@ export function routeNote(kind: StudyDocumentKind, d: RouteDoc): RouteNote | nul
           };
         return diwanRouteNote(d);
       }
+      if (kind === 'startOrders') return projectRouteNote(d, issued, next.who(d));
       return issued
         ? {
             tone: 'done',
@@ -190,6 +195,33 @@ function legacyReferralNote(c: StudyChain): RouteNote {
     text: 'المشروع:',
     link: `/studies/projects/${c.projectId}`,
     linkLabel: c.projectCode ?? 'المشروع',
+  };
+}
+
+/** بعد اعتماد أمر البدء: مشروعه الذي أُنشئ تلقائياً، أو من ينشئه يدوياً إن تعذّر ذلك أو كان الأمر أقدم */
+function projectRouteNote(
+  d: RouteDoc,
+  issued: { label: string; link: string } | null,
+  generic: string,
+): RouteNote {
+  if (issued)
+    return {
+      tone: 'done',
+      title: 'اعتُمد وأُنشئ مشروع الدراسة',
+      text: 'المشروع:',
+      link: issued.link,
+      linkLabel: issued.label,
+    };
+  const who =
+    d.nextIssuers == null
+      ? generic
+      : d.nextIssuers.length
+        ? `يُنشئه يدوياً: ${peopleText(d.nextIssuers, d.nextIssuersTotal)}`
+        : 'ولا موظف في الفرع يملك صلاحية «إنشاء مشروع» — راجع مدير النظام';
+  return {
+    tone: 'wait',
+    title: 'اعتُمد، ولم يُنشأ المشروع تلقائياً',
+    text: `الخطوة التالية: إنشاء المشروع من هذه الصفحة — ${who}.`,
   };
 }
 

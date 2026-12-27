@@ -164,6 +164,7 @@ export class StudyPrintPage {
       ];
     if (o)
       return [
+        ...(o.projectName ? [{ label: 'اسم المشروع', value: o.projectName, wide: true }] : []),
         { label: 'أمر التكليف المرجعي', value: o.assignmentNumber },
         { label: 'كود المشروع', value: text(o.projectCode) },
         ...(o.diwanTransactionNumber

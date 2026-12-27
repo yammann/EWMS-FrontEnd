@@ -6,7 +6,11 @@ import { localDateInput } from '@core/utils/format';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
 import { StudyLookupsService } from '../../data-access/study-lookups.service';
 import type { StudyStartOrder } from '../../data-access/studies.models';
-import { StartOrderParent, StudyStartOrderFormDialog } from './start-order-form-dialog';
+import {
+  StartOrderParent,
+  StudyStartOrderFormDialog,
+  suggestedProjectName,
+} from './start-order-form-dialog';
 
 const RESPONSE_PARENT: StartOrderParent = {
   diwanTransactionId: 4,
@@ -113,6 +117,50 @@ describe('start order prefilled from the response', () => {
     const dialog = create(RESPONSE_PARENT);
     dialog.addStaff(11, 1);
     expect(dialog.duplicateStaff()).toBe(true);
+  });
+});
+
+describe('project name in the start order (2026-12-20)', () => {
+  const PARENT = { ...RESPONSE_PARENT, mainBeneficiary: 'وزارة الصحة', subBeneficiary: ' مشفى ' };
+  const bodyOf = (dialog: StudyStartOrderFormDialog) => {
+    dialog.form.controls.competentDepartmentId.setValue(1);
+    dialog.save();
+    const service = TestBed.inject(StudyDocumentsService) as unknown as {
+      create: ReturnType<typeof vi.fn>;
+    };
+    return service.create.mock.calls[0][1];
+  };
+
+  it('suggests a name from the beneficiaries', () => {
+    expect(create(PARENT).form.controls.projectName.value).toBe('دراسة وزارة الصحة — مشفى');
+    expect(suggestedProjectName('وزارة الصحة', null)).toBe('دراسة وزارة الصحة');
+    expect(suggestedProjectName(undefined, ' ')).toBe('');
+    expect(suggestedProjectName('ج'.repeat(300))).toHaveLength(200);
+  });
+
+  it('sends the trimmed name, and saves a draft without one', () => {
+    const named = create(PARENT);
+    named.form.controls.projectName.setValue('  مشفى حلب  ');
+    expect(bodyOf(named).projectName).toBe('مشفى حلب');
+    const unnamed = create(PARENT);
+    unnamed.form.controls.projectName.setValue('  ');
+    expect(bodyOf(unnamed).projectName).toBeNull();
+  });
+
+  it('keeps the saved name when editing, and does not invent one for an older order', () => {
+    const order = {
+      id: 9,
+      competentDepartmentId: 1,
+      projectManagerUserId: 30,
+      orderDate: '2026-12-01',
+      studyStartDate: '2026-12-02',
+      studyDeadline: '2027-01-02',
+      staff: [],
+      resources: [],
+    };
+    const saved = create(PARENT, { ...order, projectName: 'مشفى حلب' });
+    expect(saved.form.controls.projectName.value).toBe('مشفى حلب');
+    expect(create(PARENT, order).form.controls.projectName.value).toBe('');
   });
 });
 

@@ -172,10 +172,21 @@ export class StudyDocumentPage {
   response = computed(() =>
     this.kind() === 'responses' ? (this.doc() as StudyResponse | null) : null,
   );
-  /** إشعار الرد لا يُرسل للاعتماد وجزء القسم المتابع ناقص (الخادم يرفضه أيضاً) */
-  submitBlocked = computed(() => !!this.response()?.followingPartMissing?.length);
   startOrder = computed(() =>
     this.kind() === 'startOrders' ? (this.doc() as StudyStartOrder | null) : null,
+  );
+  /** أمر بدء يمكن إرساله واسم مشروعه فارغ (مسودة أقدم من 2026-12-20 أو حُفظت بدونه) */
+  projectNameMissing = computed(() => {
+    const o = this.startOrder();
+    return !!o?.canSubmit && !o.projectName?.trim();
+  });
+  /** لا إرسال للاعتماد وجزء القسم المتابع من إشعار الرد ناقص، أو أمر البدء بلا اسم مشروع (الخادم يرفضهما أيضاً) */
+  submitBlocked = computed(
+    () => !!this.response()?.followingPartMissing?.length || this.projectNameMissing(),
+  );
+  /** مشروع أمر البدء بعد إنشائه (تلقائياً عند الاعتماد أو يدوياً)، لمن يرى المشاريع */
+  createdProjectId = computed(() =>
+    this.access().viewProjects ? (this.startOrder()?.chain?.projectId ?? null) : null,
   );
 
   /** الطلب الجذر للدراسة: سجلها واحد لكل السلسلة */
@@ -309,7 +320,10 @@ export class StudyDocumentPage {
       this.service.get(this.kind(), this.id()) as Observable<AnyStudyDocument>,
       this.loading,
       this.error,
-      (d) => this.doc.set(d),
+      (d) => {
+        this.doc.set(d);
+        this.announceProject();
+      },
     );
   }
 
@@ -406,10 +420,20 @@ export class StudyDocumentPage {
     this.router.navigate(['/studies', segment, id]);
   }
 
-  /** تغيّر سطر توقيع: يُعاد تحميل المستند (قد تتغيّر حالته وأعلامه) */
+  /** تغيّر سطر توقيع: يُعاد تحميل المستند (قد تتغيّر حالته وأعلامه)؛ واعتماد أمر البدء يُنشئ مشروعه في الخادم */
   decided() {
     this.toast.success('حُفظ القرار');
+    this.expectsProject = !!this.startOrder() && !this.startOrder()?.chain?.projectId;
     this.load();
+  }
+
+  /** بعد التوقيع على أمر بدء بلا مشروع: أول تحميل (من القرار أو من التحديث اللحظي) يعلن المشروع الذي أُنشئ */
+  private expectsProject = false;
+  private announceProject() {
+    const c = this.startOrder()?.chain;
+    if (this.expectsProject && c?.projectId)
+      this.toast.success(`اعتُمد أمر البدء وأُنشئ المشروع ${c.projectCode ?? ''}`.trim());
+    this.expectsProject = false;
   }
 
   private run<T>(action: keyof typeof this.pending, call: Observable<T>, done: (value: T) => void) {

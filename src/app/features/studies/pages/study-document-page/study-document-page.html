@@ -21,6 +21,7 @@
           <button class="btn" type="button" [appAction]="kind() === 'requests' ? 'save' : 'send'" [busy]="pending.submit()" [disabled]="busy() || submitBlocked()" (click)="submit()">{{ submitLabel() }}</button>
         }
         @if (next(); as n) { <button class="btn" type="button" [disabled]="busy()" (click)="dialog.set('next')">+ {{ n.label }}</button> }
+        @if (createdProjectId(); as projectId) { <a class="btn" [routerLink]="['/studies/projects', projectId]">فتح المشروع</a> }
       }
     </div>
   </header>
@@ -63,6 +64,11 @@
         <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
           <span>قبل توقيعك أكمل جزء التخطيط: {{ s.planningPartMissing!.join('، ') }} — من زر «جزء التخطيط».</span></p>
       }
+    }
+
+    @if (projectNameMissing()) {
+      <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
+        <span>قبل الإرسال للاعتماد اكتب اسم المشروع من زر «تعديل»: يُنشأ المشروع به تلقائياً عند اعتماد الأمر.</span></p>
     }
 
     <!-- ═════════ الطلب ═════════ -->
@@ -228,6 +234,7 @@
       <section class="panel">
         <div class="panel-heading"><div><h2>بيان أمر البدء</h2></div></div>
         <dl class="facts">
+          @if (o.projectName) { <div><dt>اسم المشروع</dt><dd>{{ o.projectName }}</dd></div> }
           <div><dt>أمر التكليف المرجعي</dt><dd class="mono">{{ o.assignmentNumber }}</dd></div>
           @if (o.diwanTransactionId) {
             <div><dt>معاملة الديوان</dt><dd><a class="mono" [routerLink]="['/studies/diwan', o.diwanTransactionId]">{{ o.diwanTransactionNumber }}</a></dd></div>
@@ -254,7 +261,7 @@
             }
           </div>
         </div>
-        @if (o.canCreateProject) { <p class="muted note">أمر البدء معتمد: يُنشأ منه المشروع بزر «إنشاء مشروع».</p> }
+        @if (o.canCreateProject) { <p class="muted note">أمر البدء معتمد ولم يُنشأ له مشروع تلقائياً: أنشئه بزر «إنشاء مشروع».</p> }
       </section>
     }
 

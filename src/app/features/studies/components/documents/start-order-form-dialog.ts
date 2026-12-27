@@ -35,7 +35,7 @@ import {
 import { AppPermission } from '@core/constants/access';
 import { AuthService } from '@core/services/auth.service';
 import { dateOnly } from '../../utils/document-meta';
-import { ItemRow, itemRow, itemValue } from '../../utils/form-rows';
+import { ItemRow, itemRow, itemValue, optional } from '../../utils/form-rows';
 import {
   OUTSIDE_MANAGER,
   OUTSIDE_MANAGER_HINT,
@@ -65,6 +65,15 @@ export interface StartOrderParent {
   resources?: StudyItem[];
   /** من الرد: تقدير الكوادر (اختصاص وعدد)، يُنسخ كوادر للأمر */
   staffEstimates?: ResponseStaff[];
+  /** الجهة المستفيدة وفرعيتها: يُقترح منهما اسم المشروع في الأمر الجديد */
+  mainBeneficiary?: string;
+  subBeneficiary?: string | null;
+}
+
+/** اسم المشروع المقترح: «دراسة الجهة — الفرعية» كالاسم الذي يضعه الخادم لأمر بلا اسم (StudyRules.DefaultProjectName) */
+export function suggestedProjectName(main?: string | null, sub?: string | null): string {
+  const parts = [main, sub].map((x) => x?.trim()).filter(Boolean);
+  return parts.length ? ('دراسة ' + parts.join(' — ')).slice(0, 200) : '';
 }
 
 /** yyyy-MM-dd + أيام تقويمية */
@@ -91,6 +100,7 @@ const managerPicked = (c: AbstractControl): ValidationErrors | null =>
 /**
  * أمر بدء دراسة المشروع (PIO) — حقول النموذج الورقي: القسم المختص، منسق المشروع، تاريخ البدء والحد الأقصى للإنهاء،
  * الموارد، والكوادر الهندسية المخصصة: عدد من كل اختصاص بلا أسماء (قرار المستخدم 2026-12-15، كتقدير الرد).
+ * واسم المشروع (2026-12-20): يُنشأ به المشروع تلقائياً عند اعتماد الأمر؛ يُحفظ الأمر مسودةً بدونه ولا يُرسل.
  * يوقّعه رئيس الفرع وحده؛ القسم المختص حقل في بياناته ويصير قسماً مشاركاً في المشروع.
  * الفرع الجغرافي: يصدره التنسيق والارتباط، قسمه المختص قسم التكليف المتابع، ومديره رئيس التنسيق، والكوادر اختيارية.
  */
@@ -151,6 +161,7 @@ export class StudyStartOrderFormDialog implements OnInit {
 
   form = this.fb.nonNullable.group(
     {
+      projectName: ['', Validators.maxLength(200)],
       competentDepartmentId: [0, Validators.min(1)],
       projectManagerUserId: [0, managerPicked],
       /** اسم المدير حين يُختار «من خارج النظام» */
@@ -188,6 +199,7 @@ export class StudyStartOrderFormDialog implements OnInit {
     if (o) {
       const manager = managerChoice(o.projectManagerUserId, o.externalManagerName);
       this.form.patchValue({
+        projectName: o.projectName ?? '',
         competentDepartmentId: o.competentDepartmentId,
         projectManagerUserId: manager.userId,
         externalManagerName: manager.name,
@@ -208,6 +220,9 @@ export class StudyStartOrderFormDialog implements OnInit {
           projectManagerUserId: proposed.userId,
           externalManagerName: proposed.name,
         });
+      this.form.controls.projectName.setValue(
+        suggestedProjectName(this.parent().mainBeneficiary, this.parent().subBeneficiary),
+      );
       this.prefillFromResponse();
     }
 
@@ -336,6 +351,7 @@ export class StudyStartOrderFormDialog implements OnInit {
       competentDepartmentId: v.competentDepartmentId,
       projectManagerUserId: manager.userId,
       externalManagerName: manager.outsideName,
+      projectName: optional(v.projectName),
       orderDate: v.orderDate,
       studyStartDate: v.studyStartDate,
       studyDeadline: v.studyDeadline,
