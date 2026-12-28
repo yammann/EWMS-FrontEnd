@@ -1,0 +1,46 @@
+@let d = doc();
+<header class="page-header">
+  <div>
+    <span class="eyebrow">الإشراف الهندسي / {{ section() }}</span>
+    <h1 class="title">{{ d.kindName }} <app-supervision-chip kind="document" [status]="d.status" [name]="d.statusName" /></h1>
+    <p class="muted"><span class="mono">{{ d.number }}</span>@if (d.paperNumber) {<span>، رقم الورقة {{ d.paperNumber }}</span>}، {{ d.documentDate | date:'yyyy/MM/dd' }}</p>
+  </div>
+  <div class="header-actions">
+    <ng-content />
+    @if (d.canArchive) { <button type="button" class="btn" appAction="save" [busy]="busy() && !returning()" busyLabel="جارٍ الأرشفة…" (click)="archive()">أرشفة</button> }
+    @if (d.canReturnToDraft) { <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="askReturn()">إعادة إلى مسودة</button> }
+  </div>
+</header>
+
+@if (!returning()) { <app-alert [message]="error()" /> }
+
+<section class="panel cycle">
+  <app-step-track label="دورة الوثيقة" [steps]="steps()" />
+  @if (d.archiveBlockedReason && !d.isElectronic) {
+    <p class="blocked"><button type="button" class="btn btn-sm" disabled aria-describedby="archive-blocked">أرشفة</button> <span id="archive-blocked">{{ d.archiveBlockedReason }}</span></p>
+  }
+  @if (d.isElectronic && d.status !== archived) { <p class="blocked">تُوقَّع هذه الوثيقة إلكترونياً ثم تُؤرشف.</p> }
+  <dl class="facts">
+    <div><dt>المشروع</dt><dd>@if (can().viewProjects) { <a [routerLink]="['/supervision/projects', d.projectId]">{{ d.projectName }}</a> } @else { {{ d.projectName }} }<span class="sub mono">{{ d.projectCode }}</span></dd></div>
+    <div><dt>العقد</dt><dd>
+      @if (d.contract; as c) {
+        @if (can().viewContracts) { <a [routerLink]="['/supervision/contracts', c.id]">{{ contractLabel(c) }}</a> } @else { {{ contractLabel(c) }} }
+        <span class="sub">{{ c.contractorName }}</span>
+      } @else { تخص المشروع كله }</dd></div>
+    <div><dt>المصدر</dt><dd>{{ d.sourceName }}</dd></div>
+    <div><dt>أدخلها</dt><dd>{{ d.createdByName }}<span class="sub">{{ d.createdAt | date:'yyyy/MM/dd' }}</span></dd></div>
+  </dl>
+</section>
+
+@if (d.statusReason) {
+  <p class="alert alert-warning state-note" role="status"><app-icon name="info" [size]="16" /><span><strong>{{ d.status === draft ? 'أُعيدت إلى مسودة.' : d.statusName + '.' }}</strong> السبب: {{ d.statusReason }}</span></p>
+}
+@if (d.warnings.length) {
+  <ul class="warnings" aria-label="تنبيهات الوثيقة">
+    @for (w of d.warnings; track w) { <li class="alert alert-warning state-note"><app-icon name="warning" [size]="16" /><span>{{ w }}</span></li> }
+  </ul>
+}
+
+@if (returning()) {
+  <app-reason-dialog heading="إعادة إلى مسودة" [subheading]="d.number" [hint]="undoHint()" confirmLabel="إعادة إلى مسودة" [busy]="busy()" [error]="error()" (submitted)="returnToDraft($event)" (closed)="returning.set(false)" />
+}

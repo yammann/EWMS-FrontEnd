@@ -1,0 +1,69 @@
+<div class="filters">
+  <div class="filters-row">
+    <input autocomplete="off" #q class="search" type="search" dir="auto" [placeholder]="scoped() ? 'رقم الوثيقة أو الورقة أو ملخصها…' : 'رقم الوثيقة أو الورقة أو ملخصها أو المشروع…'" aria-label="بحث" [value]="search()" (input)="search.set(q.value)">
+    <app-select [value]="kind()" #k (change)="kind.set(+k.value)" aria-label="النوع">
+      <option value="0">كل الأنواع</option>
+      @for (x of kinds(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+    </app-select>
+    @if (!awaitingScan()) {
+      <app-select [value]="status()" #s (change)="status.set(+s.value)" aria-label="الحالة">
+        <option value="0">كل الحالات</option>
+        @for (x of statuses(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+      </app-select>
+    }
+  </div>
+  @if (!scoped()) {
+    <div class="filters-row">
+      <app-select [value]="source()" #o (change)="source.set(+o.value)" aria-label="المصدر">
+        <option value="0">كل المصادر</option>
+        @for (x of sources(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+      </app-select>
+      @if (branches().length) {
+        <app-select [value]="branchId()" #b (change)="branchId.set(+b.value)" aria-label="فرع الإشراف">
+          <option value="0">كل الفروع</option>
+          @for (x of branches(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+        </app-select>
+      }
+      <label class="inline-field">من <app-date-input #f [value]="from()" [max]="to()" (change)="from.set(f.value)" aria-label="من تاريخ الورقة" /></label>
+      <label class="inline-field">إلى <app-date-input #t [value]="to()" [min]="from()" (change)="to.set(t.value)" aria-label="إلى تاريخ الورقة" /></label>
+    </div>
+  }
+  @if (hasFilter()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">مسح الفلاتر</button> }
+</div>
+
+<app-alert [message]="list.error()" retryLabel="إعادة المحاولة" (retry)="list.load()" />
+
+<section class="panel">
+  @if (heading() || canAdd()) {
+    <div class="panel-heading"><h2>{{ heading() }} @if (list.total()) { <span class="count">({{ list.total() }})</span> }</h2>
+      @if (canAdd()) { <button type="button" class="btn" (click)="adding.set(true)">+ وثيقة جديدة</button> }</div>
+  }
+  @if (list.loading() && !list.rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
+  @else if (!list.rows().length && !list.error()) {
+    <app-empty-state><h3>{{ hasFilter() ? 'لا نتائج مطابقة' : awaitingScan() ? 'لا وثيقة تنتظر صورتها' : 'لا وثائق بعد' }}</h3>
+      @if (hasFilter()) { <p>جرّب تعديل البحث أو الفلاتر.</p> }
+      @else if (!awaitingScan()) { <p>تُضاف الوثيقة مسودة، ثم تُرفع صورة ورقتها الموقّعة وتُؤرشف.</p> }</app-empty-state>
+  } @else if (list.rows().length) {
+    <div class="table-wrap"><table>
+      <thead><tr><th>الوثيقة</th>@if (!scoped()) { <th>المشروع</th> }@if (!contract()) { <th>العقد</th> }<th>التاريخ</th><th>المصدر</th><th>الحالة</th></tr></thead>
+      <tbody>
+        @for (d of list.rows(); track d.id) {
+          <tr>
+            <td><a class="number" [routerLink]="link(d)">{{ d.number }}</a><span class="cell-strong wrap block">{{ d.kindName }}</span>
+              @if (d.paperNumber) { <span class="sub">رقم الورقة {{ d.paperNumber }}</span> }
+              @if (d.summary) { <span class="sub summary">{{ d.summary }}</span> }</td>
+            @if (!scoped()) { <td class="wrap">{{ d.projectName }}<span class="sub mono">{{ d.projectCode }}</span></td> }
+            @if (!contract()) { <td class="wrap">@if (d.contract; as c) { {{ c.title }}<span class="sub">{{ c.number || c.contractorName }}</span> } @else { <span class="muted">المشروع كله</span> }</td> }
+            <td class="nowrap">{{ d.documentDate | date:'yyyy/MM/dd' }}</td>
+            <td>{{ d.sourceName }}</td>
+            <td><app-supervision-chip kind="document" [status]="d.status" [name]="d.statusName" />
+              @if (d.status === draft && d.needsScan && !d.hasSignedScan) { <span class="sub soon">تنتظر الصورة الموقّعة</span> }</td>
+          </tr>
+        }
+      </tbody>
+    </table></div>
+    <app-pager [sizes]="[]" [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" [disabled]="list.loading()" (pageChange)="list.goTo($event)" />
+  }
+</section>
+
+@if (adding()) { <app-document-form-dialog [project]="project()" [contract]="contract()" (saved)="added($event)" (closed)="adding.set(false)" /> }

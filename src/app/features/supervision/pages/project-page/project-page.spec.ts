@@ -95,7 +95,16 @@ describe('SupervisionProjectPage', () => {
     const all = open()
       .c.tabs()
       .map((t) => t.id);
-    expect(all).toEqual(['data', 'study', 'boq', 'contracts', 'guarantees', 'attachments', 'log']);
+    expect(all).toEqual([
+      'data',
+      'study',
+      'boq',
+      'contracts',
+      'guarantees',
+      'documents',
+      'attachments',
+      'log',
+    ]);
   });
 
   it('drops the study, bill and log tabs without their permissions', () => {

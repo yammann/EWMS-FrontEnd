@@ -8,7 +8,12 @@ import { FormGroup } from '@angular/forms';
 export function formReady(form: FormGroup, host: ElementRef<HTMLElement>): boolean {
   form.markAllAsTouched();
   if (form.valid) return true;
-  const field = host.nativeElement.querySelector<HTMLElement>('[formControlName].ng-invalid');
+  const find = (selector: string) => host.nativeElement.querySelector<HTMLElement>(selector);
+  // ثم سطر ناقص (اسم بلا موظف ولا نص)، ثم قائمة ناقصة (لجنة بلا رئيس)
+  const field =
+    find('[formControlName].ng-invalid') ??
+    find('fieldset.ng-invalid') ??
+    find('app-people-fields.incomplete');
   const target = field?.matches('input, textarea')
     ? field
     : field?.querySelector<HTMLElement>('input, button');

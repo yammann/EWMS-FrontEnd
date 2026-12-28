@@ -1,0 +1,55 @@
+<app-modal size="lg" [heading]="doc() ? 'تعديل الوثيقة' : 'وثيقة جديدة'" [subheading]="doc()?.number ?? (contract() ? contractLabel(contract()!) : project()?.name ?? '')" [busy]="saving()" (closed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="modal-body form-stack">
+      <app-alert [message]="error()" />
+      <section class="form-section">
+        <h3>الوثيقة</h3>
+        <div class="form-grid-2">
+          @if (!doc()) {
+            <label class="form-field full"><span class="form-label">النوع</span>
+              <app-select formControlName="kind">
+                <option [ngValue]="0" disabled>اختر نوع الوثيقة…</option>
+                @for (k of kinds(); track k.value) { <option [ngValue]="k.value">{{ k.name }}</option> }
+              </app-select>
+              @if (shown('kind')) { <small class="form-error">اختر نوع الوثيقة</small> }</label>
+            @if (!project() && !contract()) {
+              <label class="form-field full"><span class="form-label">المشروع</span>
+                <app-select formControlName="projectId" [searchWith]="findProjects" placeholder="ابحث بكود المشروع أو اسمه" />
+                @if (shown('projectId')) { <small class="form-error">اختر المشروع</small> }</label>
+            }
+            @if (!contract() && form.controls.projectId.value) {
+              <label class="form-field full"><span class="form-label">العقد @if (!milestone()) { <small class="hint">(اختياري)</small> }</span>
+                <app-select formControlName="contractId" [searchWith]="contracts.search" emptyOption="المشروع كله" [emptyValue]="0" placeholder="ابحث برقم العقد أو موضوعه" />
+                @if (shown('contractId')) { <small class="form-error">اختر العقد الذي تخصه الوثيقة</small> }</label>
+            }
+          }
+          <label class="form-field"><span class="form-label">المصدر</span>
+            <app-select formControlName="source">@for (s of sources(); track s.value) { <option [ngValue]="s.value">{{ s.name }}</option> }</app-select></label>
+          <label class="form-field"><span class="form-label">الرقم على الورقة <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="paperNumber" maxlength="50" dir="auto"></label>
+          <label class="form-field"><span class="form-label">تاريخ الورقة</span>
+            <app-date-input formControlName="documentDate" [max]="today" />
+            @if (shown('documentDate')) { <small class="form-error">أدخل تاريخ الورقة</small> }</label>
+          @if (milestone()) {
+            <label class="form-field"><span class="form-label">{{ kind() === kindOf.Commencement ? 'تاريخ المباشرة المعتمد' : 'انتهاء الأعمال الفعلي' }}</span>
+              <app-date-input formControlName="effectiveDate" [max]="kind() === kindOf.EndOfWorks ? today : ''" />
+              @if (shown('effectiveDate')) { <small class="form-error">أدخل التاريخ</small> }
+              @else { <small class="hint">{{ kind() === kindOf.Commencement ? 'منه تبدأ مدة العقد بعد الأرشفة.' : 'عنده يتوقف حساب المدة بعد الأرشفة.' }}</small> }</label>
+          }
+          @if (kind() === kindOf.SiteReceipt || kind() === kindOf.Commencement) {
+            <label class="form-field"><span class="form-label">{{ kind() === kindOf.SiteReceipt ? 'تاريخ استلام الموقع' : 'تاريخ تسليم الموقع' }} @if (kind() === kindOf.Commencement) { <small class="hint">(اختياري)</small> }</span>
+              <app-date-input formControlName="siteHandoverDate" />
+              @if (shown('siteHandoverDate')) { <small class="form-error">أدخل تاريخ استلام الموقع</small> }</label>
+          }
+          <label class="form-field full"><span class="form-label">{{ summaryNeeded() ? 'ملخص الورقة' : 'ملاحظات' }}</span>
+            <textarea rows="3" formControlName="summary" maxlength="2000"></textarea>
+            @if (shown('summary')) { <small class="form-error">اكتب ملخص الورقة، به يُبحث عنها في الأرشيف</small> }</label>
+        </div>
+      </section>
+      @if (kind() === kindOf.Committee) {
+        <app-people-fields committee heading="أعضاء اللجنة" [rows]="form.controls.members" [employees]="employees()" [saved]="doc()?.members ?? []" [max]="maxMembers" />
+      }
+      <app-people-fields hint="كما وقّعوا على الورقة، بترتيبهم." [rows]="form.controls.people" [employees]="employees()" [saved]="doc()?.people ?? []" [max]="maxPeople" />
+    </div>
+    <app-form-actions [busy]="saving()" [label]="doc() ? 'حفظ' : 'حفظ مسودة'" (dismissed)="closed.emit()" />
+  </form>
+</app-modal>

@@ -48,6 +48,7 @@
             <dl class="facts">
               <div><dt>العقود</dt><dd>{{ contractsAr(p.contractsCount) }}@if (p.openContractsCount) { <span class="sub">القائم منها: {{ p.openContractsCount }}</span> }</dd></div>
               <div><dt>المتأخرة عن مدتها</dt><dd [class.late]="p.followUp.delayedContracts">{{ contractsAr(p.followUp.delayedContracts) }}@if (p.followUp.delayedContracts) { <span class="sub">أكبر تأخير {{ daysAr(p.followUp.delayDays) }}</span> }</dd></div>
+              @if (p.documentsCount) { <div><dt>الوثائق</dt><dd>{{ p.documentsCount }}@if (p.draftDocumentsCount) { <span class="sub">قيد الإنجاز: {{ p.draftDocumentsCount }}</span> }</dd></div> }
               @if (p.followUp.openFindings !== null) {
                 <div><dt>آخر زيارة</dt><dd>{{ p.followUp.lastVisitAt ? (p.followUp.lastVisitAt | date:'yyyy/MM/dd') : 'لا زيارات بعد' }}@if (p.followUp.nextVisitAt) { <span class="sub">القادمة {{ p.followUp.nextVisitAt | date:'yyyy/MM/dd' }}</span> }</dd></div>
                 <div><dt>الملاحظات المفتوحة</dt><dd>{{ p.followUp.openFindings }}@if (p.followUp.overdueFindings) { <span class="sub late">فات موعد {{ p.followUp.overdueFindings }} منها</span> }</dd></div>
@@ -93,6 +94,7 @@
       @case ('boq') { <app-boq-panel [project]="p" /> }
       @case ('contracts') { <app-contracts-list heading="العقود" [projectId]="p.id" [canAdd]="p.canAddContract" /> }
       @case ('guarantees') { <app-guarantees-list heading="الكفالات" [projectId]="p.id" /> }
+      @case ('documents') { <app-documents-list heading="الوثائق" [project]="p" /> }
       @case ('attachments') { <app-supervision-attachments [ownerType]="owner" [ownerId]="p.id" [canWrite]="p.canEdit" /> }
       @case ('log') { <app-supervision-activity owner="project" [ownerId]="p.id" /> }
     }

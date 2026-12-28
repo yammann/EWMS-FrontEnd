@@ -1,0 +1,30 @@
+<div class="page">
+  <app-alert [message]="page.error()" retryLabel="إعادة المحاولة" (retry)="page.load()" />
+  @if (page.record(); as d) {
+    <app-document-header [doc]="d" (changed)="page.load()">
+      @if (d.canEdit && isGeneral(d)) { <button type="button" class="btn btn-ghost" [disabled]="!!page.pending()" (click)="editing.set(true)"><app-action-icon kind="edit" /> تعديل</button> }
+    </app-document-header>
+    <app-alert [message]="page.actionError()" />
+
+    @if (d.effectiveDate || d.siteHandoverDate || d.summary) {
+      <section class="panel">
+        <div class="panel-heading"><h2>التفاصيل</h2></div>
+        <dl class="facts">
+          @if (d.effectiveDate) { <div><dt>{{ d.kind === kindOf.Commencement ? 'المباشرة المعتمدة' : d.kind === kindOf.EndOfWorks ? 'انتهاء الأعمال الفعلي' : 'التاريخ المعتمد' }}</dt><dd>{{ d.effectiveDate | date:'yyyy/MM/dd' }}</dd></div> }
+          @if (d.siteHandoverDate) { <div><dt>{{ d.kind === kindOf.SiteReceipt ? 'استلام الموقع' : 'تسليم الموقع' }}</dt><dd>{{ d.siteHandoverDate | date:'yyyy/MM/dd' }}</dd></div> }
+          @if (d.summary) { <div class="wide"><dt>الملخص والملاحظات</dt><dd>{{ d.summary }}</dd></div> }
+        </dl>
+      </section>
+    }
+    <app-document-people [people]="d.people" [members]="d.members" />
+    <app-supervision-attachments [ownerType]="owner" [ownerId]="d.id" [canWrite]="d.canAttach" [defaultKind]="nextAttachment(d)" (changed)="page.load()" />
+
+    @if (d.canDelete && isGeneral(d)) {
+      <section class="panel danger-zone">
+        <p class="muted">تُحذف المسودة ما دامت بلا مرفقات.</p>
+        <button class="btn btn-danger" type="button" [disabled]="!!page.pending()" (click)="remove(d)"><app-delete-action-content [busy]="page.pending() === 'delete'" /></button>
+      </section>
+    }
+    @if (editing()) { <app-document-form-dialog [doc]="d" (saved)="saved($event)" (closed)="editing.set(false)" /> }
+  } @else if (page.loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+</div>

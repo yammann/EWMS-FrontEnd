@@ -69,6 +69,7 @@
             <div><dt>التوقيع</dt><dd>{{ c.contractDate ? (c.contractDate | date:'yyyy/MM/dd') : '—' }}</dd></div>
             <div><dt>التصديق</dt><dd>{{ c.certifiedDate ? (c.certifiedDate | date:'yyyy/MM/dd') : '—' }}</dd></div>
             <div><dt>التأمين النهائي</dt><dd>@if (c.finalGuaranteeExempt) { معفى } @else { <span class="num">{{ c.finalGuaranteeHeld | amount:c.currency }}</span><span class="sub">من {{ c.finalGuaranteeRequired | amount:c.currency }} مطلوبة</span> }</dd></div>
+            @if (c.documentsCount) { <div><dt>الوثائق</dt><dd>{{ c.documentsCount }}@if (c.draftDocumentsCount) { <span class="sub">قيد الإنجاز: {{ c.draftDocumentsCount }}</span> }</dd></div> }
             @if (c.scope) { <div class="wide"><dt>نطاق العمل</dt><dd>{{ c.scope }}</dd></div> }
             @if (c.paymentTerms) { <div class="wide"><dt>شروط الدفع</dt><dd>{{ c.paymentTerms }}</dd></div> }
           </dl>
@@ -127,6 +128,7 @@
         }
       }
       @case ('guarantees') { <app-guarantees-list heading="الكفالات" [contract]="c" (changed)="page.load()" /> }
+      @case ('documents') { <app-documents-list heading="الوثائق" [contract]="c" /> }
       @case ('attachments') { <app-supervision-attachments [ownerType]="owner" [ownerId]="c.id" [canWrite]="c.canAttach" [defaultKind]="letter" /> }
     }
 

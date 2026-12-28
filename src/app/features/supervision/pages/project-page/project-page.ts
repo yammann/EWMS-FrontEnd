@@ -18,6 +18,7 @@ import { SupervisionActivity } from '../../components/common/supervision-activit
 import { SupervisionAttachments } from '../../components/common/supervision-attachments';
 import { SupervisionChip } from '../../components/common/supervision-chip';
 import { ContractsList } from '../../components/contracts/contracts-list';
+import { DocumentsList } from '../../components/documents/documents-list';
 import { GuaranteesList } from '../../components/guarantees/guarantees-list';
 import { SupervisionProjectFormDialog } from '../../components/projects/project-form-dialog';
 import { StudyPackagePanel } from '../../components/projects/study-package-panel';
@@ -61,6 +62,7 @@ const guaranteesAr = (n: number) =>
     ReasonDialog,
     BoqPanel,
     ContractsList,
+    DocumentsList,
     GuaranteesList,
     PageTabs,
     ProgressAxis,
@@ -108,6 +110,7 @@ export class SupervisionProjectPage {
       ...(this.can().viewBoqs ? [{ id: 'boq', label: 'جدول الكميات' }] : []),
       ...(this.can().viewContracts ? [{ id: 'contracts', label: 'العقود' }] : []),
       ...(this.can().viewGuarantees ? [{ id: 'guarantees', label: 'الكفالات' }] : []),
+      ...(this.can().viewDocuments ? [{ id: 'documents', label: 'الوثائق' }] : []),
       { id: 'attachments', label: 'المرفقات' },
       ...(this.can().viewLog ? [{ id: 'log', label: 'السجل' }] : []),
     ];

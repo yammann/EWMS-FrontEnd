@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 import {
   AppPermission,
   SUPERVISION_CONTRACTS_PAGE,
+  SUPERVISION_DOCUMENTS_VIEW,
+  SUPERVISION_DOCUMENT_READ,
   SUPERVISION_PROJECTS_PAGE,
   SUPERVISION_SETTINGS_PAGE,
 } from '@core/constants/access';
@@ -70,6 +72,22 @@ export const SUPERVISION_ROUTES: Routes = [
         loadComponent: () =>
           import('./pages/contract-form-page/contract-form-page').then((m) => m.ContractFormPage),
       },
+      {
+        path: 'documents',
+        canActivate: [permissionGuard],
+        data: { anyPermission: SUPERVISION_DOCUMENTS_VIEW },
+        loadComponent: () =>
+          import('./pages/documents-page/documents-page').then((m) => m.DocumentsPage),
+      },
+      {
+        path: 'documents/:id',
+        canActivate: [permissionGuard],
+        data: { anyPermission: SUPERVISION_DOCUMENT_READ, back: '/supervision/documents' },
+        loadComponent: () =>
+          import('./pages/document-page/document-page').then((m) => m.DocumentPage),
+      },
+      // وجهة الإشعارات: لا تحمل نوع الوثيقة، وصفحتها تقرؤه وتفتح صفحة نوعها
+      { path: 'open/:id', redirectTo: 'documents/:id' },
       {
         path: 'contractors',
         canActivate: [permissionGuard],

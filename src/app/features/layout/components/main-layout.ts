@@ -45,6 +45,7 @@ import {
   STUDY_DOCUMENTS_VIEW,
   STUDY_SIGN,
   SUPERVISION_CONTRACTS_PAGE,
+  SUPERVISION_DOCUMENTS_VIEW,
   SUPERVISION_PROJECTS_PAGE,
   SUPERVISION_SETTINGS_PAGE,
 } from '@core/constants/access';
@@ -297,6 +298,11 @@ export class MainLayout {
             path: '/supervision/contracts',
             label: 'العقود والكفالات',
             icon: 'docText',
+          },
+          canAny(SUPERVISION_DOCUMENTS_VIEW) && {
+            path: '/supervision/documents',
+            label: 'وثائق الإشراف',
+            icon: 'folder',
           },
           can(AppPermission.ViewSupervisionContractors) && {
             path: '/supervision/contractors',

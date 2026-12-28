@@ -20,6 +20,7 @@ import { SupervisionAttachments } from '../../components/common/supervision-atta
 import { SupervisionChip } from '../../components/common/supervision-chip';
 import { ContractDateDialog } from '../../components/contracts/contract-date-dialog';
 import { ContractStepper } from '../../components/contracts/contract-stepper';
+import { DocumentsList } from '../../components/documents/documents-list';
 import { GuaranteesList } from '../../components/guarantees/guarantees-list';
 import { SupervisionAccess } from '../../data-access/supervision-access';
 import { SupervisionBoqsService } from '../../data-access/supervision-boqs.service';
@@ -85,6 +86,7 @@ const REASONS: Record<
     QuantityPipe,
     ContractDateDialog,
     ContractStepper,
+    DocumentsList,
     ExcelImport,
     GuaranteesList,
     PageTabs,
@@ -138,6 +140,7 @@ export class ContractPage {
       ? [
           { id: 'data', label: 'البيانات والبنود' },
           ...(this.can().viewGuarantees ? [{ id: 'guarantees', label: 'الكفالات' }] : []),
+          ...(this.can().viewDocuments ? [{ id: 'documents', label: 'الوثائق' }] : []),
           { id: 'attachments', label: 'المرفقات' },
         ]
       : [],
