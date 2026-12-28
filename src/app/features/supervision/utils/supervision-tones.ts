@@ -9,6 +9,9 @@ export type SupervisionStatusKind =
   | 'document'
   | 'visit'
   | 'check'
+  | 'qualityCheck'
+  | 'decision'
+  | 'acceptance'
   | 'priority'
   | 'finding'
   | 'followUp';
@@ -32,6 +35,9 @@ export const SUPERVISION_TONES: Record<SupervisionStatusKind, Record<number, Sta
   document: { 1: 'draft', 2: 'pending', 3: 'approved', 4: 'rejected', 5: 'cancelled' },
   visit: { 1: 'noted', 2: 'pending', 3: 'pending', 4: 'approved', 5: 'cancelled' },
   check: { 1: 'approved', 3: 'rejected', 5: 'pending' },
+  qualityCheck: { 1: 'approved', 2: 'noted', 3: 'pending', 4: 'rejected' },
+  decision: { 1: 'pending', 2: 'approved', 3: 'noted', 4: 'rejected' },
+  acceptance: { 1: 'approved', 2: 'noted', 3: 'rejected' },
   priority: { 1: 'rejected', 2: 'draft' },
   finding: { 1: 'pending', 2: 'approved' },
   followUp: { 1: 'approved', 2: 'pending' },

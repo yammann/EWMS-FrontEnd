@@ -22,6 +22,13 @@ export type SupervisionEnumKey =
   | 'findingPriority'
   | 'findingStatus'
   | 'followUpResult'
+  | 'signerRole'
+  | 'approvalDecision'
+  | 'acceptanceResult'
+  | 'evaluationRecommendation'
+  | 'evaluationGrade'
+  | 'checkedReferences'
+  | 'qualityCheckResult'
   | 'entityType'
   | 'logAction';
 
@@ -64,7 +71,7 @@ export type SupervisionOwner = (typeof SupervisionOwner)[keyof typeof Supervisio
 
 export const AttachmentKind = { SignedScan: 1, FieldPhoto: 2, Letter: 3, Other: 4 } as const;
 
-/** 6 غير مستعمل في الباكاند (محجوز) */
+/** 6 غير مستعمل في الباكاند (محجوز). من 23 فما فوق وثائق الاستلام: تُوقَّع إلكترونياً */
 export const DocumentKind = {
   Committee: 1,
   SiteReceipt: 2,
@@ -77,6 +84,17 @@ export const DocumentKind = {
   DailyReport: 10,
   MeetingMinutes: 11,
   OtherPaper: 12,
+  Penalty: 23,
+  Evaluation: 24,
+  ProvisionalCommittee: 40,
+  QualityReport: 41,
+  QuantitySurvey: 42,
+  PriceMatch: 43,
+  MaterialMatch: 44,
+  ProvisionalAcceptance: 45,
+  InvestmentHandover: 46,
+  FinalCommittee: 47,
+  FinalAcceptance: 48,
 } as const;
 export type DocumentKind = (typeof DocumentKind)[keyof typeof DocumentKind];
 

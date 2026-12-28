@@ -6,6 +6,7 @@ import {
   SUPERVISION_DOCUMENT_READ,
   SUPERVISION_PROJECTS_PAGE,
   SUPERVISION_SETTINGS_PAGE,
+  SUPERVISION_SIGN,
   SUPERVISION_VISITS_VIEW,
 } from '@core/constants/access';
 import { permissionGuard } from '@core/guards/permission.guard';
@@ -133,7 +134,7 @@ export const SUPERVISION_ROUTES: Routes = [
         path: 'quantities/:id',
         canActivate: [permissionGuard],
         data: {
-          permission: AppPermission.ViewSupervisionQuantities,
+          anyPermission: [AppPermission.ViewSupervisionQuantities, ...SUPERVISION_SIGN],
           back: '/supervision/documents',
         },
         loadComponent: () =>
@@ -157,7 +158,7 @@ export const SUPERVISION_ROUTES: Routes = [
         path: 'materials/:id',
         canActivate: [permissionGuard],
         data: {
-          permission: AppPermission.ViewSupervisionMaterials,
+          anyPermission: [AppPermission.ViewSupervisionMaterials, ...SUPERVISION_SIGN],
           back: '/supervision/documents',
         },
         loadComponent: () =>

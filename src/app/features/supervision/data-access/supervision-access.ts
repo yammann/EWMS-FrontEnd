@@ -2,8 +2,10 @@ import { Injectable, computed, inject } from '@angular/core';
 import {
   AppPermission,
   AppPermissionName,
+  SUPERVISION_ACCEPTANCE_PROGRESS,
   SUPERVISION_DOCUMENTS_VIEW,
   SUPERVISION_READY_STUDIES,
+  SUPERVISION_SIGN,
   SUPERVISION_VISITS_VIEW,
 } from '@core/constants/access';
 import { AuthService } from '@core/services/auth.service';
@@ -45,6 +47,22 @@ export class SupervisionAccess {
       createQuantities: has(AppPermission.CreateSupervisionQuantityReport),
       viewMaterials: has(AppPermission.ViewSupervisionMaterials),
       createMaterials: has(AppPermission.CreateSupervisionMaterialReport),
+
+      /** يوقّع وثائق الاستلام بمنصب أو بعضوية لجنة */
+      sign: this.auth.hasAnyPermission(SUPERVISION_SIGN),
+      /** خطوات استلام العقد */
+      viewAcceptanceProgress: this.auth.hasAnyPermission(SUPERVISION_ACCEPTANCE_PROGRESS),
+      viewQuality: has(AppPermission.ViewSupervisionQualityReports),
+      createQuality: has(AppPermission.CreateSupervisionQualityReport),
+      viewPriceMatches: has(AppPermission.ViewSupervisionPriceMatches),
+      createPriceMatch: has(AppPermission.CreateSupervisionPriceMatch),
+      /** المحضران والتسليم للاستثمار */
+      viewAcceptances: has(AppPermission.ViewSupervisionAcceptances),
+      createAcceptance: has(AppPermission.CreateSupervisionAcceptance),
+      viewPenalties: has(AppPermission.ViewSupervisionPenalties),
+      createPenalty: has(AppPermission.CreateSupervisionPenalty),
+      viewEvaluations: has(AppPermission.ViewSupervisionEvaluations),
+      createEvaluation: has(AppPermission.CreateSupervisionEvaluation),
 
       viewContractors: has(AppPermission.ViewSupervisionContractors),
       createContractor: has(AppPermission.CreateSupervisionContractor),

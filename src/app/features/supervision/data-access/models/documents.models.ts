@@ -17,6 +17,9 @@ export interface SupervisionDocumentContract {
   /** المباشرة + المدة */
   plannedEndDate: string | null;
   actualEndDate: string | null;
+  /** من محضر الاستلام المؤقت المؤرشف */
+  warrantyStart: string | null;
+  warrantyEnd: string | null;
 }
 
 export interface SupervisionCommitteeMember {
@@ -26,6 +29,41 @@ export interface SupervisionCommitteeMember {
   role: number;
   roleName: string;
   jobTitle: string | null;
+  /** false = يوقّع على الورق وتُرفع صورته؛ null = لجنة لا توقّع في النظام (لجنة التنفيذ) */
+  signsElectronically: boolean | null;
+}
+
+/** توقيع إلكتروني على وثيقة: بمنصب أو بعضوية لجنة، وقد يكون مخالصة قسم بملاحظته وحسمه */
+export interface SupervisionSignature {
+  id: number;
+  /** 1 بالمنصب، 2 بعضوية اللجنة */
+  kind: number;
+  /** المنصب (للنوع 1) */
+  role: number | null;
+  /** صفته: رئيس الفرع، المالية، رئيس اللجنة… */
+  capacity: string;
+  /** مخالصة قسم في محضر الاستلام المؤقت (تقبل حسماً) */
+  isClearance: boolean;
+  /** تواقيع الخطوة الواحدة بأي ترتيب، والتالية تنتظرها كلها */
+  step: number;
+  /** العضو، أو من وقّع بالمنصب (null حتى يوقّع) */
+  userId: number | null;
+  signerName: string | null;
+  /** المسمى الوظيفي لمن وقّع بالمنصب وقت توقيعه */
+  jobTitle: string | null;
+  /** 1 بانتظار، 2 موافق، 3 موافق بملاحظات، 4 مرفوض */
+  decision: number;
+  decisionName: string;
+  decidedAt: string | null;
+  note: string | null;
+  /** حسم القسم في مخالصته، بعملة العقد */
+  deductionAmount: number | null;
+  /** لصاحبه صورة توقيع محفوظة مع قراره */
+  hasSignature: boolean;
+  /** من يوقّعه الآن (الخطوة الحالية)؛ قائمة فارغة = لا أحد يملك الصلاحية، وnull لغير ذلك */
+  holders: string[] | null;
+  /** جاء دوره وهو توقيعي */
+  canDecide: boolean;
 }
 
 /** رأس الوثيقة، وهو واحد لكل الأنواع: قائمة الوثائق وتفاصيل الأنواع البسيطة تعيده وحده، والزيارة ومحضر الحصر ومطابقة المواد تعيده في حقلها document ومعه تفاصيلها. */
@@ -53,18 +91,27 @@ export interface SupervisionDocument {
   summary: string | null;
   status: number;
   statusName: string;
-  /** سبب الإلغاء، أو سبب آخر إعادة إلى مسودة */
+  /** سبب الإلغاء، أو آخر رفض، أو آخر إعادة إلى مسودة */
   statusReason: string | null;
   attachmentsCount: number;
   /** تُرسل للتوقيع الإلكتروني (وثائق الاستلام، المرحلة 3)؛ false = ورقة تُؤرشف بصورتها الموقّعة */
   isElectronic: boolean;
+  /** آخر إرسال للتوقيع */
+  submittedAt: string | null;
+  /** التواقيع المطلوبة وما تم منها (صفر للمسودة) */
+  signaturesCount: number;
+  signedCount: number;
+  /** أعضاء لجنة يوقّعون على الورق (تلزم صورته) */
+  paperSigners: number;
+  /** التواقيع بخطواتها — في التفاصيل فقط، وبعد الإرسال */
+  signatures: SupervisionSignature[];
   /** رُفعت صورة الورقة الموقّعة */
   hasSignedScan: boolean;
   /** تلزمها صورة موقّعة لتُؤرشف */
   needsScan: boolean;
   /** من وقّع الورقة، أو من خرج إلى الزيارة — في التفاصيل فقط */
   people: SupervisionPerson[];
-  /** أعضاء اللجنة (للنوع 1) — في التفاصيل فقط */
+  /** أعضاء اللجنة (قرارات التشكيل، ولجنتا الجودة والحصر الفعلي) — في التفاصيل فقط */
   members: SupervisionCommitteeMember[];
   /** تنبيهات لا تمنع: تواريخ لا تتسق، تأخر عن المدة، ملاحظات مفتوحة عند الانتهاء — في التفاصيل فقط */
   warnings: string[];
@@ -76,12 +123,20 @@ export interface SupervisionDocument {
   isMine: boolean;
   /** أُدخلت نتائج الزيارة (true لغير الزيارات) */
   resultsEntered: boolean;
+  /** ملاحظات العقد المفتوحة لما ينتظر إغلاقها (مطابقة الكشوف والاستلام النهائي)؛ صفر لغيره */
+  openFindings: number;
+  /** المسودة والمرفوضة */
   canEdit: boolean;
   canDelete: boolean;
   canAttach: boolean;
+  /** إرسالها للتوقيع. القوائم لا تفحص اكتمال محتواها، فالإرسال من صفحة التفاصيل وحدها */
+  canSubmit: boolean;
+  submitBlockedReason: string | null;
+  /** للورقة، ولوثيقة اكتملت تواقيعها ونقصتها صورتها */
   canArchive: boolean;
-  /** ما ينقص مسودةً حتى تُؤرشف؛ null = جاهزة (أو ليست مسودة) */
+  /** ما ينقصها حتى تُؤرشف؛ null = جاهزة، أو ليست مما يُؤرشف الآن */
   archiveBlockedReason: string | null;
+  /** مؤرشفة تعود لتصحيحها، أو بانتظار التواقيع تُسحب */
   canReturnToDraft: boolean;
 }
 
@@ -406,9 +461,11 @@ export interface SupervisionQuantityLine {
   contractQuantity: number;
   executionQuantity: number | null;
   supervisionQuantity: number | null;
+  /** قياس فريق المساحة (الحصر الفعلي وحده) */
+  surveyQuantity: number | null;
   contractorQuantity: number | null;
   note: string | null;
-  /** المعتمدة في الحساب: كمية الإشراف وإلا كمية التنفيذ؛ null = كتبها المقاول وحده */
+  /** المعتمدة في الحساب: كمية المساحة وإلا الإشراف وإلا التنفيذ؛ null = كتبها المقاول وحده */
   measuredQuantity: number | null;
   /** المنفَّذ من البند قبل هذا المحضر (من المحاضر المؤرشفة الأقدم فترةً) وبعده */
   previousQuantity: number;
@@ -442,14 +499,18 @@ export interface SupervisionQuantityLineInput {
   executionQuantity?: number | null;
   /** كمية فريق الإشراف — هي المعتمدة في الحساب إن كُتبت، وإلا كمية فريق التنفيذ */
   supervisionQuantity?: number | null;
+  /** قياس فريق المساحة: في الحصر الفعلي وحده، وهو المعتمد فيه */
+  surveyQuantity?: number | null;
   /** كمية المقاول: للمقارنة، ولا تُحسب وحدها */
   contractorQuantity?: number | null;
   note?: string | null;
 }
 
-/** محضر حصر الكميات (P_04) */
+/** محضر حصر الكميات (P_04)، أو الحصر الفعلي للاستلام (PC_03_02) */
 export interface SupervisionQuantityReportInput {
-  /** عقد موقّع؛ لا يتغير بعد الإضافة */
+  /** 5 محضر حصر (الافتراضي)، 42 الحصر الفعلي؛ لا يتغير بعد الإضافة */
+  kind?: number | null;
+  /** عقد موقّع، وللحصر الفعلي عقد انتهت أعماله؛ لا يتغير بعد الإضافة */
   contractId: number;
   /** 1 من الإدارة، 2 وارد من الفرع التنفيذي */
   source: number;
@@ -468,6 +529,8 @@ export interface SupervisionQuantityReportInput {
   /** ملاحظات إضافية */
   summary?: string | null;
   people?: SupervisionPersonInput[] | null;
+  /** لجنة الحصر الفعلي برئيسها؛ null في التعديل = بلا تغيير */
+  members?: SupervisionCommitteeMemberInput[] | null;
   /** قائمة البنود كاملة: ما غاب عنها يُحذف؛ null = بلا تغيير (أُدخلت من Excel) */
   lines?: SupervisionQuantityLineInput[] | null;
   rowVersion?: string | null;
@@ -565,9 +628,11 @@ export interface SupervisionMaterialLineInput {
   proposedAction?: string | null;
 }
 
-/** تقرير مطابقة كميات مواد المستودع (P_05) */
+/** تقرير مطابقة كميات مواد المستودع (P_05)، أو مطابقتها عند الاستلام (PC_04_02) */
 export interface SupervisionMaterialReportInput {
-  /** عقد موقّع؛ لا يتغير بعد الإضافة */
+  /** 7 التقرير الدوري (الافتراضي)، 44 مطابقة الاستلام؛ لا يتغير بعد الإضافة */
+  kind?: number | null;
+  /** عقد موقّع، ولمطابقة الاستلام عقد انتهت أعماله؛ لا يتغير بعد الإضافة */
   contractId: number;
   /** 1 من الإدارة، 2 وارد من الفرع التنفيذي */
   source: number;

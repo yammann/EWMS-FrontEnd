@@ -4,10 +4,20 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Observable } from 'rxjs';
 import { AuthService } from '@core/services/auth.service';
 import { apiErrorInterceptor } from '@core/interceptors/api-error.interceptor';
+import {
+  SupervisionAcceptancesService,
+  SupervisionEvaluationsService,
+  SupervisionHandoversService,
+  SupervisionPenaltiesService,
+  SupervisionPriceMatchesService,
+  SupervisionQualityService,
+} from './supervision-acceptances.service';
+import { SupervisionApprovalsService } from './supervision-approvals.service';
 import { SupervisionBoqsService } from './supervision-boqs.service';
 import { SupervisionContractorsService } from './supervision-contractors.service';
 import { SupervisionContractsService } from './supervision-contracts.service';
 import { SupervisionDocumentsService } from './supervision-documents.service';
+import { SupervisionKindService } from './supervision-kind.service';
 import { SupervisionLookupsService } from './supervision-lookups.service';
 import { SupervisionProjectsService } from './supervision-projects.service';
 import { SupervisionRecordsService } from './supervision-records.service';
@@ -173,6 +183,72 @@ describe('Engineering supervision API contract', () => {
     sends(s.archive(40, 'v1'), 'PUT', 'SupervisionDocuments/Archive/40', { rowVersion: 'v1' });
     sends(s.returnToDraft(40, reason), 'PUT', 'SupervisionDocuments/ReturnToDraft/40', reason);
     sends(s.remove(40), 'DELETE', 'SupervisionDocuments/Delete/40');
+  });
+
+  it('signed documents: submit, the pending signatures, a decision, and the printed sheet', () => {
+    const s = TestBed.inject(SupervisionDocumentsService);
+    sends(s.submit(40, 'v1'), 'PUT', 'SupervisionDocuments/Submit/40', { rowVersion: 'v1' });
+    sends(s.print(40), 'GET', 'SupervisionDocuments/Print/40');
+
+    const a = TestBed.inject(SupervisionApprovalsService);
+    sends(
+      a.pending({ page: 1, pageSize: 1 }),
+      'GET',
+      'SupervisionApprovals/Pending?page=1&pageSize=1',
+    );
+    const body = { decision: 3, note: 'بقي تسليم المفاتيح', deductionAmount: 250.5 };
+    sends(a.decide(7, body), 'PUT', 'SupervisionApprovals/Decide/7', body);
+  });
+
+  it('acceptance documents share one set of routes per kind', () => {
+    const kinds = [
+      [SupervisionAcceptancesService, 'SupervisionAcceptances'],
+      [SupervisionQualityService, 'SupervisionQualityReports'],
+      [SupervisionPriceMatchesService, 'SupervisionPriceMatches'],
+      [SupervisionPenaltiesService, 'SupervisionPenalties'],
+      [SupervisionHandoversService, 'SupervisionInvestmentHandovers'],
+      [SupervisionEvaluationsService, 'SupervisionEvaluations'],
+    ] as const;
+    for (const [type, base] of kinds) {
+      const s = TestBed.inject<SupervisionKindService<unknown, object>>(type);
+      sends(s.list({ contractId: 4, status: 2 }), 'GET', `${base}/GetAll?contractId=4&status=2`);
+      sends(s.get(45), 'GET', `${base}/Get/45`);
+      sends(s.create({ contractId: 4 }), 'POST', `${base}/Create`, { contractId: 4 });
+      sends(s.update(45, { contractId: 4 }), 'PUT', `${base}/Update/45`, { contractId: 4 });
+      sends(s.remove(45), 'DELETE', `${base}/Delete/45`);
+    }
+  });
+
+  it('acceptance progress, price match lines, penalty calculation and evaluation criteria', () => {
+    sends(
+      TestBed.inject(SupervisionAcceptancesService).progress(4),
+      'GET',
+      'SupervisionAcceptances/Progress/4',
+    );
+    const m = TestBed.inject(SupervisionPriceMatchesService);
+    sends(m.withAllItems(43), 'GET', 'SupervisionPriceMatches/Get/43?allItems=true');
+    sends(
+      m.importLines(43, new File(['x'], 's.xlsx'), true),
+      'POST',
+      'SupervisionPriceMatches/ImportLines/43?dryRun=true',
+    );
+    m.template(43).subscribe();
+    http.expectOne('/api/SupervisionPriceMatches/Template/43').flush(new Blob());
+    sends(
+      TestBed.inject(SupervisionPenaltiesService).calculate({
+        contractId: 4,
+        justifiedDays: 45,
+        statementsTotal: null,
+        delayTo: null,
+      }),
+      'GET',
+      'SupervisionPenalties/Calculate?contractId=4&justifiedDays=45',
+    );
+    sends(
+      TestBed.inject(SupervisionEvaluationsService).criteria(),
+      'GET',
+      'SupervisionEvaluations/Criteria',
+    );
   });
 
   it('visits, their paper sheet and results, and the findings register', () => {

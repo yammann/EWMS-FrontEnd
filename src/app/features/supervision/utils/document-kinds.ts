@@ -34,7 +34,9 @@ export const MILESTONE_KINDS: readonly number[] = [
 const PAGES: Record<number, string> = {
   [DocumentKind.Visit]: '/supervision/visits',
   [DocumentKind.QuantityReport]: '/supervision/quantities',
+  [DocumentKind.QuantitySurvey]: '/supervision/quantities',
   [DocumentKind.MaterialReport]: '/supervision/materials',
+  [DocumentKind.MaterialMatch]: '/supervision/materials',
 };
 
 /** صفحة الوثيقة حسب نوعها: الرقم نفسه في كل المسارات */

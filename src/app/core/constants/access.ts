@@ -590,6 +590,18 @@ export const SUPERVISION_DOCUMENT_READ: readonly AppPermissionName[] = [
   ...SUPERVISION_DOCUMENTS_VIEW,
   ...SUPERVISION_SIGN,
 ];
+/** خطوات استلام عقد: لمن يرى العقد أو أي وثيقة منها (سياسة AnySupervisionAcceptanceProgress) */
+export const SUPERVISION_ACCEPTANCE_PROGRESS: readonly AppPermissionName[] = [
+  AppPermission.ViewSupervisionContracts,
+  AppPermission.ViewSupervisionDocuments,
+  AppPermission.ViewSupervisionQuantities,
+  AppPermission.ViewSupervisionMaterials,
+  AppPermission.ViewSupervisionQualityReports,
+  AppPermission.ViewSupervisionPriceMatches,
+  AppPermission.ViewSupervisionAcceptances,
+  AppPermission.ViewSupervisionPenalties,
+  AppPermission.ViewSupervisionEvaluations,
+];
 /** إعدادات الإشراف بتبويبيها: الشروط والمهل، والأفرع التنفيذية */
 export const SUPERVISION_SETTINGS_PAGE: readonly AppPermissionName[] = [
   AppPermission.ViewSupervisionSettings,
