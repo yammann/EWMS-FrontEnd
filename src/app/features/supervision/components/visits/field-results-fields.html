@@ -1,0 +1,93 @@
+@let e = entry();
+<section class="panel form-stack">
+  <div class="form-section">
+    <h3>الفحوص @if (e.checks.count()) { <span class="count">({{ e.checks.count() }})</span> }</h3>
+    <div class="rows">
+      @for (r of e.checks.rows(); track r.group) {
+        @let row = r.group.controls;
+        <fieldset class="row check-row" [formGroup]="r.group">
+          <label class="form-field"><span class="form-label">{{ quality() ? 'العنصر أو العمل وموقعه' : 'العمل أو المادة وموقعها' }}</span><input autocomplete="off" formControlName="subject" maxlength="500">
+            @if (wrong(row.subject)) { <small class="form-error">اكتب ما فُحص</small> }</label>
+          <label class="form-field"><span class="form-label">المستند المرجعي</span><input autocomplete="off" formControlName="reference" maxlength="300"></label>
+          <label class="form-field"><span class="form-label">{{ quality() ? 'التقييم' : 'النتيجة' }}</span>
+            <app-select formControlName="result">@for (x of checkResults(); track x.value) { <option [ngValue]="x.value">{{ x.name }}</option> }</app-select></label>
+          <label class="form-field"><span class="form-label">الملاحظة التي تعالجه</span>
+            <app-select formControlName="link" [options]="e.links()" emptyOption="بلا ملاحظة" [emptyValue]="null" /></label>
+          <button type="button" class="icon-btn danger row-remove" [attr.aria-label]="'حذف الفحص ' + (r.index + 1)" title="حذف الفحص" (click)="e.checks.remove(r.index)"><app-icon name="trash" [size]="16" /></button>
+          @if (e.hasItems()) {
+            <label class="form-field full"><span class="form-label">بند العقد <small class="hint">(اختياري)</small></span>
+              <app-select formControlName="contractItemId" [searchWith]="e.findItems" [selectedLabel]="e.itemLabel(row.contractItemId.value)" emptyOption="بلا بند" [emptyValue]="null" placeholder="ابحث بكود البند أو وصفه" /></label>
+          }
+          @if (nonConforming(row.result.value) && row.link.value === null && e.findings.count() < maxFindings) {
+            <button type="button" class="link-btn open-finding full" (click)="e.openFinding(r.group)">افتح ملاحظة لهذا الفحص</button>
+          }
+        </fieldset>
+      } @empty { <p class="rows-empty">لا فحوص.</p> }
+    </div>
+    @if (e.checks.count() > e.checks.pageSize) { <app-pager [sizes]="[]" [page]="e.checks.page()" [pageSize]="e.checks.pageSize" [total]="e.checks.count()" (pageChange)="e.checks.page.set($event)" /> }
+    <div class="rows-foot"><button type="button" class="btn btn-ghost btn-sm" [disabled]="e.checks.count() >= maxChecks" (click)="e.addCheck()">+ فحص</button></div>
+  </div>
+</section>
+
+<section class="panel form-stack">
+  <div class="form-section">
+    <h3>ملاحظات جديدة @if (e.findings.count()) { <span class="count">({{ e.findings.count() }})</span> }</h3>
+    <p class="hint">تأخذ كل ملاحظة مرجعاً ثابتاً في العقد، وتُرحَّل من زيارة إلى زيارة حتى تُغلق بدليل. صورها تُضاف بعد الحفظ من {{ quality() ? 'صفحة التقرير' : 'صفحة الزيارة' }}.</p>
+    <div class="rows">
+      @for (r of e.findings.rows(); track r.group) {
+        @let row = r.group.controls;
+        <fieldset class="row finding-row" [formGroup]="r.group">
+          <label class="form-field full"><span class="form-label">{{ row.refNumber.value ? 'الملاحظة ' + row.refNumber.value : 'ملاحظة جديدة ' + (r.index + 1) }}</span><textarea rows="2" formControlName="description" maxlength="1000"></textarea>
+            @if (wrong(row.description)) { <small class="form-error">اكتب نص الملاحظة</small> }</label>
+          <label class="form-field"><span class="form-label">الموقع</span><input autocomplete="off" formControlName="location" maxlength="300"></label>
+          <label class="form-field"><span class="form-label">الأولوية</span>
+            <app-select formControlName="priority">@for (x of priorities(); track x.value) { <option [ngValue]="x.value">{{ x.name }}</option> }</app-select></label>
+          <label class="form-field"><span class="form-label">موعد المعالجة</span><app-date-input formControlName="dueDate" [min]="e.visitDay()" />
+            @if (wrong(row.dueDate, 'beforeVisit')) { <small class="form-error">لا يكون قبل يوم الزيارة</small> }</label>
+          <button type="button" class="icon-btn danger row-remove" [attr.aria-label]="'حذف الملاحظة ' + (r.index + 1)" title="حذف الملاحظة" (click)="e.removeFinding(r.index)"><app-icon name="trash" [size]="16" /></button>
+          <label class="form-field full"><span class="form-label">الإجراء التصحيحي المطلوب</span><textarea rows="2" formControlName="correctiveAction" maxlength="1000"></textarea></label>
+          <label class="form-field"><span class="form-label">المسؤول أو القسم</span><input autocomplete="off" formControlName="responsibleParty" maxlength="200"></label>
+          @if (e.hasItems()) {
+            <label class="form-field"><span class="form-label">بند العقد <small class="hint">(اختياري)</small></span>
+              <app-select formControlName="contractItemId" [searchWith]="e.findItems" [selectedLabel]="e.itemLabel(row.contractItemId.value)" emptyOption="بلا بند" [emptyValue]="null" placeholder="ابحث بكود البند أو وصفه" /></label>
+          }
+        </fieldset>
+      } @empty { <p class="rows-empty">لا ملاحظات جديدة.</p> }
+    </div>
+    @if (e.findings.count() > e.findings.pageSize) { <app-pager [sizes]="[]" [page]="e.findings.page()" [pageSize]="e.findings.pageSize" [total]="e.findings.count()" (pageChange)="e.findings.page.set($event)" /> }
+    <div class="rows-foot"><button type="button" class="btn btn-ghost btn-sm" [disabled]="e.findings.count() >= maxFindings" (click)="e.addFinding()">+ ملاحظة</button></div>
+  </div>
+</section>
+
+@if (e.followUps.count()) {
+  <section class="panel form-stack">
+    <div class="form-section">
+      <h3>متابعة الملاحظات السابقة <span class="count">({{ e.followUps.count() }})</span></h3>
+      <div class="rows">
+        @for (r of e.followUps.rows(); track r.group) {
+          @let row = r.group.controls;
+          @let f = row.finding.value;
+          <fieldset class="row follow-row" [formGroup]="r.group">
+            <p class="full"><strong>{{ f.refNumber }}.</strong> {{ f.description }}
+              @if (f.location) { <span class="sub">{{ f.location }}</span> }
+              @if (f.dueDate) { <span class="sub" [class.late]="f.isOverdue">موعدها {{ f.dueDate | date:'yyyy/MM/dd' }}</span> }</p>
+            <label class="form-field"><span class="form-label">نتيجة المتابعة</span>
+              <app-select formControlName="result"><option [ngValue]="0">لم تُتابَع في هذه الزيارة</option>@for (x of followUpResults(); track x.value) { <option [ngValue]="x.value">{{ x.name }}</option> }</app-select></label>
+            @if (row.result.value === continues) {
+              <label class="form-field"><span class="form-label">موعد معالجة جديد <small class="hint">(اختياري)</small></span><app-date-input formControlName="dueDate" [min]="e.visitDay()" />
+                @if (wrong(r.group, 'beforeVisit')) { <small class="form-error">لا يكون قبل يوم الزيارة</small> }</label>
+            }
+            @if (row.result.value) {
+              <label class="form-field full"><span class="form-label">المعالجة المنفذة فعلياً</span><textarea rows="2" formControlName="treatment" maxlength="1000"></textarea></label>
+            }
+            @if (row.result.value === closing) {
+              <label class="form-field full"><span class="form-label">دليل الإغلاق</span><textarea rows="2" formControlName="evidence" maxlength="500" placeholder="ما الذي تحققت منه، ومن تحقق"></textarea>
+                @if (wrong(r.group, 'evidence')) { <small class="form-error">لا تُغلق الملاحظة إلا بدليل</small> }</label>
+            }
+          </fieldset>
+        }
+      </div>
+      @if (e.followUps.count() > e.followUps.pageSize) { <app-pager [sizes]="[]" [page]="e.followUps.page()" [pageSize]="e.followUps.pageSize" [total]="e.followUps.count()" (pageChange)="e.followUps.page.set($event)" /> }
+    </div>
+  </section>
+}

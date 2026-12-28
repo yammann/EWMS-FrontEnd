@@ -118,7 +118,17 @@ export const VisitState = {
   Cancelled: 5,
 } as const;
 
-export const CheckResult = { Conforming: 1, NonConforming: 3, NeedsTest: 5 } as const;
+/** نتيجة فحص في زيارة (1، 3، 5)، أو تقييم في تقرير لجنة الجودة (1 إلى 4) */
+export const CheckResult = {
+  Conforming: 1,
+  ConformingWithNotes: 2,
+  NonConforming: 3,
+  Severe: 4,
+  NeedsTest: 5,
+} as const;
+/** فحص تلزمه ملاحظة تعالجه */
+export const isNonConforming = (result: number) =>
+  result === CheckResult.NonConforming || result === CheckResult.Severe;
 export const FindingPriority = { Urgent: 1, Normal: 2 } as const;
 export const FindingStatus = { Open: 1, Closed: 2 } as const;
 export const FollowUpResult = { Closed: 1, Continues: 2 } as const;
