@@ -12,6 +12,7 @@ import { Icon } from '@shared/ui/icon';
 import { SupervisionActivity } from '../../components/common/supervision-activity';
 import { SupervisionAttachments } from '../../components/common/supervision-attachments';
 import { SupervisionChip } from '../../components/common/supervision-chip';
+import { ContractsList } from '../../components/contracts/contracts-list';
 import { ContractorFormDialog } from '../../components/contractors/contractor-form-dialog';
 import { ContractorStatusDialog } from '../../components/contractors/contractor-status-dialog';
 import { SupervisionAccess } from '../../data-access/supervision-access';
@@ -44,6 +45,7 @@ const contractsAr = (n: number) =>
     SupervisionChip,
     ContractorFormDialog,
     ContractorStatusDialog,
+    ContractsList,
   ],
   templateUrl: './contractor-page.html',
   styleUrls: [

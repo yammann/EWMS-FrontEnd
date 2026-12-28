@@ -44,13 +44,13 @@ describe('BoqEntryPage', () => {
     c.save();
     fixture.detectChanges();
     http.expectNone((r) => r.method === 'POST');
-    expect(c.page()).toBe(2);
+    expect(c.items.page()).toBe(2);
     expect(text()).toContain('أكمل البند 55 قبل الحفظ');
   });
 
   it('refuses an empty bill', () => {
     const { c, http } = open();
-    c.removeRow(0);
+    c.items.remove(0);
     c.save();
     http.expectNone((r) => r.method === 'POST');
     expect(c.error()).toContain('بنداً واحداً على الأقل');

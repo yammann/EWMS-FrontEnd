@@ -1,0 +1,150 @@
+import { supervisionTest } from '../../testing/supervision-testing';
+import { ContractPage } from './contract-page';
+
+const TERMS = {
+  dailyPenaltyPercent: 0.1,
+  penaltyDoublesEveryDays: null,
+  penaltyCapPercent: 20,
+  maxDelayDays: null,
+  finalGuaranteePercent: 10,
+  retentionPercent: 5,
+  changeLimitPercent: 25,
+  warrantyMonths: 12,
+};
+const CONTRACT = {
+  id: 4,
+  projectId: 1,
+  projectName: 'مدرسة',
+  contractorId: 9,
+  contractorName: 'شركة البناء',
+  number: null,
+  title: 'الأعمال الكهربائية',
+  status: 1,
+  statusName: 'قيد الإعداد',
+  closingReason: null,
+  currency: 1,
+  value: 150,
+  durationDays: 90,
+  contractDate: null,
+  certifiedDate: null,
+  commencementDate: null,
+  terms: TERMS,
+  itemsCount: 1,
+  itemsTotal: 150,
+  finalGuaranteeRequired: 15,
+  finalGuaranteeHeld: 0,
+  finalGuaranteeExempt: true,
+  followUp: { elapsedPercent: null, progressPercent: null, openFindings: null },
+  warnings: ['بنود كميتها مع عقود المشروع الأخرى أكبر من كمية جدول الكميات: 1'],
+  createdByName: 'مدير',
+  createdAt: '2026-12-20T10:00:00',
+  rowVersion: 'v1',
+  items: [
+    {
+      id: 1,
+      boqItemId: 8,
+      code: 'A1',
+      description: 'كابل',
+      unit: 'م',
+      quantity: 30,
+      unitPrice: 5,
+      total: 150,
+      boqQuantity: 40,
+      otherContractsQuantity: 20,
+    },
+  ],
+  canEdit: true,
+  canSign: true,
+  canCertify: false,
+  canReturnToPreparation: false,
+  canCancel: true,
+  canTerminate: false,
+  canDelete: false,
+};
+
+describe('ContractPage', () => {
+  function open(contract: object = {}) {
+    const t = supervisionTest({ id: 4 });
+    const view = t.create(ContractPage);
+    t.answer('SupervisionContracts/Get/4', { ...CONTRACT, ...contract });
+    view.fixture.detectChanges();
+    return { ...t, ...view };
+  }
+
+  it('shows warnings, the exemption, and an item that goes beyond the bill', () => {
+    const { text, el } = open();
+    expect(text()).toContain('أكبر من كمية جدول الكميات: 1');
+    expect(text()).toContain('معفى');
+    expect(el.querySelector('td.num.late')!.textContent).toContain('30');
+  });
+
+  it('records signing with its number and date', () => {
+    const { button, fixture, el, sent, http, text } = open();
+    button('تسجيل التوقيع')!.click();
+    fixture.detectChanges();
+    const dialog = fixture.debugElement.query(
+      (n) => n.nativeElement === el.querySelector('app-contract-date-dialog'),
+    ).componentInstance;
+    dialog.save();
+    fixture.detectChanges();
+    http.expectNone((r) => r.method === 'PUT');
+    expect(text()).toContain('اكتب رقم العقد الرسمي');
+    dialog.form.setValue({ number: ' 15/م ', date: '2026-12-22' });
+    dialog.save();
+    const request = sent('PUT', 'SupervisionContracts/Sign/4');
+    expect(request.request.body).toEqual({
+      number: '15/م',
+      contractDate: '2026-12-22',
+      rowVersion: 'v1',
+    });
+    request.flush({
+      ...CONTRACT,
+      number: '15/م',
+      status: 2,
+      statusName: 'موقّع بانتظار التصديق',
+      canSign: false,
+      canCertify: true,
+    });
+    fixture.detectChanges();
+    expect(button('تسجيل التصديق')).toBeDefined();
+    expect(el.querySelector('app-contract-date-dialog')).toBeNull();
+  });
+
+  it('keeps the reason dialog open with the server message when closing is refused', () => {
+    const { button, fixture, el, sent, text } = open();
+    button('إلغاء العقد')!.click();
+    fixture.detectChanges();
+    const box = el.querySelector<HTMLTextAreaElement>('app-reason-dialog textarea')!;
+    box.value = 'اعتذر المقاول';
+    box.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    el.querySelector<HTMLFormElement>('app-reason-dialog form')!.dispatchEvent(new Event('submit'));
+    sent('PUT', 'SupervisionContracts/Cancel/4').flush(
+      { message: 'عُدّل العقد من مستخدم آخر' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    fixture.detectChanges();
+    expect(el.querySelector('app-reason-dialog')).not.toBeNull();
+    expect(text()).toContain('عُدّل العقد من مستخدم آخر');
+  });
+
+  it('puts time and work side by side once it has commenced', () => {
+    const { text } = open({
+      status: 4,
+      statusName: 'قيد التنفيذ',
+      commencementDate: '2026-12-10',
+      plannedEndDate: '2027-03-10',
+      followUp: {
+        elapsedPercent: 40,
+        progressPercent: 25,
+        progressIsMeasured: false,
+        daysLeft: 54,
+        delayDays: 0,
+        executedValue: null,
+        openFindings: null,
+      },
+    });
+    expect(text()).toContain('الإنجاز خلف المدة بـ 15 نقطة');
+    expect(text()).toContain('بقي 54 يوماً');
+  });
+});

@@ -325,8 +325,9 @@ const SUPERVISION_PAGES: Record<string, string> = {
   // الإشعار لا يحمل نوع الوثيقة: مسار وسيط يقرأ نوعها ثم يفتح صفحته
   SupervisionDocument: '/supervision/open',
 };
-/** إشعارات العقد التي تخص تبويباً بعينه في صفحته */
-const SUPERVISION_CONTRACT_TABS: Record<string, string> = {
+/** إشعارات المشروع والعقد التي تخص تبويباً بعينه في صفحتهما */
+const SUPERVISION_TABS: Record<string, string> = {
+  SupervisionGuaranteeExpiring: 'guarantees',
   SupervisionFindingsOverdue: 'findings',
   SupervisionQuantitiesConsumed: 'quantities',
 };
@@ -371,8 +372,7 @@ export function notificationRoute(
   if (n.relatedEntityType === 'SupervisionReadyStudies') return '/supervision/projects?tab=ready';
   const supervision = n.relatedEntityType ? SUPERVISION_PAGES[n.relatedEntityType] : undefined;
   if (supervision && n.relatedEntityId) {
-    const tab =
-      n.relatedEntityType === 'SupervisionContract' ? SUPERVISION_CONTRACT_TABS[n.type] : undefined;
+    const tab = SUPERVISION_TABS[n.type];
     return `${supervision}/${n.relatedEntityId}${tab ? `?tab=${tab}` : ''}`;
   }
   if (n.relatedEntityType === 'ToDoList' && n.relatedEntityId)

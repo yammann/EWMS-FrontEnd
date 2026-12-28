@@ -1,5 +1,4 @@
 import { Component, ElementRef, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { maxDecimals } from '@core/utils/validators';
@@ -16,10 +15,10 @@ import { trackRequest } from '@shared/ui/track-request';
 import { SupervisionBoqsService } from '../../data-access/supervision-boqs.service';
 import { SupervisionLookupsService } from '../../data-access/supervision-lookups.service';
 import { Currency, SupervisionBoqItem } from '../../data-access/supervision.models';
+import { PagedRows } from '../../utils/paged-rows';
 import { formReady } from '../../utils/reveal-invalid';
 import { AmountPipe } from '../../utils/supervision-format';
 
-const ROWS_PER_PAGE = 50;
 const MAX_QUANTITY = 999_999_999;
 const MAX_PRICE = 999_999_999_999;
 
@@ -94,7 +93,6 @@ export class BoqEntryPage {
 
   projectId = Number(this.route.snapshot.paramMap.get('id'));
   currencies = inject(SupervisionLookupsService).enum('currency');
-  readonly pageSize = ROWS_PER_PAGE;
 
   form = new FormGroup({
     currency: new FormControl<number>(Currency.Usd, { nonNullable: true }),
@@ -104,32 +102,14 @@ export class BoqEntryPage {
   loadError = signal('');
   saving = signal(false);
   error = signal('');
-  page = signal(1);
-  /** يزيد مع كل تغيير في البنود: FormArray ليس إشارة */
-  private changes = signal(0);
-  count = computed(() => {
-    this.changes();
-    return this.form.controls.items.length;
-  });
-  rows = computed(() => {
-    this.changes();
-    const start = (this.page() - 1) * ROWS_PER_PAGE;
-    return this.form.controls.items.controls
-      .slice(start, start + ROWS_PER_PAGE)
-      .map((group, i) => ({ group, index: start + i }));
-  });
-  total = computed(() => {
-    this.changes();
-    return this.form.controls.items.controls.reduce(
-      (sum, g) => sum + (g.value.quantity ?? 0) * (g.value.estimatedUnitPrice ?? 0),
-      0,
-    );
-  });
+  items = new PagedRows(this.form.controls.items);
+  total = computed(() =>
+    this.items
+      .all()
+      .reduce((sum, g) => sum + (g.value.quantity ?? 0) * (g.value.estimatedUnitPrice ?? 0), 0),
+  );
 
   constructor() {
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.changes.update((n) => n + 1));
     this.copy();
   }
 
@@ -139,38 +119,23 @@ export class BoqEntryPage {
     if (!from) return;
     trackRequest(this.service.get(from), this.loading, this.loadError, (boq) => {
       this.form.controls.currency.setValue(boq.currency);
-      const items = this.form.controls.items;
-      items.clear({ emitEvent: false });
-      for (const i of boq.items) items.push(itemForm(i), { emitEvent: false });
-      this.changes.update((n) => n + 1);
+      this.items.replace(boq.items.map((i) => itemForm(i)));
     });
   }
 
   add() {
-    this.form.controls.items.push(itemForm());
-    this.form.markAsDirty();
-    this.page.set(Math.ceil(this.form.controls.items.length / ROWS_PER_PAGE));
-  }
-
-  removeRow(index: number) {
-    this.form.controls.items.removeAt(index);
-    this.form.markAsDirty();
-    this.page.update((p) => Math.min(p, Math.max(1, Math.ceil(this.count() / ROWS_PER_PAGE))));
+    this.items.append(itemForm());
   }
 
   save() {
     if (this.saving()) return;
-    const items = this.form.controls.items;
-    if (!items.length) {
+    if (!this.items.count()) {
       this.error.set('أضف بنداً واحداً على الأقل');
       return;
     }
-    const bad = items.controls.findIndex((g) => g.invalid);
-    if (bad >= 0) {
-      // البند الخاطئ قد يكون في صفحة أخرى من البنود: تُفتح ثم ينتقل التركيز إليه بعد رسمها
-      this.page.set(Math.floor(bad / ROWS_PER_PAGE) + 1);
-      this.error.set(`أكمل البند ${bad + 1} قبل الحفظ`);
-      setTimeout(() => formReady(this.form, this.host));
+    const bad = this.items.openInvalid(() => formReady(this.form, this.host));
+    if (bad) {
+      this.error.set(`أكمل البند ${bad} قبل الحفظ`);
       return;
     }
     const v = this.form.getRawValue();

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import {
   AppPermission,
+  SUPERVISION_CONTRACTS_PAGE,
   SUPERVISION_PROJECTS_PAGE,
   SUPERVISION_SETTINGS_PAGE,
 } from '@core/constants/access';
@@ -34,6 +35,40 @@ export const SUPERVISION_ROUTES: Routes = [
         data: { permission: AppPermission.ImportSupervisionBoq, back: '/supervision/projects' },
         loadComponent: () =>
           import('./pages/boq-entry-page/boq-entry-page').then((m) => m.BoqEntryPage),
+      },
+      {
+        path: 'contracts',
+        canActivate: [permissionGuard],
+        data: { anyPermission: SUPERVISION_CONTRACTS_PAGE },
+        loadComponent: () =>
+          import('./pages/contracts-page/contracts-page').then((m) => m.ContractsPage),
+      },
+      {
+        path: 'contracts/new',
+        canActivate: [permissionGuard],
+        data: {
+          permission: AppPermission.CreateSupervisionContract,
+          back: '/supervision/contracts',
+        },
+        loadComponent: () =>
+          import('./pages/contract-form-page/contract-form-page').then((m) => m.ContractFormPage),
+      },
+      {
+        path: 'contracts/:id',
+        canActivate: [permissionGuard],
+        data: {
+          permission: AppPermission.ViewSupervisionContracts,
+          back: '/supervision/contracts',
+        },
+        loadComponent: () =>
+          import('./pages/contract-page/contract-page').then((m) => m.ContractPage),
+      },
+      {
+        path: 'contracts/:id/edit',
+        canActivate: [permissionGuard],
+        data: { permission: AppPermission.EditSupervisionContract, back: '/supervision/contracts' },
+        loadComponent: () =>
+          import('./pages/contract-form-page/contract-form-page').then((m) => m.ContractFormPage),
       },
       {
         path: 'contractors',

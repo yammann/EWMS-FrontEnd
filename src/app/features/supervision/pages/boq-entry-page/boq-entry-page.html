@@ -10,11 +10,11 @@
         <div class="head">
           <label class="form-field"><span class="form-label">عملة الأسعار التقديرية</span>
             <app-select formControlName="currency">@for (x of currencies(); track x.value) { <option [ngValue]="x.value">{{ x.name }}</option> }</app-select></label>
-          <p class="total">{{ count() }} بنداً، المجموع التقديري <strong>{{ total() | amount:form.controls.currency.value }}</strong></p>
+          <p class="total">{{ items.count() }} بنداً، المجموع التقديري <strong>{{ total() | amount:form.controls.currency.value }}</strong></p>
         </div>
 
         <div class="rows" formArrayName="items">
-          @for (r of rows(); track r.group) {
+          @for (r of items.rows(); track r.group) {
             <fieldset class="row" [formGroup]="r.group">
               <label class="form-field"><span class="form-label">كود البند {{ r.index + 1 }}</span><input autocomplete="off" formControlName="code" maxlength="50" dir="auto"></label>
               <label class="form-field"><span class="form-label">الباب</span><input autocomplete="off" formControlName="section" maxlength="150"></label>
@@ -22,11 +22,11 @@
               <label class="form-field"><span class="form-label">الوحدة</span><input autocomplete="off" formControlName="unit" maxlength="30"></label>
               <label class="form-field"><span class="form-label">الكمية</span><input autocomplete="off" type="number" min="0" step="any" formControlName="quantity"></label>
               <label class="form-field"><span class="form-label">السعر التقديري</span><input autocomplete="off" type="number" min="0" step="any" formControlName="estimatedUnitPrice"></label>
-              <button type="button" class="icon-btn danger row-remove" [attr.aria-label]="'حذف البند ' + (r.index + 1)" title="حذف البند" (click)="removeRow(r.index)"><app-icon name="trash" [size]="16" /></button>
+              <button type="button" class="icon-btn danger row-remove" [attr.aria-label]="'حذف البند ' + (r.index + 1)" title="حذف البند" (click)="items.remove(r.index)"><app-icon name="trash" [size]="16" /></button>
             </fieldset>
           } @empty { <p class="rows-empty">لا بنود. أضف بنداً للبدء.</p> }
         </div>
-        @if (count() > pageSize) { <app-pager [sizes]="[]" [page]="page()" [pageSize]="pageSize" [total]="count()" (pageChange)="page.set($event)" /> }
+        @if (items.count() > items.pageSize) { <app-pager [sizes]="[]" [page]="items.page()" [pageSize]="items.pageSize" [total]="items.count()" (pageChange)="items.page.set($event)" /> }
 
         <footer class="rows-foot">
           <button type="button" class="btn btn-ghost" (click)="add()">+ بند</button>

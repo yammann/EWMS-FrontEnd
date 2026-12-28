@@ -51,3 +51,29 @@ td .sub.soon,
 .danger-zone p {
   margin: 0;
 }
+
+/* فتح تفاصيل السطر في نافذة: زر بشكل الرابط */
+.link-btn {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--brand-700);
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+/* تنبيهات السجل: قائمة أسطر حالة */
+.warnings {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

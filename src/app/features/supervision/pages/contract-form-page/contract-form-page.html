@@ -1,0 +1,115 @@
+<div class="page">
+  <app-page-header eyebrow="الإشراف الهندسي / العقود" [heading]="id ? 'تعديل العقد' : 'عقد جديد'" [subtitle]="project()?.name ?? contract()?.projectName ?? 'يُدخل العقد ثم يُسجَّل توقيعه من صفحته'" />
+  <app-alert [message]="loadError()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+  @if (loading()) { <app-empty-state panel>جارٍ تحميل العقد…</app-empty-state> }
+  @else if (!loadError()) {
+    <form appPageForm [formGroup]="form" (ngSubmit)="save()">
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>العقد</h3>
+          <div class="form-grid-2">
+            @if (!id) {
+              <label class="form-field full"><span class="form-label">المشروع</span>
+                <app-select formControlName="projectId" [searchWith]="findProjects" [selectedLabel]="project() ? project()!.code + ' — ' + project()!.name : null" placeholder="ابحث بكود المشروع أو اسمه" />
+                @if (shown('projectId')) { <small class="form-error">اختر المشروع</small> }
+                @else if (project() && !project()!.canAddContract) { <small class="form-error">المشروع {{ project()!.statusName }}، فلا يُضاف إليه عقد.</small> }</label>
+            }
+            <label class="form-field full"><span class="form-label">موضوع العقد</span>
+              <input autocomplete="off" formControlName="title" maxlength="200">
+              @if (shown('title')) { <small class="form-error">اكتب موضوع العقد</small> }</label>
+            <label class="form-field"><span class="form-label">المقاول</span>
+              <app-select formControlName="contractorId" [searchWith]="findContractors" [selectedLabel]="contract()?.contractorName" placeholder="ابحث باسم المقاول" />
+              @if (shown('contractorId')) { <small class="form-error">اختر المقاول</small> }
+              @else { <small class="hint">الموقوف والمحروم يظهران معطّلين بالسبب.</small> }</label>
+            <label class="form-field"><span class="form-label">رقم العقد <small class="hint">(اختياري)</small></span>
+              <input autocomplete="off" formControlName="number" maxlength="50" dir="auto">
+              <small class="hint">يلزم عند تسجيل التوقيع.</small></label>
+            <label class="form-field"><span class="form-label">المدة بالأيام</span>
+              <input autocomplete="off" type="number" min="1" max="3650" formControlName="durationDays">
+              @if (shown('durationDays')) { <small class="form-error">عدد أيام صحيح بين 1 و3650</small> }
+              @else { <small class="hint">تبدأ من أمر المباشرة.</small> }</label>
+            <label class="form-field"><span class="form-label">العملة</span>
+              <app-select formControlName="currency">@for (x of currencies(); track x.value) { <option [ngValue]="x.value">{{ x.name }}</option> }</app-select></label>
+            <label class="form-field full"><span class="form-label">نطاق العمل</span><textarea rows="3" formControlName="scope" maxlength="2000"></textarea></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>البنود</h3>
+          <p class="hint">من جدول كميات المشروع، أو خاصة بالعقد. ويُقبل عقد بقيمة إجمالية بلا بنود.</p>
+          <app-alert [message]="error()" />
+          <div class="rows" formArrayName="items">
+            @for (r of items.rows(); track r.group) {
+              <fieldset class="row item" [formGroup]="r.group">
+                @if (r.group.value.boqItemId) {
+                  <div class="fixed"><strong><span class="mono">{{ r.group.value.code }}</span> {{ r.group.value.description }}</strong>
+                    <span class="hint">الوحدة {{ r.group.value.unit }}@if (r.group.value.limit; as limit) {<span>، في الجدول {{ limit.quantity | quantity }}</span>@if (limit.others) {<span>، وفي عقود أخرى {{ limit.others | quantity }}</span>}}</span>
+                    @if (excess(r.group); as more) { <span class="late">أكثر من كمية الجدول بـ {{ more | quantity }}</span> }</div>
+                } @else {
+                  <label class="form-field"><span class="form-label">كود البند {{ r.index + 1 }}</span><input autocomplete="off" formControlName="code" maxlength="50" dir="auto"></label>
+                  <label class="form-field wide"><span class="form-label">الوصف</span><textarea rows="1" formControlName="description" maxlength="2000"></textarea></label>
+                  <label class="form-field"><span class="form-label">الوحدة</span><input autocomplete="off" formControlName="unit" maxlength="30"></label>
+                }
+                <label class="form-field"><span class="form-label">الكمية</span><input autocomplete="off" type="number" min="0" step="any" formControlName="quantity"></label>
+                <label class="form-field"><span class="form-label">السعر</span><input autocomplete="off" type="number" min="0" step="any" formControlName="unitPrice"></label>
+                <span class="line-total">{{ lineTotal(r.group) | amount:form.controls.currency.value }}</span>
+                <button type="button" class="icon-btn danger row-remove" [attr.aria-label]="'حذف البند ' + (r.index + 1)" title="حذف البند" (click)="items.remove(r.index)"><app-icon name="trash" [size]="16" /></button>
+              </fieldset>
+            } @empty { <p class="rows-empty">لا بنود.</p> }
+          </div>
+          @if (items.count() > items.pageSize) { <app-pager [sizes]="[]" [page]="items.page()" [pageSize]="items.pageSize" [total]="items.count()" (pageChange)="items.page.set($event)" /> }
+          <div class="rows-foot">
+            <div class="actions">
+              @if (project()?.currentBoqId && can().viewBoqs) { <button type="button" class="btn btn-ghost" (click)="picking.set(true)">+ من جدول الكميات</button> }
+              <button type="button" class="btn btn-ghost" (click)="addPrivate()">+ بند خاص</button>
+            </div>
+            @if (items.count()) { <p class="total">{{ items.count() }} بنداً، المجموع <strong>{{ total() | amount:form.controls.currency.value }}</strong></p> }
+          </div>
+        </div>
+      </section>
+
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>القيمة والدفع</h3>
+          @if (items.count()) {
+            <div class="checks" role="radiogroup" aria-label="قيمة العقد">
+              <label class="check"><input type="radio" formControlName="followItems" [value]="true"> مجموع البنود: {{ total() | amount:form.controls.currency.value }}</label>
+              <label class="check"><input type="radio" formControlName="followItems" [value]="false"> قيمة مكتوبة في العقد</label>
+            </div>
+          }
+          <div class="form-grid-2">
+            @if (!followsItems()) {
+              <label class="form-field"><span class="form-label">قيمة العقد</span>
+                <input autocomplete="off" type="number" min="0" step="any" formControlName="value">
+                @if (shown('value')) { <small class="form-error">اكتب قيمة أكبر من صفر، بمنزلتين على الأكثر</small> }
+                @else if (items.count() && form.controls.value.value !== null && form.controls.value.value !== total()) { <small class="hint soon">تختلف عن مجموع البنود، وينبّه العقد على ذلك.</small> }</label>
+            }
+            <label class="form-field"><span class="form-label">سعر الصرف <small class="hint">(ليرة لكل دولار، اختياري)</small></span>
+              <input autocomplete="off" type="number" min="0" step="any" formControlName="usdToSypRate">
+              @if (shown('usdToSypRate')) { <small class="form-error">رقم موجب، بست منازل على الأكثر</small> }</label>
+            <label class="form-field full"><span class="form-label">شروط الدفع</span><textarea rows="2" formControlName="paymentTerms" maxlength="1000"></textarea></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel form-stack">
+        @if (termsError()) { <p class="alert alert-warning" role="status">{{ termsError() }}</p> }
+        @else if (!id) { <p class="hint">بدأت من إعدادات الفرع، وتعديلها هنا يخص هذا العقد وحده.</p> }
+        <app-supervision-terms-fields [group]="form.controls.terms" />
+      </section>
+
+      <footer class="rows-foot">
+        <span></span>
+        <div class="actions">
+          <a class="btn btn-ghost" [routerLink]="backLink()">إلغاء</a>
+          <button type="submit" appAction="save" [busy]="saving()" busyLabel="جارٍ الحفظ…">{{ id ? 'حفظ العقد' : 'إنشاء العقد' }}</button>
+        </div>
+      </footer>
+    </form>
+  }
+</div>
+
+@if (picking()) { <app-boq-items-picker [boqId]="project()!.currentBoqId!" [taken]="linkedIds()" (added)="addFromBoq($event)" (closed)="picking.set(false)" /> }

@@ -1,0 +1,63 @@
+@if (!scoped()) {
+  <div class="filters">
+    <div class="filters-row">
+      <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="رقم العقد أو موضوعه أو المقاول أو المشروع…" aria-label="بحث" [value]="search()" (input)="search.set(q.value)">
+      <app-select [value]="status()" #s (change)="status.set(+s.value)" aria-label="الحالة">
+        <option value="0">كل الحالات</option>
+        @for (x of statuses(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+      </app-select>
+      @if (branches().length) {
+        <app-select [value]="branchId()" #b (change)="branchId.set(+b.value)" aria-label="فرع الإشراف">
+          <option value="0">كل الفروع</option>
+          @for (x of branches(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+        </app-select>
+      }
+    </div>
+    <div class="filters-row">
+      <label class="inline-field"><input #d type="checkbox" [checked]="delayed()" (change)="delayed.set(d.checked)"> المتأخرة عن مدتها</label>
+      <label class="inline-field">التوقيع من <app-date-input #f [value]="from()" [max]="to()" (change)="from.set(f.value)" aria-label="التوقيع من تاريخ" /></label>
+      <label class="inline-field">إلى <app-date-input #t [value]="to()" [min]="from()" (change)="to.set(t.value)" aria-label="التوقيع إلى تاريخ" /></label>
+      @if (hasFilter()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">مسح الفلاتر</button> }
+    </div>
+  </div>
+}
+
+<app-alert [message]="list.error()" retryLabel="إعادة المحاولة" (retry)="list.load()" />
+
+<section class="panel">
+  @if (heading() || canAdd()) {
+    <div class="panel-heading"><h2>{{ heading() }} @if (list.total()) { <span class="count">({{ list.total() }})</span> }</h2>
+      @if (canAdd()) { <a class="btn" routerLink="/supervision/contracts/new" [queryParams]="{ project: projectId() }">+ عقد جديد</a> }</div>
+  }
+  @if (list.loading() && !list.rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
+  @else if (!list.rows().length && !list.error()) {
+    <app-empty-state><h3>{{ hasFilter() ? 'لا نتائج مطابقة' : 'لا عقود بعد' }}</h3>
+      @if (hasFilter()) { <p>جرّب تعديل البحث أو الفلاتر.</p> }
+      @else if (!contractorId()) { <p>يُدخل العقد بعد الاتفاق عليه، ثم يُسجَّل توقيعه وتصديقه.</p> }</app-empty-state>
+  } @else if (list.rows().length) {
+    <div class="table-wrap"><table>
+      <thead><tr><th>العقد</th>@if (!projectId()) { <th>المشروع</th> }@if (!contractorId()) { <th>المقاول</th> }<th>القيمة</th><th>المدة والإنجاز</th><th>الحالة</th></tr></thead>
+      <tbody>
+        @for (c of list.rows(); track c.id) {
+          <tr>
+            <td><a class="number" [routerLink]="['/supervision/contracts', c.id]">{{ c.number || 'بلا رقم بعد' }}</a>
+              <span class="cell-strong wrap block">{{ c.title }}</span>
+              @if (c.contractDate) { <span class="sub">وُقّع {{ c.contractDate | date:'yyyy/MM/dd' }}</span> }</td>
+            @if (!projectId()) { <td class="wrap">{{ c.projectName }}<span class="sub mono">{{ c.projectCode }}</span></td> }
+            @if (!contractorId()) { <td class="wrap">{{ c.contractorName }}@if (c.contractorCompany) { <span class="sub">{{ c.contractorCompany }}</span> }</td> }
+            <td class="num nowrap">{{ c.value | amount:c.currency }}</td>
+            <td>
+              @if (c.commencementDate) {
+                <app-progress-axis compact [elapsed]="c.followUp.elapsedPercent" [progress]="c.followUp.progressPercent" [measured]="c.followUp.progressIsMeasured" />
+                <span class="sub" [class.late]="c.followUp.delayDays > 0">ينتهي {{ c.plannedEndDate | date:'yyyy/MM/dd' }}</span>
+              } @else { <span class="muted">لم يباشَر</span> }
+            </td>
+            <td><app-supervision-chip kind="contract" [status]="c.status" [name]="c.statusName" />
+              @if (c.followUp.overdueFindings) { <span class="sub late">ملاحظات متأخرة: {{ c.followUp.overdueFindings }}</span> }</td>
+          </tr>
+        }
+      </tbody>
+    </table></div>
+    <app-pager [sizes]="[]" [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" [disabled]="list.loading()" (pageChange)="list.goTo($event)" />
+  }
+</section>

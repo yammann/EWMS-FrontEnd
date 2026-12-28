@@ -17,6 +17,8 @@ import { ProgressAxis } from '../../components/common/progress-axis';
 import { SupervisionActivity } from '../../components/common/supervision-activity';
 import { SupervisionAttachments } from '../../components/common/supervision-attachments';
 import { SupervisionChip } from '../../components/common/supervision-chip';
+import { ContractsList } from '../../components/contracts/contracts-list';
+import { GuaranteesList } from '../../components/guarantees/guarantees-list';
 import { SupervisionProjectFormDialog } from '../../components/projects/project-form-dialog';
 import { StudyPackagePanel } from '../../components/projects/study-package-panel';
 import { SupervisionAccess } from '../../data-access/supervision-access';
@@ -58,6 +60,8 @@ const guaranteesAr = (n: number) =>
     Icon,
     ReasonDialog,
     BoqPanel,
+    ContractsList,
+    GuaranteesList,
     PageTabs,
     ProgressAxis,
     StudyPackagePanel,
@@ -102,6 +106,8 @@ export class SupervisionProjectPage {
       { id: 'data', label: 'البيانات' },
       ...(p.studyProjectId && p.canViewStudyFiles ? [{ id: 'study', label: 'ملف الدراسة' }] : []),
       ...(this.can().viewBoqs ? [{ id: 'boq', label: 'جدول الكميات' }] : []),
+      ...(this.can().viewContracts ? [{ id: 'contracts', label: 'العقود' }] : []),
+      ...(this.can().viewGuarantees ? [{ id: 'guarantees', label: 'الكفالات' }] : []),
       { id: 'attachments', label: 'المرفقات' },
       ...(this.can().viewLog ? [{ id: 'log', label: 'السجل' }] : []),
     ];

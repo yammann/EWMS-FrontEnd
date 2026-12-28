@@ -1,0 +1,70 @@
+@if (!scoped()) {
+  <div class="filters"><div class="filters-row">
+    <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="رقم الكفالة أو المصرف أو المقاول أو كود المشروع…" aria-label="بحث" [value]="search()" (input)="search.set(q.value)">
+    <app-select [value]="status()" #s (change)="status.set(+s.value)" aria-label="الحالة">
+      <option value="0">كل الحالات</option>
+      @for (x of statuses(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+    </app-select>
+    <app-select [value]="kind()" #k (change)="kind.set(+k.value)" aria-label="النوع">
+      <option value="0">أولي ونهائي</option>
+      @for (x of kinds(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+    </app-select>
+    @if (branches().length) {
+      <app-select [value]="branchId()" #b (change)="branchId.set(+b.value)" aria-label="فرع الإشراف">
+        <option value="0">كل الفروع</option>
+        @for (x of branches(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+      </app-select>
+    }
+    <label class="inline-field" title="المحجوزة التي تنتهي خلال 30 يوماً، والمنتهية"><input #e type="checkbox" [checked]="soon()" (change)="soon.set(e.checked)"> قرب الانتهاء</label>
+    @if (hasFilter()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">مسح الفلاتر</button> }
+  </div></div>
+}
+
+<app-alert [message]="list.error()" retryLabel="إعادة المحاولة" (retry)="list.load()" />
+
+<section class="panel">
+  @if (heading() || contract()?.canAddGuarantee) {
+    <div class="panel-heading">
+      <div><h2>{{ heading() }} @if (list.total()) { <span class="count">({{ list.total() }})</span> }</h2>
+        @if (contract(); as c) {
+          <p>التأمين النهائي:
+            @if (c.finalGuaranteeExempt) { معفى }
+            @else { المطلوب {{ c.finalGuaranteeRequired | amount:c.currency }}، والمحجوز <strong [class.late]="c.finalGuaranteeHeld < c.finalGuaranteeRequired">{{ c.finalGuaranteeHeld | amount:c.currency }}</strong> }</p>
+        }</div>
+      @if (contract()?.canAddGuarantee) { <button type="button" class="btn" (click)="adding.set(true)">+ إضافة تأمين</button> }
+    </div>
+  }
+  @if (list.loading() && !list.rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
+  @else if (!list.rows().length && !list.error()) {
+    <app-empty-state><h3>{{ hasFilter() ? 'لا نتائج مطابقة' : 'لا تأمينات بعد' }}</h3>
+      <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : contract() ? 'أضف الكفالة أو الشيك أو الإيصال النقدي أو كتاب الإعفاء.' : 'تُضاف التأمينات من صفحة العقد.' }}</p></app-empty-state>
+  } @else if (list.rows().length) {
+    <div class="table-wrap"><table>
+      <thead><tr><th>التأمين</th>@if (!contract()) { <th>العقد</th> }<th>المبلغ</th><th>الإصدار</th><th>الانتهاء</th><th>الحالة</th></tr></thead>
+      <tbody>
+        @for (g of list.rows(); track g.id) {
+          <tr>
+            <td><button type="button" class="link-btn" (click)="opened.set(g)">{{ g.kindName }}، {{ g.formName }}</button>
+              <span class="sub">{{ g.number || 'بلا رقم' }}@if (g.bankName) {<span>، {{ g.bankName }}</span>}</span></td>
+            @if (!contract()) { <td class="wrap">{{ g.contractNumber || g.contractTitle }}<span class="sub">{{ g.contractorName }}، {{ g.projectCode }}</span></td> }
+            <td class="num nowrap">{{ g.amount | amount:g.currency }}</td>
+            <td class="nowrap">{{ g.issueDate | date:'yyyy/MM/dd' }}</td>
+            <td class="nowrap">{{ g.expiryDate ? (g.expiryDate | date:'yyyy/MM/dd') : '—' }}
+              @if (g.daysToExpiry !== null && g.expiringSoon) {
+                <span class="sub" [class.late]="g.daysToExpiry < 0" [class.soon]="g.daysToExpiry >= 0">{{ g.daysToExpiry < 0 ? 'انتهى منذ ' + daysAr(-g.daysToExpiry) : g.daysToExpiry === 0 ? 'ينتهي اليوم' : 'بقي ' + daysAr(g.daysToExpiry) }}</span>
+              }</td>
+            <td><app-supervision-chip kind="guarantee" [status]="g.status" [name]="g.statusName" />@if (g.decisionDate) { <span class="sub">{{ g.decisionDate | date:'yyyy/MM/dd' }}</span> }</td>
+          </tr>
+        }
+      </tbody>
+    </table></div>
+    <app-pager [sizes]="[]" [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" [disabled]="list.loading()" (pageChange)="list.goTo($event)" />
+  }
+</section>
+
+@if (adding()) { <app-guarantee-form-dialog [contract]="contract()" (saved)="saved($event)" (closed)="adding.set(false)" /> }
+@if (opened(); as g) {
+  @if (editing()) { <app-guarantee-form-dialog [guarantee]="g" (saved)="saved($event)" (closed)="editing.set(false)" /> }
+  @else if (deciding()) { <app-guarantee-decision-dialog [guarantee]="g" [status]="deciding()" (saved)="saved($event)" (closed)="deciding.set(0)" /> }
+  @else { <app-guarantee-dialog [guarantee]="g" (edit)="editing.set(true)" (decide)="deciding.set($event)" (changed)="reread(); list.load()" (removed)="removed()" (closed)="opened.set(null)" /> }
+}

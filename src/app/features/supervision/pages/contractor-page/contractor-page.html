@@ -52,6 +52,7 @@
       <p class="hint">أضافه {{ c.createdByName }} في {{ c.createdAt | date:'yyyy/MM/dd' }}</p>
     </section>
 
+    @if (can().viewContracts && c.contractsCount) { <app-contracts-list [heading]="can().orgWide ? 'عقوده' : 'عقوده في فرعي'" [contractorId]="c.id" /> }
     <app-supervision-attachments [ownerType]="owner" [ownerId]="c.id" [canWrite]="c.canEdit" />
     @if (can().viewLog) { <app-supervision-activity owner="contractor" [ownerId]="c.id" /> }
 

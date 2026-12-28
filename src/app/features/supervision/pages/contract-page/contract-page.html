@@ -1,0 +1,143 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">الإشراف الهندسي / العقود</span>
+      <h1 class="title">
+        @if (page.record(); as c) { {{ c.title }} <app-supervision-chip kind="contract" [status]="c.status" [name]="c.statusName" /> }
+        @else { {{ page.loading() ? 'جارٍ التحميل…' : 'عقد' }} }
+      </h1>
+      <p class="muted">
+        @if (page.record(); as c) {
+          {{ c.number ? 'العقد ' + c.number : 'بلا رقم بعد' }}، {{ c.contractorName }}، مشروع
+          @if (can().viewProjects) { <a [routerLink]="['/supervision/projects', c.projectId]">{{ c.projectName }}</a> } @else { {{ c.projectName }} }
+        } @else { &nbsp; }
+      </p>
+    </div>
+    <div class="header-actions">
+      @if (page.record(); as c) {
+        @if (c.canSign) { <button class="btn" type="button" [disabled]="!!page.pending()" (click)="dating.set('sign')">تسجيل التوقيع</button> }
+        @if (c.canCertify) { <button class="btn" type="button" [disabled]="!!page.pending()" (click)="dating.set('certify')">تسجيل التصديق</button> }
+        @if (c.canEdit) { <a class="btn btn-ghost" [routerLink]="['/supervision/contracts', c.id, 'edit']"><app-action-icon kind="edit" /> تعديل</a> }
+        @if (c.canReturnToPreparation) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="ask('ReturnToPreparation')">إعادة إلى الإعداد</button> }
+        @if (c.canCancel) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="ask('Cancel')">إلغاء العقد</button> }
+        @if (c.canTerminate) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="ask('Terminate')">فسخ العقد</button> }
+      }
+    </div>
+  </header>
+
+  <app-alert [message]="page.error()" retryLabel="إعادة المحاولة" (retry)="page.load()" />
+  @if (!asking()) { <app-alert [message]="page.actionError()" /> }
+
+  @if (page.record(); as c) {
+    <section class="panel course">
+      <app-contract-stepper [contract]="c" />
+      @if (c.commencementDate) {
+        <app-progress-axis [elapsed]="c.followUp.elapsedPercent" [progress]="c.followUp.progressPercent" [measured]="c.followUp.progressIsMeasured" />
+        <dl class="facts">
+          <div><dt>المباشرة</dt><dd>{{ c.commencementDate | date:'yyyy/MM/dd' }}</dd></div>
+          <div><dt>الإنجاز التعاقدي</dt><dd>{{ c.plannedEndDate | date:'yyyy/MM/dd' }}
+            @if (c.followUp.daysLeft !== null) { <span class="sub">بقي {{ daysAr(c.followUp.daysLeft) }}</span> }
+            @else if (c.followUp.delayDays) { <span class="sub late">تأخر {{ daysAr(c.followUp.delayDays) }}</span> }</dd></div>
+          @if (c.actualEndDate) { <div><dt>الانتهاء الفعلي</dt><dd>{{ c.actualEndDate | date:'yyyy/MM/dd' }}</dd></div> }
+          @if (c.followUp.executedValue !== null) { <div><dt>قيمة المنفَّذ</dt><dd class="num">{{ c.followUp.executedValue | amount:c.currency }}<span class="sub">حتى {{ c.followUp.measuredAt | date:'yyyy/MM/dd' }}</span></dd></div> }
+          @if (c.followUp.openFindings !== null) {
+            <div><dt>آخر زيارة</dt><dd>{{ c.followUp.lastVisitAt ? (c.followUp.lastVisitAt | date:'yyyy/MM/dd') : 'لا زيارات بعد' }}@if (c.followUp.nextVisitAt) { <span class="sub">القادمة {{ c.followUp.nextVisitAt | date:'yyyy/MM/dd' }}</span> }</dd></div>
+          }
+        </dl>
+      }
+    </section>
+
+    @if (c.closingReason) {
+      <p class="alert alert-warning state-note" role="status"><app-icon name="info" [size]="16" /><span><strong>العقد {{ c.statusName }}.</strong> السبب: {{ c.closingReason }}</span></p>
+    }
+    @if (c.warnings.length) {
+      <ul class="warnings" aria-label="تنبيهات العقد">
+        @for (w of c.warnings; track w) { <li class="alert alert-warning state-note"><app-icon name="warning" [size]="16" /><span>{{ w }}</span></li> }
+      </ul>
+    }
+
+    <app-page-tabs [tabs]="tabs()" [active]="tab()" label="أقسام العقد" />
+
+    @switch (tab()) {
+      @case ('data') {
+        <section class="panel">
+          <div class="panel-heading"><h2>البيانات</h2></div>
+          <dl class="facts">
+            <div><dt>المقاول</dt><dd>@if (can().viewContractors) { <a [routerLink]="['/supervision/contractors', c.contractorId]">{{ c.contractorName }}</a> } @else { {{ c.contractorName }} }@if (c.contractorCompany) { <span class="sub">{{ c.contractorCompany }}</span> }</dd></div>
+            <div><dt>القيمة</dt><dd class="num">{{ c.value | amount:c.currency }}@if (c.usdToSypRate) { <span class="sub">سعر الصرف {{ c.usdToSypRate | amount }} ل.س للدولار</span> }</dd></div>
+            <div><dt>المدة</dt><dd>{{ daysAr(c.durationDays) }}</dd></div>
+            <div><dt>التوقيع</dt><dd>{{ c.contractDate ? (c.contractDate | date:'yyyy/MM/dd') : '—' }}</dd></div>
+            <div><dt>التصديق</dt><dd>{{ c.certifiedDate ? (c.certifiedDate | date:'yyyy/MM/dd') : '—' }}</dd></div>
+            <div><dt>التأمين النهائي</dt><dd>@if (c.finalGuaranteeExempt) { معفى } @else { <span class="num">{{ c.finalGuaranteeHeld | amount:c.currency }}</span><span class="sub">من {{ c.finalGuaranteeRequired | amount:c.currency }} مطلوبة</span> }</dd></div>
+            @if (c.scope) { <div class="wide"><dt>نطاق العمل</dt><dd>{{ c.scope }}</dd></div> }
+            @if (c.paymentTerms) { <div class="wide"><dt>شروط الدفع</dt><dd>{{ c.paymentTerms }}</dd></div> }
+          </dl>
+          <details class="terms">
+            <summary>الشروط المالية والمدد</summary>
+            <h3>غرامة التأخير</h3>
+            <dl class="facts">
+              <div><dt>غرامة اليوم الواحد</dt><dd>{{ c.terms.dailyPenaltyPercent | percent:4 }}</dd></div>
+              <div><dt>التضاعف</dt><dd>{{ c.terms.penaltyDoublesEveryDays ? 'كل ' + daysAr(c.terms.penaltyDoublesEveryDays) : 'لا تتضاعف' }}</dd></div>
+              <div><dt>سقف الغرامة</dt><dd>{{ c.terms.penaltyCapPercent | percent }}</dd></div>
+              <div><dt>أقصى مدة تأخير</dt><dd>{{ c.terms.maxDelayDays ? daysAr(c.terms.maxDelayDays) : 'بلا حد' }}</dd></div>
+            </dl>
+            <h3>التأمين والمحتجز والضمان</h3>
+            <dl class="facts">
+              <div><dt>التأمين النهائي</dt><dd>{{ c.terms.finalGuaranteePercent | percent }}</dd></div>
+              <div><dt>المحتجز من الكشوف</dt><dd>{{ c.terms.retentionPercent | percent }}</dd></div>
+              <div><dt>حد أوامر التغيير</dt><dd>{{ c.terms.changeLimitPercent | percent }}</dd></div>
+              <div><dt>مدة الضمان</dt><dd>{{ c.terms.warrantyMonths }} شهراً</dd></div>
+            </dl>
+          </details>
+          <p class="hint">أدخله {{ c.createdByName }} في {{ c.createdAt | date:'yyyy/MM/dd' }}</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>البنود @if (c.itemsCount) { <span class="count">({{ c.itemsCount }})</span> }</h2>
+            @if (c.canEdit) { <button type="button" class="btn btn-ghost" appAction="upload" (click)="importing.set(true)">استيراد من Excel</button> }
+          </div>
+          @if (!c.items.length) { <app-empty-state><h3>عقد بقيمة إجمالية</h3><p>بلا بنود، فيُقدَّر إنجازه من الزيارات لا من محاضر الحصر.</p></app-empty-state> }
+          @else {
+            <div class="table-wrap"><table>
+              <thead><tr><th>الكود</th><th>الوصف</th><th>الوحدة</th><th>الكمية</th>@if (linked()) { <th>كمية الجدول</th><th>في عقود أخرى</th> }<th>السعر</th><th>الإجمالي</th></tr></thead>
+              <tbody>
+                @for (i of items.items(); track i.id) {
+                  <tr>
+                    <td class="mono">{{ i.code }}</td>
+                    <td class="description">{{ i.description }}@if (!i.boqItemId) { <span class="sub">خاص بالعقد</span> }</td>
+                    <td>{{ i.unit }}</td>
+                    <td class="num" [class.late]="over(i)">{{ i.quantity | quantity }}</td>
+                    @if (linked()) { <td class="num">{{ i.boqQuantity | quantity }}</td><td class="num">{{ i.otherContractsQuantity | quantity }}</td> }
+                    <td class="num nowrap">{{ i.unitPrice | amount:c.currency }}</td><td class="num nowrap">{{ i.total | amount:c.currency }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot><tr><th [attr.colspan]="linked() ? 7 : 5" scope="row">مجموع البنود</th><td class="num nowrap"><strong>{{ c.itemsTotal | amount:c.currency }}</strong></td></tr></tfoot>
+            </table></div>
+            <app-pager [sizes]="items.sizes" [page]="items.page()" [pageSize]="items.size()" [total]="items.total()" (pageChange)="items.go($event)" (sizeChange)="items.setSize($event)" />
+          }
+        </section>
+
+        @if (c.canDelete) {
+          <section class="panel danger-zone">
+            <p class="muted">يُحذف العقد ما دام قيد الإعداد وبلا كفالات ولا وثائق ولا مرفقات. بعد التوقيع يُلغى أو يُفسخ بسبب.</p>
+            <button class="btn btn-danger" type="button" [disabled]="!!page.pending()" (click)="remove(c)"><app-delete-action-content [busy]="page.pending() === 'delete'" /></button>
+          </section>
+        }
+      }
+      @case ('guarantees') { <app-guarantees-list heading="الكفالات" [contract]="c" (changed)="page.load()" /> }
+      @case ('attachments') { <app-supervision-attachments [ownerType]="owner" [ownerId]="c.id" [canWrite]="c.canAttach" [defaultKind]="letter" /> }
+    }
+
+    @if (dating(); as step) { <app-contract-date-dialog [contract]="c" [step]="step" (saved)="dated($event)" (closed)="dating.set(null)" /> }
+    @if (asking(); as action) {
+      <app-reason-dialog [heading]="reasons[action].heading" [subheading]="c.title" [hint]="reasons[action].hint" [confirmLabel]="reasons[action].label" [busy]="page.pending() === action" [error]="page.actionError()"
+                         (submitted)="withReason(action, $event)" (closed)="asking.set(null)" />
+    }
+    @if (importing()) {
+      <app-excel-import heading="استيراد بنود العقد" [send]="send" [template]="template" templateName="قالب-بنود-العقد.xlsx" amountLabel="مجموع البنود" [amountUnit]="c.currency === usd ? '$' : 'ل.س'"
+                        [effectNote]="c.itemsCount ? 'يحل الملف محل بنود العقد كلها (' + c.itemsCount + ').' : ''" (saved)="imported($event)" (closed)="importing.set(false)" />
+    }
+  } @else if (page.loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+</div>
