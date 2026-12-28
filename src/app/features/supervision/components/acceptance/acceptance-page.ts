@@ -9,6 +9,7 @@ import {
   SupervisionOwner,
 } from '../../data-access/supervision.models';
 import { AcceptanceRecord } from '../../utils/acceptance-record';
+import { DocumentEffect } from '../../utils/document-effects';
 import { SupervisionAttachments } from '../common/supervision-attachments';
 import { DocumentHeader } from '../documents/document-header';
 import { DocumentPeople } from '../documents/document-people';
@@ -32,7 +33,7 @@ import { DocumentPeople } from '../documents/document-people';
       <app-alert [message]="page().error()" retryLabel="إعادة المحاولة" (retry)="page().load()" />
       @if (page().record(); as r) {
         @let d = r.document;
-        <app-document-header [section]="section()" [doc]="d" (changed)="page().load()"><ng-content select="[actions]" /></app-document-header>
+        <app-document-header [section]="section()" [doc]="d" [effect]="effect()" (changed)="page().load()"><ng-content select="[actions]" /></app-document-header>
         <app-alert [message]="page().actionError()" />
         <ng-content />
         <app-document-people [members]="d.members" [people]="d.people" />
@@ -54,6 +55,8 @@ import { DocumentPeople } from '../documents/document-people';
 export class AcceptancePage<T extends { document: SupervisionDocument }> {
   page = input.required<AcceptanceRecord<T>>();
   section = input.required<string>();
+  /** أثر أرشفتها في العقد، إن لم يكفه نوعها */
+  effect = input<DocumentEffect | null>(null);
   attachmentKind = input<number>(AttachmentKind.SignedScan);
   /** ملاحظات تُربط بها الصور (تقرير الجودة) */
   findings = input<Pick<SupervisionFinding, 'id' | 'refNumber' | 'description'>[] | null>(null);

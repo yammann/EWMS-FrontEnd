@@ -107,6 +107,7 @@ export const DocumentStatus = {
   Rejected: 4,
   Cancelled: 5,
 } as const;
+export const AcceptanceResult = { Accepted: 1, AcceptedWithNotes: 2, Rejected: 3 } as const;
 export const CommitteeRole = { Chairman: 1, Member: 2 } as const;
 
 export const VisitType = { Periodic: 1, Final: 2, Emergency: 3 } as const;

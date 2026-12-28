@@ -30,6 +30,7 @@ import { SupervisionChip } from '../common/supervision-chip';
 import { DocumentFormDialog } from '../documents/document-form-dialog';
 import { MaterialFormDialog } from '../materials/material-form-dialog';
 import { QuantityFormDialog } from '../quantities/quantity-form-dialog';
+import { AcceptanceFormDialog } from './acceptance-form-dialog';
 import { PenaltyFormDialog } from './penalty-form-dialog';
 import { PriceMatchFormDialog } from './price-match-form-dialog';
 
@@ -46,6 +47,8 @@ const DIALOGS: readonly number[] = [
   DocumentKind.PriceMatch,
   DocumentKind.MaterialMatch,
   DocumentKind.Penalty,
+  DocumentKind.ProvisionalAcceptance,
+  DocumentKind.FinalAcceptance,
 ];
 
 /** خطوات نموذجها صفحة كاملة: تُفتح لهذا العقد (?contract=) */
@@ -67,6 +70,7 @@ const FORM_PAGES: Record<number, string> = {
     Icon,
     DocumentFormDialog,
     MaterialFormDialog,
+    AcceptanceFormDialog,
     PenaltyFormDialog,
     PriceMatchFormDialog,
     QuantityFormDialog,

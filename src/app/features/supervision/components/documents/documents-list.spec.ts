@@ -40,7 +40,7 @@ describe('DocumentsList', () => {
       '/supervision/visits/2',
       '/supervision/quantities/3',
       '/supervision/materials/5',
-      '/supervision/documents/6',
+      '/supervision/acceptances/6',
     ]);
     expect(text()).toContain('تنتظر الصورة الموقّعة');
   });

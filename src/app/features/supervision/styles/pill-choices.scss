@@ -1,0 +1,27 @@
+/* خيار واحد من قليل: أزرار مستديرة متجاورة، و`.reject` للرفض */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+.choice.on {
+  border-color: var(--brand-600);
+  background: var(--brand-50);
+}
+.choice.reject.on {
+  border-color: var(--danger-500);
+  background: var(--danger-100);
+}

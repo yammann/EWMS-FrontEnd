@@ -23,7 +23,7 @@ const CHOICES = [
 @Component({
   selector: 'app-decision-form',
   imports: [ReactiveFormsModule, RouterLink, ActionButton, Alert],
-  styleUrls: ['../../../../shared/styles/data-tools.scss'],
+  styleUrls: ['../../../../shared/styles/data-tools.scss', '../../styles/pill-choices.scss'],
   template: `
     <form [formGroup]="form" (ngSubmit)="save()">
       <app-alert [message]="error()" />
@@ -54,10 +54,6 @@ const CHOICES = [
   styles: [
     `
     form { display: grid; gap: 12px; padding: 14px; border-radius: var(--radius-sm); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
-    .choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
-    .choice { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius-full); cursor: pointer; }
-    .choice.on { border-color: var(--brand-600); background: var(--brand-50); }
-    .choice.reject.on { border-color: var(--danger-500); background: var(--danger-100); }
     .fields { display: grid; gap: 12px; }
     .fields.with-deduction { grid-template-columns: minmax(0, 220px) minmax(0, 1fr); }
     .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }

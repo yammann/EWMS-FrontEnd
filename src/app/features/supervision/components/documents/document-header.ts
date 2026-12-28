@@ -17,24 +17,13 @@ import {
   SupervisionDocument,
 } from '../../data-access/supervision.models';
 import { contractLabel } from '../../utils/contract-picker';
+import { DOCUMENT_EFFECTS, DocumentEffect } from '../../utils/document-effects';
 import { SupervisionStatusKind } from '../../utils/supervision-tones';
 import { StepTrack, TrackStep } from '../common/step-track';
 import { SupervisionChip } from '../common/supervision-chip';
 import { SignaturesPanel } from '../signing/signatures-panel';
 
-/** أثر الأرشفة والإعادة في العقد: يُؤكَّد قبل كل منهما */
-const EFFECTS: Record<number, { archive: string; undo: string }> = {
-  [DocumentKind.Commencement]: {
-    archive: 'يصير العقد قيد التنفيذ وتبدأ مدته من تاريخ المباشرة المكتوب. أرشفة أمر المباشرة؟',
-    undo: 'يعود العقد مصدَّقاً بانتظار المباشرة، وتتوقف مدته.',
-  },
-  [DocumentKind.EndOfWorks]: {
-    archive: 'تنتهي أعمال العقد في التاريخ المكتوب، ويتوقف حساب مدته. أرشفة كتاب الانتهاء؟',
-    undo: 'يعود العقد قيد التنفيذ، ويُستأنف حساب مدته.',
-  },
-};
-
-const SUBMIT = 'تُرسل إلى موقّعيها بالترتيب، ولا تُعدَّل أثناء ذلك إلا بسحبها. إرسال الوثيقة للتوقيع؟';
+const SUBMIT = 'تُرسل إلى موقّعيها بالترتيب، ولا تُعدَّل أثناء ذلك إلا بسحبها.';
 
 /**
  * رأس الوثيقة، واحد لكل الأنواع: النوع والرقم والحالة، ودورتها (مسودة، تواقيع أو صورة موقّعة، أرشفة)، وتنبيهاتها،
@@ -80,6 +69,9 @@ export class DocumentHeader {
   section = input('الوثائق');
   /** حالة أدق من حالة الوثيقة (الزيارة: مخططة، تنتظر النتائج…) */
   chip = input<{ kind: SupervisionStatusKind; status: number; name: string } | null>(null);
+  /** أثر أرشفتها في العقد حين لا يكفيه نوعها (محضر استلام: من قرار لجنته) */
+  effect = input<DocumentEffect | null>(null);
+  private shownEffect = computed(() => this.effect() ?? DOCUMENT_EFFECTS[this.doc().kind]);
   shownChip = computed(() => {
     const { status, statusName } = this.doc();
     return this.chip() ?? ({ kind: 'document', status, name: statusName } as const);
@@ -107,7 +99,7 @@ export class DocumentHeader {
       this.can().viewAllVisits,
   );
   undoHint = computed(() => {
-    if (!this.signing()) return EFFECTS[this.doc().kind]?.undo ?? '';
+    if (!this.signing()) return this.shownEffect()?.undo ?? '';
     return this.doc().signedCount
       ? 'تُمحى التواقيع التي تمّت عليها، ويبدأ توقيعها من جديد بعد إرسالها.'
       : 'لا تبقى عند موقّعيها، وتُرسل من جديد بعد تعديلها.';
@@ -146,8 +138,9 @@ export class DocumentHeader {
 
   async archive() {
     const d = this.doc();
-    const effect = EFFECTS[d.kind]?.archive;
-    if (effect && !(await this.confirm.ask(effect, 'أرشفة', 'أرشفة الوثيقة', 'save'))) return;
+    const effect = this.shownEffect()?.archive;
+    const question = `${effect} أرشفة الوثيقة؟`;
+    if (effect && !(await this.confirm.ask(question, 'أرشفة', 'أرشفة الوثيقة', 'save'))) return;
     if (this.busy()) return;
     trackRequest(this.service.archive(d.id, d.rowVersion), this.busy, this.error, () =>
       this.done('أُرشفت الوثيقة'),
@@ -156,7 +149,10 @@ export class DocumentHeader {
 
   async submit() {
     const d = this.doc();
-    if (!(await this.confirm.ask(SUBMIT, 'إرسال', 'إرسال للتوقيع', 'send')) || this.busy()) return;
+    const effect = this.shownEffect()?.archive;
+    const question = `${SUBMIT}${effect ? ` وحين تكتمل تواقيعها تُؤرشف. ${effect}` : ''} إرسال الوثيقة للتوقيع؟`;
+    if (!(await this.confirm.ask(question, 'إرسال', 'إرسال للتوقيع', 'send')) || this.busy())
+      return;
     trackRequest(this.service.submit(d.id, d.rowVersion), this.busy, this.error, () =>
       this.done('أُرسلت الوثيقة للتوقيع'),
     );

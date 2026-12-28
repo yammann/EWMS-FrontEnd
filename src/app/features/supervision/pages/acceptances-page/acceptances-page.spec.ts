@@ -1,3 +1,4 @@
+import { acceptanceFixture } from '../../testing/acceptance-fixture';
 import { penaltyFixture } from '../../testing/penalty-fixture';
 import { priceMatchFixture } from '../../testing/price-match-fixture';
 import { qualityFixture } from '../../testing/quality-fixture';
@@ -6,7 +7,7 @@ import { AcceptancesPage } from './acceptances-page';
 
 describe('AcceptancesPage', () => {
   it('تقارير الجودة بتقييمها وملاحظاتها، ورابط كل تقرير صفحته', () => {
-    const t = supervisionTest();
+    const t = supervisionTest({ query: { tab: 'quality' } });
     const { fixture, text, el } = t.create(AcceptancesPage);
     t.answer(
       'SupervisionQualityReports/GetAll',
@@ -19,6 +20,30 @@ describe('AcceptancesPage', () => {
     expect(text()).toContain('مطابق 4');
     expect(el.querySelector('.sub.late')!.textContent).toContain('غير مطابق 2');
     expect(text()).toContain('أُغلق منها 1');
+  });
+
+  it('محاضر الاستلام أول التبويبات: قرار اللجنة والضمان، وتصفية النوع', () => {
+    const t = supervisionTest();
+    const { fixture, text, el, button } = t.create(AcceptancesPage);
+    t.answer('SupervisionLookups/Enums', {
+      documentKind: [
+        { value: 41, name: 'تقرير لجنة الجودة' },
+        { value: 45, name: 'محضر الاستلام المؤقت' },
+        { value: 48, name: 'محضر الاستلام النهائي' },
+      ],
+    });
+    t.answer('SupervisionAcceptances/GetAll', paged([acceptanceFixture()]));
+    fixture.detectChanges();
+    expect(el.querySelector('td a.number')!.getAttribute('href')).toBe(
+      '/supervision/acceptances/45',
+    );
+    expect(text()).toContain('2027/12/20');
+    expect(el.querySelector('app-select[aria-label="النوع"], [aria-label="النوع"]')).not.toBeNull();
+    button('محضر استلام')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('app-acceptance-form-dialog')!.textContent).toContain(
+      'محضر استلام جديد',
+    );
   });
 
   it('مطابقة الكشوف: الفروق والصافي، وإضافتها من تبويبها', () => {

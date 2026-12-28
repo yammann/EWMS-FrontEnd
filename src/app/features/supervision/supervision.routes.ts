@@ -104,6 +104,18 @@ export const SUPERVISION_ROUTES: Routes = [
           import('./pages/acceptances-page/acceptances-page').then((m) => m.AcceptancesPage),
       },
       {
+        path: 'acceptances/:id',
+        canActivate: [permissionGuard],
+        data: {
+          anyPermission: [AppPermission.ViewSupervisionAcceptances, ...SUPERVISION_SIGN],
+          back: '/supervision/acceptances',
+        },
+        loadComponent: () =>
+          import('./pages/acceptance-record-page/acceptance-record-page').then(
+            (m) => m.AcceptanceRecordPage,
+          ),
+      },
+      {
         path: 'quality-reports/new',
         canActivate: [permissionGuard],
         data: {

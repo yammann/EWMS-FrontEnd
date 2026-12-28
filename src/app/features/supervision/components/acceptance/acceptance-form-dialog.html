@@ -1,0 +1,77 @@
+<app-modal size="lg" [heading]="record() ? 'بيانات المحضر' : presetKind() ? (final() ? 'محضر الاستلام النهائي' : 'محضر الاستلام المؤقت') : 'محضر استلام جديد'" [subheading]="record()?.document?.number ?? (contract() ? contractLabel(contract()!) : '')" [busy]="saving()" (closed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="modal-body form-stack">
+      <app-alert [message]="error()" />
+      <section class="form-section">
+        <h3>المحضر</h3>
+        <div class="form-grid-2">
+          @if (!record() && !presetKind()) {
+            <label class="form-field full"><span class="form-label">النوع</span>
+              <app-select formControlName="kind">@for (k of kinds(); track k.value) { <option [ngValue]="k.value">{{ k.name }}</option> }</app-select></label>
+          }
+          @if (!record() && !contract()) {
+            <label class="form-field full"><span class="form-label">العقد</span>
+              <app-select formControlName="contractId" [searchWith]="contracts.search" placeholder="ابحث برقم العقد أو موضوعه أو المشروع" />
+              @if (shown('contractId')) { <small class="form-error">{{ final() ? 'اختر عقداً استُلم مؤقتاً' : 'اختر عقداً انتهت أعماله' }}</small> }</label>
+          }
+          <label class="form-field"><span class="form-label">الرقم على الورقة <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="paperNumber" maxlength="50" dir="auto"></label>
+          <label class="form-field"><span class="form-label">تاريخ المحضر</span><app-date-input formControlName="documentDate" [max]="today" />
+            @if (shown('documentDate')) { <small class="form-error">أدخل تاريخ المحضر</small> }</label>
+          @if (can().viewDocuments && form.controls.contractId.value) {
+            <label class="form-field full"><span class="form-label">قرار تشكيل اللجنة @if (!record()) { <small class="hint">(اختياري)</small> }</span>
+              @if (record()) { <app-select formControlName="committeeDocumentId" [searchWith]="findCommittees" [selectedLabel]="record()!.committeeNumber" placeholder="ابحث برقم القرار" /> }
+              @else { <app-select formControlName="committeeDocumentId" [searchWith]="findCommittees" emptyOption="آخر قرار للعقد" [emptyValue]="null" placeholder="ابحث برقم القرار" /> }
+              <small class="hint">أعضاء هذه اللجنة هم من يوقّع المحضر.</small></label>
+          }
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h3>كشف اللجنة</h3>
+        <div class="form-grid-2">
+          <label class="form-field"><span class="form-label">يوم الكشف</span><app-date-input formControlName="inspectionDate" [min]="earliest()" [max]="today" />
+            @if (shown('inspectionDate')) { <small class="form-error">أدخل يوم الكشف</small> }</label>
+        </div>
+        <fieldset class="choices" aria-label="قرار اللجنة">
+          @for (r of results(); track r.value) {
+            <label class="choice" [class.on]="result() === r.value" [class.reject]="r.value === rejected"><input type="radio" formControlName="result" [value]="r.value"> {{ r.name }}</label>
+          }
+        </fieldset>
+        @if (shown('result')) { <small class="form-error">اختر قرار اللجنة</small> }
+        @if (result() === rejected) { <p class="hint">المحضر المرفوض يُوقَّع ويُؤرشف ولا يتغيّر العقد، ثم يُضاف محضر جديد بعد إعادة الكشف.</p> }
+        <label class="form-field"><span class="form-label">ملاحظات اللجنة @if (!needsNotes()) { <small class="hint">(اختياري)</small> }</span><textarea rows="3" formControlName="committeeNotes" maxlength="4000"></textarea>
+          @if (shown('committeeNotes')) { <small class="form-error">اكتب ملاحظات اللجنة مع القبول بملاحظات أو الرفض</small> }</label>
+      </section>
+
+      @if (startsWarranty()) {
+        <section class="form-section">
+          <h3>الضمان</h3>
+          <div class="form-grid-2">
+            <label class="form-field"><span class="form-label">يبدأ في</span><app-date-input formControlName="warrantyStart" /></label>
+            <label class="form-field"><span class="form-label">ينتهي في</span><app-date-input formControlName="warrantyEnd" [min]="form.controls.warrantyStart.value" /></label>
+          </div>
+          <p class="hint">{{ months() === null ? 'ما يُترك فارغاً يُحسب من يوم الكشف ومدة الضمان في العقد.' : 'محسوبان من يوم الكشف ومدة الضمان في العقد (' + months() + ' شهراً)، ويمكن تعديلهما.' }}</p>
+        </section>
+      }
+      @if (final()) {
+        <section class="form-section">
+          <h3>كتاب مطالبة المقاول</h3>
+          <div class="form-grid-2">
+            <label class="form-field"><span class="form-label">رقمه <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="claimNumber" maxlength="50" dir="auto"></label>
+            <label class="form-field"><span class="form-label">تاريخه <small class="hint">(اختياري)</small></span><app-date-input formControlName="claimDate" [max]="today" /></label>
+          </div>
+        </section>
+      } @else {
+        <section class="form-section">
+          <h3>من يوقّع على الورق</h3>
+          <div class="form-grid-2">
+            <label class="form-field"><span class="form-label">المقاول أو ممثله</span><input autocomplete="off" formControlName="contractorSignerName" maxlength="150"></label>
+            <label class="form-field"><span class="form-label">مندوب الجهة المالكة</span><input autocomplete="off" formControlName="ownerDelegateName" maxlength="150"></label>
+          </div>
+        </section>
+      }
+      <label class="form-field"><span class="form-label">ملاحظات إضافية <small class="hint">(اختياري)</small></span><textarea rows="2" formControlName="summary" maxlength="2000"></textarea></label>
+    </div>
+    <app-form-actions [busy]="saving()" (dismissed)="closed.emit()" />
+  </form>
+</app-modal>

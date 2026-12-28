@@ -38,6 +38,12 @@ export const MILESTONE_KINDS: readonly number[] = [
   DocumentKind.EndOfWorks,
 ];
 
+/** محضرا الاستلام المؤقت والنهائي */
+export const ACCEPTANCE_KINDS: readonly number[] = [
+  DocumentKind.ProvisionalAcceptance,
+  DocumentKind.FinalAcceptance,
+];
+
 const PAGES: Record<number, string> = {
   [DocumentKind.Visit]: '/supervision/visits',
   [DocumentKind.QuantityReport]: '/supervision/quantities',
@@ -47,6 +53,8 @@ const PAGES: Record<number, string> = {
   [DocumentKind.QualityReport]: '/supervision/quality-reports',
   [DocumentKind.PriceMatch]: '/supervision/price-matches',
   [DocumentKind.Penalty]: '/supervision/penalties',
+  [DocumentKind.ProvisionalAcceptance]: '/supervision/acceptances',
+  [DocumentKind.FinalAcceptance]: '/supervision/acceptances',
 };
 
 /** صفحة الوثيقة حسب نوعها: الرقم نفسه في كل المسارات */
