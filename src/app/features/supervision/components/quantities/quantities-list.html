@@ -1,6 +1,10 @@
 <div class="filters">
   <div class="filters-row">
     <input autocomplete="off" #q class="search" type="search" dir="auto" [placeholder]="contract() ? 'رقم المحضر أو الورقة…' : 'رقم المحضر أو الورقة أو المشروع…'" aria-label="بحث" [value]="search()" (input)="search.set(q.value)">
+    <app-select [value]="kind()" #k (change)="kind.set(+k.value)" aria-label="النوع">
+      <option value="0">كل الأنواع</option>
+      @for (x of kinds(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+    </app-select>
     <app-select [value]="status()" #s (change)="status.set(+s.value)" aria-label="الحالة">
       <option value="0">كل الحالات</option>
       @for (x of statuses(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
@@ -33,7 +37,7 @@
         @for (r of list.rows(); track r.document.id) {
           @let d = r.document;
           <tr>
-            <td><a class="number" [routerLink]="link(d)">{{ d.number }}</a><span class="cell-strong block">{{ r.isFinal ? 'نهائي' : r.stageNumber ? 'مرحلي ' + r.stageNumber : 'مرحلي' }}</span></td>
+            <td><a class="number" [routerLink]="link(d)">{{ d.number }}</a><span class="cell-strong block">{{ d.kind === survey ? 'حصر فعلي' : r.isFinal ? 'نهائي' : r.stageNumber ? 'مرحلي ' + r.stageNumber : 'مرحلي' }}</span></td>
             @if (!contract()) { <td class="wrap">{{ d.projectName }}<span class="sub">{{ d.contract?.title }}</span></td> }
             <td class="nowrap">{{ r.periodFrom | date:'yyyy/MM/dd' }}<span class="sub">إلى {{ r.periodTo | date:'yyyy/MM/dd' }}</span></td>
             <td>{{ r.isCumulative ? 'من بداية العقد' : 'الفترة وحدها' }}<span class="sub">{{ r.linesCount ? 'بنود: ' + r.linesCount : 'لم تُدخل بعد' }}</span></td>

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Pagination } from '@core/utils/pagination';
 import { ActionButton } from '@shared/ui/action-button';
@@ -19,6 +19,7 @@ import { SupervisionAccess } from '../../data-access/supervision-access';
 import { SupervisionReportsService } from '../../data-access/supervision-reports.service';
 import {
   AttachmentKind,
+  DocumentKind,
   SupervisionItemsImportReport,
   SupervisionOwner,
   SupervisionMaterialLine,
@@ -78,6 +79,8 @@ export class MaterialReportPage {
       ...(report ? [`SupervisionContract:${report.document.contract!.id}`] : []),
     ],
   });
+  /** مطابقة الاستلام PC_04_02 */
+  match = computed(() => this.page.record()?.document.kind === DocumentKind.MaterialMatch);
   lines = new Pagination<SupervisionMaterialLine>(() => this.page.record()?.lines ?? [], {
     size: 25,
   });
@@ -112,7 +115,7 @@ export class MaterialReportPage {
         'حُذف التقرير',
         () =>
           this.router.navigate(['/supervision/contracts', contract!.id], {
-            queryParams: { tab: 'materials' },
+            queryParams: { tab: this.match() ? 'acceptance' : 'materials' },
           }),
         'delete',
       );

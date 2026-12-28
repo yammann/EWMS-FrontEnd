@@ -8,7 +8,7 @@
     @else {
       <section class="panel">
         <form appPageForm [formGroup]="form" (ngSubmit)="save()">
-          <p class="context"><strong>{{ r.isCumulative ? 'الكميات من بداية العقد.' : 'كميات الفترة وحدها.' }}</strong> {{ r.isCumulative ? 'اكتب إجمالي المنفَّذ من كل بند حتى نهاية الفترة.' : 'اكتب ما نُفّذ في الفترة، ويُضاف إلى ما قبلها.' }} المعتمد في الحساب كمية الإشراف، وإلا كمية التنفيذ.</p>
+          <p class="context">@if (survey()) { <strong>الكميات من بداية العقد.</strong> اكتب ما قاسه فريق المساحة من كل بند وما رفعه المقاول. المعتمد في الحساب قياس فريق المساحة. } @else { <strong>{{ r.isCumulative ? 'الكميات من بداية العقد.' : 'كميات الفترة وحدها.' }}</strong> {{ r.isCumulative ? 'اكتب إجمالي المنفَّذ من كل بند حتى نهاية الفترة.' : 'اكتب ما نُفّذ في الفترة، ويُضاف إلى ما قبلها.' }} المعتمد في الحساب كمية الإشراف، وإلا كمية التنفيذ. }</p>
           <div class="filters-row">
             <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="كود البند أو وصفه…" aria-label="بحث في البنود" [value]="search()" (input)="find(q.value)" (keydown.enter)="$event.preventDefault()">
             <span class="hint">كُتبت كميات {{ writtenCount() }} من {{ lines.count() }} بنداً.</span>
@@ -17,13 +17,17 @@
             @for (x of lines.rows(); track x.group) {
               @let item = x.group.controls.item.value;
               @let more = over(x.group);
-              <fieldset class="row" [formGroup]="x.group">
+              <fieldset class="row" [class.survey]="survey()" [formGroup]="x.group">
                 <div class="fixed"><strong><span class="mono">{{ item.code }}</span> {{ item.description }}</strong>
                   <span class="hint">في العقد {{ item.contractQuantity | quantity }} {{ item.unit }}، نُفّذ قبله {{ item.previousQuantity | quantity }}</span></div>
-                <label class="form-field"><span class="form-label">التنفيذ</span><input autocomplete="off" type="number" min="0" step="any" formControlName="execution"></label>
-                <label class="form-field"><span class="form-label">الإشراف</span><input autocomplete="off" type="number" min="0" step="any" formControlName="supervision"></label>
+                @if (survey()) {
+                  <label class="form-field"><span class="form-label">فريق المساحة</span><input autocomplete="off" type="number" min="0" step="any" formControlName="survey"></label>
+                } @else {
+                  <label class="form-field"><span class="form-label">التنفيذ</span><input autocomplete="off" type="number" min="0" step="any" formControlName="execution"></label>
+                  <label class="form-field"><span class="form-label">الإشراف</span><input autocomplete="off" type="number" min="0" step="any" formControlName="supervision"></label>
+                }
                 <label class="form-field"><span class="form-label">المقاول</span><input autocomplete="off" type="number" min="0" step="any" formControlName="contractor"></label>
-                <div class="after">الإجمالي بعده<strong [class.late]="more">{{ total(x.group) | quantity }}</strong>@if (more) { <span class="late">زاد {{ more | quantity }}</span> }</div>
+                <div class="after">@if (survey()) { الفارق<strong><bdi dir="ltr">{{ gap(x.group) | quantity }}</bdi></strong> } @else { الإجمالي بعده<strong [class.late]="more">{{ total(x.group) | quantity }}</strong> }@if (more) { <span class="late">زاد {{ survey() ? 'عن العقد ' : '' }}{{ more | quantity }}</span> }</div>
                 <label class="form-field note"><span class="form-label">ملاحظة</span><input autocomplete="off" formControlName="note" maxlength="500"></label>
                 @if (x.group.invalid && (x.group.touched || x.group.dirty)) { <small class="form-error">{{ x.group.hasError('quantity') ? 'اكتب كمية مع الملاحظة (0 إن لم يُنفَّذ منه شيء)' : 'الكمية رقم غير سالب، بثلاث منازل على الأكثر' }}</small> }
               </fieldset>

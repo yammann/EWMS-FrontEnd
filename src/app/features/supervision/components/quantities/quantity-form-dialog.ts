@@ -1,4 +1,13 @@
-import { Component, ElementRef, OnInit, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnInit,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormArray,
@@ -22,13 +31,23 @@ import { SupervisionAccess } from '../../data-access/supervision-access';
 import { SupervisionLookupsService } from '../../data-access/supervision-lookups.service';
 import { SupervisionReportsService } from '../../data-access/supervision-reports.service';
 import {
+  CommitteeRole,
+  DocumentKind,
   DocumentSource,
-  SupervisionContract,
   SupervisionEmployee,
   SupervisionQuantityReport,
 } from '../../data-access/supervision.models';
-import { ContractPicker, contractLabel } from '../../utils/contract-picker';
-import { MAX_PEOPLE, PersonForm, peopleValue, personForm } from '../../utils/people-form';
+import { ContractPicker, ContractRef, contractLabel } from '../../utils/contract-picker';
+import {
+  MAX_MEMBERS,
+  MAX_PEOPLE,
+  PersonForm,
+  memberForm,
+  membersValue,
+  oneChairman,
+  peopleValue,
+  personForm,
+} from '../../utils/people-form';
 import { formReady } from '../../utils/reveal-invalid';
 import { PeopleFields } from '../documents/people-fields';
 
@@ -40,6 +59,7 @@ const periodOrder: ValidatorFn = (form) => {
 /**
  * بيانات محضر الحصر P_04. الكميات تُدخل بعده في شبكتها أو من Excel. طريقة الكميات (للفترة أو من بداية العقد) خياران
  * ظاهران بنصيهما: الخطأ فيها يفسد كل النسب.
+ * والحصر الفعلي عند الاستلام PC_03_02 (kind = 42) قياس المنفَّذ كله من بداية العقد، بلجنته بدل أسماء الورقة.
  */
 @Component({
   selector: 'app-quantity-form-dialog',
@@ -80,15 +100,24 @@ export class QuantityFormDialog implements OnInit {
 
   /** null = محضر جديد */
   report = input<SupervisionQuantityReport | null>(null);
-  contract = input<SupervisionContract | null>(null);
+  contract = input<ContractRef | null>(null);
+  /** نوع المحضر الجديد؛ ونوع المحفوظ من وثيقته */
+  kind = input<number>(DocumentKind.QuantityReport);
   saved = output<SupervisionQuantityReport>();
   closed = output<void>();
 
   readonly maxPeople = MAX_PEOPLE;
+  readonly maxMembers = MAX_MEMBERS;
+  survey = computed(
+    () => (this.report()?.document.kind ?? this.kind()) === DocumentKind.QuantitySurvey,
+  );
   contractLabel = contractLabel;
   today = localDateInput();
   sources = this.lookups.enum('documentSource');
-  contracts = new ContractPicker();
+  contracts = new ContractPicker(
+    () => null,
+    () => this.kind(),
+  );
   employees = signal<SupervisionEmployee[]>([]);
   saving = signal(false);
   error = signal('');
@@ -114,21 +143,27 @@ export class QuantityFormDialog implements OnInit {
       ]),
       summary: new FormControl('', { nonNullable: true }),
       people: new FormArray<PersonForm>([]),
+      /** لجنة الحصر الفعلي */
+      members: new FormArray<PersonForm>([]),
     },
     periodOrder,
   );
 
   constructor() {
-    this.form.controls.contractId.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe((id) => this.loadEmployees(this.contracts.find(id)?.branchId));
+    this.form.controls.contractId.valueChanges.pipe(takeUntilDestroyed()).subscribe((id) => {
+      const contract = this.contracts.find(id);
+      this.fromStart(contract);
+      this.loadEmployees(contract?.branchId);
+    });
   }
 
   ngOnInit() {
     const r = this.report();
     const c = this.form.controls;
+    if (this.survey()) c.members.addValidators(oneChairman);
     if (r) {
       const d = r.document;
+      d.members.forEach((m) => c.members.push(memberForm(m), { emitEvent: false }));
       d.people.forEach((p) => c.people.push(personForm(p), { emitEvent: false }));
       c.contractId.reset(d.contract!.id, { emitEvent: false });
       this.form.patchValue(
@@ -152,11 +187,15 @@ export class QuantityFormDialog implements OnInit {
     }
     const contract = this.contract();
     c.contractId.reset(contract?.id ?? 0, { emitEvent: false });
+    if (this.survey()) {
+      c.members.push(personForm({ role: CommitteeRole.Chairman }), { emitEvent: false });
+      this.fromStart(contract);
+    }
     this.form.updateValueAndValidity();
     if (contract || !this.orgWide) this.loadEmployees(contract?.branchId);
   }
 
-  shown(name: Exclude<keyof typeof this.form.controls, 'people'>) {
+  shown(name: Exclude<keyof typeof this.form.controls, 'people' | 'members'>) {
     const control = this.form.controls[name];
     return control.touched && control.invalid;
   }
@@ -169,7 +208,20 @@ export class QuantityFormDialog implements OnInit {
       ...v,
       paperNumber: v.paperNumber.trim() || null,
       summary: v.summary.trim() || null,
-      people: peopleValue(this.form.controls.people),
+      ...(this.survey()
+        ? {
+            kind: DocumentKind.QuantitySurvey,
+            source: DocumentSource.Administration,
+            isFinal: true,
+            isCumulative: true,
+            people: null,
+            members: membersValue(this.form.controls.members),
+          }
+        : {
+            kind: DocumentKind.QuantityReport,
+            people: peopleValue(this.form.controls.people),
+            members: null,
+          }),
       lines: null,
       rowVersion: r?.document.rowVersion ?? null,
     };
@@ -180,6 +232,13 @@ export class QuantityFormDialog implements OnInit {
       this.toast.success(r ? 'حُفظ التعديل' : `أُضيف المحضر ${saved.document.number}`, 'save');
       this.saved.emit(saved);
     });
+  }
+
+  /** الحصر الفعلي يبدأ من مباشرة العقد ما لم تُكتب بداية غيرها */
+  private fromStart(contract: ContractRef | null) {
+    const { periodFrom } = this.form.controls;
+    if (this.survey() && contract?.commencementDate && !periodFrom.dirty)
+      periodFrom.setValue(contract.commencementDate.slice(0, 10));
   }
 
   private loadEmployees(branchId: number | undefined) {

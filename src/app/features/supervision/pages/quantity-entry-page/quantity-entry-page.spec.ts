@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { supervisionTest } from '../../testing/supervision-testing';
-import { quantityFixture } from '../../testing/report-fixtures';
+import { quantityFixture, surveyFixture } from '../../testing/report-fixtures';
 import { QuantityEntryPage } from './quantity-entry-page';
 
 describe('QuantityEntryPage', () => {
@@ -61,6 +61,22 @@ describe('QuantityEntryPage', () => {
   it('التراكمي يحل محل ما قبله', () => {
     const { c, rows } = open(quantityFixture({ isCumulative: true }));
     expect(c.total(rows[0])).toBe(40);
+  });
+
+  it('الحصر الفعلي: قياس المساحة وما رفعه المقاول والفارق بينهما، ولا عمود لفريقي التنفيذ والإشراف', () => {
+    const { c, rows, text, el, fixture, sent } = open(surveyFixture());
+    expect(el.querySelector('[formControlName="execution"]')).toBeNull();
+    expect(c.gap(rows[0])).toBe(-8.5);
+    expect(c.gap(rows[1])).toBeNull();
+    rows[0].patchValue({ survey: 103 });
+    fixture.detectChanges();
+    expect(text()).toContain('زاد عن العقد 3');
+    rows[1].patchValue({ survey: 0 });
+    c.save();
+    expect(sent('PUT', 'SupervisionQuantityReports/Update/340').request.body.lines).toMatchObject([
+      { contractItemId: 501, surveyQuantity: 103, contractorQuantity: 104.5 },
+      { contractItemId: 502, surveyQuantity: 0, contractorQuantity: null },
+    ]);
   });
 
   it('البحث يضيّق العرض ولا يُسقط ما كُتب خارجه عند الحفظ', () => {

@@ -1,5 +1,5 @@
 import { supervisionTest } from '../../testing/supervision-testing';
-import { quantityFixture } from '../../testing/report-fixtures';
+import { quantityFixture, surveyFixture } from '../../testing/report-fixtures';
 import { QuantityFormDialog } from './quantity-form-dialog';
 
 describe('QuantityFormDialog', () => {
@@ -39,6 +39,44 @@ describe('QuantityFormDialog', () => {
     fixture.detectChanges();
     http.expectNone((r) => r.method === 'POST');
     expect(text()).toContain('نهاية الفترة قبل بدايتها');
+  });
+
+  it('الحصر الفعلي: من مباشرة العقد، بلجنته، وتراكمي نهائي بلا سؤال عن ذلك', () => {
+    const { create, sent, http } = supervisionTest();
+    const { c, el, text, fixture } = create(QuantityFormDialog, {
+      kind: 42,
+      contract: { ...contract, commencementDate: '2026-02-01T00:00:00' },
+    });
+    expect(el.querySelector('.choice')).toBeNull();
+    expect(text()).not.toContain('المصدر');
+    expect(c.form.value.periodFrom).toBe('2026-02-01');
+    c.form.patchValue({ documentDate: '2026-12-26', periodTo: '2026-12-25' });
+    c.save();
+    fixture.detectChanges();
+    http.expectNone((r) => r.method === 'POST');
+    expect(text()).toContain('اختر موظفاً أو اكتب الاسم');
+    c.form.controls.members.at(0).patchValue({ userId: 54 });
+    c.save();
+    expect(sent('POST', 'SupervisionQuantityReports/Create').request.body).toMatchObject({
+      kind: 42,
+      source: 1,
+      isFinal: true,
+      isCumulative: true,
+      people: null,
+      members: [{ userId: 54, role: 1 }],
+    });
+  });
+
+  it('تعديل الحصر الفعلي يبقي نوعه ولجنته', () => {
+    const { create, sent } = supervisionTest();
+    const { c } = create(QuantityFormDialog, { report: surveyFixture() });
+    c.save();
+    expect(sent('PUT', 'SupervisionQuantityReports/Update/340').request.body).toMatchObject({
+      kind: 42,
+      periodFrom: '2026-12-01',
+      members: [{ userId: 54, role: 1 }],
+      lines: null,
+    });
   });
 
   it('تعديل البيانات لا يمس الكميات', () => {

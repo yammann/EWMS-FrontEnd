@@ -19,6 +19,25 @@ describe('MaterialFormDialog', () => {
     });
   });
 
+  it('مطابقة الاستلام تُوقَّع في النظام: بلا أسماء ولا مصدر', () => {
+    const { create, sent } = supervisionTest();
+    const { c, el, text } = create(MaterialFormDialog, {
+      kind: 44,
+      contract: { id: 12, number: '15', title: 'الأعمال المدنية' },
+    });
+    expect(el.querySelector('app-people-fields')).toBeNull();
+    expect(text()).not.toContain('المصدر');
+    c.form.patchValue({ documentDate: '2026-12-26', summary: 'لم تُسحب مواد' });
+    c.save();
+    expect(sent('POST', 'SupervisionMaterialReports/Create').request.body).toMatchObject({
+      kind: 44,
+      contractId: 12,
+      source: 1,
+      people: null,
+      summary: 'لم تُسحب مواد',
+    });
+  });
+
   it('محضر الحصر يُبحث عنه في العقد نفسه', () => {
     const { create, http } = supervisionTest();
     const { c } = create(MaterialFormDialog, { report: materialFixture() });

@@ -1,6 +1,10 @@
 <div class="filters">
   <div class="filters-row">
     <input autocomplete="off" #q class="search" type="search" dir="auto" [placeholder]="contract() ? 'رقم التقرير أو الورقة…' : 'رقم التقرير أو الورقة أو المشروع…'" aria-label="بحث" [value]="search()" (input)="search.set(q.value)">
+    <app-select [value]="kind()" #k (change)="kind.set(+k.value)" aria-label="النوع">
+      <option value="0">كل الأنواع</option>
+      @for (x of kinds(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+    </app-select>
     <app-select [value]="status()" #s (change)="status.set(+s.value)" aria-label="الحالة">
       <option value="0">كل الحالات</option>
       @for (x of statuses(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
@@ -33,7 +37,7 @@
         @for (r of list.rows(); track r.document.id) {
           @let d = r.document;
           <tr>
-            <td><a class="number" [routerLink]="link(d)">{{ d.number }}</a>@if (d.paperNumber) { <span class="sub">رقم الورقة {{ d.paperNumber }}</span> }</td>
+            <td><a class="number" [routerLink]="link(d)">{{ d.number }}</a>@if (d.kind === match) { <span class="cell-strong block">عند الاستلام</span> }@if (d.paperNumber) { <span class="sub">رقم الورقة {{ d.paperNumber }}</span> }</td>
             @if (!contract()) { <td class="wrap">{{ d.projectName }}<span class="sub">{{ d.contract?.title }}</span></td> }
             <td class="nowrap">{{ d.documentDate | date:'yyyy/MM/dd' }}</td>
             <td class="wrap">{{ r.warehouseName || '—' }}</td>

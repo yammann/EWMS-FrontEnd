@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { supervisionTest } from '../../testing/supervision-testing';
-import { quantityFixture } from '../../testing/report-fixtures';
+import { quantityFixture, surveyFixture } from '../../testing/report-fixtures';
 import { QuantityReportPage } from './quantity-report-page';
 
 describe('QuantityReportPage', () => {
@@ -28,6 +28,16 @@ describe('QuantityReportPage', () => {
     expect(button('استيراد من Excel')).toBeUndefined();
     expect(text()).not.toContain('تعديل الكميات');
     expect(text()).toContain('من البنود وأسعارها');
+  });
+
+  it('الحصر الفعلي بأعمدة ورقته ولجنته', () => {
+    const { el, text } = open(surveyFixture());
+    const heads = [...el.querySelectorAll('thead th')].map((th) => th.textContent);
+    expect(heads).toContain('فريق المساحة');
+    expect(heads).not.toContain('الإشراف');
+    expect(text()).toContain('-8.5');
+    expect(text()).toContain('مهندس المساحة');
+    expect(text()).not.toContain('النسبة المكتوبة');
   });
 
   it('الحذف بعد تأكيد يعود إلى تبويب الكميات في العقد', async () => {

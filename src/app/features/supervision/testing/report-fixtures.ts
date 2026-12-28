@@ -44,6 +44,7 @@ const line = (id: number, code: string, over: object = {}) => ({
   contractQuantity: 100,
   executionQuantity: null,
   supervisionQuantity: null,
+  surveyQuantity: null,
   contractorQuantity: null,
   note: null,
   measuredQuantity: null,
@@ -81,6 +82,40 @@ export const quantityFixture = (over: object = {}, documentOver: object = {}) =>
     ],
     ...over,
   }) as unknown as SupervisionQuantityReport;
+
+/** حصر فعلي مسودة بلجنته: بند قاسه فريق المساحة ورفعه المقاول، وبند لم يُقَس */
+export const surveyFixture = (over: object = {}, documentOver: object = {}) =>
+  quantityFixture(
+    {
+      isFinal: true,
+      isCumulative: true,
+      stageNumber: null,
+      progressPercent: null,
+      lines: [
+        line(501, 'A1', {
+          id: 1,
+          surveyQuantity: 96,
+          contractorQuantity: 104.5,
+          measuredQuantity: 96,
+          previousQuantity: 90,
+          totalQuantity: 96,
+        }),
+        line(502, 'A2', { previousQuantity: 10, totalQuantity: 10 }),
+      ],
+      ...over,
+    },
+    {
+      kind: 42,
+      source: 1,
+      paperCode: 'PC_03_02',
+      number: 'PC03-26-0001',
+      people: [],
+      members: [
+        { userId: 54, name: 'مهندس المساحة', role: 1, roleName: 'رئيس اللجنة', jobTitle: null },
+      ],
+      ...documentOver,
+    },
+  );
 
 /** تقرير مواد مسودة بمادة واحدة فيها فرق */
 export const materialFixture = (over: object = {}, documentOver: object = {}) =>

@@ -28,6 +28,8 @@ import { acceptanceSteps } from '../../utils/acceptance-steps';
 import { documentLink } from '../../utils/document-kinds';
 import { SupervisionChip } from '../common/supervision-chip';
 import { DocumentFormDialog } from '../documents/document-form-dialog';
+import { MaterialFormDialog } from '../materials/material-form-dialog';
+import { QuantityFormDialog } from '../quantities/quantity-form-dialog';
 
 /** خطوات نموذجها نموذج الوثيقة العام، ويلزمه مشروع العقد */
 const DOCUMENT_FORMS: readonly number[] = [
@@ -35,6 +37,9 @@ const DOCUMENT_FORMS: readonly number[] = [
   DocumentKind.ProvisionalCommittee,
   DocumentKind.FinalCommittee,
 ];
+
+/** خطوات لها نافذتها، ويكفيها العقد كما في الرد */
+const DIALOGS: readonly number[] = [DocumentKind.QuantitySurvey, DocumentKind.MaterialMatch];
 
 /** خطوات نموذجها صفحة كاملة: تُفتح لهذا العقد (?contract=) */
 const FORM_PAGES: Record<number, string> = {
@@ -47,7 +52,17 @@ const FORM_PAGES: Record<number, string> = {
  */
 @Component({
   selector: 'app-acceptance-steps',
-  imports: [DatePipe, RouterLink, Alert, EmptyState, Icon, DocumentFormDialog, SupervisionChip],
+  imports: [
+    DatePipe,
+    RouterLink,
+    Alert,
+    EmptyState,
+    Icon,
+    DocumentFormDialog,
+    MaterialFormDialog,
+    QuantityFormDialog,
+    SupervisionChip,
+  ],
   templateUrl: './acceptance-steps.html',
   styleUrls: [
     '../../../../shared/styles/page-base.scss',
@@ -83,6 +98,7 @@ export class AcceptanceSteps {
 
   can = inject(SupervisionAccess).can;
   readonly signing = DocumentStatus.PendingSignatures;
+  readonly kinds = DocumentKind;
   link = documentLink;
   progress = signal<SupervisionAcceptanceProgress | null>(null);
   loading = signal(false);
@@ -118,7 +134,9 @@ export class AcceptanceSteps {
   isDocumentForm = (kind: number) => DOCUMENT_FORMS.includes(kind);
   /** صفحة إضافة النوع لمن يملك صلاحيته؛ null = لا صفحة له */
   formPage = (kind: number) => FORM_PAGES[kind] ?? null;
-  hasForm = (kind: number) => this.isDocumentForm(kind) && !!this.contract();
+  /** تُضاف في نافذة هنا */
+  hasForm = (kind: number) =>
+    DIALOGS.includes(kind) || (this.isDocumentForm(kind) && !!this.contract());
 
   added(doc: SupervisionDocument) {
     this.adding.set(0);

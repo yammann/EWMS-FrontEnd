@@ -1,4 +1,4 @@
-<app-modal size="lg" [heading]="report() ? 'بيانات تقرير المواد' : 'تقرير مطابقة مواد جديد'" [subheading]="report()?.document?.number ?? (contract() ? contractLabel(contract()!) : '')" [busy]="saving()" (closed)="closed.emit()">
+<app-modal size="lg" [heading]="match() ? (report() ? 'بيانات مطابقة المواد' : 'مطابقة مواد الاستلام') : report() ? 'بيانات تقرير المواد' : 'تقرير مطابقة مواد جديد'" [subheading]="report()?.document?.number ?? (contract() ? contractLabel(contract()!) : '')" [busy]="saving()" (closed)="closed.emit()">
   <form [formGroup]="form" (ngSubmit)="save()">
     <div class="modal-body form-stack">
       <app-alert [message]="error()" />
@@ -8,10 +8,12 @@
           @if (!report() && !contract()) {
             <label class="form-field full"><span class="form-label">العقد</span>
               <app-select formControlName="contractId" [searchWith]="contracts.search" placeholder="ابحث برقم العقد أو موضوعه أو المشروع" />
-              @if (shown('contractId')) { <small class="form-error">اختر عقداً موقّعاً</small> }</label>
+              @if (shown('contractId')) { <small class="form-error">{{ match() ? 'اختر عقداً انتهت أعماله' : 'اختر عقداً موقّعاً' }}</small> }</label>
           }
-          <label class="form-field"><span class="form-label">المصدر</span>
-            <app-select formControlName="source">@for (s of sources(); track s.value) { <option [ngValue]="s.value">{{ s.name }}</option> }</app-select></label>
+          @if (!match()) {
+            <label class="form-field"><span class="form-label">المصدر</span>
+              <app-select formControlName="source">@for (s of sources(); track s.value) { <option [ngValue]="s.value">{{ s.name }}</option> }</app-select></label>
+          }
           <label class="form-field"><span class="form-label">الرقم على الورقة <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="paperNumber" maxlength="50" dir="auto"></label>
           <label class="form-field"><span class="form-label">تاريخ الورقة</span><app-date-input formControlName="documentDate" [max]="today" />
             @if (shown('documentDate')) { <small class="form-error">أدخل تاريخ الورقة</small> }</label>
@@ -36,10 +38,11 @@
             <label class="form-field full"><span class="form-label">محضر الكميات المنفذة المعتمد <small class="hint">(اختياري)</small></span>
               <app-select formControlName="quantityReportId" [searchWith]="findReports" [selectedLabel]="report()?.quantityReportNumber" emptyOption="بلا محضر" [emptyValue]="null" placeholder="ابحث برقم المحضر" /></label>
           }
-          <label class="form-field full"><span class="form-label">ملاحظات</span><textarea rows="2" formControlName="summary" maxlength="2000"></textarea></label>
+          <label class="form-field full"><span class="form-label">ملاحظات</span><textarea rows="2" formControlName="summary" maxlength="2000"></textarea>
+            @if (match()) { <small class="hint">لم تُسحب مواد من المستودع؟ اكتب ذلك هنا، ويكفي عن إدخال المواد.</small> }</label>
         </div>
       </section>
-      <app-people-fields hint="كما وقّعوا على الورقة، بترتيبهم." [rows]="form.controls.people" [employees]="employees()" [saved]="report()?.document?.people ?? []" [max]="maxPeople" />
+      @if (!match()) { <app-people-fields hint="كما وقّعوا على الورقة، بترتيبهم." [rows]="form.controls.people" [employees]="employees()" [saved]="report()?.document?.people ?? []" [max]="maxPeople" /> }
     </div>
     <app-form-actions [busy]="saving()" [label]="report() ? 'حفظ' : 'حفظ ومتابعة'" (dismissed)="closed.emit()" />
   </form>

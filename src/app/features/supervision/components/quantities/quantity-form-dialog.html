@@ -1,30 +1,39 @@
-<app-modal size="lg" [heading]="report() ? 'بيانات محضر الحصر' : 'محضر حصر جديد'" [subheading]="report()?.document?.number ?? (contract() ? contractLabel(contract()!) : '')" [busy]="saving()" (closed)="closed.emit()">
+<app-modal size="lg" [heading]="survey() ? (report() ? 'بيانات الحصر الفعلي' : 'حصر فعلي جديد') : report() ? 'بيانات محضر الحصر' : 'محضر حصر جديد'" [subheading]="report()?.document?.number ?? (contract() ? contractLabel(contract()!) : '')" [busy]="saving()" (closed)="closed.emit()">
   <form [formGroup]="form" (ngSubmit)="save()">
     <div class="modal-body form-stack">
       <app-alert [message]="error()" />
       <section class="form-section">
         <h3>المحضر</h3>
+        @if (survey()) { <p class="hint">يقيس فريق المساحة ما نُفّذ من كل بند من بداية العقد، ويحل قياسه محل محاضر الحصر السابقة.</p> }
         <div class="form-grid-2">
           @if (!report() && !contract()) {
             <label class="form-field full"><span class="form-label">العقد</span>
               <app-select formControlName="contractId" [searchWith]="contracts.search" placeholder="ابحث برقم العقد أو موضوعه أو المشروع" />
-              @if (shown('contractId')) { <small class="form-error">اختر عقداً موقّعاً</small> }</label>
+              @if (shown('contractId')) { <small class="form-error">{{ survey() ? 'اختر عقداً انتهت أعماله' : 'اختر عقداً موقّعاً' }}</small> }</label>
           }
-          <label class="form-field"><span class="form-label">المصدر</span>
-            <app-select formControlName="source">@for (s of sources(); track s.value) { <option [ngValue]="s.value">{{ s.name }}</option> }</app-select></label>
+          @if (!survey()) {
+            <label class="form-field"><span class="form-label">المصدر</span>
+              <app-select formControlName="source">@for (s of sources(); track s.value) { <option [ngValue]="s.value">{{ s.name }}</option> }</app-select></label>
+          }
           <label class="form-field"><span class="form-label">الرقم على الورقة <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="paperNumber" maxlength="50" dir="auto"></label>
           <label class="form-field"><span class="form-label">تاريخ الورقة</span><app-date-input formControlName="documentDate" [max]="today" />
             @if (shown('documentDate')) { <small class="form-error">أدخل تاريخ الورقة</small> }</label>
-          <label class="form-field"><span class="form-label">رقم التقرير المرحلي <small class="hint">(اختياري)</small></span><input autocomplete="off" type="number" min="1" max="999" formControlName="stageNumber">
-            @if (shown('stageNumber')) { <small class="form-error">رقم صحيح بين 1 و999</small> }</label>
+          @if (!survey()) {
+            <label class="form-field"><span class="form-label">رقم التقرير المرحلي <small class="hint">(اختياري)</small></span><input autocomplete="off" type="number" min="1" max="999" formControlName="stageNumber">
+              @if (shown('stageNumber')) { <small class="form-error">رقم صحيح بين 1 و999</small> }</label>
+          }
           <label class="form-field"><span class="form-label">فترة الحصر من</span><app-date-input formControlName="periodFrom" [max]="today" />
             @if (shown('periodFrom')) { <small class="form-error">أدخل بداية الفترة</small> }</label>
           <label class="form-field"><span class="form-label">إلى</span><app-date-input formControlName="periodTo" [min]="form.controls.periodFrom.value" [max]="today" />
             @if (shown('periodTo')) { <small class="form-error">أدخل نهاية الفترة</small> }
             @else if (form.hasError('period')) { <small class="form-error">نهاية الفترة قبل بدايتها</small> }</label>
-          <label class="check full"><input type="checkbox" formControlName="isFinal"> محضر نهائي لا مرحلي</label>
+          @if (survey()) { <label class="form-field full"><span class="form-label">ملاحظات</span><textarea rows="2" formControlName="summary" maxlength="2000"></textarea></label> }
+          @else { <label class="check full"><input type="checkbox" formControlName="isFinal"> محضر نهائي لا مرحلي</label> }
         </div>
       </section>
+      @if (survey()) {
+        <app-people-fields committee heading="لجنة الحصر" hint="من تختاره من الموظفين يوقّع المحضر في النظام. ومن تكتب اسمه يوقّع على الورق وتُرفع صورته." [rows]="form.controls.members" [employees]="employees()" [saved]="report()?.document?.members ?? []" [max]="maxMembers" />
+      } @else {
       <section class="form-section">
         <h3>الكميات المكتوبة فيه</h3>
         <fieldset class="choices" aria-label="طريقة كتابة الكميات">
@@ -39,6 +48,7 @@
         </div>
       </section>
       <app-people-fields hint="كما وقّعوا على الورقة، بترتيبهم." [rows]="form.controls.people" [employees]="employees()" [saved]="report()?.document?.people ?? []" [max]="maxPeople" />
+      }
     </div>
     <app-form-actions [busy]="saving()" [label]="report() ? 'حفظ' : 'حفظ ومتابعة'" (dismissed)="closed.emit()" />
   </form>

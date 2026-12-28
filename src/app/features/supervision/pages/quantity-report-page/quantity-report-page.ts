@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Pagination } from '@core/utils/pagination';
 import { ActionButton } from '@shared/ui/action-button';
@@ -18,6 +18,7 @@ import { QuantityFormDialog } from '../../components/quantities/quantity-form-di
 import { SupervisionReportsService } from '../../data-access/supervision-reports.service';
 import {
   AttachmentKind,
+  DocumentKind,
   DocumentStatus,
   SupervisionItemsImportReport,
   SupervisionOwner,
@@ -29,7 +30,7 @@ import { AmountPipe, PercentPipe, QuantityPipe } from '../../utils/supervision-f
 
 /**
  * محضر حصر الكميات P_04: فترته وطريقة كمياته، والنسبة المكتوبة بجانب المحسوبة، ثم كميات كل بند كما كتبها كل طرف وما
- * بلغه إجماليه. الكميات تُدخل في شبكتها أو من Excel.
+ * بلغه إجماليه. الكميات تُدخل في شبكتها أو من Excel. وللحصر الفعلي PC_03_02 قياس المساحة وما رفعه المقاول وفارقهما.
  */
 @Component({
   selector: 'app-quantity-report-page',
@@ -79,6 +80,7 @@ export class QuantityReportPage {
       ...(report ? [`SupervisionContract:${report.document.contract!.id}`] : []),
     ],
   });
+  survey = computed(() => this.page.record()?.document.kind === DocumentKind.QuantitySurvey);
   lines = new Pagination<SupervisionQuantityLine>(() => this.page.record()?.lines ?? [], {
     size: 25,
   });
@@ -86,6 +88,12 @@ export class QuantityReportPage {
   send = (file: File, dryRun: boolean) =>
     this.service.importQuantities(this.page.id(), file, dryRun);
   template = () => this.service.quantityTemplate(this.page.id());
+
+  /** ما قاسه فريق المساحة ناقص ما رفعه المقاول */
+  gap = ({ surveyQuantity, contractorQuantity }: SupervisionQuantityLine) =>
+    surveyQuantity === null || contractorQuantity === null
+      ? null
+      : surveyQuantity - contractorQuantity;
 
   imported(report: SupervisionItemsImportReport) {
     this.importing.set(false);
@@ -113,7 +121,7 @@ export class QuantityReportPage {
         'حُذف المحضر',
         () =>
           this.router.navigate(['/supervision/contracts', contract!.id], {
-            queryParams: { tab: 'quantities' },
+            queryParams: { tab: this.survey() ? 'acceptance' : 'quantities' },
           }),
         'delete',
       );

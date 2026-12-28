@@ -9,6 +9,7 @@ import { SupervisionAccess } from '../../data-access/supervision-access';
 import { SupervisionLookupsService } from '../../data-access/supervision-lookups.service';
 import { SupervisionReportsService } from '../../data-access/supervision-reports.service';
 import {
+  DocumentKind,
   SupervisionContract,
   SupervisionMaterialReport,
 } from '../../data-access/supervision.models';
@@ -18,6 +19,9 @@ import { PagedList } from '../../utils/paged-list';
 import { AmountPipe } from '../../utils/supervision-format';
 import { SupervisionChip } from '../common/supervision-chip';
 import { MaterialFormDialog } from './material-form-dialog';
+
+/** الدوري، وما يُكتب عند الاستلام */
+const KINDS: readonly number[] = [DocumentKind.MaterialReport, DocumentKind.MaterialMatch];
 
 /** تقارير مطابقة مواد المستودع: كلها في صفحة الوثائق، أو تقارير عقد في صفحته */
 @Component({
@@ -53,8 +57,11 @@ export class MaterialsList {
 
   can = inject(SupervisionAccess).can;
   statuses = this.lookups.enum('documentStatus');
+  private allKinds = this.lookups.enum('documentKind');
+  kinds = computed(() => this.allKinds().filter((k) => KINDS.includes(k.value)));
   branches = orgBranches();
   link = documentLink;
+  readonly match = DocumentKind.MaterialMatch;
   adding = signal(false);
   canAdd = computed(() => {
     const contract = this.contract();
@@ -62,10 +69,12 @@ export class MaterialsList {
   });
 
   search = signal('');
+  kind = signal(0);
   status = signal(0);
   branchId = signal(0);
   private filter = computed(() => ({
     search: this.search().trim() || null,
+    kind: this.kind() || null,
     status: this.status() || null,
     branchId: this.branchId() || null,
   }));
@@ -81,6 +90,7 @@ export class MaterialsList {
 
   clear() {
     this.search.set('');
+    this.kind.set(0);
     this.status.set(0);
     this.branchId.set(0);
   }

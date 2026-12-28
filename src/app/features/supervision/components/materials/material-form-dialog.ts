@@ -1,4 +1,13 @@
-import { Component, ElementRef, OnInit, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnInit,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { map } from 'rxjs';
@@ -15,17 +24,20 @@ import { SupervisionAccess } from '../../data-access/supervision-access';
 import { SupervisionLookupsService } from '../../data-access/supervision-lookups.service';
 import { SupervisionReportsService } from '../../data-access/supervision-reports.service';
 import {
+  DocumentKind,
   DocumentSource,
-  SupervisionContract,
   SupervisionEmployee,
   SupervisionMaterialReport,
 } from '../../data-access/supervision.models';
-import { ContractPicker, contractLabel } from '../../utils/contract-picker';
+import { ContractPicker, ContractRef, contractLabel } from '../../utils/contract-picker';
 import { MAX_PEOPLE, PersonForm, peopleValue, personForm } from '../../utils/people-form';
 import { formReady } from '../../utils/reveal-invalid';
 import { PeopleFields } from '../documents/people-fields';
 
-/** بيانات تقرير مطابقة مواد المستودع P_05 ومراجعه. المواد تُدخل بعده في شبكتها أو من Excel. */
+/**
+ * بيانات تقرير مطابقة مواد المستودع P_05 ومراجعه. المواد تُدخل بعده في شبكتها أو من Excel.
+ * والمطابقة عند الاستلام PC_04_02 (kind = 44) تُوقَّع في النظام، فلا أسماء فيها.
+ */
 @Component({
   selector: 'app-material-form-dialog',
   imports: [
@@ -52,17 +64,25 @@ export class MaterialFormDialog implements OnInit {
 
   /** null = تقرير جديد */
   report = input<SupervisionMaterialReport | null>(null);
-  contract = input<SupervisionContract | null>(null);
+  contract = input<ContractRef | null>(null);
+  /** نوع التقرير الجديد؛ ونوع المحفوظ من وثيقته */
+  kind = input<number>(DocumentKind.MaterialReport);
   saved = output<SupervisionMaterialReport>();
   closed = output<void>();
 
   can = inject(SupervisionAccess).can;
   private orgWide = this.can().orgWide;
   readonly maxPeople = MAX_PEOPLE;
+  match = computed(
+    () => (this.report()?.document.kind ?? this.kind()) === DocumentKind.MaterialMatch,
+  );
   contractLabel = contractLabel;
   today = localDateInput();
   sources = this.lookups.enum('documentSource');
-  contracts = new ContractPicker();
+  contracts = new ContractPicker(
+    () => null,
+    () => this.kind(),
+  );
   employees = signal<SupervisionEmployee[]>([]);
   saving = signal(false);
   error = signal('');
@@ -92,7 +112,7 @@ export class MaterialFormDialog implements OnInit {
           items.map((r) => ({
             value: r.document.id,
             label: r.document.number,
-            hint: `حتى ${r.periodTo.slice(0, 10).replaceAll('-', '/')}، ${r.document.statusName}`,
+            hint: `${r.document.kindName}، حتى ${r.periodTo.slice(0, 10).replaceAll('-', '/')}، ${r.document.statusName}`,
           })),
         ),
       );
@@ -150,9 +170,11 @@ export class MaterialFormDialog implements OnInit {
     const r = this.report();
     const v = this.form.getRawValue();
     const text = (value: string) => value.trim() || null;
+    const match = this.match();
     const body = {
+      kind: match ? DocumentKind.MaterialMatch : DocumentKind.MaterialReport,
       contractId: v.contractId,
-      source: v.source,
+      source: match ? DocumentSource.Administration : v.source,
       paperNumber: text(v.paperNumber),
       documentDate: v.documentDate,
       warehouseName: text(v.warehouseName),
@@ -164,7 +186,7 @@ export class MaterialFormDialog implements OnInit {
       controlReportDate: v.controlReportDate || null,
       quantityReportId: v.quantityReportId,
       summary: text(v.summary),
-      people: peopleValue(this.form.controls.people),
+      people: match ? null : peopleValue(this.form.controls.people),
       lines: null,
       rowVersion: r?.document.rowVersion ?? null,
     };

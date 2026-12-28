@@ -27,7 +27,7 @@
     <section class="panel">
       <div class="panel-heading"><div><h2>المواد @if (r.linesCount) { <span class="count">({{ r.linesCount }})</span> }</h2>
         @if (r.linesCount) { <p>{{ r.differencesCount ? 'مواد فيها فرق: ' + r.differencesCount : 'لا فروق بين المسحوب والمنفذ والمعاد.' }}</p> }</div></div>
-      @if (!r.lines.length) { <app-empty-state><h3>لم تُدخل مواد بعد</h3>@if (d.canEdit) { <p>أدخلها في الشبكة، أو نزّل القالب واملأه ثم استورده.</p> }</app-empty-state> }
+      @if (!r.lines.length) { <app-empty-state><h3>{{ match() && d.summary ? 'لا مواد في المطابقة' : 'لم تُدخل مواد بعد' }}</h3>@if (d.canEdit) { <p>أدخلها في الشبكة، أو نزّل القالب واملأه ثم استورده.@if (match()) {<span> وإن لم تُسحب مواد فاكتب ذلك في ملاحظات التقرير.</span>}</p> }</app-empty-state> }
       @else {
         <div class="table-wrap"><table>
           <thead><tr><th>الكود</th><th>المادة</th><th>الوحدة</th><th>المسحوبة</th><th>المنفذة</th><th>المعادة</th><th>الفرق</th><th>السعر الإفرادي</th><th>قيمة الفرق</th><th>الإجراء المقترح</th></tr></thead>

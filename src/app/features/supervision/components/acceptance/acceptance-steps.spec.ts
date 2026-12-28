@@ -77,6 +77,18 @@ describe('AcceptanceSteps', () => {
     expect(navigate).toHaveBeenCalledWith(['/supervision/documents', 40]);
   });
 
+  it('الحصر الفعلي ومطابقة المواد يُضافان في نافذة ولو كان لا يرى العقود', () => {
+    const { step, fixture, el } = open(progressFixture(), null);
+    step('الحصر الفعلي').querySelector<HTMLButtonElement>('button')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('app-quantity-form-dialog')!.textContent).toContain('حصر فعلي جديد');
+    fixture.componentInstance.adding.set(44);
+    fixture.detectChanges();
+    expect(el.querySelector('app-material-form-dialog')!.textContent).toContain(
+      'مطابقة مواد الاستلام',
+    );
+  });
+
   it('ما نموذجه صفحة كاملة يُضاف برابطها لهذا العقد', () => {
     const { step } = open();
     expect(step('تقرير لجنة الجودة').querySelector('a')!.getAttribute('href')).toBe(
