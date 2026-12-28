@@ -28,6 +28,15 @@ import { AmountPipe, PercentPipe } from '../../utils/supervision-format';
 const contractsAr = (n: number) =>
   countAr(n, { zero: 'لا عقود', one: 'عقد واحد', two: 'عقدان', few: 'عقود', many: 'عقداً' });
 
+const cardsAr = (n: number) =>
+  countAr(n, {
+    zero: 'لا بطاقات',
+    one: 'بطاقة واحدة',
+    two: 'بطاقتين',
+    few: 'بطاقات',
+    many: 'بطاقة',
+  });
+
 /** سجل مقاول: بياناته ووثائقه، وأهليته للتعاقد بسببها ومدتها، ومرفقاته وسجل تغييراته */
 @Component({
   selector: 'app-contractor-page',
@@ -65,6 +74,7 @@ export class ContractorPage {
   statusOf = ContractorStatus;
   formatPhone = formatPhone;
   contractsAr = contractsAr;
+  cardsAr = cardsAr;
   dialog = signal<'edit' | 'suspend' | 'activate' | null>(null);
 
   page = new RecordPage<SupervisionContractor>({

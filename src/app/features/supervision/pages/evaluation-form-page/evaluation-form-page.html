@@ -1,0 +1,73 @@
+<div class="page">
+  <app-page-header eyebrow="الإشراف الهندسي / تقييم المقاولين" [heading]="id ? 'تعديل بطاقة التقييم' : 'بطاقة تقييم مقاول'" [subtitle]="subtitle()" />
+  <app-alert [message]="loadError()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+  @if (axes().length) {
+    @if (rejected()) { <p class="alert alert-warning state-note" role="status">حفظ التعديل يعيد البطاقة مسودة ويمحو تواقيعها، ثم تُرسل من جديد.</p> }
+    <form appPageForm [formGroup]="form" (ngSubmit)="save()">
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>البطاقة</h3>
+          @if (!id && !fromContract) {
+            <label class="form-field"><span class="form-label">العقد</span>
+              <app-select formControlName="contractId" [searchWith]="contracts.search" placeholder="ابحث برقم العقد أو موضوعه أو المشروع" />
+              @if (shown('contractId')) { <small class="form-error">اختر العقد الذي يُقيَّم مقاوله</small> }</label>
+          }
+          <div class="form-grid-2">
+            <label class="form-field"><span class="form-label">تاريخ التقييم</span><app-date-input formControlName="documentDate" [max]="today" />
+              @if (shown('documentDate')) { <small class="form-error">أدخل تاريخ التقييم</small> }</label>
+            <label class="form-field"><span class="form-label">الرقم على الورقة <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="paperNumber" maxlength="50" dir="auto"></label>
+            <label class="form-field"><span class="form-label">مهندس الموقع <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="siteEngineerName" maxlength="150"></label>
+            <label class="form-field"><span class="form-label">المهندس المشرف <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="supervisingEngineerName" maxlength="150"></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel form-stack" formGroupName="scores">
+        <div><h2>علامات البنود</h2><p class="hint">لكل بند علامة من 1 إلى 5، والأعلى أفضل. تُحفظ البطاقة ناقصة وتُكمَل لاحقاً.</p></div>
+        @for (axis of axes(); track axis.number) {
+          <div class="axis" role="group" [attr.aria-labelledby]="'axis-' + axis.number">
+            <h3 [id]="'axis-' + axis.number">{{ axis.number }}. {{ axis.title }} <span class="num" [class.done]="scoredIn(axis) === axis.criteria.length">{{ scoredIn(axis) }} من {{ axis.criteria.length }}</span></h3>
+            @for (x of axis.criteria; track x.id) {
+              <div class="criterion" role="radiogroup" [attr.aria-labelledby]="'criterion-' + x.id">
+                <span [id]="'criterion-' + x.id">{{ x.text }}</span>
+                <span class="marks">
+                  @for (n of marks; track n) {
+                    <label class="mark"><input type="radio" [attr.name]="'score-' + x.id" [formControlName]="x.id.toString()" [value]="n"><span>{{ n }}</span></label>
+                  }
+                </span>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>التوصية بشأن التعاقد معه</h3>
+          <fieldset class="choices" aria-label="التوصية">
+            @for (r of recommendations(); track r.value) {
+              <label class="choice" [class.on]="form.controls.recommendation.value === r.value"><input type="radio" name="recommendation" formControlName="recommendation" [value]="r.value"> {{ r.name }}</label>
+            }
+          </fieldset>
+          @if (shown('recommendation')) { <small class="form-error">اختر التوصية</small> }
+          <label class="form-field"><span class="form-label">ملاحظات <small class="hint">(اختياري)</small></span><textarea rows="2" formControlName="summary" maxlength="2000"></textarea></label>
+        </div>
+      </section>
+
+      <app-alert [message]="error()" />
+      <footer class="rows-foot score-bar">
+        @let p = progress();
+        <div class="count">
+          <strong class="num" role="status">قُيِّم {{ p.scored }} من {{ criteriaCount() }} بنداً</strong>
+          @if (p.percent !== null) { <span class="num">المجموع {{ p.total }}، والنسبة {{ p.percent | percent:2 }}</span> }
+          @else { <button type="button" class="link-btn" (click)="nextEmpty()">إلى البند التالي بلا علامة</button> }
+        </div>
+        <div class="actions">
+          <a class="btn btn-ghost" [routerLink]="back" [queryParams]="{ tab: backTab }">إلغاء</a>
+          <button type="submit" appAction="save" [busy]="saving()" busyLabel="جارٍ الحفظ…">{{ id ? 'حفظ' : 'حفظ مسودة' }}</button>
+        </div>
+      </footer>
+    </form>
+  } @else if (loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+</div>

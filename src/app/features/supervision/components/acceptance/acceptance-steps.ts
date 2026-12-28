@@ -31,6 +31,7 @@ import { DocumentFormDialog } from '../documents/document-form-dialog';
 import { MaterialFormDialog } from '../materials/material-form-dialog';
 import { QuantityFormDialog } from '../quantities/quantity-form-dialog';
 import { AcceptanceFormDialog } from './acceptance-form-dialog';
+import { HandoverFormDialog } from './handover-form-dialog';
 import { PenaltyFormDialog } from './penalty-form-dialog';
 import { PriceMatchFormDialog } from './price-match-form-dialog';
 
@@ -49,11 +50,13 @@ const DIALOGS: readonly number[] = [
   DocumentKind.Penalty,
   DocumentKind.ProvisionalAcceptance,
   DocumentKind.FinalAcceptance,
+  DocumentKind.InvestmentHandover,
 ];
 
 /** خطوات نموذجها صفحة كاملة: تُفتح لهذا العقد (?contract=) */
 const FORM_PAGES: Record<number, string> = {
   [DocumentKind.QualityReport]: '/supervision/quality-reports/new',
+  [DocumentKind.Evaluation]: '/supervision/evaluations/new',
 };
 
 /**
@@ -71,6 +74,7 @@ const FORM_PAGES: Record<number, string> = {
     DocumentFormDialog,
     MaterialFormDialog,
     AcceptanceFormDialog,
+    HandoverFormDialog,
     PenaltyFormDialog,
     PriceMatchFormDialog,
     QuantityFormDialog,

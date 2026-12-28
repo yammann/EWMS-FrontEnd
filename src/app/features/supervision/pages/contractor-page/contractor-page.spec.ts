@@ -42,6 +42,21 @@ describe('ContractorPage', () => {
     expect(button('حذف')).toBeUndefined();
   });
 
+  it('التصنيف من البطاقات المؤرشفة، وآخرها بتوصيتها', () => {
+    const { text } = open({
+      ...CONTRACTOR,
+      rating: {
+        count: 2,
+        averagePercent: 81.5,
+        averageGradeName: 'جيد جداً',
+        lastDate: '2026-12-20T00:00:00',
+        lastGradeName: 'جيد',
+        lastRecommendationName: 'الاستمرار مع إنذار',
+      },
+    });
+    expect(text()).toContain('من بطاقتين. آخرها 2026/12/20: جيد، والتوصية الاستمرار مع إنذار');
+  });
+
   it('asks for a reason before suspending, then shows why it cannot be picked', () => {
     const { button, el, http, sent, text, fixture } = open();
     button('إيقاف أو حرمان')!.click();

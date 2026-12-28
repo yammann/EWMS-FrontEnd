@@ -44,7 +44,7 @@
         <div><dt>الملاءة المالية</dt><dd class="num">{{ c.financialCapacityUsd | amount:1 }}</dd></div>
         <div><dt>العقود في كل الأفرع</dt><dd>{{ contractsAr(c.contractsCount) }}@if (c.contractsCount) { <span class="sub">القائم منها: {{ c.openContractsCount }}</span> }</dd></div>
         @if (c.rating; as r) {
-          <div><dt>التقييم</dt><dd>{{ r.averageGradeName }} <span class="num">({{ r.averagePercent | percent:1 }})</span><span class="sub">من {{ r.count }} بطاقة معتمدة</span></dd></div>
+          <div><dt>التقييم</dt><dd>{{ r.averageGradeName }} <span class="num">({{ r.averagePercent | percent:1 }})</span><span class="sub">من {{ cardsAr(r.count) }}. آخرها {{ r.lastDate | date:'yyyy/MM/dd' }}: {{ r.lastGradeName }}، والتوصية {{ r.lastRecommendationName }}</span></dd></div>
         }
         <div><dt>العنوان</dt><dd>{{ c.address || '—' }}</dd></div>
         @if (c.notes) { <div class="wide"><dt>ملاحظات</dt><dd>{{ c.notes }}</dd></div> }

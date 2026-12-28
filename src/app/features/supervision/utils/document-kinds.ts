@@ -53,6 +53,8 @@ const PAGES: Record<number, string> = {
   [DocumentKind.QualityReport]: '/supervision/quality-reports',
   [DocumentKind.PriceMatch]: '/supervision/price-matches',
   [DocumentKind.Penalty]: '/supervision/penalties',
+  [DocumentKind.InvestmentHandover]: '/supervision/investment-handovers',
+  [DocumentKind.Evaluation]: '/supervision/evaluations',
   [DocumentKind.ProvisionalAcceptance]: '/supervision/acceptances',
   [DocumentKind.FinalAcceptance]: '/supervision/acceptances',
 };

@@ -152,6 +152,52 @@ export const SUPERVISION_ROUTES: Routes = [
           ),
       },
       {
+        path: 'investment-handovers/:id',
+        canActivate: [permissionGuard],
+        data: {
+          anyPermission: [AppPermission.ViewSupervisionAcceptances, ...SUPERVISION_SIGN],
+          back: '/supervision/acceptances',
+        },
+        loadComponent: () =>
+          import('./pages/investment-handover-page/investment-handover-page').then(
+            (m) => m.InvestmentHandoverPage,
+          ),
+      },
+      {
+        path: 'evaluations/new',
+        canActivate: [permissionGuard],
+        data: {
+          permission: AppPermission.CreateSupervisionEvaluation,
+          back: '/supervision/acceptances',
+        },
+        loadComponent: () =>
+          import('./pages/evaluation-form-page/evaluation-form-page').then(
+            (m) => m.EvaluationFormPage,
+          ),
+      },
+      {
+        path: 'evaluations/:id',
+        canActivate: [permissionGuard],
+        data: {
+          anyPermission: [AppPermission.ViewSupervisionEvaluations, ...SUPERVISION_SIGN],
+          back: '/supervision/acceptances',
+        },
+        loadComponent: () =>
+          import('./pages/evaluation-page/evaluation-page').then((m) => m.EvaluationPage),
+      },
+      {
+        path: 'evaluations/:id/edit',
+        canActivate: [permissionGuard],
+        data: {
+          permission: AppPermission.EditSupervisionEvaluation,
+          back: '/supervision/acceptances',
+        },
+        loadComponent: () =>
+          import('./pages/evaluation-form-page/evaluation-form-page').then(
+            (m) => m.EvaluationFormPage,
+          ),
+      },
+      {
         path: 'price-matches/:id',
         canActivate: [permissionGuard],
         data: {

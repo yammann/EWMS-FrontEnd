@@ -1,4 +1,7 @@
+import { TestBed } from '@angular/core/testing';
 import { acceptanceFixture } from '../../testing/acceptance-fixture';
+import { evaluationFixture } from '../../testing/evaluation-fixture';
+import { handoverFixture } from '../../testing/handover-fixture';
 import { penaltyFixture } from '../../testing/penalty-fixture';
 import { priceMatchFixture } from '../../testing/price-match-fixture';
 import { qualityFixture } from '../../testing/quality-fixture';
@@ -44,6 +47,24 @@ describe('AcceptancesPage', () => {
     expect(el.querySelector('app-acceptance-form-dialog')!.textContent).toContain(
       'محضر استلام جديد',
     );
+  });
+
+  it('التسليم للاستثمار بنوعه ومستلمه، والتقييم بما قُيِّم منه', () => {
+    const t = supervisionTest({ query: { tab: 'handovers' } });
+    const { fixture, text, el } = t.create(AcceptancesPage);
+    t.answer('SupervisionInvestmentHandovers/GetAll', paged([handoverFixture()]));
+    fixture.detectChanges();
+    expect(text()).toContain('مرحلي');
+    expect(el.querySelector('td a.number')!.getAttribute('href')).toBe(
+      '/supervision/investment-handovers/46',
+    );
+    TestBed.resetTestingModule();
+    const other = supervisionTest({ query: { tab: 'evaluations' } });
+    const view = other.create(AcceptancesPage);
+    other.answer('SupervisionEvaluations/GetAll', paged([evaluationFixture()]));
+    view.fixture.detectChanges();
+    expect(view.text()).toContain('2 من 3 بنداً');
+    expect(view.el.querySelector('a[href="/supervision/evaluations/new"]')).not.toBeNull();
   });
 
   it('مطابقة الكشوف: الفروق والصافي، وإضافتها من تبويبها', () => {

@@ -107,6 +107,10 @@ export interface SupervisionContractorRating {
   count: number;
   averagePercent: number;
   averageGradeName: string;
+  /** آخر بطاقة مؤرشفة بتاريخها */
+  lastDate: string;
+  lastGradeName: string;
+  lastRecommendationName: string;
 }
 
 /** مقاول في قائمة الاختيار: بلا رقم وطني ولا هاتف. غير المؤهل يظهر بسببه ولا يُختار */

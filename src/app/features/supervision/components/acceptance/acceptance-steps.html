@@ -50,6 +50,7 @@
     @case (kinds.Penalty) { <app-penalty-form-dialog [contract]="from" (saved)="added($event.document)" (closed)="adding.set(0)" /> }
     @case (kinds.ProvisionalAcceptance) { <app-acceptance-form-dialog [presetKind]="kind" [contract]="from" (saved)="added($event.document)" (closed)="adding.set(0)" /> }
     @case (kinds.FinalAcceptance) { <app-acceptance-form-dialog [presetKind]="kind" [contract]="from" (saved)="added($event.document)" (closed)="adding.set(0)" /> }
+    @case (kinds.InvestmentHandover) { <app-handover-form-dialog [contract]="from" (saved)="added($event.document)" (closed)="adding.set(0)" /> }
     @default { <app-document-form-dialog [presetKind]="kind" [contract]="contract()" (saved)="added($event)" (closed)="adding.set(0)" /> }
   }
 }

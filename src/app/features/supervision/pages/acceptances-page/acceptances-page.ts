@@ -3,6 +3,9 @@ import { Router, RouterLink } from '@angular/router';
 import { PageHeader } from '@shared/ui/page-header';
 import { AcceptanceFormDialog } from '../../components/acceptance/acceptance-form-dialog';
 import { AcceptanceRecordsList } from '../../components/acceptance/acceptance-records-list';
+import { EvaluationsList } from '../../components/acceptance/evaluations-list';
+import { HandoverFormDialog } from '../../components/acceptance/handover-form-dialog';
+import { HandoversList } from '../../components/acceptance/handovers-list';
 import { PenaltiesList } from '../../components/acceptance/penalties-list';
 import { PenaltyFormDialog } from '../../components/acceptance/penalty-form-dialog';
 import { PriceMatchFormDialog } from '../../components/acceptance/price-match-form-dialog';
@@ -23,6 +26,9 @@ import { PageTab, activeTab } from '../../utils/page-tabs';
     PageTabs,
     AcceptanceFormDialog,
     AcceptanceRecordsList,
+    EvaluationsList,
+    HandoverFormDialog,
+    HandoversList,
     PenaltiesList,
     PenaltyFormDialog,
     PriceMatchFormDialog,
@@ -36,6 +42,8 @@ import { PageTab, activeTab } from '../../utils/page-tabs';
         @if (tab() === 'quality' && can().createQuality) { <a class="btn" routerLink="/supervision/quality-reports/new">+ تقرير جودة</a> }
         @if (tab() === 'prices' && can().createPriceMatch) { <button type="button" class="btn" (click)="adding.set(true)">+ مطابقة كشوف</button> }
         @if (tab() === 'penalties' && can().createPenalty) { <button type="button" class="btn" (click)="adding.set(true)">+ كتاب غرامة</button> }
+        @if (tab() === 'handovers' && can().createAcceptance) { <button type="button" class="btn" (click)="adding.set(true)">+ محضر تسليم</button> }
+        @if (tab() === 'evaluations' && can().createEvaluation) { <a class="btn" routerLink="/supervision/evaluations/new">+ بطاقة تقييم</a> }
       </app-page-header>
       <app-page-tabs [tabs]="tabs()" [active]="tab()" />
       @switch (tab()) {
@@ -43,12 +51,15 @@ import { PageTab, activeTab } from '../../utils/page-tabs';
         @case ('quality') { <app-quality-reports-list /> }
         @case ('prices') { <app-price-matches-list /> }
         @case ('penalties') { <app-penalties-list /> }
+        @case ('handovers') { <app-handovers-list /> }
+        @case ('evaluations') { <app-evaluations-list /> }
       }
       @if (adding()) {
         @switch (tab()) {
           @case ('records') { <app-acceptance-form-dialog (saved)="added($event.document)" (closed)="adding.set(false)" /> }
           @case ('prices') { <app-price-match-form-dialog (saved)="added($event.document)" (closed)="adding.set(false)" /> }
           @case ('penalties') { <app-penalty-form-dialog (saved)="added($event.document)" (closed)="adding.set(false)" /> }
+          @case ('handovers') { <app-handover-form-dialog (saved)="added($event.document)" (closed)="adding.set(false)" /> }
         }
       }
     </div>`,
@@ -68,6 +79,8 @@ export class AcceptancesPage {
       ...(can.viewQuality ? [{ id: 'quality', label: 'تقارير الجودة' }] : []),
       ...(can.viewPriceMatches ? [{ id: 'prices', label: 'مطابقة الكشوف' }] : []),
       ...(can.viewPenalties ? [{ id: 'penalties', label: 'الغرامات' }] : []),
+      ...(can.viewAcceptances ? [{ id: 'handovers', label: 'التسليم للاستثمار' }] : []),
+      ...(can.viewEvaluations ? [{ id: 'evaluations', label: 'تقييم المقاولين' }] : []),
     ];
   });
   tab = activeTab(this.tabs);
