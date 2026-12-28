@@ -3,7 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GOVERNORATES } from '@core/constants/governorates';
 import { orEmpty } from '@core/http/or-empty';
-import { countAr, daysAr } from '@core/utils/arabic-count';
+import { daysAr } from '@core/utils/arabic-count';
 import { Alert } from '@shared/ui/alert';
 import { DateInput } from '@shared/ui/date-input';
 import { EmptyState } from '@shared/ui/empty-state';
@@ -17,12 +17,10 @@ import {
   SupervisionProject,
 } from '../../data-access/supervision.models';
 import { orgBranches } from '../../utils/org-branches';
+import { contractsAr } from '../../utils/counts';
 import { PagedList } from '../../utils/paged-list';
 import { ProgressAxis } from '../common/progress-axis';
 import { SupervisionChip } from '../common/supervision-chip';
-
-const contractsAr = (n: number) =>
-  countAr(n, { zero: 'لا عقود', one: 'عقد واحد', two: 'عقدان', few: 'عقود', many: 'عقداً' });
 
 /** مشاريع الإشراف بفلاترها: الحالة والفرع التنفيذي والمحافظة وتاريخ أمر التنفيذ، و«أتابعها» */
 @Component({

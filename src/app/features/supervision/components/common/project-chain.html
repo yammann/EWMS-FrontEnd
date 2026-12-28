@@ -1,0 +1,25 @@
+<section class="panel chain-panel" aria-label="سير المشروع" [attr.aria-busy]="!ready()">
+  @if (ready()) {
+    @if (contracts().length > 1) {
+      <label class="inline-field which">العقد
+        <app-select [value]="current()?.id" #v (change)="picked.set(+v.value)" aria-label="العقد الذي تتبعه السلسلة">
+          @for (c of contracts(); track c.id) { <option [value]="c.id">{{ label(c) }}</option> }
+        </app-select>
+      </label>
+    }
+    <app-step-chain label="سير المشروع" [steps]="steps()" [group]="group()" />
+    <div class="next" [class.closed]="next()?.closed" aria-live="polite">
+      @if (next(); as n) {
+        <app-icon [name]="n.closed ? 'checkmark' : 'target'" [size]="18" />
+        <div class="what">
+          <strong class="title">@if (!n.closed) {<span>الخطوة التالية: </span>}{{ n.title }}</strong>
+          <p class="sub">{{ n.note }}@if (n.who) {<span> {{ n.who }}</span>}</p>
+        </div>
+        @if (n.action; as a) {
+          @if (a.run; as step) { <button type="button" class="btn btn-sm" (click)="run.emit(step)">{{ a.label }}</button> }
+          @else { <a class="btn btn-sm" [routerLink]="a.link" [queryParams]="a.query ?? null">{{ a.label }}</a> }
+        }
+      }
+    </div>
+  } @else { <p class="muted loading">جارٍ التحميل…</p> }
+</section>

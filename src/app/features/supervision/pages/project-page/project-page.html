@@ -37,6 +37,8 @@
           @if (p.canViewStudyFiles) { <a [routerLink]="[]" [queryParams]="{ tab: 'study' }">ملف الدراسة</a> }</span></p>
     }
 
+    <app-project-chain [project]="p" (run)="complete()" />
+
     <app-page-tabs [tabs]="tabs()" [active]="tab()" label="أقسام المشروع" />
 
     @switch (tab()) {

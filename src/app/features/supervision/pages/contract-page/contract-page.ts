@@ -16,11 +16,12 @@ import { ToastService } from '@shared/ui/toast.service';
 import { ExcelImport } from '../../components/common/excel-import';
 import { PageTabs } from '../../components/common/page-tabs';
 import { ProgressAxis } from '../../components/common/progress-axis';
+import { ProjectChain } from '../../components/common/project-chain';
 import { AcceptanceSteps } from '../../components/acceptance/acceptance-steps';
 import { SupervisionAttachments } from '../../components/common/supervision-attachments';
 import { SupervisionChip } from '../../components/common/supervision-chip';
 import { ContractDateDialog } from '../../components/contracts/contract-date-dialog';
-import { ContractStepper } from '../../components/contracts/contract-stepper';
+import { DocumentFormDialog } from '../../components/documents/document-form-dialog';
 import { DocumentsList } from '../../components/documents/documents-list';
 import { FindingsList } from '../../components/findings/findings-list';
 import { GuaranteesList } from '../../components/guarantees/guarantees-list';
@@ -37,13 +38,16 @@ import {
 import {
   AttachmentKind,
   Currency,
+  DocumentKind,
   SupervisionContract,
   SupervisionContractItem,
+  SupervisionDocument,
   SupervisionItemsImportReport,
   SupervisionOwner,
 } from '../../data-access/supervision.models';
-import { takesAcceptance } from '../../utils/document-kinds';
+import { documentLink, takesAcceptance } from '../../utils/document-kinds';
 import { PageTab, activeTab } from '../../utils/page-tabs';
+import { ChainRun } from '../../utils/project-next-step';
 import { RecordPage } from '../../utils/record-page';
 import { AmountPipe, PercentPipe, QuantityPipe } from '../../utils/supervision-format';
 
@@ -72,7 +76,7 @@ const REASONS: Record<
 };
 
 /**
- * صفحة العقد، مركز العمل عليه: سيره، ثم مدته وإنجازه على محور واحد، ثم تنبيهاته، ثم تبويباته.
+ * صفحة العقد، مركز العمل عليه: سيره وخطوته التالية، ثم مدته وإنجازه على محور واحد، ثم تنبيهاته، ثم تبويباته.
  * الأزرار من أعلام can… التي يعيدها الخادم مع العقد.
  */
 @Component({
@@ -93,7 +97,7 @@ const REASONS: Record<
     QuantityPipe,
     AcceptanceSteps,
     ContractDateDialog,
-    ContractStepper,
+    DocumentFormDialog,
     DocumentsList,
     FindingsList,
     MaterialsList,
@@ -104,6 +108,7 @@ const REASONS: Record<
     GuaranteesList,
     PageTabs,
     ProgressAxis,
+    ProjectChain,
     SupervisionAttachments,
     SupervisionChip,
   ],
@@ -139,6 +144,9 @@ export class ContractPage {
   dating = signal<'sign' | 'certify' | null>(null);
   asking = signal<ContractReasonAction | null>(null);
   importing = signal(false);
+  /** إضافة أمر المباشرة من سطر «الخطوة التالية» */
+  commencing = signal(false);
+  readonly commencement = DocumentKind.Commencement;
 
   page = new RecordPage<SupervisionContract>({
     fetch: (id) => this.service.get(id),
@@ -174,6 +182,17 @@ export class ContractPage {
       item.boqQuantity !== null &&
       item.quantity + (item.otherContractsQuantity ?? 0) > item.boqQuantity
     );
+  }
+
+  /** الخطوة التالية التي تُنفَّذ في نافذة هنا */
+  runStep(step: ChainRun) {
+    if (step === 'sign' || step === 'certify') this.dating.set(step);
+    else if (step === 'commence') this.commencing.set(true);
+  }
+
+  commenced(doc: SupervisionDocument) {
+    this.commencing.set(false);
+    void this.router.navigate(documentLink(doc));
   }
 
   dated(contract: SupervisionContract) {

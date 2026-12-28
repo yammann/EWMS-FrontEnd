@@ -3,7 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AppPermission, SITE_PAGE_ACCESS } from '@core/constants/access';
 import { AuthService } from '@core/services/auth.service';
-import { countAr, daysAr } from '@core/utils/arabic-count';
+import { daysAr } from '@core/utils/arabic-count';
 import { ActionIcon, ActionKind } from '@shared/ui/action-icon';
 import { Alert } from '@shared/ui/alert';
 import { ConfirmService } from '@shared/ui/confirm.service';
@@ -14,6 +14,7 @@ import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { BoqPanel } from '../../components/boq/boq-panel';
 import { PageTabs } from '../../components/common/page-tabs';
 import { ProgressAxis } from '../../components/common/progress-axis';
+import { ProjectChain } from '../../components/common/project-chain';
 import { SupervisionActivity } from '../../components/common/supervision-activity';
 import { SupervisionAttachments } from '../../components/common/supervision-attachments';
 import { SupervisionChip } from '../../components/common/supervision-chip';
@@ -31,6 +32,7 @@ import {
   SupervisionOwner,
   SupervisionProject,
 } from '../../data-access/supervision.models';
+import { contractsAr, guaranteesAr } from '../../utils/counts';
 import { PageTab, activeTab } from '../../utils/page-tabs';
 import { RecordPage } from '../../utils/record-page';
 
@@ -44,11 +46,6 @@ interface StatusMove {
   icon?: ActionKind;
   quiet?: boolean;
 }
-
-const contractsAr = (n: number) =>
-  countAr(n, { zero: 'لا عقود', one: 'عقد واحد', two: 'عقدان', few: 'عقود', many: 'عقداً' });
-const guaranteesAr = (n: number) =>
-  countAr(n, { zero: '', one: 'كفالة واحدة', two: 'كفالتان', few: 'كفالات', many: 'كفالة' });
 
 /** مشروع الإشراف: بياناته وحالته، وملف دراسته، وجدول كمياته، ومرفقاته وسجله. الأزرار من can… وallowedStatuses */
 @Component({
@@ -70,6 +67,7 @@ const guaranteesAr = (n: number) =>
     GuaranteesList,
     PageTabs,
     ProgressAxis,
+    ProjectChain,
     StudyPackagePanel,
     SupervisionActivity,
     SupervisionAttachments,
@@ -150,6 +148,8 @@ export class SupervisionProjectPage {
         label: 'إكمال المشروع',
         message: 'اكتمل المشروع',
         confirm: 'يُقفل المشروع بعد إكماله، ولا يُعدّل شيء فيه ما لم يُعد فتحه بسبب. إكماله؟',
+        // زره الظاهر في سطر «الخطوة التالية» متى حان، فلا يبدو هنا كأنه المطلوب الآن
+        quiet: true,
       },
       {
         status: ProjectStatus.Suspended,
@@ -192,6 +192,12 @@ export class SupervisionProjectPage {
   saved(project: SupervisionProject) {
     this.editing.set(false);
     this.page.show(project);
+  }
+
+  /** من سطر «الخطوة التالية» في السلسلة */
+  complete() {
+    const move = this.moves().find((m) => m.status === ProjectStatus.Completed);
+    if (move) void this.start(move);
   }
 
   async start(move: StatusMove) {

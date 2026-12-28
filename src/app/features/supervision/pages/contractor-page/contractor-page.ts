@@ -22,11 +22,9 @@ import {
   SupervisionContractor,
   SupervisionOwner,
 } from '../../data-access/supervision.models';
+import { contractsAr } from '../../utils/counts';
 import { RecordPage } from '../../utils/record-page';
 import { AmountPipe, PercentPipe } from '../../utils/supervision-format';
-
-const contractsAr = (n: number) =>
-  countAr(n, { zero: 'لا عقود', one: 'عقد واحد', two: 'عقدان', few: 'عقود', many: 'عقداً' });
 
 const cardsAr = (n: number) =>
   countAr(n, {

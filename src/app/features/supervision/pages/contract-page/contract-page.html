@@ -15,8 +15,6 @@
     </div>
     <div class="header-actions">
       @if (page.record(); as c) {
-        @if (c.canSign) { <button class="btn" type="button" [disabled]="!!page.pending()" (click)="dating.set('sign')">تسجيل التوقيع</button> }
-        @if (c.canCertify) { <button class="btn" type="button" [disabled]="!!page.pending()" (click)="dating.set('certify')">تسجيل التصديق</button> }
         @if (c.canEdit) { <a class="btn btn-ghost" [routerLink]="['/supervision/contracts', c.id, 'edit']"><app-action-icon kind="edit" /> تعديل</a> }
         @if (c.canReturnToPreparation) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="ask('ReturnToPreparation')">إعادة إلى الإعداد</button> }
         @if (c.canCancel) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="ask('Cancel')">إلغاء العقد</button> }
@@ -29,9 +27,10 @@
   @if (!asking()) { <app-alert [message]="page.actionError()" /> }
 
   @if (page.record(); as c) {
-    <section class="panel course">
-      <app-contract-stepper [contract]="c" />
-      @if (c.commencementDate) {
+    <app-project-chain [contract]="c" (run)="runStep($event)" />
+
+    @if (c.commencementDate) {
+      <section class="panel course">
         <app-progress-axis [elapsed]="c.followUp.elapsedPercent" [progress]="c.followUp.progressPercent" [measured]="c.followUp.progressIsMeasured" />
         <dl class="facts">
           <div><dt>المباشرة</dt><dd>{{ c.commencementDate | date:'yyyy/MM/dd' }}</dd></div>
@@ -45,8 +44,8 @@
             <div><dt>آخر زيارة</dt><dd>{{ c.followUp.lastVisitAt ? (c.followUp.lastVisitAt | date:'yyyy/MM/dd') : 'لا زيارات بعد' }}@if (c.followUp.nextVisitAt) { <span class="sub">القادمة {{ c.followUp.nextVisitAt | date:'yyyy/MM/dd' }}</span> }</dd></div>
           }
         </dl>
-      }
-    </section>
+      </section>
+    }
 
     @if (c.closingReason) {
       <p class="alert alert-warning state-note" role="status"><app-icon name="info" [size]="16" /><span><strong>العقد {{ c.statusName }}.</strong> السبب: {{ c.closingReason }}</span></p>
@@ -142,6 +141,7 @@
     }
 
     @if (dating(); as step) { <app-contract-date-dialog [contract]="c" [step]="step" (saved)="dated($event)" (closed)="dating.set(null)" /> }
+    @if (commencing()) { <app-document-form-dialog [presetKind]="commencement" [contract]="c" (saved)="commenced($event)" (closed)="commencing.set(false)" /> }
     @if (asking(); as action) {
       <app-reason-dialog [heading]="reasons[action].heading" [subheading]="c.title" [hint]="reasons[action].hint" [confirmLabel]="reasons[action].label" [busy]="page.pending() === action" [error]="page.actionError()"
                          (submitted)="withReason(action, $event)" (closed)="asking.set(null)" />
