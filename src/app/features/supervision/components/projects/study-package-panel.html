@@ -1,0 +1,51 @@
+<app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+@if (study(); as s) {
+  @if (s.openedVersion !== null && s.version > s.openedVersion) {
+    <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
+      <span><strong>للدراسة إصدار أحدث: V{{ s.version }}.</strong> فُتح هذا المشروع على V{{ s.openedVersion }}.
+        {{ s.deliveredAt ? 'ما يظهر هنا من الإصدار الأحدث.' : 'العمل عليه جارٍ في فرع الدراسات ولم يُسلَّم بعد.' }}</span></p>
+  }
+
+  <section class="panel">
+    <div class="panel-heading"><div><h2>الدراسة {{ s.code }}</h2><p>{{ s.name }}</p></div></div>
+    <dl class="facts">
+      <div><dt>الإصدار</dt><dd>V{{ s.version }}<span class="sub">{{ s.statusName }}</span></dd></div>
+      <div><dt>فرع الدراسة</dt><dd>{{ s.studyBranchName }}</dd></div>
+      <div><dt>منسقها</dt><dd>{{ s.coordinatorName || '—' }}</dd></div>
+      <div><dt>سُلّمت</dt><dd>{{ s.deliveredAt ? (s.deliveredAt | utc | date:'yyyy/MM/dd') : '—' }}@if (s.deliveredByName) { <span class="sub">{{ s.deliveredByName }}</span> }</dd></div>
+    </dl>
+  </section>
+
+  @if (files().length) {
+    <section class="panel">
+      <div class="panel-heading"><h2>الجدول الزمني وتقرير الجودة</h2></div>
+      <ul class="files">
+        @for (f of files(); track f.title) {
+          <li>
+            <app-icon name="docText" [size]="20" />
+            <span class="about"><strong>{{ f.title }}</strong><small class="muted">{{ f.fileName }}، {{ size(f.size) }}، {{ f.uploadedByName }}، {{ f.uploadedAt | utc | date:'yyyy/MM/dd' }}</small></span>
+            @if (f.contentType === 'application/pdf') { <button type="button" class="btn btn-ghost btn-sm" (click)="viewing.set(f)">معاينة</button> }
+            <button type="button" class="btn btn-ghost btn-sm" appAction="download" [iconSize]="15" [busy]="downloading() === f" busyLabel="جارٍ التنزيل…" (click)="download(f)">تنزيل</button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="panel">
+    <div class="panel-heading"><h2>المخططات <span class="count">({{ s.drawings.length }})</span></h2></div>
+    <app-study-archive-drawings [drawings]="s.drawings" [printable]="false" [files]="drawingFiles()" emptyText="لا مخططات في هذه الدراسة." />
+  </section>
+
+  @if (s.hasTimeline) {
+    <section class="panel">
+      <div class="panel-heading"><div><h2>الجدول التفاعلي</h2><p>انقر مهمة لتفاصيلها وارتباطاتها، واطوِ المهام الملخّصة أو ابحث فيها.</p></div></div>
+      <app-alert [message]="timelineError()" retryLabel="إعادة المحاولة" (retry)="loadTimeline()" />
+      @if (timeline(); as t) { <app-execution-schedule-gantt [timeline]="t" /> }
+      @else if (timelineLoading()) { <p class="muted" role="status">جارٍ قراءة الجدول…</p> }
+    </section>
+  }
+} @else if (loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+
+<app-file-preview [file]="viewing()" [load]="previewBlob" (closed)="viewing.set(null)" />

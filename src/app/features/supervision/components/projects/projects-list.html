@@ -1,0 +1,64 @@
+<div class="filters">
+  <div class="filters-row">
+    <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="الكود أو الاسم أو الجهة أو رقم أمر التنفيذ…" aria-label="بحث"
+           [value]="search()" (input)="search.set(q.value)">
+    <app-select [value]="status()" #s (change)="status.set(+s.value)" aria-label="الحالة">
+      <option value="0">كل الحالات</option>
+      @for (x of statuses(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+    </app-select>
+    @if (branches().length) {
+      <app-select [value]="branchId()" #b (change)="branchId.set(+b.value)" aria-label="فرع الإشراف">
+        <option value="0">كل الفروع</option>
+        @for (x of branches(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+      </app-select>
+    }
+    @if (executing().length > 1) {
+      <app-select [value]="executingId()" #e (change)="executingId.set(+e.value)" aria-label="الفرع التنفيذي">
+        <option value="0">كل الأفرع التنفيذية</option>
+        @for (x of executing(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+      </app-select>
+    }
+    <app-select [value]="governorate()" #g (change)="governorate.set(g.value)" aria-label="المحافظة">
+      <option value="">كل المحافظات</option>
+      @for (x of governorates; track x.code) { <option [value]="x.code">{{ x.name }}</option> }
+    </app-select>
+  </div>
+  <div class="filters-row">
+    <label class="inline-field"><input #m type="checkbox" [checked]="mine()" (change)="mine.set(m.checked)"> المشاريع التي أتابعها</label>
+    <label class="inline-field" title="تاريخ أمر التنفيذ">أمر التنفيذ من <app-date-input #f [value]="from()" [max]="to()" (change)="from.set(f.value)" aria-label="أمر التنفيذ من تاريخ" /></label>
+    <label class="inline-field">إلى <app-date-input #t [value]="to()" [min]="from()" (change)="to.set(t.value)" aria-label="أمر التنفيذ إلى تاريخ" /></label>
+    @if (hasFilter()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">مسح الفلاتر</button> }
+  </div>
+</div>
+
+<app-alert [message]="list.error()" retryLabel="إعادة المحاولة" (retry)="list.load()" />
+
+<section class="panel">
+  @if (list.loading() && !list.rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
+  @else if (!list.rows().length && !list.error()) {
+    <app-empty-state><h3>{{ hasFilter() ? 'لا نتائج مطابقة' : 'لا مشاريع بعد' }}</h3>
+      <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : 'يُفتح المشروع من دراسة مسلَّمة عند وصول أمر تنفيذها.' }}</p></app-empty-state>
+  } @else if (list.rows().length) {
+    <div class="table-wrap"><table>
+      <thead><tr><th>المشروع</th><th>أمر التنفيذ</th><th>الفرع التنفيذي</th><th>العقود</th><th>الإنجاز</th><th>الحالة</th></tr></thead>
+      <tbody>
+        @for (p of list.rows(); track p.id) {
+          <tr>
+            <td><a class="number mono" [routerLink]="['/supervision/projects', p.id]">{{ p.code }}</a>
+              <span class="cell-strong wrap block">{{ p.name }}</span>
+              <span class="sub">{{ p.ownerName }}، {{ p.governorateName }}@if (can().orgWide) {<span>، {{ p.branchName }}</span>}</span></td>
+            <td class="nowrap">{{ p.executionOrderNumber }}<span class="sub">{{ p.executionOrderDate | date:'yyyy/MM/dd' }}</span></td>
+            <td>{{ p.executingBranchName }}@if (p.followerName) { <span class="sub">يتابعه {{ p.followerName }}</span> }</td>
+            <td>{{ contractsAr(p.contractsCount) }}
+              @if (p.followUp.delayedContracts) { <span class="sub late">متأخر {{ daysAr(p.followUp.delayDays) }}</span> }</td>
+            <td><app-progress-axis compact [progress]="p.followUp.progressPercent" [measured]="p.followUp.progressIsMeasured" /></td>
+            <td><app-supervision-chip kind="project" [status]="p.status" [name]="p.statusName" />
+              @if (p.isStale) { <span class="sub soon">بلا تحديث منذ {{ p.lastActivityAt | date:'yyyy/MM/dd' }}</span> }
+              @if (p.hasNewerStudyVersion) { <span class="sub soon">للدراسة إصدار أحدث (V{{ p.studyCurrentVersion }})</span> }</td>
+          </tr>
+        }
+      </tbody>
+    </table></div>
+    <app-pager [sizes]="[]" [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" [disabled]="list.loading()" (pageChange)="list.goTo($event)" />
+  }
+</section>

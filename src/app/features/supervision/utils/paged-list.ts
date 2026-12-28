@@ -2,7 +2,7 @@ import { effect, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, debounceTime } from 'rxjs';
 import { PagedResult } from '@core/models/paged-result.model';
-import { liveReload } from '@core/services/live-reload';
+import { LiveTopic, liveReload } from '@core/services/live-reload';
 import { latestRequest } from '@shared/ui/track-request';
 
 const PAGE_SIZE = 20;
@@ -13,6 +13,8 @@ export interface PagedListOptions<T> {
   fetch: (query: object) => Observable<PagedResult<T>>;
   /** مفاتيح السجل الذي تخصه القائمة (قائمة داخل صفحة عقد أو مشروع)؛ بلا مفاتيح = كل تغيير في الإشراف */
   keys?: () => readonly string[];
+  /** مجالات التحديث اللحظي؛ الإشراف وحده افتراضياً */
+  topics?: readonly LiveTopic[];
 }
 
 /**
@@ -40,7 +42,7 @@ export class PagedList<T> {
       current = next;
       untracked(() => (first ? this.load() : changes.next()));
     });
-    liveReload('supervision', () => this.load(), { keys: options.keys });
+    liveReload(options.topics ?? 'supervision', () => this.load(), { keys: options.keys });
   }
 
   goTo(page: number) {

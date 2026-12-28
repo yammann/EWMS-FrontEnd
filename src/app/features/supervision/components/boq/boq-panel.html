@@ -1,0 +1,80 @@
+<app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <h2>جدول الكميات</h2>
+      <p>كل استيراد أو إدخال نسخة جديدة تصير المعمول بها. العقود القائمة تبقى على نسختها.</p>
+    </div>
+    @if (project().canImportBoq) {
+      <div class="actions">
+        <a class="btn btn-ghost" [routerLink]="['/supervision/projects', project().id, 'boq']">إدخال يدوي</a>
+        @if (boq(); as b) {
+          @if (b.isCurrent && !b.pricesHidden) { <a class="btn btn-ghost" [routerLink]="['/supervision/projects', project().id, 'boq']" [queryParams]="{ from: b.id }">نسخة من البنود الحالية</a> }
+        }
+        <button type="button" class="btn" appAction="upload" (click)="importing.set(true)">استيراد من Excel</button>
+      </div>
+    }
+  </div>
+
+  @if (!versions().length) {
+    @if (listing()) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
+    @else if (!error()) {
+      <app-empty-state><h3>لا جدول كميات بعد</h3><p>{{ project().canImportBoq ? 'نزّل القالب واملأه ثم استورده، أو أدخل البنود يدوياً.' : 'يستورده من يملك صلاحية جداول الكميات.' }}</p></app-empty-state>
+    }
+  } @else {
+    <div class="versions">
+      <label class="inline-field">النسخة
+        <app-select [value]="selectedId()" #v (change)="choose(+v.value)" aria-label="نسخة جدول الكميات">
+          @for (x of versions(); track x.id) { <option [value]="x.id">{{ x.versionNumber }}{{ x.isCurrent ? ' (المعمول بها)' : '' }} — {{ x.importedAt | date:'yyyy/MM/dd' }}</option> }
+        </app-select>
+      </label>
+      @if (boq(); as b) {
+        <div class="actions">
+          @if (can().exportBoq) {
+            <button type="button" class="btn btn-ghost btn-sm" appAction="download" [iconSize]="15" [busy]="busy() === 'export'" (click)="export(b, false)">تنزيل Excel</button>
+            <button type="button" class="btn btn-ghost btn-sm" appAction="download" [iconSize]="15" [busy]="busy() === 'pricing'" title="بلا أسعار، يملؤه المقاول" (click)="export(b, true)">نسخة للتسعير</button>
+          }
+          @if (b.canDelete) { <button type="button" class="btn btn-ghost btn-sm" appAction="delete" [iconSize]="15" [busy]="busy() === 'delete'" (click)="remove(b)">حذف النسخة</button> }
+        </div>
+      }
+    </div>
+
+    @if (boq(); as b) {
+      <p class="muted">{{ b.itemsCount }} بنداً، {{ b.sourceFileName ? 'من الملف ' + b.sourceFileName : 'إدخال يدوي' }}، أدخلها {{ b.importedByName }}.
+        @if (!b.pricesHidden) { <strong>المجموع التقديري {{ b.estimatedTotal | amount:b.currency }}</strong> }</p>
+      <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="بحث في البنود: الكود أو الوصف أو الباب…" aria-label="بحث في البنود" [value]="search()" (input)="search.set(q.value); pager.go(1)">
+      <div class="table-wrap"><table>
+        <thead><tr><th>الكود</th><th>الوصف</th><th>الوحدة</th><th>الكمية</th>
+          @if (hasContracted()) { <th>المتعاقد عليه</th><th>المتبقي</th> }
+          @if (!b.pricesHidden) { <th>السعر التقديري</th><th>الإجمالي</th> }</tr></thead>
+        <tbody>
+          @let rows = pager.items();
+          @for (i of rows; track i.id; let n = $index) {
+            @if (i.section && i.section !== rows[n - 1]?.section) { <tr class="section-row"><th [attr.colspan]="8" scope="colgroup">{{ i.section }}</th></tr> }
+            <tr>
+              <td class="mono">{{ i.code }}</td><td class="description">{{ i.description }}</td><td>{{ i.unit }}</td>
+              <td class="num">{{ i.quantity | quantity }}</td>
+              @if (hasContracted()) {
+                <td class="num">{{ i.contractedQuantity | quantity }}</td>
+                <td class="num" [class.late]="i.quantity < i.contractedQuantity">{{ i.quantity - i.contractedQuantity | quantity }}</td>
+              }
+              @if (!b.pricesHidden) { <td class="num nowrap">{{ i.estimatedUnitPrice | amount:b.currency }}</td><td class="num nowrap">{{ i.estimatedTotal | amount:b.currency }}</td> }
+            </tr>
+          } @empty { <tr><td colspan="8" class="muted-cell">لا بند يطابق البحث</td></tr> }
+        </tbody>
+      </table></div>
+      <app-pager [sizes]="pager.sizes" [page]="pager.page()" [pageSize]="pager.size()" [total]="pager.total()" (pageChange)="pager.go($event)" (sizeChange)="pager.setSize($event)" />
+    } @else if (loading()) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
+  }
+</section>
+
+@if (importing()) {
+  <app-excel-import heading="استيراد جدول الكميات" [send]="send" [template]="template" templateName="قالب-جدول-الكميات.xlsx" [option]="currency()" amountLabel="المجموع التقديري" [amountUnit]="currency() === 1 ? '$' : 'ل.س'"
+                    [effectNote]="versions().length ? 'تصير هذه النسخة هي المعمول بها، وتبقى النسخ السابقة والعقود المرتبطة بها كما هي.' : ''" (saved)="imported($event)" (closed)="importing.set(false)">
+    <label class="form-field"><span class="form-label">عملة الأسعار التقديرية</span>
+      <app-select [value]="currency()" #c (change)="currency.set(+c.value)">
+        @for (x of currencies(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+      </app-select></label>
+  </app-excel-import>
+}

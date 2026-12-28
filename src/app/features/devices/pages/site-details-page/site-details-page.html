@@ -52,6 +52,7 @@
     </section>
 
     @if (canViewStudies()) { <app-site-studies-panel [siteId]="s.id" /> }
+    @if (canViewSupervision()) { <app-site-supervision-panel [siteId]="s.id" /> }
 
     @if (canViewEntries()) { <app-site-entries-panel [siteId]="s.id" [siteName]="s.name" /> }
 

@@ -44,6 +44,7 @@ import {
   MANAGE_STUDY_LOOKUPS,
   STUDY_DOCUMENTS_VIEW,
   STUDY_SIGN,
+  SUPERVISION_PROJECTS_PAGE,
   SUPERVISION_SETTINGS_PAGE,
 } from '@core/constants/access';
 
@@ -286,6 +287,11 @@ export class MainLayout {
         title: 'الإشراف الهندسي',
         icon: 'cone',
         items: [
+          canAny(SUPERVISION_PROJECTS_PAGE) && {
+            path: '/supervision/projects',
+            label: 'مشاريع الإشراف',
+            icon: 'hammer',
+          },
           can(AppPermission.ViewSupervisionContractors) && {
             path: '/supervision/contractors',
             label: 'المقاولون',

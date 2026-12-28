@@ -1,0 +1,120 @@
+<app-modal size="lg" [heading]="heading()" [subheading]="project()?.code ?? study()?.code ?? ''" [busy]="saving()" (closed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="modal-body form-stack">
+      <app-alert [message]="error()" />
+
+      @if (study(); as s) {
+        <p class="context"><strong>{{ s.name }}</strong><br>{{ s.ownerName }}، {{ s.governorateName }}@if (s.area) {<span>، {{ s.area }}</span>}، {{ s.workTypeName }}. تُنسخ هذه البيانات من الدراسة ولا تُعدَّل بعدها.</p>
+      } @else if (project()?.studyProjectId) {
+        <p class="context"><strong>{{ project()!.name }}</strong><br>اسم المشروع وكوده وجهته ومحافظته من دراسته، فلا تُعدَّل هنا.</p>
+      }
+
+      @if (!project() && orgWide) {
+        <label class="form-field"><span class="form-label">فرع الإشراف</span>
+          <app-select formControlName="branchId">
+            <option [ngValue]="0" disabled>اختر الفرع…</option>
+            @for (b of branches(); track b.id) { <option [ngValue]="b.id">{{ b.name }}</option> }
+          </app-select>
+          @if (invalid('branchId')) { <small class="form-error">اختر الفرع</small> }</label>
+      }
+
+      <section class="form-section">
+        <h3>أمر التنفيذ</h3>
+        <div class="form-grid-2">
+          <label class="form-field"><span class="form-label">رقم أمر التنفيذ</span>
+            <input autocomplete="off" formControlName="executionOrderNumber" maxlength="50" dir="auto">
+            @if (invalid('executionOrderNumber')) { <small class="form-error">لا يُفتح المشروع قبل وصول رقم الأمر</small> }</label>
+          <label class="form-field"><span class="form-label">تاريخه</span>
+            <app-date-input formControlName="executionOrderDate" [max]="today" />
+            @if (invalid('executionOrderDate')) { <small class="form-error">أدخل تاريخ أمر التنفيذ</small> }</label>
+        </div>
+      </section>
+
+      @if (!fromStudy()) {
+        <section class="form-section">
+          <h3>المشروع</h3>
+          <div class="form-grid-2">
+            <label class="form-field"><span class="form-label">الكود</span>
+              <input autocomplete="off" formControlName="code" maxlength="100" dir="auto">
+              @if (invalid('code')) { <small class="form-error">اكتب كود المشروع</small> }</label>
+            <label class="form-field"><span class="form-label">طبيعة العمل</span>
+              <app-select formControlName="workType">
+                <option [ngValue]="0" disabled>اختر…</option>
+                @for (w of workTypes(); track w.value) { <option [ngValue]="w.value">{{ w.name }}</option> }
+              </app-select>
+              @if (invalid('workType')) { <small class="form-error">اختر طبيعة العمل</small> }</label>
+            <label class="form-field full"><span class="form-label">الاسم</span>
+              <input autocomplete="off" formControlName="name" maxlength="200">
+              @if (invalid('name')) { <small class="form-error">اكتب اسم المشروع</small> }</label>
+            <label class="form-field"><span class="form-label">الجهة المالكة</span>
+              <app-select formControlName="ownerBeneficiaryId">
+                <option [ngValue]="0" disabled>اختر الجهة…</option>
+                <option [ngValue]="typed">ليست في القائمة، أكتب اسمها</option>
+                @for (o of ownerOptions(); track o.id) { <option [ngValue]="o.id">{{ o.name }}</option> }
+              </app-select>
+              @if (invalid('ownerBeneficiaryId')) { <small class="form-error">اختر الجهة المالكة</small> }</label>
+            @if (form.controls.ownerBeneficiaryId.value === typed) {
+              <label class="form-field"><span class="form-label">اسم الجهة المالكة</span>
+                <input autocomplete="off" formControlName="ownerName" maxlength="200">
+                @if (invalid('ownerName')) { <small class="form-error">اكتب اسم الجهة</small> }</label>
+            }
+            <label class="form-field"><span class="form-label">الجهة الفرعية <small class="hint">(اختيارية)</small></span>
+              <app-select formControlName="subBeneficiaryId">
+                <option [ngValue]="0">بلا جهة فرعية</option>
+                <option [ngValue]="typed">أكتب اسمها</option>
+                @for (o of subOptions(); track o.id) { <option [ngValue]="o.id">{{ o.name }}</option> }
+              </app-select></label>
+            @if (form.controls.subBeneficiaryId.value === typed) {
+              <label class="form-field"><span class="form-label">اسم الجهة الفرعية</span><input autocomplete="off" formControlName="subOwnerName" maxlength="200"></label>
+            }
+            <label class="form-field"><span class="form-label">المحافظة</span>
+              <app-select formControlName="governorateCode" placeholder="اختر المحافظة">
+                @for (g of governorates; track g.code) { <option [value]="g.code">{{ g.name }}</option> }
+              </app-select>
+              @if (invalid('governorateCode')) { <small class="form-error">اختر المحافظة</small> }</label>
+            <label class="form-field"><span class="form-label">المنطقة</span><input autocomplete="off" formControlName="area" maxlength="200"></label>
+          </div>
+        </section>
+      }
+
+      <section class="form-section">
+        <h3>التنفيذ والمتابعة</h3>
+        <div class="form-grid-2">
+          <label class="form-field"><span class="form-label">الفرع التنفيذي</span>
+            <app-select formControlName="executingBranchId">
+              <option [ngValue]="0" disabled>اختر الفرع التنفيذي…</option>
+              @for (b of executing(); track b.id) { <option [ngValue]="b.id">{{ b.name }}</option> }
+            </app-select>
+            @if (invalid('executingBranchId')) { <small class="form-error">اختر الفرع التنفيذي</small> }
+            @else { <small class="hint">تُضاف الأفرع التنفيذية من إعدادات الإشراف.</small> }</label>
+          <label class="form-field"><span class="form-label">الموظف المتابع <small class="hint">(اختياري)</small></span>
+            <app-select formControlName="followerUserId">
+              <option [ngValue]="0">بلا متابع</option>
+              @for (e of employees(); track e.id) { <option [ngValue]="e.id">{{ e.name }}</option> }
+            </app-select>
+            <small class="hint">تصله تنبيهات المشروع. بلا متابع تصل إلى من يعدّل مشاريع الفرع.</small></label>
+          @if (studySite()) {
+            <div class="form-field"><span class="form-label">الموقع</span><span>{{ studySite() }} <small class="hint">(من الدراسة)</small></span></div>
+          } @else if (canPickSite) {
+            <label class="form-field"><span class="form-label">الموقع <small class="hint">(اختياري)</small></span>
+              <app-select formControlName="siteId">
+                <option [ngValue]="0">بلا موقع</option>
+                @for (s of siteOptions(); track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }
+              </app-select>
+              @if (fromStudy() && project()) { <small class="hint">إن كان للدراسة موقع فهو المعتمد.</small> }</label>
+          }
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h3>العقد مع الجهة المالكة</h3>
+        <div class="form-grid-2">
+          <label class="form-field"><span class="form-label">رقمه</span><input autocomplete="off" formControlName="ownerContractNumber" maxlength="50" dir="auto"></label>
+          <label class="form-field"><span class="form-label">تاريخه</span><app-date-input formControlName="ownerContractDate" /></label>
+          <label class="form-field full"><span class="form-label">ملاحظات</span><textarea rows="3" formControlName="notes" maxlength="2000"></textarea></label>
+        </div>
+      </section>
+    </div>
+    <app-form-actions [busy]="saving()" [label]="project() ? 'حفظ' : 'فتح المشروع'" (dismissed)="closed.emit()" />
+  </form>
+</app-modal>

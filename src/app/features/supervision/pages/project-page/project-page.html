@@ -1,0 +1,104 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">الإشراف الهندسي / المشاريع</span>
+      <h1 class="title">
+        @if (page.record(); as p) { {{ p.name }} <app-supervision-chip kind="project" [status]="p.status" [name]="p.statusName" /> }
+        @else { {{ page.loading() ? 'جارٍ التحميل…' : 'مشروع إشراف' }} }
+      </h1>
+      <p class="muted">@if (page.record(); as p) { <span class="mono">{{ p.code }}</span>، {{ p.ownerName }}، {{ p.governorateName }} } @else { &nbsp; }</p>
+    </div>
+    <div class="header-actions">
+      @if (page.record(); as p) {
+        @for (m of moves(); track m.label) {
+          <button class="btn" [class.btn-ghost]="m.quiet" type="button" [disabled]="!!page.pending()" (click)="start(m)">
+            @if (m.icon) { <app-action-icon [kind]="m.icon" /> } {{ m.label }}</button>
+        }
+        @if (p.canEdit) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="editing.set(true)"><app-action-icon kind="edit" /> تعديل</button> }
+      }
+    </div>
+  </header>
+
+  <app-alert [message]="page.error()" retryLabel="إعادة المحاولة" (retry)="page.load()" />
+  @if (!asking()) { <app-alert [message]="page.actionError()" /> }
+
+  @if (page.record(); as p) {
+    @if (p.statusReason) {
+      <p class="alert alert-warning state-note" role="status"><app-icon name="info" [size]="16" />
+        <span><strong>{{ p.statusName }}@if (p.statusChangedAt) {<span> منذ {{ p.statusChangedAt | date:'yyyy/MM/dd' }}</span>}.</strong> السبب: {{ p.statusReason }}</span></p>
+    }
+    @if (p.isStale) {
+      <p class="alert alert-warning state-note" role="status"><app-icon name="clock" [size]="16" />
+        <span><strong>بلا تحديث.</strong> آخر عمل مسجّل فيه {{ p.lastActivityAt | date:'yyyy/MM/dd' }}.</span></p>
+    }
+    @if (p.hasNewerStudyVersion && tab() !== 'study') {
+      <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
+        <span><strong>للدراسة إصدار أحدث: V{{ p.studyCurrentVersion }}.</strong> فُتح المشروع على V{{ p.studyVersion }}.
+          @if (p.canViewStudyFiles) { <a [routerLink]="[]" [queryParams]="{ tab: 'study' }">ملف الدراسة</a> }</span></p>
+    }
+
+    <app-page-tabs [tabs]="tabs()" [active]="tab()" label="أقسام المشروع" />
+
+    @switch (tab()) {
+      @case ('data') {
+        @if (p.contractsCount) {
+          <section class="panel">
+            <div class="panel-heading"><div><h2>سير التنفيذ</h2><p>من عقود المشروع الموقّعة، كل عقد بقدر قيمته.</p></div></div>
+            <app-progress-axis [progress]="p.followUp.progressPercent" [measured]="p.followUp.progressIsMeasured" />
+            <dl class="facts">
+              <div><dt>العقود</dt><dd>{{ contractsAr(p.contractsCount) }}@if (p.openContractsCount) { <span class="sub">القائم منها: {{ p.openContractsCount }}</span> }</dd></div>
+              <div><dt>المتأخرة عن مدتها</dt><dd [class.late]="p.followUp.delayedContracts">{{ contractsAr(p.followUp.delayedContracts) }}@if (p.followUp.delayedContracts) { <span class="sub">أكبر تأخير {{ daysAr(p.followUp.delayDays) }}</span> }</dd></div>
+              @if (p.followUp.openFindings !== null) {
+                <div><dt>آخر زيارة</dt><dd>{{ p.followUp.lastVisitAt ? (p.followUp.lastVisitAt | date:'yyyy/MM/dd') : 'لا زيارات بعد' }}@if (p.followUp.nextVisitAt) { <span class="sub">القادمة {{ p.followUp.nextVisitAt | date:'yyyy/MM/dd' }}</span> }</dd></div>
+                <div><dt>الملاحظات المفتوحة</dt><dd>{{ p.followUp.openFindings }}@if (p.followUp.overdueFindings) { <span class="sub late">فات موعد {{ p.followUp.overdueFindings }} منها</span> }</dd></div>
+              }
+            </dl>
+          </section>
+        }
+
+        <section class="panel">
+          <div class="panel-heading"><h2>أمر التنفيذ والمتابعة</h2></div>
+          <dl class="facts">
+            <div><dt>أمر التنفيذ</dt><dd>{{ p.executionOrderNumber }}<span class="sub">{{ p.executionOrderDate | date:'yyyy/MM/dd' }}</span></dd></div>
+            <div><dt>الفرع التنفيذي</dt><dd>{{ p.executingBranchName }}</dd></div>
+            <div><dt>الموظف المتابع</dt><dd>{{ p.followerName || 'بلا متابع' }}</dd></div>
+            <div><dt>فرع الإشراف</dt><dd>{{ p.branchName }}</dd></div>
+          </dl>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading"><div><h2>المشروع</h2>
+            <p>@if (p.studyProjectId) { منسوخ من دراسته عند الفتح.
+              @if (canOpenStudy()) { <a [routerLink]="['/studies/projects', p.studyProjectId]">صفحة الدراسة</a> } } @else { مشروع قائم بلا دراسة. }</p></div></div>
+          <dl class="facts">
+            <div><dt>الجهة المالكة</dt><dd>{{ p.ownerName }}@if (p.subOwnerName) { <span class="sub">{{ p.subOwnerName }}</span> }</dd></div>
+            <div><dt>طبيعة العمل</dt><dd>{{ p.workTypeName }}</dd></div>
+            <div><dt>المكان</dt><dd>{{ p.governorateName }}@if (p.area) { <span class="sub">{{ p.area }}</span> }</dd></div>
+            <div><dt>الموقع</dt><dd>@if (p.siteId && canOpenSite()) { <a [routerLink]="['/devices/sites', p.siteId]">{{ p.siteName }}</a> } @else { {{ p.siteName || '—' }} }</dd></div>
+            <div><dt>العقد مع الجهة المالكة</dt><dd>{{ p.ownerContractNumber || '—' }}@if (p.ownerContractDate) { <span class="sub">{{ p.ownerContractDate | date:'yyyy/MM/dd' }}</span> }</dd></div>
+            @if (p.notes) { <div class="wide"><dt>ملاحظات</dt><dd>{{ p.notes }}</dd></div> }
+          </dl>
+          <p class="hint">فتحه {{ p.createdByName }} في {{ p.createdAt | date:'yyyy/MM/dd' }}</p>
+        </section>
+
+        @if (completionBlock()) { <p class="hint">{{ completionBlock() }}</p> }
+        @if (p.canDelete) {
+          <section class="panel danger-zone">
+            <p class="muted">يُحذف المشروع ما دام فارغاً: بلا جدول كميات ولا عقود ولا وثائق ولا مرفقات. غير ذلك يُلغى بسبب.</p>
+            <button class="btn btn-danger" type="button" [disabled]="!!page.pending()" (click)="remove(p)"><app-delete-action-content [busy]="page.pending() === 'delete'" /></button>
+          </section>
+        }
+      }
+      @case ('study') { <app-study-package-panel [projectId]="p.id" [studyProjectId]="p.studyProjectId!" /> }
+      @case ('boq') { <app-boq-panel [project]="p" /> }
+      @case ('attachments') { <app-supervision-attachments [ownerType]="owner" [ownerId]="p.id" [canWrite]="p.canEdit" /> }
+      @case ('log') { <app-supervision-activity owner="project" [ownerId]="p.id" /> }
+    }
+
+    @if (editing()) { <app-supervision-project-form-dialog [project]="p" (saved)="saved($event)" (closed)="editing.set(false)" /> }
+    @if (asking(); as m) {
+      <app-reason-dialog [heading]="m.reason!.heading" [subheading]="p.name" [hint]="m.reason!.hint" [confirmLabel]="m.label" [busy]="page.pending() === 'status'" [error]="page.actionError()"
+                         (submitted)="move(m, $event)" (closed)="asking.set(null)" />
+    }
+  } @else if (page.loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+</div>

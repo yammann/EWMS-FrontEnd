@@ -18,6 +18,7 @@ import { DevicePassword } from '../../components/device-password';
 import { InstallStatus } from '../../components/install-status';
 import { LinkedTasks } from '@features/task-board';
 import { SiteStudiesPanel } from '@features/studies';
+import { SiteSupervisionPanel } from '@features/supervision';
 import { AppPermission } from '@core/constants/access';
 import { AuthService } from '@core/services/auth.service';
 import { MapLayersService, SiteEntriesPanel } from '@features/map-layers';
@@ -48,6 +49,7 @@ import { liveReload } from '@core/services/live-reload';
     LinkedTasks,
     SiteEntriesPanel,
     SiteStudiesPanel,
+    SiteSupervisionPanel,
     Pager,
   ],
   styleUrls: [
@@ -67,6 +69,10 @@ export class SiteDetailsPage {
   private auth = inject(AuthService);
   /** بطاقة مشاريع الدراسات */
   canViewStudies = computed(() => this.auth.hasPermission(AppPermission.ViewStudyProjects));
+  /** بطاقة مشاريع الإشراف */
+  canViewSupervision = computed(() =>
+    this.auth.hasPermission(AppPermission.ViewSupervisionProjects),
+  );
   /** سجل الموقع وإدارته: صلاحيات سجل المواقع (لا مشاريع الدراسات وحدها) */
   canViewSiteRegistry = computed(() => this.service.siteAccess().canView);
   /** معلومات الفروع (طبقاتها) على الموقع — لمن يملك أي صلاحية سجلات */

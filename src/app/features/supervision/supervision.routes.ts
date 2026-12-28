@@ -1,5 +1,9 @@
 import { Routes } from '@angular/router';
-import { AppPermission, SUPERVISION_SETTINGS_PAGE } from '@core/constants/access';
+import {
+  AppPermission,
+  SUPERVISION_PROJECTS_PAGE,
+  SUPERVISION_SETTINGS_PAGE,
+} from '@core/constants/access';
 import { permissionGuard } from '@core/guards/permission.guard';
 
 /**
@@ -10,6 +14,27 @@ export const SUPERVISION_ROUTES: Routes = [
   {
     path: 'supervision',
     children: [
+      {
+        path: 'projects',
+        canActivate: [permissionGuard],
+        data: { anyPermission: SUPERVISION_PROJECTS_PAGE },
+        loadComponent: () =>
+          import('./pages/projects-page/projects-page').then((m) => m.SupervisionProjectsPage),
+      },
+      {
+        path: 'projects/:id',
+        canActivate: [permissionGuard],
+        data: { permission: AppPermission.ViewSupervisionProjects, back: '/supervision/projects' },
+        loadComponent: () =>
+          import('./pages/project-page/project-page').then((m) => m.SupervisionProjectPage),
+      },
+      {
+        path: 'projects/:id/boq',
+        canActivate: [permissionGuard],
+        data: { permission: AppPermission.ImportSupervisionBoq, back: '/supervision/projects' },
+        loadComponent: () =>
+          import('./pages/boq-entry-page/boq-entry-page').then((m) => m.BoqEntryPage),
+      },
       {
         path: 'contractors',
         canActivate: [permissionGuard],
