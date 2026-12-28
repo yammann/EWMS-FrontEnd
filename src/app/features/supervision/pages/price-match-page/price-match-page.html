@@ -1,0 +1,66 @@
+<app-acceptance-page section="مطابقة الكشوف" [page]="page">
+  <ng-container ngProjectAs="[actions]">
+    @if (page.record(); as r) {
+      @if (r.document.canEdit) {
+        <a class="btn" [class.btn-ghost]="r.statementsTotal" [routerLink]="['/supervision/price-matches', r.document.id, 'lines']">{{ r.statementsTotal ? 'تعديل كميات الكشوف' : 'إدخال كميات الكشوف' }}</a>
+        <button type="button" class="btn btn-ghost" appAction="upload" [disabled]="!!page.pending()" (click)="importing.set(true)">استيراد من Excel</button>
+        <button type="button" class="btn btn-ghost" [disabled]="!!page.pending()" (click)="editing.set(true)"><app-action-icon kind="edit" /> تعديل البيانات</button>
+      }
+    }
+  </ng-container>
+
+  @if (page.record(); as r) {
+    <section class="panel">
+      <div class="panel-heading"><h2>الخلاصة المالية</h2></div>
+      <dl class="facts">
+        <div><dt>صافي التعديل</dt><dd [class.late]="r.net < 0">{{ r.net | net:r.currency }}<span class="sub">{{ r.document.canEdit ? 'بالكميات المعتمدة والأسعار الآن' : 'كما أُرسلت للتوقيع' }}</span></dd></div>
+        <div><dt>يُحسم من المقاول</dt><dd class="num">{{ r.toDeduct | amount:r.currency }}</dd></div>
+        <div><dt>يُضاف للمقاول</dt><dd class="num">{{ r.toAdd | amount:r.currency }}</dd></div>
+        <div><dt>قيمة المعتمد ميدانياً</dt><dd class="num">{{ r.approvedTotal | amount:r.currency }}<span class="sub">بأسعار العقد</span></dd></div>
+        <div><dt>قيمة الكشوف</dt><dd class="num">{{ r.statementsTotal | amount:r.currency }}<span class="sub">بأسعار العقد</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><h2>المراجع</h2></div>
+      <dl class="facts">
+        <div><dt>تقرير الكميات المعتمد</dt><dd>@if (can().viewQuantities) { <a class="mono" [routerLink]="['/supervision/quantities', r.quantityReportId]">{{ r.quantityReportNumber }}</a> } @else { <span class="mono">{{ r.quantityReportNumber }}</span> }<span class="sub">{{ r.quantityReportKindName }}، حتى {{ r.measuredTo | date:'yyyy/MM/dd' }}</span></dd></div>
+        <div><dt>كتاب انتهاء الأعمال</dt><dd>@if (r.endOfWorksNumber) { <span class="mono">{{ r.endOfWorksNumber }}</span><span class="sub">{{ r.endOfWorksDate | date:'yyyy/MM/dd' }}</span> } @else { — }</dd></div>
+        <div><dt>الكشف المالي النهائي</dt><dd>{{ r.finalStatementNumber || '—' }}@if (r.finalStatementDate) { <span class="sub">{{ r.finalStatementDate | date:'yyyy/MM/dd' }}</span> }</dd></div>
+        <div><dt>عدد الكشوف</dt><dd class="num">{{ r.statementsCount }}</dd></div>
+        @if (r.document.summary) { <div class="wide"><dt>ملاحظات</dt><dd>{{ r.document.summary }}</dd></div> }
+      </dl>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><h2>مطابقة البنود @if (r.linesCount) { <span class="count">({{ r.linesCount }})</span> }</h2>
+        @if (r.differencesCount) { <label class="inline-field"><input #o type="checkbox" [checked]="differentOnly()" (change)="differentOnly.set(o.checked)"> المختلفة وحدها ({{ r.differencesCount }})</label> }
+      </div>
+      @if (!r.lines.length) { <app-empty-state><h3>لا بنود في المطابقة</h3>@if (r.document.canEdit) { <p>أدخل كميات الكشوف في الشبكة، أو نزّل القالب ببنود العقد واملأه ثم استورده.</p> }</app-empty-state> }
+      @else {
+        <div class="table-wrap"><table>
+          <thead><tr><th>الكود</th><th>البند</th><th>الوحدة</th><th>في الكشوف</th><th>المعتمدة ميدانياً</th><th>الفرق</th><th>السعر الإفرادي</th><th>حسم أو إضافة</th></tr></thead>
+          <tbody>
+            @for (l of lines.items(); track l.contractItemId) {
+              <tr>
+                <td class="mono">{{ l.code }}</td><td class="description">{{ l.description }}@if (l.note) { <span class="sub">{{ l.note }}</span> }</td><td>{{ l.unit }}</td>
+                <td class="num">{{ l.statementsQuantity | quantity }}</td>
+                <td class="num">{{ l.approvedQuantity | quantity }}</td>
+                <td class="num"><bdi dir="ltr" [class.late]="l.difference < 0">{{ l.difference | quantity }}</bdi></td>
+                <td class="num nowrap">{{ l.unitPrice | amount:r.currency }}</td>
+                <td class="nowrap" [class.late]="l.difference < 0">{{ l.difference ? (l.differenceValue | net:r.currency) : '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table></div>
+        <app-pager [sizes]="lines.sizes" [page]="lines.page()" [pageSize]="lines.size()" [total]="lines.total()" (pageChange)="lines.go($event)" (sizeChange)="lines.setSize($event)" />
+      }
+    </section>
+
+    @if (editing()) { <app-price-match-form-dialog [match]="r" (saved)="saved($event)" (closed)="editing.set(false)" /> }
+    @if (importing()) {
+      <app-excel-import heading="استيراد كميات الكشوف" [send]="send" [template]="template" [templateName]="'كشوف-' + r.document.number + '.xlsx'" amountLabel="قيمة كميات الملف بأسعار العقد"
+                        [effectNote]="r.statementsTotal ? 'تحل كميات الملف محل كميات الكشوف المكتوبة كلها.' : ''" (saved)="imported($event)" (closed)="importing.set(false)" />
+    }
+  }
+</app-acceptance-page>

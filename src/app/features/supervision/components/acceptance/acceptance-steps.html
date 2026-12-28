@@ -45,6 +45,7 @@
   @let from = contract() ?? progress()!.contract;
   @switch (kind) {
     @case (kinds.QuantitySurvey) { <app-quantity-form-dialog [kind]="kind" [contract]="from" (saved)="added($event.document)" (closed)="adding.set(0)" /> }
+    @case (kinds.PriceMatch) { <app-price-match-form-dialog [contract]="from" (saved)="added($event.document)" (closed)="adding.set(0)" /> }
     @case (kinds.MaterialMatch) { <app-material-form-dialog [kind]="kind" [contract]="from" (saved)="added($event.document)" (closed)="adding.set(0)" /> }
     @default { <app-document-form-dialog [presetKind]="kind" [contract]="contract()" (saved)="added($event)" (closed)="adding.set(0)" /> }
   }

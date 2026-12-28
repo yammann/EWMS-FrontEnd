@@ -1,0 +1,41 @@
+<div class="page">
+  <app-page-header eyebrow="الإشراف الهندسي / مطابقة الكشوف" heading="كميات الكشوف" [subtitle]="match() ? match()!.document.number + '، ' + match()!.document.contract?.title : 'كما في الكشوف المالية للعقد'" />
+  <app-alert [message]="loadError()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+  @if (loading()) { <app-empty-state panel>جارٍ تحميل بنود العقد…</app-empty-state> }
+  @else if (match(); as m) {
+    <section class="panel">
+      <form appPageForm [formGroup]="form" (ngSubmit)="save()">
+        <p class="context">اكتب الكمية الإجمالية من كل بند في الكشوف المالية كلها. تُقارن بالمعتمد ميدانياً في {{ m.quantityReportKindName }} <span class="mono">{{ m.quantityReportNumber }}</span>. ما زاد منها على المعتمد يُحسم من المقاول، وما نقص يُضاف له.</p>
+        <div class="filters-row">
+          <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="كود البند أو وصفه…" aria-label="بحث في البنود" [value]="search()" (input)="find(q.value)" (keydown.enter)="$event.preventDefault()">
+          <span class="hint">كُتبت كميات {{ writtenCount() }} من {{ lines.count() }} بنداً.</span>
+        </div>
+        <div class="rows">
+          @for (x of lines.rows(); track x.group) {
+            @let item = x.group.controls.item.value;
+            @let left = difference(x.group);
+            <fieldset class="row" [formGroup]="x.group">
+              <div class="fixed"><strong><span class="mono">{{ item.code }}</span> {{ item.description }}</strong>
+                <span class="hint">{{ item.unit }}، سعر الوحدة {{ item.unitPrice | amount:m.currency }}</span></div>
+              <div class="after">المعتمدة ميدانياً<strong>{{ item.approvedQuantity | quantity }}</strong></div>
+              <label class="form-field"><span class="form-label">في الكشوف</span><input autocomplete="off" type="number" min="0" step="any" placeholder="0" formControlName="statements"></label>
+              <div class="after">الفرق<strong [class.late]="left < 0"><bdi dir="ltr">{{ left | quantity }}</bdi></strong>@if (left) { <span [class.late]="left < 0">{{ left * item.unitPrice | net:m.currency }}</span> }</div>
+              <label class="form-field note"><span class="form-label">ملاحظة</span><input autocomplete="off" formControlName="note" maxlength="500"></label>
+              @if (x.group.invalid && (x.group.touched || x.group.dirty)) { <small class="form-error">الكمية رقم غير سالب، بثلاث منازل على الأكثر</small> }
+            </fieldset>
+          } @empty { <p class="rows-empty">لا بند يطابق البحث.</p> }
+        </div>
+        @if (lines.shownCount() > lines.pageSize) { <app-pager [sizes]="[]" [page]="lines.page()" [pageSize]="lines.pageSize" [total]="lines.shownCount()" (pageChange)="lines.page.set($event)" /> }
+        <app-alert [message]="error()" />
+        <footer class="rows-foot">
+          <span class="hint">البند الذي لا يرد في الكشوف يُترك فارغاً، وقيمته صفر فيها.</span>
+          <div class="actions">
+            <a class="btn btn-ghost" [routerLink]="['/supervision/price-matches', id]">إلغاء</a>
+            <button type="submit" appAction="save" [busy]="saving()" busyLabel="جارٍ الحفظ…">حفظ الكميات</button>
+          </div>
+        </footer>
+      </form>
+    </section>
+  }
+</div>

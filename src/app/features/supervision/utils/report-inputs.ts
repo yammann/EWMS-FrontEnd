@@ -2,6 +2,9 @@ import {
   SupervisionMaterialLineInput,
   SupervisionMaterialReport,
   SupervisionMaterialReportInput,
+  SupervisionPriceMatch,
+  SupervisionPriceMatchInput,
+  SupervisionPriceMatchLineInput,
   SupervisionQuantityLineInput,
   SupervisionQuantityReport,
   SupervisionQuantityReportInput,
@@ -28,6 +31,23 @@ export const quantityInput = (
   people: null,
   lines,
   rowVersion: r.document.rowVersion,
+});
+
+/** مطابقة الكشوف كما هي مع كميات الكشوف الجديدة */
+export const priceMatchInput = (
+  m: SupervisionPriceMatch,
+  lines: SupervisionPriceMatchLineInput[],
+): SupervisionPriceMatchInput => ({
+  contractId: m.document.contract!.id,
+  paperNumber: m.document.paperNumber,
+  documentDate: day(m.document.documentDate)!,
+  summary: m.document.summary,
+  quantityReportId: m.quantityReportId,
+  statementsCount: m.statementsCount,
+  finalStatementNumber: m.finalStatementNumber,
+  finalStatementDate: day(m.finalStatementDate),
+  lines,
+  rowVersion: m.document.rowVersion,
 });
 
 /** تقرير المواد كما هو مع مواده الجديدة */

@@ -10,14 +10,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { map } from 'rxjs';
 import { orEmpty } from '@core/http/or-empty';
 import { localDateInput } from '@core/utils/format';
 import { Alert } from '@shared/ui/alert';
 import { DateInput } from '@shared/ui/date-input';
 import { FormActions } from '@shared/ui/form-actions';
 import { Modal } from '@shared/ui/modal';
-import { SearchSelect, SelectOption, SelectSearch } from '@shared/ui/search-select';
+import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { ToastService } from '@shared/ui/toast.service';
 import { trackRequest } from '@shared/ui/track-request';
 import { SupervisionAccess } from '../../data-access/supervision-access';
@@ -31,6 +30,7 @@ import {
 } from '../../data-access/supervision.models';
 import { ContractPicker, ContractRef, contractLabel } from '../../utils/contract-picker';
 import { MAX_PEOPLE, PersonForm, peopleValue, personForm } from '../../utils/people-form';
+import { quantityReportSearch } from '../../utils/quantity-report-search';
 import { formReady } from '../../utils/reveal-invalid';
 import { PeopleFields } from '../documents/people-fields';
 
@@ -104,18 +104,7 @@ export class MaterialFormDialog implements OnInit {
   });
 
   /** محاضر حصر العقد نفسه */
-  findReports: SelectSearch = (term) =>
-    this.service
-      .quantities({ search: term || null, contractId: this.form.controls.contractId.value })
-      .pipe(
-        map(({ items }) =>
-          items.map((r) => ({
-            value: r.document.id,
-            label: r.document.number,
-            hint: `${r.document.kindName}، حتى ${r.periodTo.slice(0, 10).replaceAll('-', '/')}، ${r.document.statusName}`,
-          })),
-        ),
-      );
+  findReports = quantityReportSearch(this.service, () => this.form.controls.contractId.value);
 
   constructor() {
     const c = this.form.controls;

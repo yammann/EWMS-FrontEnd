@@ -99,6 +99,13 @@ export class DocumentHeader {
     const { signaturesCount, signedCount } = this.doc();
     return signaturesCount > 0 && signedCount === signaturesCount;
   });
+  /** ما يمنع الإرسال ملاحظات العقد المفتوحة: رابط إليها لمن يراها كلها */
+  findingsBlock = computed(
+    () =>
+      !!this.doc().submitBlockedReason?.includes('ملاحظات مفتوحة') &&
+      this.can().viewContracts &&
+      this.can().viewAllVisits,
+  );
   undoHint = computed(() => {
     if (!this.signing()) return EFFECTS[this.doc().kind]?.undo ?? '';
     return this.doc().signedCount

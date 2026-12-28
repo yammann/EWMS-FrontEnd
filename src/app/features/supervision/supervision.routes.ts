@@ -140,6 +140,28 @@ export const SUPERVISION_ROUTES: Routes = [
           ),
       },
       {
+        path: 'price-matches/:id',
+        canActivate: [permissionGuard],
+        data: {
+          anyPermission: [AppPermission.ViewSupervisionPriceMatches, ...SUPERVISION_SIGN],
+          back: '/supervision/acceptances',
+        },
+        loadComponent: () =>
+          import('./pages/price-match-page/price-match-page').then((m) => m.PriceMatchPage),
+      },
+      {
+        path: 'price-matches/:id/lines',
+        canActivate: [permissionGuard],
+        data: {
+          permission: AppPermission.EditSupervisionPriceMatch,
+          back: '/supervision/acceptances',
+        },
+        loadComponent: () =>
+          import('./pages/price-match-entry-page/price-match-entry-page').then(
+            (m) => m.PriceMatchEntryPage,
+          ),
+      },
+      {
         path: 'approvals',
         canActivate: [permissionGuard],
         data: { anyPermission: SUPERVISION_SIGN },

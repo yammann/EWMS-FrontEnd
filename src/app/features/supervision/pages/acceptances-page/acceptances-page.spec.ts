@@ -1,3 +1,4 @@
+import { priceMatchFixture } from '../../testing/price-match-fixture';
 import { qualityFixture } from '../../testing/quality-fixture';
 import { paged, supervisionTest } from '../../testing/supervision-testing';
 import { AcceptancesPage } from './acceptances-page';
@@ -17,6 +18,23 @@ describe('AcceptancesPage', () => {
     expect(text()).toContain('مطابق 4');
     expect(el.querySelector('.sub.late')!.textContent).toContain('غير مطابق 2');
     expect(text()).toContain('أُغلق منها 1');
+  });
+
+  it('مطابقة الكشوف: الفروق والصافي، وإضافتها من تبويبها', () => {
+    const t = supervisionTest({ query: { tab: 'prices' } });
+    const { fixture, text, el, button } = t.create(AcceptancesPage);
+    t.answer('SupervisionPriceMatches/GetAll', paged([priceMatchFixture()]));
+    fixture.detectChanges();
+    expect(el.querySelector('td a.number')!.getAttribute('href')).toBe(
+      '/supervision/price-matches/43',
+    );
+    expect(text()).toContain('2من 3 بنداً');
+    expect(text()).toContain('حسم 50');
+    button('مطابقة كشوف')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('app-price-match-form-dialog')!.textContent).toContain(
+      'مطابقة كشوف جديدة',
+    );
   });
 
   it('زر الإضافة لمن يملكها وحده، والقائمة الفارغة تقول ما يُكتب فيها', () => {

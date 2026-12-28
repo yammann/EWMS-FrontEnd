@@ -1,23 +1,41 @@
-import { Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { PageHeader } from '@shared/ui/page-header';
+import { PriceMatchFormDialog } from '../../components/acceptance/price-match-form-dialog';
+import { PriceMatchesList } from '../../components/acceptance/price-matches-list';
 import { QualityReportsList } from '../../components/acceptance/quality-reports-list';
 import { PageTabs } from '../../components/common/page-tabs';
 import { SupervisionAccess } from '../../data-access/supervision-access';
+import { SupervisionDocument } from '../../data-access/supervision.models';
+import { documentLink } from '../../utils/document-kinds';
 import { PageTab, activeTab } from '../../utils/page-tabs';
 
 /** وثائق استلام كل العقود، لكل نوع تبويب بصلاحيته. وخطوات العقد الواحد في صفحته */
 @Component({
   selector: 'app-acceptances-page',
-  imports: [RouterLink, PageHeader, PageTabs, QualityReportsList],
+  imports: [
+    RouterLink,
+    PageHeader,
+    PageTabs,
+    PriceMatchFormDialog,
+    PriceMatchesList,
+    QualityReportsList,
+  ],
   template: `
     <div class="page">
       <app-page-header eyebrow="الإشراف الهندسي" heading="الاستلام" subtitle="من تقارير اللجان ومطابقاتها إلى محضري الاستلام وتقييم المقاول">
         @if (tab() === 'quality' && can().createQuality) { <a class="btn" routerLink="/supervision/quality-reports/new">+ تقرير جودة</a> }
+        @if (tab() === 'prices' && can().createPriceMatch) { <button type="button" class="btn" (click)="adding.set(true)">+ مطابقة كشوف</button> }
       </app-page-header>
       <app-page-tabs [tabs]="tabs()" [active]="tab()" />
       @switch (tab()) {
         @case ('quality') { <app-quality-reports-list /> }
+        @case ('prices') { <app-price-matches-list /> }
+      }
+      @if (adding()) {
+        @switch (tab()) {
+          @case ('prices') { <app-price-match-form-dialog (saved)="added($event.document)" (closed)="adding.set(false)" /> }
+        }
       }
     </div>`,
   styleUrls: [
@@ -26,10 +44,22 @@ import { PageTab, activeTab } from '../../utils/page-tabs';
   ],
 })
 export class AcceptancesPage {
+  private router = inject(Router);
+
   can = inject(SupervisionAccess).can;
   tabs = computed<PageTab[]>(() => {
     const can = this.can();
-    return [...(can.viewQuality ? [{ id: 'quality', label: 'تقارير الجودة' }] : [])];
+    return [
+      ...(can.viewQuality ? [{ id: 'quality', label: 'تقارير الجودة' }] : []),
+      ...(can.viewPriceMatches ? [{ id: 'prices', label: 'مطابقة الكشوف' }] : []),
+    ];
   });
   tab = activeTab(this.tabs);
+  /** نموذج إضافة نوع التبويب مفتوح */
+  adding = signal(false);
+
+  added(doc: SupervisionDocument) {
+    this.adding.set(false);
+    this.router.navigate(documentLink(doc));
+  }
 }

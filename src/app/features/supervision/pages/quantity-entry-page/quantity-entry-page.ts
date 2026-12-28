@@ -23,6 +23,7 @@ import {
   SupervisionQuantityLine,
   SupervisionQuantityReport,
 } from '../../data-access/supervision.models';
+import { itemMatch } from '../../utils/item-match';
 import { PagedRows } from '../../utils/paged-rows';
 import { quantityInput } from '../../utils/report-inputs';
 import { formReady } from '../../utils/reveal-invalid';
@@ -87,17 +88,12 @@ type LineForm = ReturnType<typeof lineForm>;
     '../../../../shared/styles/form-sections.scss',
     '../../../../shared/styles/list-tools.scss',
     '../../styles/supervision.scss',
+    '../../styles/item-grid.scss',
   ],
   styles: [
     `
-    form { display: grid; gap: 16px; }
     .row { grid-template-columns: minmax(0, 2.4fr) repeat(3, minmax(0, 1fr)) minmax(0, 1fr) minmax(0, 1.4fr); }
     .row.survey { grid-template-columns: minmax(0, 2.4fr) repeat(2, minmax(0, 1fr)) minmax(0, 1fr) minmax(0, 1.4fr); }
-    .fixed { display: grid; gap: 2px; align-content: center; overflow-wrap: anywhere; }
-    .fixed .hint { margin: 0; }
-    .after { display: grid; gap: 4px; align-content: start; font-size: var(--text-sm); color: var(--ink-600); }
-    .after strong { min-height: 42px; display: grid; align-content: center; font-size: var(--text-md); color: var(--ink-900); font-variant-numeric: tabular-nums; }
-    .row .form-error { grid-column: 1 / -1; }
     @media (max-width: 1000px) { .row, .row.survey { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fixed { grid-column: 1 / -1; } .note { grid-column: span 2; } }
     @media (max-width: 560px) { .row, .row.survey { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   `,
@@ -142,15 +138,7 @@ export class QuantityEntryPage {
 
   find(term: string) {
     this.search.set(term);
-    const words = term.trim();
-    this.lines.filter(
-      words
-        ? (row) => {
-            const { code, description } = row.controls.item.value;
-            return code.includes(words) || description.includes(words);
-          }
-        : null,
-    );
+    this.lines.filter(itemMatch(term));
   }
 
   /** إجمالي البند بعد المحضر */
