@@ -1,7 +1,7 @@
 import { Component, ElementRef, inject, input } from '@angular/core';
 
-/** أيقونة كل خطوة من خطوات سلسلة الدراسة (من الطلب إلى تسليم المشروع) */
-export type StudyStepIconName =
+/** أيقونات خطوات السلاسل: الدراسة (من الطلب إلى التسليم)، ومشروع الإشراف (من جدول الكميات إلى الإكمال) */
+export type StepIconName =
   | 'request'
   | 'assignment'
   | 'response'
@@ -11,7 +11,12 @@ export type StudyStepIconName =
   | 'quality'
   | 'schedule'
   | 'archive'
-  | 'handover';
+  | 'handover'
+  | 'boq'
+  | 'contract'
+  | 'works'
+  | 'finish'
+  | 'building';
 
 /**
  * أيقونة خطوة في خط السلسلة، بحركة قصيرة تعبّر عن الخطوة تُشغَّلها `play()` (عند استقرار العجلة عليها أو المرور فوقها).
@@ -20,12 +25,12 @@ export type StudyStepIconName =
  * ومن فعّل «تقليل الحركة» في نظامه يراها ثابتة. التصميم في docs/prototypes/study-chain-wheel.html.
  */
 @Component({
-  selector: 'app-study-step-icon',
-  templateUrl: './study-step-icon.html',
-  styleUrl: './study-step-icon.scss',
+  selector: 'app-step-icon',
+  templateUrl: './step-icon.html',
+  styleUrl: './step-icon.scss',
 })
-export class StudyStepIcon {
-  name = input.required<StudyStepIconName>();
+export class StepIcon {
+  name = input.required<StepIconName>();
   size = input(16);
 
   private host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

@@ -1,5 +1,7 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
+import { StepChain } from '@shared/ui/step-chain';
 import { StudyChain, StudyDiwanStage, StudyQualityPhase } from '../../data-access/studies.models';
 import { StudyChainView } from './study-chain';
 
@@ -24,6 +26,10 @@ const chain = (over: Partial<StudyChain> = {}): StudyChain => ({
 /** السطر الثاني تحت عنوان الخطوة (حالتها)، أو null إن لم يُعرض شيء */
 const stateOf = (li: Element) => li.querySelector('.state')?.textContent?.trim() ?? null;
 
+/** العجلة المشتركة داخل سلسلة الدراسة */
+const wheel = (fixture: ComponentFixture<StudyChainView>) =>
+  fixture.debugElement.query(By.directive(StepChain)).componentInstance as StepChain;
+
 function open(
   c: StudyChain,
   current: 'requests' | 'assignments' | 'project' | null = 'assignments',
@@ -36,7 +42,7 @@ function open(
   fixture.detectChanges();
   return {
     fixture,
-    view: fixture.componentInstance,
+    view: wheel(fixture),
     steps: Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('li')),
   };
 }
@@ -61,7 +67,7 @@ describe('StudyChainView', () => {
   });
   it('shapes each step by its state: done, waiting, missing', () => {
     const { view, steps } = open(chain());
-    expect(view.steps().map((s) => view.tone(s))).toEqual([
+    expect(view.steps().map((s) => s.tone)).toEqual([
       'done',
       'wait',
       'missing',
@@ -98,16 +104,15 @@ describe('StudyChainView', () => {
       projectStatus: 3,
     });
     const { view, steps } = open(done, 'project');
-    expect(view.steps().map((s) => view.tone(s))).toEqual(['done', 'wait', 'done', 'done', 'done']);
+    expect(view.steps().map((s) => s.tone)).toEqual(['done', 'wait', 'done', 'done', 'done']);
     expect(view.steps().some((s) => s.key === 'diwan')).toBe(false);
     expect(steps[0].querySelector('a')?.getAttribute('href')).toBe('/studies/requests/1');
     expect(steps[4].querySelector('a')).toBeNull();
     expect(steps[4].textContent).toContain('مكتمل');
     expect(
-      open(chain({ projectId: 5, projectCode: 'ST-26-001', projectStatus: 4 })).view.tone({
-        number: 'x',
-        status: 5,
-      } as never),
+      open(chain({ projectId: 5, projectCode: 'ST-26-001', projectStatus: 4 }))
+        .view.steps()
+        .find((x) => x.key === 'project')?.tone,
     ).toBe('off');
   });
 
@@ -195,7 +200,7 @@ describe('StudyChainView', () => {
       const at = view.steps().findIndex((s) => s.key === 'quality');
       expect(view.steps().filter((s) => s.key === 'quality')).toHaveLength(1);
       expect(view.steps()[at].label).toBe('ضبط الجودة');
-      expect(view.tone(view.steps()[at])).toBe(q.tone);
+      expect(view.steps()[at].tone).toBe(q.tone);
       expect(stateOf(steps[at])).toBe(q.text);
     }
   });
@@ -246,7 +251,7 @@ describe('StudyChainView', () => {
       );
       const at = view.steps().findIndex((s) => s.key === 'schedule');
       expect(view.steps()[at].label).toBe('الجدول الزمني لتنفيذ المشروع');
-      expect(view.tone(view.steps()[at])).toBe(q.tone);
+      expect(view.steps()[at].tone).toBe(q.tone);
       expect(stateOf(steps[at])).toBe(q.text);
     }
   });
@@ -353,15 +358,15 @@ describe('StudyChainView', () => {
         handover: ['missing', null],
       },
     ] as const)('phase $phase, project $status, approved $approved', (s) => {
-      const { view, approval, archive, handover, approvalLi, archiveLi, handoverLi } = nodes({
+      const { approval, archive, handover, approvalLi, archiveLi, handoverLi } = nodes({
         ...running,
         projectQualityPhase: s.phase,
         projectStatus: s.status,
         projectScheduleApproved: s.approved,
       });
-      expect([view.tone(approval), stateOf(approvalLi)]).toEqual([...s.approval]);
-      expect([view.tone(archive), stateOf(archiveLi)]).toEqual([...s.archive]);
-      expect([view.tone(handover), stateOf(handoverLi)]).toEqual([...s.handover]);
+      expect([approval.tone, stateOf(approvalLi)]).toEqual([...s.approval]);
+      expect([archive.tone, stateOf(archiveLi)]).toEqual([...s.archive]);
+      expect([handover.tone, stateOf(handoverLi)]).toEqual([...s.handover]);
     });
 
     it('keeps «لم يصدر بعد» for a document step that was not issued yet', () => {
@@ -427,7 +432,7 @@ describe('StudyChainView', () => {
       projectQualityPhase: StudyQualityPhase.QualityApproved,
     });
     const icons = (fixture: { nativeElement: HTMLElement }) =>
-      Array.from(fixture.nativeElement.querySelectorAll('app-study-step-icon svg')).map((svg) =>
+      Array.from(fixture.nativeElement.querySelectorAll('app-step-icon svg')).map((svg) =>
         svg.parentElement!.closest('li')!,
       );
 
@@ -459,7 +464,7 @@ describe('StudyChainView', () => {
     it('gives every step its own icon, with a status mark in the corner', () => {
       const { fixture, view, steps } = open(atSchedule, 'project');
       expect(icons(fixture)).toHaveLength(view.steps().length);
-      const names = view.steps().map((s) => view.iconOf(s));
+      const names = view.steps().map((s) => s.icon);
       expect(names).toEqual([
         'request',
         'assignment',
@@ -548,15 +553,15 @@ describe('StudyChainView', () => {
       next.componentRef.setInput('chain', atSchedule);
       next.componentRef.setInput('current', 'project');
       next.detectChanges();
-      expect(next.componentInstance.centered()).toBe(1);
-      expect(next.componentInstance.aimed()).toBe(5);
+      expect(wheel(next).centered()).toBe(1);
+      expect(wheel(next).aimed()).toBe(5);
       // دراسة أخرى: من أول السلسلة
       next.destroy();
       const other = TestBed.createComponent(StudyChainView);
       other.componentRef.setInput('chain', { ...atSchedule, requestId: 99 });
       other.componentRef.setInput('current', 'project');
       other.detectChanges();
-      expect(other.componentInstance.centered()).toBe(0);
+      expect(wheel(other).centered()).toBe(0);
     });
 
     it('turns with the arrow keys in reading direction, and Home/End', () => {

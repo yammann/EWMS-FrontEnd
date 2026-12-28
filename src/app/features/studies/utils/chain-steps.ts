@@ -13,7 +13,7 @@ import { isReopened } from './project-steps';
 /*
  * خطوات سلسلة الدراسة (منطق صرف، بلا عرض): الطلب ← التكليف ← الرد ← معاملة الديوان ← أمر البدء ← المشروع، ثم خطوات
  * المشروع الإلزامية (ضبط الجودة، الجدول الزمني لتنفيذ المشروع، الطباعة والأرشفة، تأكيد التسليم).
- * يرسمها مكوّن العجلة StudyChainView (components/chain/study-chain.ts).
+ * يعرضها StudyChainView (components/chain/study-chain.ts) على العجلة المشتركة app-step-chain.
  */
 
 /**
