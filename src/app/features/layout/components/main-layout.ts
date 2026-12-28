@@ -48,6 +48,7 @@ import {
   SUPERVISION_DOCUMENTS_VIEW,
   SUPERVISION_PROJECTS_PAGE,
   SUPERVISION_SETTINGS_PAGE,
+  SUPERVISION_VISITS_VIEW,
 } from '@core/constants/access';
 
 const SIDEBAR_KEY = 'ewms_sidebar';
@@ -298,6 +299,11 @@ export class MainLayout {
             path: '/supervision/contracts',
             label: 'العقود والكفالات',
             icon: 'docText',
+          },
+          canAny(SUPERVISION_VISITS_VIEW) && {
+            path: '/supervision/visits',
+            label: 'الزيارات الميدانية',
+            icon: 'pin',
           },
           canAny(SUPERVISION_DOCUMENTS_VIEW) && {
             path: '/supervision/documents',

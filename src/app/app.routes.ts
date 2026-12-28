@@ -16,7 +16,10 @@ import { PROFILE_ROUTES } from '@features/profile/profile.routes';
 import { REPORT_PRINT_ROUTES, REPORTS_ROUTES } from '@features/reports/reports.routes';
 import { ROLES_ROUTES } from '@features/roles/roles.routes';
 import { STUDIES_ROUTES, STUDY_PRINT_PAGE_ROUTES } from '@features/studies/studies.routes';
-import { SUPERVISION_ROUTES } from '@features/supervision/supervision.routes';
+import {
+  SUPERVISION_PRINT_ROUTES,
+  SUPERVISION_ROUTES,
+} from '@features/supervision/supervision.routes';
 import { SYSTEM_SETTINGS_ROUTES } from '@features/system-settings/system-settings.routes';
 import { TASK_BOARD_ROUTES } from '@features/task-board/task-board.routes';
 import { TODO_ROUTES } from '@features/todo/todo.routes';
@@ -36,6 +39,7 @@ export const routes: Routes = [
   ...VACATION_PRINT_ROUTES,
   ...REPORT_PRINT_ROUTES,
   ...STUDY_PRINT_PAGE_ROUTES,
+  ...SUPERVISION_PRINT_ROUTES,
   {
     path: '',
     // الإطار (القائمة الجانبية والشريط العلوي) كسول أيضاً: لا يلزم صفحة الدخول ولا الطباعة، ويُجلب مع صفحته بالتوازي

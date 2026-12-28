@@ -101,6 +101,8 @@ describe('SupervisionProjectPage', () => {
       'boq',
       'contracts',
       'guarantees',
+      'visits',
+      'findings',
       'documents',
       'attachments',
       'log',

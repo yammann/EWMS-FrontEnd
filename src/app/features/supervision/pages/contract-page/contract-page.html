@@ -128,6 +128,8 @@
         }
       }
       @case ('guarantees') { <app-guarantees-list heading="الكفالات" [contract]="c" (changed)="page.load()" /> }
+      @case ('visits') { <app-visits-list heading="الزيارات" [contract]="c" /> }
+      @case ('findings') { <app-findings-list heading="الملاحظات" [contract]="c" /> }
       @case ('documents') { <app-documents-list heading="الوثائق" [contract]="c" /> }
       @case ('attachments') { <app-supervision-attachments [ownerType]="owner" [ownerId]="c.id" [canWrite]="c.canAttach" [defaultKind]="letter" /> }
     }

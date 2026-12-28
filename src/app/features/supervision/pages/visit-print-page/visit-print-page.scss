@@ -1,0 +1,214 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  padding: 24px 16px 48px;
+  background: var(--bg);
+}
+.bar,
+.loading {
+  max-width: 210mm;
+  margin: 0 auto 16px;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.loading {
+  text-align: center;
+  color: var(--ink-500);
+}
+
+/* الورقة: ألوان ثابتة كالنموذج الورقي بصرف النظر عن مظهر التطبيق */
+.sheet {
+  --ink: #1b1b1f;
+  --rule: #3c3c44;
+  --label: #2f5550;
+  --gold: #b8975a;
+  box-sizing: border-box;
+  width: 210mm;
+  max-width: 100%;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 10mm 12mm;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid #000;
+  font-size: var(--text-base);
+  line-height: 1.55;
+}
+.head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.side {
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-md);
+}
+.emblem {
+  width: 72px;
+  height: 72px;
+  color: var(--gold);
+}
+h1 {
+  margin: 6px 0 8px;
+  font-size: var(--text-xl);
+  text-align: center;
+}
+h1 small {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+h2 {
+  margin: 10px 0 4px;
+  font-size: var(--text-md);
+  break-after: avoid;
+}
+
+/* الجداول العامة بحد أدنى 700px — لا ينطبق على الورقة */
+.sheet table {
+  min-width: 0;
+  border-collapse: collapse;
+}
+.sheet th,
+.sheet td {
+  border: 1px solid var(--rule);
+  padding: 2px 7px;
+  text-align: right;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: inherit;
+}
+.ref {
+  width: auto;
+  justify-self: end;
+}
+.ref th,
+.ref td {
+  font-size: var(--text-sm);
+  background: none;
+}
+.ref td {
+  min-width: 30mm;
+}
+.grid,
+.lines {
+  width: 100%;
+  table-layout: fixed;
+}
+.sheet .grid th,
+.sheet .lines th {
+  background: var(--label);
+  color: #fff;
+  font-weight: 700;
+}
+.grid th {
+  width: 17%;
+}
+.grid td {
+  width: 33%;
+  height: 22px;
+}
+.lines tbody td {
+  height: 24px;
+}
+.lines .high td {
+  height: 34px;
+}
+.lines tr {
+  break-inside: avoid;
+}
+.sheet .narrow {
+  width: 13mm;
+}
+.sheet .tick {
+  width: 17mm;
+  text-align: center;
+}
+.sheet .date {
+  width: 23mm;
+}
+.pre {
+  white-space: pre-line;
+}
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* مساحات الكتابة باليد */
+.write {
+  min-height: 18mm;
+  border: 1px solid var(--rule);
+}
+.write.tall {
+  min-height: 26mm;
+}
+.inline-write {
+  margin: 6px 0 0;
+}
+.inline-write span {
+  display: inline-block;
+  min-width: 26mm;
+  border-bottom: 1px dotted var(--rule);
+}
+.inline-write .wide {
+  min-width: 60mm;
+  margin-inline-end: 8mm;
+}
+
+.signers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(42mm, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  break-inside: avoid;
+}
+.signers div {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--rule);
+  text-align: center;
+}
+.name {
+  min-height: 20px;
+}
+.sign-space {
+  height: 40px;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+  :host {
+    padding: 0;
+    min-height: 0;
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .sheet {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sheet .grid th,
+  .sheet .lines th {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

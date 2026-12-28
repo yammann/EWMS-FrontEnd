@@ -1,0 +1,136 @@
+<div class="page">
+  <app-alert [message]="page.error()" retryLabel="إعادة المحاولة" (retry)="page.load()" />
+  @if (page.record(); as v) {
+    @let d = v.document;
+    <app-document-header section="الزيارات" [doc]="d" [chip]="chip()" (changed)="page.load()">
+      @if (v.canEnterResults) { <a class="btn" [class.btn-ghost]="!!v.enteredAt" [routerLink]="['/supervision/visits', d.id, 'results']">{{ v.enteredAt ? 'تعديل النتائج' : 'إدخال النتائج' }}</a> }
+      <a class="btn btn-ghost" [routerLink]="['/supervision/visits/print', d.id]"><app-icon name="printer" [size]="16" /> ورقة الزيارة</a>
+      @if (d.canEdit) { <button type="button" class="btn btn-ghost" [disabled]="!!page.pending()" (click)="editing.set(true)"><app-action-icon kind="edit" /> تعديل الموعد</button> }
+      @if (v.canCancel) { <button type="button" class="btn btn-ghost" [disabled]="!!page.pending()" (click)="askCancel()">إلغاء الزيارة</button> }
+    </app-document-header>
+    @if (!cancelling()) { <app-alert [message]="page.actionError()" /> }
+    @if (v.resultsOverdue) {
+      <p class="alert alert-error state-note" role="status"><app-icon name="clock" [size]="16" /><span><strong>مضت مهلة إدخال النتائج.</strong> كان موعد الزيارة {{ v.plannedAt | date:'yyyy/MM/dd' }}.</span></p>
+    }
+
+    <section class="panel">
+      <div class="panel-heading"><h2>الزيارة</h2></div>
+      <dl class="facts">
+        <div><dt>النوع</dt><dd>{{ v.visitTypeName }}</dd></div>
+        <div><dt>الموعد</dt><dd>{{ v.plannedAt | date:'yyyy/MM/dd HH:mm' }}</dd></div>
+        @if (v.visitedAt) { <div><dt>تمت في</dt><dd>{{ v.visitedAt | date:'yyyy/MM/dd HH:mm' }}@if (v.enteredByName) { <span class="sub">أدخل نتائجها {{ v.enteredByName }} في {{ v.enteredAt | date:'yyyy/MM/dd' }}</span> }</dd></div> }
+        <div><dt>الزيارة السابقة</dt><dd>{{ v.previousVisitAt ? (v.previousVisitAt | date:'yyyy/MM/dd') : 'لا زيارة قبلها' }}</dd></div>
+        @if (d.summary) { <div class="wide"><dt>الغرض منها</dt><dd>{{ d.summary }}</dd></div> }
+      </dl>
+    </section>
+    <app-document-people [heading]="v.visitedAt ? 'من خرج' : 'من يخرج'" [people]="d.people" />
+
+    @if (v.enteredAt) {
+      <section class="panel">
+        <div class="panel-heading"><h2>الأعمال الجارية</h2></div>
+        <dl class="facts">
+          <div><dt>ممثل الجهة المنفذة</dt><dd>{{ v.contractorRepresentative || '—' }}</dd></div>
+          <div><dt>مهندس الموقع</dt><dd>{{ v.siteEngineer || '—' }}</dd></div>
+          <div><dt>الإنجاز التقديري</dt><dd>{{ v.workProgressPercent === null ? '—' : (v.workProgressPercent | percent) }}</dd></div>
+          @if (v.worksInProgress) { <div class="wide"><dt>ما يجري تنفيذه</dt><dd>{{ v.worksInProgress }}</dd></div> }
+        </dl>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><h2>الفحوص @if (v.checks.length) { <span class="count">({{ v.checks.length }})</span> }</h2></div>
+        @if (!v.checks.length) { <app-empty-state>لم تُسجَّل فحوص.</app-empty-state> }
+        @else {
+          <div class="table-wrap"><table>
+            <thead><tr><th>العمل أو المادة</th><th>المستند المرجعي</th><th>النتيجة</th><th>الملاحظة</th></tr></thead>
+            <tbody>@for (c of v.checks; track c.id) {
+              <tr><td class="wrap">{{ c.subject }}@if (c.contractItemCode) { <span class="sub">البند {{ c.contractItemCode }}</span> }</td><td class="wrap">{{ c.reference || '—' }}</td>
+                <td><app-supervision-chip kind="check" [status]="c.result" [name]="c.resultName" /></td><td>{{ c.findingRefNumber ?? '—' }}</td></tr>
+            }</tbody>
+          </table></div>
+        }
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><h2>ملاحظات جديدة @if (v.findings.length) { <span class="count">({{ v.findings.length }})</span> }</h2></div>
+        @if (!v.findings.length) { <app-empty-state>لم تُفتح ملاحظات في هذه الزيارة.</app-empty-state> }
+        @else {
+          <ul class="findings">
+            @for (f of v.findings; track f.id) {
+              <li>
+                <div class="finding-head"><strong>@if (can().viewAllVisits) { <a [routerLink]="['/supervision/findings', f.id]">الملاحظة {{ f.refNumber }}</a> } @else { الملاحظة {{ f.refNumber }} }</strong>
+                  <app-supervision-chip kind="priority" [status]="f.priority" [name]="f.priorityName" /><app-supervision-chip kind="finding" [status]="f.status" [name]="f.statusName" /></div>
+                <p>{{ f.description }}</p>
+                <dl class="facts">
+                  @if (f.location) { <div><dt>الموقع</dt><dd>{{ f.location }}</dd></div> }
+                  @if (f.contractItemCode) { <div><dt>البند</dt><dd class="mono">{{ f.contractItemCode }}</dd></div> }
+                  @if (f.correctiveAction) { <div><dt>الإجراء المطلوب</dt><dd>{{ f.correctiveAction }}</dd></div> }
+                  @if (f.responsibleParty) { <div><dt>المسؤول</dt><dd>{{ f.responsibleParty }}</dd></div> }
+                  @if (f.dueDate) { <div><dt>موعد المعالجة</dt><dd [class.late]="f.isOverdue">{{ f.dueDate | date:'yyyy/MM/dd' }}@if (f.isOverdue) { <span class="sub late">فات منذ {{ daysAr(f.overdueDays) }}</span> }</dd></div> }
+                </dl>
+                <app-finding-photos [photos]="photosOf(f.id)" [findingId]="f.id" [refNumber]="f.refNumber" [visitId]="d.canAttach ? d.id : null" (added)="photoAdded()" />
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      @if (v.followUps.length) {
+        <section class="panel">
+          <div class="panel-heading"><h2>متابعة الملاحظات السابقة <span class="count">({{ v.followUps.length }})</span></h2></div>
+          <ul class="findings">
+            @for (f of v.followUps; track f.id) {
+              <li>
+                <div class="finding-head"><strong>@if (can().viewAllVisits) { <a [routerLink]="['/supervision/findings', f.findingId]">الملاحظة {{ f.refNumber }}</a> } @else { الملاحظة {{ f.refNumber }} }</strong>
+                  <app-supervision-chip kind="followUp" [status]="f.result" [name]="f.resultName" /></div>
+                <p>{{ f.description }}</p>
+                <dl class="facts">
+                  @if (f.treatment) { <div><dt>المعالجة</dt><dd>{{ f.treatment }}</dd></div> }
+                  @if (f.evidence) { <div><dt>دليل الإغلاق</dt><dd>{{ f.evidence }}</dd></div> }
+                  @if (f.dueDate) { <div><dt>الموعد الجديد</dt><dd>{{ f.dueDate | date:'yyyy/MM/dd' }}</dd></div> }
+                </dl>
+                <app-finding-photos [photos]="photosOf(f.findingId)" [findingId]="f.findingId" [refNumber]="f.refNumber" [visitId]="d.canAttach ? d.id : null" (added)="photoAdded()" />
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (v.recommendations || v.referredTo || v.nextVisitDate) {
+        <section class="panel">
+          <div class="panel-heading"><h2>التوصيات</h2></div>
+          <dl class="facts">
+            @if (v.nextVisitDate) { <div><dt>الزيارة التالية</dt><dd>{{ v.nextVisitDate | date:'yyyy/MM/dd' }}</dd></div> }
+            @if (v.referredTo) { <div><dt>جهة الإحالة أو التنسيق</dt><dd>{{ v.referredTo }}</dd></div> }
+            @if (v.recommendations) { <div class="wide"><dt>التوصيات والقرارات المطلوبة</dt><dd>{{ v.recommendations }}</dd></div> }
+          </dl>
+        </section>
+      }
+    }
+    @if (v.pendingFindings.length) {
+      <section class="panel">
+        <div class="panel-heading"><div><h2>ملاحظات مفتوحة على العقد <span class="count">({{ v.pendingFindings.length }})</span></h2><p>{{ v.enteredAt ? 'لم تتابعها هذه الزيارة.' : 'تُتابَع في هذه الزيارة، وتُطبع على ورقتها.' }}</p></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>المرجع</th><th>الملاحظة</th><th>الأولوية</th><th>موعد المعالجة</th></tr></thead>
+          <tbody>@for (f of v.pendingFindings; track f.id) {
+            <tr><td>{{ f.refNumber }}</td><td class="wrap">{{ f.description }}@if (f.location) { <span class="sub">{{ f.location }}</span> }</td><td><app-supervision-chip kind="priority" [status]="f.priority" [name]="f.priorityName" /></td>
+              <td class="nowrap" [class.late]="f.isOverdue">{{ f.dueDate ? (f.dueDate | date:'yyyy/MM/dd') : '—' }}</td></tr>
+          }</tbody>
+        </table></div>
+      </section>
+    }
+
+    <app-supervision-attachments [ownerType]="owner" [ownerId]="d.id" [canWrite]="d.canAttach" [defaultKind]="nextAttachment()" [findings]="linkable()" (changed)="page.load()" />
+
+    @if (d.canDelete) {
+      <section class="panel danger-zone">
+        <p class="muted">تُحذف الزيارة المسجّلة خطأً ما دامت بلا مرفقات. زيارة لم تتم تُلغى بسبب.</p>
+        <button class="btn btn-danger" type="button" [disabled]="!!page.pending()" (click)="remove(v)"><app-delete-action-content [busy]="page.pending() === 'delete'" /></button>
+      </section>
+    }
+    @if (editing()) { <app-visit-form-dialog [visit]="v" (saved)="planned($event)" (closed)="editing.set(false)" /> }
+    @if (cancelling()) {
+      <app-reason-dialog heading="إلغاء الزيارة" [subheading]="d.number" hint="لزيارة لم تتم. يصل إشعار الإلغاء إلى الموظفين المكلّفين بها." confirmLabel="إلغاء الزيارة" [busy]="page.pending() === 'cancel'" [error]="page.actionError()" (submitted)="cancel(v, $event)" (closed)="cancelling.set(false)" />
+    }
+  } @else if (page.loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+  @else { <p><a class="btn btn-ghost" routerLink="/supervision/visits">العودة إلى الزيارات</a></p> }
+</div>

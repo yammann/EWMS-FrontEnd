@@ -1,0 +1,51 @@
+<div class="filters">
+  <div class="filters-row">
+    <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="نص الملاحظة أو موقعها أو المسؤول عنها…" aria-label="بحث" [value]="search()" (input)="search.set(q.value)">
+    <app-select [value]="status()" #s (change)="status.set(+s.value)" aria-label="الحالة">
+      <option value="0">المفتوحة والمغلقة</option>
+      @for (x of statuses(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+    </app-select>
+    <app-select [value]="priority()" #p (change)="priority.set(+p.value)" aria-label="الأولوية">
+      <option value="0">كل الأولويات</option>
+      @for (x of priorities(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+    </app-select>
+    @if (!scoped() && branches().length) {
+      <app-select [value]="branchId()" #b (change)="branchId.set(+b.value)" aria-label="فرع الإشراف">
+        <option value="0">كل الفروع</option>
+        @for (x of branches(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+      </app-select>
+    }
+    <label class="inline-field"><input #o type="checkbox" [checked]="overdue()" (change)="overdue.set(o.checked)"> فات موعدها</label>
+    @if (narrowed()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">مسح الفلاتر</button> }
+  </div>
+</div>
+
+<app-alert [message]="list.error()" retryLabel="إعادة المحاولة" (retry)="list.load()" />
+
+<section class="panel">
+  @if (heading()) { <div class="panel-heading"><h2>{{ heading() }} @if (list.total()) { <span class="count">({{ list.total() }})</span> }</h2></div> }
+  @if (list.loading() && !list.rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
+  @else if (!list.rows().length && !list.error()) {
+    <app-empty-state><h3>{{ narrowed() ? 'لا نتائج مطابقة' : 'لا ملاحظات مفتوحة' }}</h3>
+      @if (narrowed()) { <p>جرّب تعديل البحث أو الفلاتر.</p> }
+      @else { <p>تُفتح الملاحظات من نتائج الزيارات، وتبقى حتى تُغلق بدليل.</p> }</app-empty-state>
+  } @else if (list.rows().length) {
+    <div class="table-wrap"><table>
+      <thead><tr><th>المرجع</th><th>الملاحظة</th>@if (!contract()) { <th>العقد</th> }<th>الأولوية</th><th>موعد المعالجة</th><th>المسؤول</th><th>الحالة</th></tr></thead>
+      <tbody>
+        @for (f of list.rows(); track f.id) {
+          <tr>
+            <td><a class="number" [routerLink]="['/supervision/findings', f.id]">{{ f.refNumber }}</a></td>
+            <td class="wrap">{{ f.description }}@if (f.location) { <span class="sub">{{ f.location }}</span> }</td>
+            @if (!contract()) { <td class="wrap">{{ f.contractNumber || f.contractTitle }}<span class="sub">{{ scoped() ? f.contractorName : f.projectName }}</span></td> }
+            <td><app-supervision-chip kind="priority" [status]="f.priority" [name]="f.priorityName" /></td>
+            <td class="nowrap">{{ f.dueDate ? (f.dueDate | date:'yyyy/MM/dd') : '—' }}@if (f.isOverdue) { <span class="sub late">فات منذ {{ daysAr(f.overdueDays) }}</span> }</td>
+            <td class="wrap">{{ f.responsibleParty || '—' }}</td>
+            <td><app-supervision-chip kind="finding" [status]="f.status" [name]="f.statusName" />@if (f.closedAt) { <span class="sub">{{ f.closedAt | date:'yyyy/MM/dd' }}</span> }</td>
+          </tr>
+        }
+      </tbody>
+    </table></div>
+    <app-pager [sizes]="[]" [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" [disabled]="list.loading()" (pageChange)="list.goTo($event)" />
+  }
+</section>

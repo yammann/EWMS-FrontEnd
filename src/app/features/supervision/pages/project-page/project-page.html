@@ -94,6 +94,8 @@
       @case ('boq') { <app-boq-panel [project]="p" /> }
       @case ('contracts') { <app-contracts-list heading="العقود" [projectId]="p.id" [canAdd]="p.canAddContract" /> }
       @case ('guarantees') { <app-guarantees-list heading="الكفالات" [projectId]="p.id" /> }
+      @case ('visits') { <app-visits-list heading="الزيارات" [project]="p" /> }
+      @case ('findings') { <app-findings-list heading="الملاحظات" [project]="p" /> }
       @case ('documents') { <app-documents-list heading="الوثائق" [project]="p" /> }
       @case ('attachments') { <app-supervision-attachments [ownerType]="owner" [ownerId]="p.id" [canWrite]="p.canEdit" /> }
       @case ('log') { <app-supervision-activity owner="project" [ownerId]="p.id" /> }

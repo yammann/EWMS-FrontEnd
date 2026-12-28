@@ -6,8 +6,20 @@ import {
   SUPERVISION_DOCUMENT_READ,
   SUPERVISION_PROJECTS_PAGE,
   SUPERVISION_SETTINGS_PAGE,
+  SUPERVISION_VISITS_VIEW,
 } from '@core/constants/access';
 import { permissionGuard } from '@core/guards/permission.guard';
+
+/** ورقة الزيارة P_03 — خارج الإطار العام (بلا سايدبار) */
+export const SUPERVISION_PRINT_ROUTES: Routes = [
+  {
+    path: 'supervision/visits/print/:id',
+    canActivate: [permissionGuard],
+    data: { anyPermission: SUPERVISION_VISITS_VIEW, back: '/supervision/visits', noPreload: true },
+    loadComponent: () =>
+      import('./pages/visit-print-page/visit-print-page').then((m) => m.VisitPrintPage),
+  },
+];
 
 /**
  * فرع الإشراف الهندسي: المشاريع وعقودها وكفالاتها، ووثائقها وزياراتها، وسجل المقاولين، والإعدادات.
@@ -71,6 +83,37 @@ export const SUPERVISION_ROUTES: Routes = [
         data: { permission: AppPermission.EditSupervisionContract, back: '/supervision/contracts' },
         loadComponent: () =>
           import('./pages/contract-form-page/contract-form-page').then((m) => m.ContractFormPage),
+      },
+      {
+        path: 'visits',
+        canActivate: [permissionGuard],
+        data: { anyPermission: SUPERVISION_VISITS_VIEW },
+        loadComponent: () => import('./pages/visits-page/visits-page').then((m) => m.VisitsPage),
+      },
+      {
+        path: 'visits/:id',
+        canActivate: [permissionGuard],
+        data: { anyPermission: SUPERVISION_VISITS_VIEW, back: '/supervision/visits' },
+        loadComponent: () => import('./pages/visit-page/visit-page').then((m) => m.VisitPage),
+      },
+      {
+        path: 'visits/:id/results',
+        canActivate: [permissionGuard],
+        data: {
+          anyPermission: [
+            AppPermission.EditSupervisionVisit,
+            AppPermission.EnterSupervisionVisitResults,
+          ],
+          back: '/supervision/visits',
+        },
+        loadComponent: () =>
+          import('./pages/visit-results-page/visit-results-page').then((m) => m.VisitResultsPage),
+      },
+      {
+        path: 'findings/:id',
+        canActivate: [permissionGuard],
+        data: { permission: AppPermission.ViewSupervisionVisits, back: '/supervision/visits' },
+        loadComponent: () => import('./pages/finding-page/finding-page').then((m) => m.FindingPage),
       },
       {
         path: 'documents',

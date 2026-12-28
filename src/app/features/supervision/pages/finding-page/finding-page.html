@@ -1,0 +1,48 @@
+<div class="page">
+  <app-alert [message]="page.error()" retryLabel="إعادة المحاولة" (retry)="page.load()" />
+  @if (page.record(); as f) {
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">الإشراف الهندسي / الملاحظات</span>
+        <h1 class="title">الملاحظة {{ f.refNumber }} <app-supervision-chip kind="finding" [status]="f.status" [name]="f.statusName" /><app-supervision-chip kind="priority" [status]="f.priority" [name]="f.priorityName" /></h1>
+        <p class="muted">العقد @if (can().viewContracts) { <a [routerLink]="['/supervision/contracts', f.contractId]">{{ f.contractNumber || f.contractTitle }}</a> } @else { {{ f.contractNumber || f.contractTitle }} }، {{ f.contractorName }}، مشروع {{ f.projectName }}</p>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-heading"><h2>الملاحظة</h2></div>
+      <dl class="facts">
+        <div class="wide"><dt>نصها</dt><dd>{{ f.description }}</dd></div>
+        <div><dt>الموقع</dt><dd>{{ f.location || '—' }}</dd></div>
+        <div><dt>بند العقد</dt><dd>{{ f.contractItemCode || '—' }}</dd></div>
+        <div><dt>المسؤول</dt><dd>{{ f.responsibleParty || '—' }}</dd></div>
+        <div><dt>موعد المعالجة</dt><dd>{{ f.dueDate ? (f.dueDate | date:'yyyy/MM/dd') : 'بلا موعد' }}
+          @if (f.isOverdue) { <span class="sub late">فات منذ {{ daysAr(f.overdueDays) }}</span> }
+          @if (f.firstDueDate && f.firstDueDate !== f.dueDate) { <span class="sub">كان {{ f.firstDueDate | date:'yyyy/MM/dd' }}</span> }</dd></div>
+        @if (f.correctiveAction) { <div class="wide"><dt>الإجراء التصحيحي المطلوب</dt><dd>{{ f.correctiveAction }}</dd></div> }
+      </dl>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><h2>مسارها</h2></div>
+      <ol class="course">
+        <li><div class="step-head"><strong>فُتحت</strong><a [routerLink]="['/supervision/visits', f.openedInDocumentId]" class="mono">{{ f.openedInNumber }}</a><span class="muted">{{ f.openedAt | date:'yyyy/MM/dd' }}</span></div></li>
+        @for (u of f.followUps; track u.id) {
+          <li>
+            <div class="step-head"><strong>{{ u.resultName }}</strong><a [routerLink]="['/supervision/visits', u.documentId]" class="mono">{{ u.documentNumber }}</a><span class="muted">{{ u.visitedAt | date:'yyyy/MM/dd' }}</span></div>
+            @if (u.treatment) { <p>{{ u.treatment }}</p> }
+            @if (u.evidence) { <p><strong>دليل الإغلاق:</strong> {{ u.evidence }}</p> }
+            @if (u.dueDate) { <p class="muted">الموعد الجديد {{ u.dueDate | date:'yyyy/MM/dd' }}</p> }
+          </li>
+        }
+      </ol>
+    </section>
+
+    @if (f.photos.length) {
+      <section class="panel">
+        <div class="panel-heading"><h2>الصور <span class="count">({{ f.photos.length }})</span></h2></div>
+        <app-finding-photos [photos]="f.photos" [findingId]="f.id" [refNumber]="f.refNumber" />
+      </section>
+    }
+  } @else if (page.loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+</div>

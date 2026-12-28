@@ -1,0 +1,149 @@
+<div class="page">
+  <app-page-header eyebrow="الإشراف الهندسي / الزيارات" heading="نتائج الزيارة" [subtitle]="visit() ? visit()!.document.number + '، ' + visit()!.document.projectName + '، ' + visit()!.document.contract?.title : 'كما كُتبت على ورقة الزيارة'" />
+  <app-alert [message]="loadError()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+  @if (visit()) {
+    <form appPageForm [formGroup]="form" (ngSubmit)="save()">
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>الزيارة</h3>
+          <div class="form-grid-3">
+            <label class="form-field"><span class="form-label">تاريخ الزيارة ووقتها</span>
+              <app-date-input type="datetime-local" formControlName="visitedAt" [max]="endOfToday" />
+              @if (shown('visitedAt')) { <small class="form-error">أدخل تاريخ الزيارة ووقتها</small> }</label>
+            <label class="form-field"><span class="form-label">ممثل الجهة المنفذة</span><input autocomplete="off" formControlName="contractorRepresentative" maxlength="150"></label>
+            <label class="form-field"><span class="form-label">مهندس الموقع</span><input autocomplete="off" formControlName="siteEngineer" maxlength="150"></label>
+          </div>
+        </div>
+        <app-people-fields heading="من خرج إلى الزيارة" [rows]="form.controls.people" [employees]="employees()" [saved]="visit()!.document.people" [max]="maxPeople" />
+      </section>
+
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>الأعمال الجارية</h3>
+          <label class="form-field"><span class="form-label">الأعمال الجاري تنفيذها ومواقعها</span><textarea rows="4" formControlName="worksInProgress" maxlength="4000"></textarea></label>
+          <div class="form-grid-3">
+            <label class="form-field"><span class="form-label">نسبة الإنجاز التقديرية</span>
+              <input autocomplete="off" type="number" min="0" max="100" step="any" formControlName="workProgressPercent">
+              @if (shown('workProgressPercent')) { <small class="form-error">نسبة بين 0 و100، بمنزلتين على الأكثر</small> }
+              @else { <small class="hint">تُستعمل ما دام العقد بلا محاضر حصر مؤرشفة.</small> }</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>الفحوص @if (checks.count()) { <span class="count">({{ checks.count() }})</span> }</h3>
+          <div class="rows">
+            @for (r of checks.rows(); track r.group) {
+              @let row = r.group.controls;
+              <fieldset class="row check-row" [formGroup]="r.group">
+                <label class="form-field"><span class="form-label">العمل أو المادة وموقعها</span><input autocomplete="off" formControlName="subject" maxlength="500">
+                  @if (row.subject.touched && row.subject.invalid) { <small class="form-error">اكتب ما فُحص</small> }</label>
+                <label class="form-field"><span class="form-label">المستند المرجعي</span><input autocomplete="off" formControlName="reference" maxlength="300"></label>
+                <label class="form-field"><span class="form-label">النتيجة</span>
+                  <app-select formControlName="result">@for (x of checkResults(); track x.value) { <option [ngValue]="x.value">{{ x.name }}</option> }</app-select></label>
+                <label class="form-field"><span class="form-label">الملاحظة التي تعالجه</span>
+                  <app-select formControlName="link" [options]="links()" emptyOption="بلا ملاحظة" [emptyValue]="null" /></label>
+                <button type="button" class="icon-btn danger row-remove" [attr.aria-label]="'حذف الفحص ' + (r.index + 1)" title="حذف الفحص" (click)="checks.remove(r.index)"><app-icon name="trash" [size]="16" /></button>
+                @if (hasItems()) {
+                  <label class="form-field full"><span class="form-label">بند العقد <small class="hint">(اختياري)</small></span>
+                    <app-select formControlName="contractItemId" [searchWith]="findItems" [selectedLabel]="itemLabel(row.contractItemId.value)" emptyOption="بلا بند" [emptyValue]="null" placeholder="ابحث بكود البند أو وصفه" /></label>
+                }
+                @if (row.result.value === nonConforming && row.link.value === null && findings.count() < maxFindings) {
+                  <button type="button" class="link-btn open-finding full" (click)="openFinding(r.group)">افتح ملاحظة لهذا الفحص</button>
+                }
+              </fieldset>
+            } @empty { <p class="rows-empty">لا فحوص.</p> }
+          </div>
+          @if (checks.count() > checks.pageSize) { <app-pager [sizes]="[]" [page]="checks.page()" [pageSize]="checks.pageSize" [total]="checks.count()" (pageChange)="checks.page.set($event)" /> }
+          <div class="rows-foot"><button type="button" class="btn btn-ghost btn-sm" [disabled]="checks.count() >= maxChecks" (click)="addCheck()">+ فحص</button></div>
+        </div>
+      </section>
+
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>ملاحظات جديدة @if (findings.count()) { <span class="count">({{ findings.count() }})</span> }</h3>
+          <p class="hint">تأخذ كل ملاحظة مرجعاً ثابتاً في العقد، وتُرحَّل من زيارة إلى زيارة حتى تُغلق بدليل. صورها تُضاف بعد الحفظ من صفحة الزيارة.</p>
+          <div class="rows">
+            @for (r of findings.rows(); track r.group) {
+              @let row = r.group.controls;
+              <fieldset class="row finding-row" [formGroup]="r.group">
+                <label class="form-field full"><span class="form-label">{{ row.refNumber.value ? 'الملاحظة ' + row.refNumber.value : 'ملاحظة جديدة ' + (r.index + 1) }}</span><textarea rows="2" formControlName="description" maxlength="1000"></textarea>
+                  @if (row.description.touched && row.description.invalid) { <small class="form-error">اكتب نص الملاحظة</small> }</label>
+                <label class="form-field"><span class="form-label">الموقع</span><input autocomplete="off" formControlName="location" maxlength="300"></label>
+                <label class="form-field"><span class="form-label">الأولوية</span>
+                  <app-select formControlName="priority">@for (x of priorities(); track x.value) { <option [ngValue]="x.value">{{ x.name }}</option> }</app-select></label>
+                <label class="form-field"><span class="form-label">موعد المعالجة</span><app-date-input formControlName="dueDate" [min]="visitDay()" />
+                  @if (row.dueDate.touched && row.dueDate.hasError('beforeVisit')) { <small class="form-error">لا يكون قبل يوم الزيارة</small> }</label>
+                <button type="button" class="icon-btn danger row-remove" [attr.aria-label]="'حذف الملاحظة ' + (r.index + 1)" title="حذف الملاحظة" (click)="removeFinding(r.index)"><app-icon name="trash" [size]="16" /></button>
+                <label class="form-field full"><span class="form-label">الإجراء التصحيحي المطلوب</span><textarea rows="2" formControlName="correctiveAction" maxlength="1000"></textarea></label>
+                <label class="form-field"><span class="form-label">المسؤول أو القسم</span><input autocomplete="off" formControlName="responsibleParty" maxlength="200"></label>
+                @if (hasItems()) {
+                  <label class="form-field"><span class="form-label">بند العقد <small class="hint">(اختياري)</small></span>
+                    <app-select formControlName="contractItemId" [searchWith]="findItems" [selectedLabel]="itemLabel(row.contractItemId.value)" emptyOption="بلا بند" [emptyValue]="null" placeholder="ابحث بكود البند أو وصفه" /></label>
+                }
+              </fieldset>
+            } @empty { <p class="rows-empty">لا ملاحظات جديدة.</p> }
+          </div>
+          @if (findings.count() > findings.pageSize) { <app-pager [sizes]="[]" [page]="findings.page()" [pageSize]="findings.pageSize" [total]="findings.count()" (pageChange)="findings.page.set($event)" /> }
+          <div class="rows-foot"><button type="button" class="btn btn-ghost btn-sm" [disabled]="findings.count() >= maxFindings" (click)="addFinding()">+ ملاحظة</button></div>
+        </div>
+      </section>
+
+      @if (followUps.count()) {
+        <section class="panel form-stack">
+          <div class="form-section">
+            <h3>متابعة الملاحظات السابقة <span class="count">({{ followUps.count() }})</span></h3>
+            <div class="rows">
+              @for (r of followUps.rows(); track r.group) {
+                @let row = r.group.controls;
+                @let f = row.finding.value;
+                <fieldset class="row follow-row" [formGroup]="r.group">
+                  <p class="full"><strong>{{ f.refNumber }}.</strong> {{ f.description }}
+                    @if (f.location) { <span class="sub">{{ f.location }}</span> }
+                    @if (f.dueDate) { <span class="sub" [class.late]="f.isOverdue">موعدها {{ f.dueDate | date:'yyyy/MM/dd' }}</span> }</p>
+                  <label class="form-field"><span class="form-label">نتيجة المتابعة</span>
+                    <app-select formControlName="result"><option [ngValue]="0">لم تُتابَع في هذه الزيارة</option>@for (x of followUpResults(); track x.value) { <option [ngValue]="x.value">{{ x.name }}</option> }</app-select></label>
+                  @if (row.result.value === continues) {
+                    <label class="form-field"><span class="form-label">موعد معالجة جديد <small class="hint">(اختياري)</small></span><app-date-input formControlName="dueDate" [min]="visitDay()" />
+                      @if (r.group.touched && r.group.hasError('beforeVisit')) { <small class="form-error">لا يكون قبل يوم الزيارة</small> }</label>
+                  }
+                  @if (row.result.value) {
+                    <label class="form-field full"><span class="form-label">المعالجة المنفذة فعلياً</span><textarea rows="2" formControlName="treatment" maxlength="1000"></textarea></label>
+                  }
+                  @if (row.result.value === closing) {
+                    <label class="form-field full"><span class="form-label">دليل الإغلاق</span><textarea rows="2" formControlName="evidence" maxlength="500" placeholder="ما الذي تحققت منه، ومن تحقق"></textarea>
+                      @if (r.group.touched && r.group.hasError('evidence')) { <small class="form-error">لا تُغلق الملاحظة إلا بدليل</small> }</label>
+                  }
+                </fieldset>
+              }
+            </div>
+            @if (followUps.count() > followUps.pageSize) { <app-pager [sizes]="[]" [page]="followUps.page()" [pageSize]="followUps.pageSize" [total]="followUps.count()" (pageChange)="followUps.page.set($event)" /> }
+          </div>
+        </section>
+      }
+
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>التوصيات</h3>
+          <label class="form-field"><span class="form-label">التوصيات والقرارات المطلوبة</span><textarea rows="3" formControlName="recommendations" maxlength="4000"></textarea></label>
+          <div class="form-grid-2">
+            <label class="form-field"><span class="form-label">جهة الإحالة أو التنسيق</span><input autocomplete="off" formControlName="referredTo" maxlength="200"></label>
+            <label class="form-field"><span class="form-label">موعد الزيارة التالية</span><app-date-input formControlName="nextVisitDate" [min]="visitDay()" />
+              @if (shown('nextVisitDate')) { <small class="form-error">لا يكون قبل يوم الزيارة</small> }</label>
+          </div>
+        </div>
+      </section>
+
+      <app-alert [message]="error()" />
+      <footer class="rows-foot">
+        <span class="hint">تُحفظ النتائج وتُعدَّل حتى الأرشفة.</span>
+        <div class="actions">
+          <a class="btn btn-ghost" [routerLink]="['/supervision/visits', id]">إلغاء</a>
+          <button type="submit" appAction="save" [busy]="saving()" busyLabel="جارٍ الحفظ…">حفظ النتائج</button>
+        </div>
+      </footer>
+    </form>
+  } @else if (loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+</div>

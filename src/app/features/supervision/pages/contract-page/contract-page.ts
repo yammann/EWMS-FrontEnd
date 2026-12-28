@@ -21,7 +21,9 @@ import { SupervisionChip } from '../../components/common/supervision-chip';
 import { ContractDateDialog } from '../../components/contracts/contract-date-dialog';
 import { ContractStepper } from '../../components/contracts/contract-stepper';
 import { DocumentsList } from '../../components/documents/documents-list';
+import { FindingsList } from '../../components/findings/findings-list';
 import { GuaranteesList } from '../../components/guarantees/guarantees-list';
+import { VisitsList } from '../../components/visits/visits-list';
 import { SupervisionAccess } from '../../data-access/supervision-access';
 import { SupervisionBoqsService } from '../../data-access/supervision-boqs.service';
 import {
@@ -87,6 +89,8 @@ const REASONS: Record<
     ContractDateDialog,
     ContractStepper,
     DocumentsList,
+    FindingsList,
+    VisitsList,
     ExcelImport,
     GuaranteesList,
     PageTabs,
@@ -140,6 +144,8 @@ export class ContractPage {
       ? [
           { id: 'data', label: 'البيانات والبنود' },
           ...(this.can().viewGuarantees ? [{ id: 'guarantees', label: 'الكفالات' }] : []),
+          ...(this.can().viewVisits ? [{ id: 'visits', label: 'الزيارات' }] : []),
+          ...(this.can().viewAllVisits ? [{ id: 'findings', label: 'الملاحظات' }] : []),
           ...(this.can().viewDocuments ? [{ id: 'documents', label: 'الوثائق' }] : []),
           { id: 'attachments', label: 'المرفقات' },
         ]

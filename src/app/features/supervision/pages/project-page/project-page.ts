@@ -19,9 +19,11 @@ import { SupervisionAttachments } from '../../components/common/supervision-atta
 import { SupervisionChip } from '../../components/common/supervision-chip';
 import { ContractsList } from '../../components/contracts/contracts-list';
 import { DocumentsList } from '../../components/documents/documents-list';
+import { FindingsList } from '../../components/findings/findings-list';
 import { GuaranteesList } from '../../components/guarantees/guarantees-list';
 import { SupervisionProjectFormDialog } from '../../components/projects/project-form-dialog';
 import { StudyPackagePanel } from '../../components/projects/study-package-panel';
+import { VisitsList } from '../../components/visits/visits-list';
 import { SupervisionAccess } from '../../data-access/supervision-access';
 import { SupervisionProjectsService } from '../../data-access/supervision-projects.service';
 import {
@@ -63,6 +65,8 @@ const guaranteesAr = (n: number) =>
     BoqPanel,
     ContractsList,
     DocumentsList,
+    FindingsList,
+    VisitsList,
     GuaranteesList,
     PageTabs,
     ProgressAxis,
@@ -110,6 +114,8 @@ export class SupervisionProjectPage {
       ...(this.can().viewBoqs ? [{ id: 'boq', label: 'جدول الكميات' }] : []),
       ...(this.can().viewContracts ? [{ id: 'contracts', label: 'العقود' }] : []),
       ...(this.can().viewGuarantees ? [{ id: 'guarantees', label: 'الكفالات' }] : []),
+      ...(this.can().viewVisits ? [{ id: 'visits', label: 'الزيارات' }] : []),
+      ...(this.can().viewAllVisits ? [{ id: 'findings', label: 'الملاحظات' }] : []),
       ...(this.can().viewDocuments ? [{ id: 'documents', label: 'الوثائق' }] : []),
       { id: 'attachments', label: 'المرفقات' },
       ...(this.can().viewLog ? [{ id: 'log', label: 'السجل' }] : []),

@@ -2,7 +2,7 @@
 <header class="page-header">
   <div>
     <span class="eyebrow">الإشراف الهندسي / {{ section() }}</span>
-    <h1 class="title">{{ d.kindName }} <app-supervision-chip kind="document" [status]="d.status" [name]="d.statusName" /></h1>
+    <h1 class="title">{{ d.kindName }} <app-supervision-chip [kind]="shownChip().kind" [status]="shownChip().status" [name]="shownChip().name" /></h1>
     <p class="muted"><span class="mono">{{ d.number }}</span>@if (d.paperNumber) {<span>، رقم الورقة {{ d.paperNumber }}</span>}، {{ d.documentDate | date:'yyyy/MM/dd' }}</p>
   </div>
   <div class="header-actions">

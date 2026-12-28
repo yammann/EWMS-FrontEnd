@@ -16,6 +16,7 @@ import {
   SupervisionDocument,
 } from '../../data-access/supervision.models';
 import { contractLabel } from '../../utils/contract-picker';
+import { SupervisionStatusKind } from '../../utils/supervision-tones';
 import { StepTrack, TrackStep } from '../common/step-track';
 import { SupervisionChip } from '../common/supervision-chip';
 
@@ -69,6 +70,12 @@ export class DocumentHeader {
   doc = input.required<SupervisionDocument>();
   /** اسم القسم فوق العنوان (الوثائق، الزيارات، حصر الكميات…) */
   section = input('الوثائق');
+  /** حالة أدق من حالة الوثيقة (الزيارة: مخططة، تنتظر النتائج…) */
+  chip = input<{ kind: SupervisionStatusKind; status: number; name: string } | null>(null);
+  shownChip = computed(() => {
+    const { status, statusName } = this.doc();
+    return this.chip() ?? ({ kind: 'document', status, name: statusName } as const);
+  });
   /** بعد الأرشفة أو الإعادة: الصفحة تعيد تحميل السجل (الرد رأس الوثيقة وحده) */
   changed = output<void>();
 
@@ -81,34 +88,29 @@ export class DocumentHeader {
   returning = signal(false);
   undoHint = computed(() => EFFECTS[this.doc().kind]?.undo ?? '');
 
+  /** ما أُنجز من دورتها؛ أول ما لم يُنجز هو الجاري */
   steps = computed<TrackStep[]>(() => {
     const d = this.doc();
-    const archived = d.status === DocumentStatus.Archived;
+    const visit = d.kind === DocumentKind.Visit;
+    const first = visit ? 'تسجيل الزيارة' : 'مسودة';
     if (d.status === DocumentStatus.Cancelled)
       return [
-        { label: 'مسودة', state: 'done' },
+        { label: first, state: 'done' },
         { label: d.statusName, state: 'stopped' },
       ];
-    const ready = d.isElectronic
-      ? { label: 'تواقيع', done: archived }
-      : { label: 'صورة موقّعة', done: d.hasSignedScan || archived };
-    const middle = d.isElectronic || d.needsScan;
-    const started = d.status !== DocumentStatus.Draft || d.hasSignedScan || !middle;
-    return [
-      { label: 'مسودة', state: started ? 'done' : 'current' },
-      ...(middle
-        ? [
-            {
-              label: ready.label,
-              state: ready.done ? 'done' : started ? 'current' : 'next',
-            } as const,
-          ]
-        : []),
-      {
-        label: 'أرشفة',
-        state: archived ? 'done' : (ready.done || !middle) && started ? 'current' : 'next',
-      },
-    ];
+    const archived = d.status === DocumentStatus.Archived;
+    const list = [
+      { label: first, done: visit || this.leftDraft(d) },
+      ...(visit ? [{ label: 'النتائج', done: d.resultsEntered }] : []),
+      ...(d.isElectronic ? [{ label: 'التواقيع', done: false }] : []),
+      ...(d.needsScan ? [{ label: 'صورة موقّعة', done: d.hasSignedScan }] : []),
+      { label: 'أرشفة', done: false },
+    ].map((step) => ({ ...step, done: step.done || archived }));
+    const current = list.findIndex((step) => !step.done);
+    return list.map(({ label, done }, i) => ({
+      label,
+      state: done ? 'done' : i === current ? 'current' : 'next',
+    }));
   });
 
   async archive() {
@@ -135,6 +137,11 @@ export class DocumentHeader {
         this.changed.emit();
       },
     );
+  }
+
+  /** بدأ ما بعد المسودة: أُرسلت للتوقيع، أو رُفعت صورتها، أو لا صورة تلزمها */
+  private leftDraft(d: SupervisionDocument) {
+    return d.isElectronic ? d.status !== DocumentStatus.Draft : d.hasSignedScan || !d.needsScan;
   }
 
   askReturn() {

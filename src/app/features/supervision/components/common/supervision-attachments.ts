@@ -86,6 +86,11 @@ export class SupervisionAttachments {
     });
   }
 
+  /** أُضيف مرفق من خارج الجدول (صورة ملاحظة في الزيارة) */
+  reload() {
+    this.panel()?.load();
+  }
+
   edited() {
     this.editing.set(null);
     this.toast.success('حُفظ نوع المرفق وشرحه', 'save');

@@ -1,0 +1,71 @@
+<div class="bar no-print">
+  <app-back-button />
+  <button type="button" class="btn" (click)="print()" [disabled]="!data()"><app-icon name="printer" [size]="16" /> طباعة</button>
+</div>
+<app-alert class="no-print" [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+@if (loading()) { <p class="loading no-print" role="status">جارٍ التحميل…</p> }
+
+@if (data(); as s) {
+  @let d = s.document;
+  @let c = d.contract;
+  <article class="sheet" dir="rtl">
+    <header class="head">
+      <div class="side"><strong>{{ header.countryAr }}</strong><strong>فرع الإشراف الهندسي</strong></div>
+      <app-logo class="emblem" />
+      <table class="ref"><tbody>
+        <tr><th>الرقم</th><td class="ltr">{{ d.number }}</td></tr>
+        <tr><th>التاريخ</th><td class="ltr">{{ s.plannedAtHijri }}</td></tr>
+        <tr><th>الموافق</th><td class="ltr">{{ s.plannedAt | date:'yyyy/MM/dd HH:mm' }}</td></tr>
+      </tbody></table>
+    </header>
+    <h1>تقرير زيارة ميدانية <small>{{ d.paperCode }}</small></h1>
+
+    <table class="grid"><tbody>
+      <tr><th>المشروع</th><td>{{ d.projectName }}</td><th>كود المشروع</th><td class="ltr">{{ d.projectCode }}</td></tr>
+      <tr><th>الجهة المالكة</th><td>{{ s.ownerName }}{{ s.subOwnerName ? '، ' + s.subOwnerName : '' }}</td><th>الفرع التنفيذي</th><td>{{ s.executingBranchName }}</td></tr>
+      <tr><th>الموقع</th><td>{{ place() }}</td><th>طبيعة المشروع</th><td>{{ s.workTypeName }}</td></tr>
+      <tr><th>العقد</th><td>{{ c?.number }}{{ c?.number ? '، ' : '' }}{{ c?.title }}</td><th>المقاول</th><td>{{ c?.contractorName }}</td></tr>
+      <tr><th>المباشرة</th><td>{{ c?.commencementDate ? (c?.commencementDate | date:'yyyy/MM/dd') : 'لم يباشَر' }}</td><th>الانتهاء العقدي</th><td>{{ c?.plannedEndDate | date:'yyyy/MM/dd' }}</td></tr>
+      <tr><th>المدة العقدية</th><td>{{ daysAr(c?.durationDays ?? 0) }}</td><th>المنقضي منها</th><td>{{ s.elapsedPercent === null ? '' : percent(s.elapsedPercent) }}</td></tr>
+      <tr><th>نوع الزيارة</th><td>{{ s.visitTypeName }}</td><th>الزيارة السابقة</th><td>{{ s.previousVisitAt | date:'yyyy/MM/dd' }}</td></tr>
+      @if (d.summary) { <tr><th>الغرض منها</th><td colspan="3" class="pre">{{ d.summary }}</td></tr> }
+      <tr><th>ممثل المقاول</th><td></td><th>مهندس الموقع</th><td></td></tr>
+    </tbody></table>
+
+    <h2>الأعمال الجاري تنفيذها ومواقعها</h2>
+    <div class="write tall"></div>
+    <p class="inline-write">نسبة الإنجاز التقديرية: <span></span> %</p>
+
+    <h2>الفحوص</h2>
+    <table class="lines checks">
+      <thead><tr><th class="narrow">م</th><th>العمل أو المادة وموقعها</th><th>المستند المرجعي</th><th class="tick">مطابق</th><th class="tick">غير مطابق</th><th class="tick">يلزم فحص</th></tr></thead>
+      <tbody>@for (n of blankChecks; track n) { <tr><td>{{ n }}</td><td></td><td></td><td></td><td></td><td></td></tr> }</tbody>
+    </table>
+
+    @if (s.openFindings.length) {
+      <h2>متابعة الملاحظات المفتوحة</h2>
+      <table class="lines">
+        <thead><tr><th class="narrow">المرجع</th><th>الملاحظة</th><th class="date">موعدها</th><th>المعالجة المنفذة ودليل الإغلاق</th><th class="tick">مغلقة</th><th class="tick">تُتابَع</th></tr></thead>
+        <tbody>@for (f of s.openFindings; track f.id) {
+          <tr><td>{{ f.refNumber }}</td><td>{{ f.description }}{{ f.location ? '، ' + f.location : '' }}</td><td>{{ f.dueDate | date:'yyyy/MM/dd' }}</td><td></td><td></td><td></td></tr>
+        }</tbody>
+      </table>
+    }
+
+    <h2>ملاحظات جديدة</h2>
+    <table class="lines">
+      <thead><tr><th class="narrow">م</th><th>الملاحظة وموقعها</th><th class="tick">عاجلة</th><th>الإجراء المطلوب</th><th>المسؤول</th><th class="date">الموعد</th></tr></thead>
+      <tbody>@for (n of blankFindings; track n) { <tr class="high"><td>{{ n }}</td><td></td><td></td><td></td><td></td><td></td></tr> }</tbody>
+    </table>
+
+    <h2>التوصيات والقرارات المطلوبة</h2>
+    <div class="write"></div>
+    <p class="inline-write">جهة الإحالة أو التنسيق: <span class="wide"></span> موعد الزيارة التالية: <span></span></p>
+
+    <div class="signers">
+      @for (p of d.people; track $index) { <div><strong>{{ p.title || 'من خرج إلى الزيارة' }}</strong><span class="name">{{ p.name }}</span><span class="sign-space"></span></div> }
+      <div><strong>ممثل المقاول</strong><span class="name"></span><span class="sign-space"></span></div>
+      <div><strong>رئيس القسم</strong><span class="name"></span><span class="sign-space"></span></div>
+    </div>
+  </article>
+}
