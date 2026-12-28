@@ -86,7 +86,7 @@
               @for (b of executing(); track b.id) { <option [ngValue]="b.id">{{ b.name }}</option> }
             </app-select>
             @if (invalid('executingBranchId')) { <small class="form-error">اختر الفرع التنفيذي</small> }
-            @else { <small class="hint">تُضاف الأفرع التنفيذية من إعدادات الإشراف.</small> }</label>
+            <small class="hint">تُضاف الأفرع التنفيذية من إعدادات الإشراف.</small></label>
           <label class="form-field"><span class="form-label">الموظف المتابع <small class="hint">(اختياري)</small></span>
             <app-select formControlName="followerUserId">
               <option [ngValue]="0">بلا متابع</option>

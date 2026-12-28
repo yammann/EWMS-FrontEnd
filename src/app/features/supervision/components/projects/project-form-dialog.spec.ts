@@ -63,6 +63,16 @@ describe('SupervisionProjectFormDialog', () => {
     ).toEqual([5]);
   });
 
+  it('refuses to open without a listed executing branch, and says where branches are added', () => {
+    const { c, http, order, fixture, text } = open({ study: STUDY });
+    c.form.patchValue({ ...order, executingBranchId: 0 });
+    c.save();
+    fixture.detectChanges();
+    http.expectNone((r) => r.method === 'POST');
+    expect(text()).toContain('اختر الفرع التنفيذي');
+    expect(text()).toContain('تُضاف الأفرع التنفيذية من إعدادات الإشراف');
+  });
+
   it('needs the whole identity without a study, and the typed owner name', () => {
     const { c, http, sent, order, fixture, text } = open();
     c.form.patchValue(order);
