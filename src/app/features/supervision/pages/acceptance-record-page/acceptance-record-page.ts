@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { monthsAr } from '@core/utils/arabic-count';
 import { ActionIcon } from '@shared/ui/action-icon';
 import { Icon } from '@shared/ui/icon';
 import { AcceptanceFormDialog } from '../../components/acceptance/acceptance-form-dialog';
@@ -55,7 +56,7 @@ import { AmountPipe } from '../../utils/supervision-format';
               <div><dt>مندوب الجهة المالكة</dt><dd>{{ r.ownerDelegateName || '—' }}<span class="sub">يوقّع على الورق</span></dd></div>
               <div><dt>حسومات المخالصات</dt><dd class="num">{{ r.deductionsTotal | amount:r.currency }}<span class="sub">مما كتبته الأقسام مع تواقيعها</span></dd></div>
             }
-            @if (r.warrantyEnd) { <div><dt>الضمان</dt><dd>ينتهي {{ r.warrantyEnd | date:'yyyy/MM/dd' }}<span class="sub">من {{ r.warrantyStart | date:'yyyy/MM/dd' }}، ومدته في العقد {{ r.warrantyMonths }} شهراً</span></dd></div> }
+            @if (r.warrantyEnd) { <div><dt>الضمان</dt><dd>ينتهي {{ r.warrantyEnd | date:'yyyy/MM/dd' }}<span class="sub">من {{ r.warrantyStart | date:'yyyy/MM/dd' }}، ومدته في العقد {{ monthsAr(r.warrantyMonths) }}</span></dd></div> }
             @if (r.committeeNotes) { <div class="wide"><dt>ملاحظات اللجنة</dt><dd class="lines">{{ r.committeeNotes }}</dd></div> }
             @if (d.summary) { <div class="wide"><dt>ملاحظات إضافية</dt><dd>{{ d.summary }}</dd></div> }
           </dl>
@@ -66,6 +67,7 @@ import { AmountPipe } from '../../utils/supervision-format';
   styleUrls: [
     '../../../../shared/styles/page-base.scss',
     '../../../../shared/styles/data-tools.scss',
+    '../../../../shared/styles/list-tools.scss',
     '../../styles/supervision.scss',
   ],
   styles: [
@@ -74,6 +76,7 @@ import { AmountPipe } from '../../utils/supervision-format';
 })
 export class AcceptanceRecordPage {
   readonly archived = DocumentStatus.Archived;
+  readonly monthsAr = monthsAr;
   page = new AcceptanceRecord<SupervisionAcceptance>(inject(SupervisionAcceptancesService));
   editing = signal(false);
   final = computed(() => this.page.record()?.document.kind === DocumentKind.FinalAcceptance);

@@ -75,7 +75,7 @@ describe('AcceptancesPage', () => {
     expect(el.querySelector('td a.number')!.getAttribute('href')).toBe(
       '/supervision/price-matches/43',
     );
-    expect(text()).toContain('2من 3 بنداً');
+    expect(text()).toContain('2من 3');
     expect(text()).toContain('حسم 50');
     button('مطابقة كشوف')!.click();
     fixture.detectChanges();

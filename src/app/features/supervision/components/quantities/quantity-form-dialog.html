@@ -37,8 +37,8 @@
       <section class="form-section">
         <h3>الكميات المكتوبة فيه</h3>
         <fieldset class="choices" aria-label="طريقة كتابة الكميات">
-          <label class="choice"><input type="radio" formControlName="isCumulative" [value]="false"><strong>كميات الفترة وحدها</strong><span>ما نُفّذ بين تاريخي الفترة، ويُضاف إلى المحاضر السابقة.</span></label>
-          <label class="choice"><input type="radio" formControlName="isCumulative" [value]="true"><strong>من بداية العقد</strong><span>إجمالي المنفَّذ حتى نهاية الفترة، ويحل محل ما قبله.</span></label>
+          <label class="choice"><input type="radio" name="isCumulative" formControlName="isCumulative" [value]="false"><strong>كميات الفترة وحدها</strong><span>ما نُفّذ بين تاريخي الفترة، ويُضاف إلى المحاضر السابقة.</span></label>
+          <label class="choice"><input type="radio" name="isCumulative" formControlName="isCumulative" [value]="true"><strong>من بداية العقد</strong><span>إجمالي المنفَّذ حتى نهاية الفترة، ويحل محل ما قبله.</span></label>
         </fieldset>
         <div class="form-grid-2">
           <label class="form-field"><span class="form-label">نسبة الإنجاز المكتوبة <small class="hint">(اختياري)</small></span><input autocomplete="off" type="number" min="0" max="100" step="any" formControlName="progressPercent">

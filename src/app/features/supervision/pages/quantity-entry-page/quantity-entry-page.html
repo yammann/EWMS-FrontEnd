@@ -11,7 +11,7 @@
           <p class="context">@if (survey()) { <strong>الكميات من بداية العقد.</strong> اكتب ما قاسه فريق المساحة من كل بند وما رفعه المقاول. المعتمد في الحساب قياس فريق المساحة. } @else { <strong>{{ r.isCumulative ? 'الكميات من بداية العقد.' : 'كميات الفترة وحدها.' }}</strong> {{ r.isCumulative ? 'اكتب إجمالي المنفَّذ من كل بند حتى نهاية الفترة.' : 'اكتب ما نُفّذ في الفترة، ويُضاف إلى ما قبلها.' }} المعتمد في الحساب كمية الإشراف، وإلا كمية التنفيذ. }</p>
           <div class="filters-row">
             <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="كود البند أو وصفه…" aria-label="بحث في البنود" [value]="search()" (input)="find(q.value)" (keydown.enter)="$event.preventDefault()">
-            <span class="hint">كُتبت كميات {{ writtenCount() }} من {{ lines.count() }} بنداً.</span>
+            <span class="hint">البنود المكتوبة كمياتها: {{ writtenCount() }} من {{ lines.count() }}</span>
           </div>
           <div class="rows">
             @for (x of lines.rows(); track x.group) {

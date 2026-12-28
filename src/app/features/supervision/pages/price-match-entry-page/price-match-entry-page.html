@@ -9,7 +9,7 @@
         <p class="context">اكتب الكمية الإجمالية من كل بند في الكشوف المالية كلها. تُقارن بالمعتمد ميدانياً في {{ m.quantityReportKindName }} <span class="mono">{{ m.quantityReportNumber }}</span>. ما زاد منها على المعتمد يُحسم من المقاول، وما نقص يُضاف له.</p>
         <div class="filters-row">
           <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="كود البند أو وصفه…" aria-label="بحث في البنود" [value]="search()" (input)="find(q.value)" (keydown.enter)="$event.preventDefault()">
-          <span class="hint">كُتبت كميات {{ writtenCount() }} من {{ lines.count() }} بنداً.</span>
+          <span class="hint">البنود المكتوبة كمياتها: {{ writtenCount() }} من {{ lines.count() }}</span>
         </div>
         <div class="rows">
           @for (x of lines.rows(); track x.group) {

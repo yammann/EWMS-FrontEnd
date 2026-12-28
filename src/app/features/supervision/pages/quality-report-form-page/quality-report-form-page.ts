@@ -71,7 +71,7 @@ const OPEN_FINDINGS = 100;
     '../../styles/supervision.scss',
   ],
   styles: [
-    `form { display: grid; gap: 20px; } .checks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }`,
+    `form { display: grid; gap: 20px; } .plain { margin: 0; padding: 0; border: 0; } .plain legend { padding: 0; margin-bottom: 8px; } .checks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }`,
   ],
 })
 export class QualityReportFormPage extends FieldResultsEntry {

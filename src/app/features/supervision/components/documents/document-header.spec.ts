@@ -122,6 +122,17 @@ describe('DocumentHeader', () => {
     expect(text()).toContain('تُمحى التواقيع التي تمّت');
   });
 
+  it('اكتملت تواقيعها ولا يملك القارئ الأرشفة: يُقال له ما بقي', () => {
+    const signed = { ...SIGNING, signedCount: 2, needsScan: true, hasSignedScan: true };
+    const reader = open(signed);
+    expect(reader.button('أرشفة')).toBeUndefined();
+    expect(reader.text()).toContain('بقيت الأرشفة على من يملك صلاحيتها');
+    TestBed.resetTestingModule();
+    const archivist = open({ ...signed, canArchive: true });
+    expect(archivist.button('أرشفة')).toBeDefined();
+    expect(archivist.text()).not.toContain('بقيت الأرشفة');
+  });
+
   it('المرفوضة يقف توقيعها، ويقول رأسها ما يحدث عند تعديلها', () => {
     const { el, text } = open({
       ...SIGNING,

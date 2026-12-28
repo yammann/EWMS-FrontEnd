@@ -93,6 +93,10 @@ td small,
   font-size: var(--text-xs);
   color: var(--ink-400);
 }
+/* كود LTR في سطر ثانوي: عرضه بقدره فيبدأ من اليمين كجواره */
+.sub.mono {
+  width: fit-content;
+}
 tr.clickable {
   cursor: pointer;
 }

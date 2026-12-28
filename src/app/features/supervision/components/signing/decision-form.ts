@@ -30,7 +30,7 @@ const CHOICES = [
       <fieldset class="choices" aria-label="القرار">
         @for (c of choices; track c.value) {
           <label class="choice" [class.on]="decision() === c.value" [class.reject]="c.value === rejected">
-            <input type="radio" formControlName="decision" [value]="c.value"> {{ c.label }}
+            <input type="radio" name="decision" formControlName="decision" [value]="c.value"> {{ c.label }}
           </label>
         }
       </fieldset>

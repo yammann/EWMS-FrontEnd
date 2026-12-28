@@ -16,6 +16,10 @@ export function countAr(
 export const daysAr = (n: number) =>
   countAr(n, { zero: 'لا أيام', one: 'يوم واحد', two: 'يومان', few: 'أيام', many: 'يوماً' });
 
+/** 1 → شهر واحد، 2 → شهران، 3–10 → 3 أشهر، 11+ → 12 شهراً */
+export const monthsAr = (n: number) =>
+  countAr(n, { zero: 'بلا أشهر', one: 'شهر واحد', two: 'شهران', few: 'أشهر', many: 'شهراً' });
+
 /** 1 → جمعة واحدة، 2 → جمعتان، 3+ → 3 أيام جمعة */
 export const fridaysAr = (n: number) =>
   countAr(n, {

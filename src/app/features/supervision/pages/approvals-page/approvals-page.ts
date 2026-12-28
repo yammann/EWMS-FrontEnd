@@ -42,7 +42,7 @@ const LONG_WAIT_DAYS = 3;
                     @if (a.contractId) { <span class="sub">{{ a.contractNumber || a.contractTitle }}، {{ a.contractorName }}</span> } @else { <span class="sub mono">{{ a.projectCode }}</span> }</td>
                   <td>{{ a.capacity }}@if (a.isClearance) { <span class="sub">مخالصة تقبل حسماً</span> }</td>
                   <td class="nowrap"><span [class.soon]="a.waitingDays >= longWait">{{ a.waitingDays ? days(a.waitingDays) : 'اليوم' }}</span></td>
-                  <td class="actions-cell"><a class="btn btn-sm" [routerLink]="link(a)" [attr.aria-label]="'مراجعة ' + a.documentKindName + ' ' + a.documentNumber">مراجعة وتوقيع</a></td>
+                  <td class="actions-cell"><a class="btn btn-sm" [routerLink]="link(a)" [attr.aria-label]="'مراجعة وتوقيع ' + a.documentKindName + ' ' + a.documentNumber">مراجعة وتوقيع</a></td>
                 </tr>
               }
             </tbody>

@@ -74,7 +74,7 @@ const MAX_HOLDERS = 3;
           </li>
         }
       </ol>
-      @if (d.paperSigners) { <p class="paper muted"><app-icon name="pencil" [size]="15" /> {{ paperSigners(d.paperSigners) }} على الورق لا في النظام، فتُرفع صورة الورقة الموقّعة قبل الأرشفة.</p> }
+      @if (d.paperSigners) { <p class="paper muted"><app-icon name="pencil" [size]="15" /> {{ paperSigners(d.paperSigners) }} على الورق لا في النظام@if (!d.hasSignedScan) {<span>، فتُرفع صورة الورقة الموقّعة قبل الأرشفة</span>}.</p> }
     </section>`,
   styleUrls: [
     '../../../../shared/styles/page-base.scss',

@@ -88,7 +88,7 @@
               <div><dt>التأمين النهائي</dt><dd>{{ c.terms.finalGuaranteePercent | percent }}</dd></div>
               <div><dt>المحتجز من الكشوف</dt><dd>{{ c.terms.retentionPercent | percent }}</dd></div>
               <div><dt>حد أوامر التغيير</dt><dd>{{ c.terms.changeLimitPercent | percent }}</dd></div>
-              <div><dt>مدة الضمان</dt><dd>{{ c.terms.warrantyMonths }} شهراً</dd></div>
+              <div><dt>مدة الضمان</dt><dd>{{ monthsAr(c.terms.warrantyMonths) }}</dd></div>
             </dl>
           </details>
           <p class="hint">أدخله {{ c.createdByName }} في {{ c.createdAt | date:'yyyy/MM/dd' }}</p>

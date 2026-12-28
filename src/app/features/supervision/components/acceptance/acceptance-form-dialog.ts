@@ -11,6 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { map, merge } from 'rxjs';
+import { monthsAr } from '@core/utils/arabic-count';
 import { dayText, localDateInput } from '@core/utils/format';
 import { Alert } from '@shared/ui/alert';
 import { DateInput } from '@shared/ui/date-input';
@@ -65,6 +66,7 @@ export class AcceptanceFormDialog implements OnInit {
   can = inject(SupervisionAccess).can;
   contractLabel = contractLabel;
   readonly rejected = AcceptanceResult.Rejected;
+  readonly monthsAr = monthsAr;
   today = localDateInput();
   results = this.lookups.enum('acceptanceResult');
   private allKinds = this.lookups.enum('documentKind');

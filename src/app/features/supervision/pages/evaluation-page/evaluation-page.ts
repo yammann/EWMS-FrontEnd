@@ -47,6 +47,7 @@ import { PercentPipe } from '../../utils/supervision-format';
   styleUrls: [
     '../../../../shared/styles/page-base.scss',
     '../../../../shared/styles/data-tools.scss',
+    '../../../../shared/styles/list-tools.scss',
     '../../styles/supervision.scss',
   ],
   styles: [

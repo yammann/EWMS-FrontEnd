@@ -91,6 +91,11 @@ export class DocumentHeader {
     const { signaturesCount, signedCount } = this.doc();
     return signaturesCount > 0 && signedCount === signaturesCount;
   });
+  /** لم تُؤرشف مع آخر توقيع (رُفعت صورتها بعده)، ولا زر أرشفة لمن يقرأها */
+  awaitsArchivist = computed(() => {
+    const { canArchive, archiveBlockedReason } = this.doc();
+    return this.signing() && this.allSigned() && !canArchive && !archiveBlockedReason;
+  });
   /** ما يمنع الإرسال ملاحظات العقد المفتوحة: رابط إليها لمن يراها كلها */
   findingsBlock = computed(
     () =>

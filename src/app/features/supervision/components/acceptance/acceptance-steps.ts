@@ -96,6 +96,7 @@ const FORM_PAGES: Record<number, string> = {
     .steps > li:first-child { border-top: 0; }
     .body { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; }
     .what { display: grid; gap: 2px; min-width: 0; }
+    .name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
     .side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; }
     .waiting .name { color: var(--ink-600); }
     @media (max-width: 620px) { .body { grid-template-columns: minmax(0, 1fr); } .side { justify-content: flex-start; } }

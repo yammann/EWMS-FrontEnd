@@ -24,7 +24,7 @@ import {
     `
     :host { display: contents; }
     ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
-    li { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--fill); overflow-wrap: anywhere; }
+    li { display: grid; align-content: start; gap: 2px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--fill); overflow-wrap: anywhere; }
     li > .paper { color: var(--warning-700); }
     li > span { color: var(--ink-600); font-size: var(--text-base); }
   `,

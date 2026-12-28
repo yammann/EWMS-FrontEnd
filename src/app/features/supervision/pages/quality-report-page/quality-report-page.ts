@@ -40,6 +40,7 @@ import { FindingPhotosList } from '../../utils/finding-photos-list';
   styleUrls: [
     '../../../../shared/styles/page-base.scss',
     '../../../../shared/styles/data-tools.scss',
+    '../../../../shared/styles/list-tools.scss',
     '../../styles/supervision.scss',
   ],
 })

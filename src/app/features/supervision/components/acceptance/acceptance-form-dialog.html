@@ -34,7 +34,7 @@
         </div>
         <fieldset class="choices" aria-label="قرار اللجنة">
           @for (r of results(); track r.value) {
-            <label class="choice" [class.on]="result() === r.value" [class.reject]="r.value === rejected"><input type="radio" formControlName="result" [value]="r.value"> {{ r.name }}</label>
+            <label class="choice" [class.on]="result() === r.value" [class.reject]="r.value === rejected"><input type="radio" name="result" formControlName="result" [value]="r.value"> {{ r.name }}</label>
           }
         </fieldset>
         @if (shown('result')) { <small class="form-error">اختر قرار اللجنة</small> }
@@ -50,7 +50,7 @@
             <label class="form-field"><span class="form-label">يبدأ في</span><app-date-input formControlName="warrantyStart" /></label>
             <label class="form-field"><span class="form-label">ينتهي في</span><app-date-input formControlName="warrantyEnd" [min]="form.controls.warrantyStart.value" /></label>
           </div>
-          <p class="hint">{{ months() === null ? 'ما يُترك فارغاً يُحسب من يوم الكشف ومدة الضمان في العقد.' : 'محسوبان من يوم الكشف ومدة الضمان في العقد (' + months() + ' شهراً)، ويمكن تعديلهما.' }}</p>
+          <p class="hint">{{ months() === null ? 'ما يُترك فارغاً يُحسب من يوم الكشف ومدة الضمان في العقد.' : 'محسوبان من يوم الكشف ومدة الضمان في العقد (' + monthsAr(months()!) + ')، ويمكن تعديلهما.' }}</p>
         </section>
       }
       @if (final()) {

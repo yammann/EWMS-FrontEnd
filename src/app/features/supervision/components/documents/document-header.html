@@ -24,6 +24,9 @@
   @if (d.archiveBlockedReason && (!d.isElectronic || allSigned())) {
     <p class="blocked"><button type="button" class="btn btn-sm" disabled aria-describedby="archive-blocked">أرشفة</button> <span id="archive-blocked">{{ d.archiveBlockedReason }}</span></p>
   }
+  @if (awaitsArchivist()) {
+    <p class="blocked">اكتملت التواقيع، وبقيت الأرشفة على من يملك صلاحيتها.</p>
+  }
   @if (signing() && !allSigned()) {
     <p class="blocked">{{ d.needsScan && !d.hasSignedScan ? 'ارفع صورة الورقة الموقّعة مع المرفقات قبل آخر توقيع، فتُؤرشف الوثيقة معه وحدها.' : 'تُؤرشف الوثيقة وحدها مع آخر توقيع.' }}</p>
   }

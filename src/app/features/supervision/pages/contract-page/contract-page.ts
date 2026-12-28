@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { daysAr } from '@core/utils/arabic-count';
+import { daysAr, monthsAr } from '@core/utils/arabic-count';
 import { Pagination } from '@core/utils/pagination';
 import { ActionButton } from '@shared/ui/action-button';
 import { ActionIcon } from '@shared/ui/action-icon';
@@ -134,6 +134,7 @@ export class ContractPage {
   letter = AttachmentKind.Letter;
   usd = Currency.Usd;
   daysAr = daysAr;
+  monthsAr = monthsAr;
   reasons = REASONS;
   dating = signal<'sign' | 'certify' | null>(null);
   asking = signal<ContractReasonAction | null>(null);

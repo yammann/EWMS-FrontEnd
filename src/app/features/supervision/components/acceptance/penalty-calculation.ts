@@ -12,8 +12,8 @@ import { AmountPipe, PercentPipe } from '../../utils/supervision-format';
     @let c = calculation();
     <dl>
       <div><dt>الأيام التقويمية <span class="hint">من {{ c.delayFrom | date:'yyyy/MM/dd' }} إلى {{ c.delayTo | date:'yyyy/MM/dd' }}</span></dt><dd>{{ c.calendarDays }}</dd></div>
-      <div><dt>أيام الجمعة</dt><dd><bdi dir="ltr">−{{ c.fridayDays }}</bdi></dd></div>
-      <div><dt>الأيام المبررة</dt><dd><bdi dir="ltr">−{{ c.justifiedDays }}</bdi></dd></div>
+      <div><dt>أيام الجمعة</dt><dd><bdi dir="ltr">{{ minus(c.fridayDays) }}</bdi></dd></div>
+      <div><dt>الأيام المبررة</dt><dd><bdi dir="ltr">{{ minus(c.justifiedDays) }}</bdi></dd></div>
       <div class="sum"><dt>أيام التأخير</dt><dd>{{ days(c.effectiveDays) }}</dd></div>
       <div><dt>نسبة الغرامة <span class="hint">{{ c.dailyPercent | percent:4 }} عن كل يوم{{ c.doublesEveryDays ? '، وتتضاعف كل ' + days(c.doublesEveryDays) : '' }}، وسقفها {{ c.capPercent | percent }}</span></dt>
         <dd [class.late]="c.isCapped">{{ c.appliedPercent | percent:4 }}@if (c.isCapped) { <span class="hint late">بلغت السقف</span> }</dd></div>
@@ -39,4 +39,6 @@ import { AmountPipe, PercentPipe } from '../../utils/supervision-format';
 export class PenaltyCalculation {
   calculation = input.required<SupervisionPenaltyCalculation>();
   days = daysAr;
+  /** أيام تُطرح: «−4»، والصفر بلا إشارة */
+  minus = (days: number) => (days ? `−${days}` : '0');
 }

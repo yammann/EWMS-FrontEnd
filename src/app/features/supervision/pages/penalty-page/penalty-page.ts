@@ -22,7 +22,7 @@ import { AcceptanceRecord } from '../../utils/acceptance-record';
         <section class="panel">
           <div class="panel-heading"><h2>حساب الغرامة</h2></div>
           <app-penalty-calculation [calculation]="r" />
-          @if (r.document.summary) { <dl class="facts"><div class="wide"><dt>ملاحظات الكتاب</dt><dd>{{ r.document.summary }}</dd></div></dl> }
+          @if (r.document.summary) { <dl class="facts notes"><div class="wide"><dt>ملاحظات الكتاب</dt><dd>{{ r.document.summary }}</dd></div></dl> }
         </section>
         @if (editing()) { <app-penalty-form-dialog [penalty]="r" (saved)="saved($event)" (closed)="editing.set(false)" /> }
       }
@@ -30,8 +30,10 @@ import { AcceptanceRecord } from '../../utils/acceptance-record';
   styleUrls: [
     '../../../../shared/styles/page-base.scss',
     '../../../../shared/styles/data-tools.scss',
+    '../../../../shared/styles/list-tools.scss',
     '../../styles/supervision.scss',
   ],
+  styles: [`.notes { margin-top: 18px; }`],
 })
 export class PenaltyPage {
   page = new AcceptanceRecord<SupervisionPenalty>(inject(SupervisionPenaltiesService));

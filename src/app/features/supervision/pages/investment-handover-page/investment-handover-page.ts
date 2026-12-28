@@ -32,6 +32,7 @@ import { AcceptanceRecord } from '../../utils/acceptance-record';
   styleUrls: [
     '../../../../shared/styles/page-base.scss',
     '../../../../shared/styles/data-tools.scss',
+    '../../../../shared/styles/list-tools.scss',
     '../../styles/supervision.scss',
   ],
   styles: [

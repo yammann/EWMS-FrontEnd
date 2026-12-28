@@ -2,6 +2,13 @@
 .header-actions {
   flex-wrap: wrap;
 }
+/* رابط بشكل الزر (طباعة) يملأ السطر على الهاتف كالأزرار بجانبه */
+@media (max-width: 620px) {
+  .header-actions a.btn {
+    flex: 1;
+    width: 100%;
+  }
+}
 .title {
   display: flex;
   flex-wrap: wrap;

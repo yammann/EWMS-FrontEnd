@@ -25,7 +25,7 @@ import { AcceptanceListFrame } from './acceptance-list';
               <td class="wrap">{{ d.projectName }}<span class="sub">{{ d.contract?.title }}</span></td>
               <td class="nowrap">{{ d.documentDate | date:'yyyy/MM/dd' }}</td>
               <td><span class="mono">{{ r.quantityReportNumber }}</span><span class="sub">حتى {{ r.measuredTo | date:'yyyy/MM/dd' }}</span></td>
-              <td class="num">{{ r.differencesCount || '—' }}<span class="sub">من {{ r.linesCount }} بنداً</span></td>
+              <td class="num">{{ r.differencesCount || '—' }}<span class="sub">من {{ r.linesCount }}</span></td>
               <td class="nowrap">{{ r.net | net:r.currency }}</td>
               <td><app-supervision-chip kind="document" [status]="d.status" [name]="d.statusName" /></td>
             </tr>

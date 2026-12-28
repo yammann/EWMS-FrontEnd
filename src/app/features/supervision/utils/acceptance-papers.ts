@@ -1,4 +1,4 @@
-import { daysAr } from '@core/utils/arabic-count';
+import { daysAr, monthsAr } from '@core/utils/arabic-count';
 import {
   DocumentKind,
   SupervisionAcceptance,
@@ -319,7 +319,7 @@ export function acceptancePaper(
   const final = p.document.kind === DocumentKind.FinalAcceptance;
   const kind = final ? 'النهائي' : 'المؤقت';
   const warranty = [
-    field('مدة فترة الضمان', `${r.warrantyMonths} شهراً`),
+    field('مدة فترة الضمان', monthsAr(r.warrantyMonths)),
     field('فترة الضمان', period(r.warrantyStart, r.warrantyEnd)),
   ];
   return {
