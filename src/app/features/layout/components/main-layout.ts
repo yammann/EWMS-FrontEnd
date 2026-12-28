@@ -44,6 +44,7 @@ import {
   MANAGE_STUDY_LOOKUPS,
   STUDY_DOCUMENTS_VIEW,
   STUDY_SIGN,
+  SUPERVISION_SETTINGS_PAGE,
 } from '@core/constants/access';
 
 const SIDEBAR_KEY = 'ewms_sidebar';
@@ -66,6 +67,7 @@ interface NavSection {
     | 'tasks'
     | 'vacations'
     | 'studies'
+    | 'supervision'
     | 'maintenance'
     | 'sites'
     | 'devices'
@@ -275,6 +277,23 @@ export class MainLayout {
           canAny(MANAGE_STUDY_LOOKUPS) && {
             path: '/studies/settings',
             label: 'إعدادات الدراسات',
+            icon: 'gear',
+          },
+        ].filter(Boolean) as NavItem[],
+      },
+      {
+        id: 'supervision',
+        title: 'الإشراف الهندسي',
+        icon: 'cone',
+        items: [
+          can(AppPermission.ViewSupervisionContractors) && {
+            path: '/supervision/contractors',
+            label: 'المقاولون',
+            icon: 'users',
+          },
+          canAny(SUPERVISION_SETTINGS_PAGE) && {
+            path: '/supervision/settings',
+            label: 'إعدادات الإشراف',
             icon: 'gear',
           },
         ].filter(Boolean) as NavItem[],

@@ -1,0 +1,53 @@
+/* مشترك بين صفحات الإشراف — مع page-base.scss و data-tools.scss و list-tools.scss */
+.header-actions {
+  flex-wrap: wrap;
+}
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+/* سطر حالة تحت الرأس: أيقونة ثم نص قد يلتف */
+.state-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  line-height: 1.8;
+}
+.state-note app-icon {
+  flex: none;
+  margin-top: 5px;
+}
+
+/* خلية فيها قيمة وتحتها ما يفسّرها */
+td .sub {
+  margin-top: 2px;
+  white-space: normal;
+}
+td .sub.late,
+.late {
+  color: var(--danger-700);
+}
+td .sub.soon,
+.soon {
+  color: var(--warning-700);
+}
+
+/* قيمة رقمية وحدها في حقل البيانات */
+.facts dd .sub {
+  font-weight: 400;
+}
+
+.danger-zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.danger-zone p {
+  margin: 0;
+}

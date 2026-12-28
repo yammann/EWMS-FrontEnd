@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import type { CanDeactivateFn, Route } from '@angular/router';
 import { ConfirmService } from './confirm.service';
 import { hasUnsavedModal } from './modal';
-import { hasUnsavedPageForm } from './page-form';
+import { hasUnsavedPageForm } from './open-page-forms';
 
 /**
  * مغادرة الصفحة داخل التطبيق (زر الرجوع في المتصفح، الضغط على إشعار…) ونافذة فيها نموذج معدَّل لم يُحفظ:

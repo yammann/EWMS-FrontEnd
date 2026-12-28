@@ -16,6 +16,7 @@ import { PROFILE_ROUTES } from '@features/profile/profile.routes';
 import { REPORT_PRINT_ROUTES, REPORTS_ROUTES } from '@features/reports/reports.routes';
 import { ROLES_ROUTES } from '@features/roles/roles.routes';
 import { STUDIES_ROUTES, STUDY_PRINT_PAGE_ROUTES } from '@features/studies/studies.routes';
+import { SUPERVISION_ROUTES } from '@features/supervision/supervision.routes';
 import { SYSTEM_SETTINGS_ROUTES } from '@features/system-settings/system-settings.routes';
 import { TASK_BOARD_ROUTES } from '@features/task-board/task-board.routes';
 import { TODO_ROUTES } from '@features/todo/todo.routes';
@@ -54,6 +55,7 @@ export const routes: Routes = [
       ...VACATIONS_ROUTES,
       ...REPORTS_ROUTES,
       ...STUDIES_ROUTES,
+      ...SUPERVISION_ROUTES,
       // إدارة الهيكل والمستخدمين
       ...BRANCHES_ROUTES,
       ...DEPARTMENTS_ROUTES,

@@ -1,0 +1,64 @@
+<app-alert [message]="crud.loadError()" retryLabel="إعادة المحاولة" (retry)="crud.refresh()" />
+
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <h2>الأفرع التنفيذية <span class="count">({{ crud.items().length }})</span></h2>
+      <p>يُختار منها الفرع الذي ينفّذ المشروع ويتابعه على الأرض.</p>
+    </div>
+    @if (can().createExecutingBranch) { <button class="btn" type="button" (click)="crud.openCreate()">+ فرع تنفيذي</button> }
+  </div>
+
+  @if (crud.loading()) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
+  @else if (!crud.items().length && !crud.loadError()) { <app-empty-state>لا توجد أفرع تنفيذية بعد</app-empty-state> }
+  @else if (crud.items().length) {
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>الاسم</th>
+        @if (can().orgWide) { <th>الفرع في النظام</th> }
+        <th>المشاريع</th><th>الحالة</th><th class="actions-th"></th>
+      </tr></thead>
+      <tbody>
+        @for (b of crud.items(); track b.id) {
+          <tr>
+            <td><span class="cell-strong">{{ b.name }}</span></td>
+            @if (can().orgWide) { <td>{{ b.branchName }}</td> }
+            <td class="num">{{ b.projectsCount }}</td>
+            <td>
+              @if (b.isActive) { <span class="status-badge status-active"><span class="status-badge-dot"></span>فعّال</span> }
+              @else { <span class="status-badge status-draft">معطّل</span> }
+            </td>
+            <td><app-row-actions [canEdit]="b.canEdit" [canDelete]="b.canDelete" [deleting]="crud.deletingId() === b.id"
+                                 (edit)="crud.openEdit(b)" (remove)="crud.remove(b)" /></td>
+          </tr>
+        }
+      </tbody>
+    </table></div>
+  }
+</section>
+
+@if (crud.dialog(); as dlg) {
+  <app-modal [heading]="dlg.mode === 'edit' ? 'تعديل الفرع التنفيذي' : 'إضافة فرع تنفيذي'" [busy]="crud.saving()" (closed)="crud.close()">
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="modal-body form-stack">
+        <app-alert [message]="crud.formError()" />
+        @if (dlg.mode === 'create' && can().orgWide) {
+          <label class="form-field"><span class="form-label">الفرع في النظام</span>
+            <app-select formControlName="branchId">
+              <option [ngValue]="0" disabled>اختر الفرع…</option>
+              @for (b of branches(); track b.id) { <option [ngValue]="b.id">{{ b.name }}</option> }
+            </app-select>
+            @if (form.controls.branchId.touched && form.controls.branchId.invalid) { <small class="form-error">اختر الفرع</small> }
+          </label>
+        }
+        <label class="form-field"><span class="form-label">الاسم</span>
+          <input autocomplete="off" formControlName="name" maxlength="100">
+          @if (form.controls.name.touched && form.controls.name.invalid) { <small class="form-error">اكتب اسم الفرع التنفيذي</small> }
+        </label>
+        <label class="check"><input type="checkbox" formControlName="isActive">
+          <span><strong>فعّال</strong><small class="hint">المعطّل يبقى في مشاريعه ولا يُختار لمشروع جديد.</small></span></label>
+      </div>
+      <app-form-actions [busy]="crud.saving()" (dismissed)="crud.close()" />
+    </form>
+  </app-modal>
+}

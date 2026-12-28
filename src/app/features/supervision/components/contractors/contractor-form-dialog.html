@@ -1,0 +1,45 @@
+<app-modal size="lg" [heading]="contractor() ? 'تعديل البيانات' : 'إضافة إلى سجل المقاولين'" [subheading]="contractor()?.name ?? ''" [busy]="saving()" (closed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="modal-body form-stack">
+      <app-alert [message]="error()" />
+      <section class="form-section">
+        <h3>التعريف</h3>
+        <div class="form-grid-3">
+          <label class="form-field"><span class="form-label">النوع</span>
+            <app-select formControlName="kind">
+              <option [ngValue]="0" disabled>اختر النوع…</option>
+              @for (k of kinds(); track k.value) { <option [ngValue]="k.value">{{ k.name }}</option> }
+            </app-select>
+            @if (invalid('kind')) { <small class="form-error">اختر النوع</small> }</label>
+          <label class="form-field"><span class="form-label">الاسم</span>
+            <input autocomplete="off" formControlName="name" maxlength="200">
+            @if (invalid('name')) { <small class="form-error">اكتب الاسم</small> }</label>
+          <label class="form-field"><span class="form-label">الشركة</span><input autocomplete="off" formControlName="companyName" maxlength="200"></label>
+          <label class="form-field"><span class="form-label">الرقم الوطني</span>
+            <input autocomplete="off" formControlName="nationalId" maxlength="20" dir="ltr">
+            @if (invalid('nationalId')) { <small class="form-error">أرقام وحروف لاتينية بلا فراغات</small> }</label>
+          <label class="form-field"><span class="form-label">الهاتف</span>
+            <input autocomplete="off" type="tel" formControlName="phone" dir="ltr">
+            @if (invalid('phone')) { <small class="form-error">موبايل يبدأ بـ 09 أو هاتف أرضي مع رمز المحافظة</small> }</label>
+          <label class="form-field"><span class="form-label">الاختصاص</span><input autocomplete="off" formControlName="specialty" maxlength="200"></label>
+          <label class="form-field full"><span class="form-label">العنوان</span><input autocomplete="off" formControlName="address" maxlength="300"></label>
+        </div>
+      </section>
+      <section class="form-section">
+        <h3>الوثائق والملاءة</h3>
+        <p class="hint">الوثيقة المنتهية تظهر تنبيهاً عند التعاقد ولا تمنعه.</p>
+        <div class="form-grid-2">
+          <label class="form-field"><span class="form-label">رقم السجل التجاري</span><input autocomplete="off" formControlName="commercialRegister" maxlength="50" dir="auto"></label>
+          <label class="form-field"><span class="form-label">انتهاء السجل التجاري</span><app-date-input formControlName="commercialRegisterExpiry" /></label>
+          <label class="form-field"><span class="form-label">رقم عضوية النقابة</span><input autocomplete="off" formControlName="unionMembership" maxlength="50" dir="auto"></label>
+          <label class="form-field"><span class="form-label">انتهاء عضوية النقابة</span><app-date-input formControlName="unionMembershipExpiry" /></label>
+          <label class="form-field"><span class="form-label">الملاءة المالية ($)</span>
+            <input autocomplete="off" type="number" min="0" step="any" formControlName="financialCapacityUsd">
+            @if (invalid('financialCapacityUsd')) { <small class="form-error">مبلغ غير سالب بمنزلتين على الأكثر</small> }</label>
+          <label class="form-field full"><span class="form-label">ملاحظات</span><textarea rows="3" formControlName="notes" maxlength="1000"></textarea></label>
+        </div>
+      </section>
+    </div>
+    <app-form-actions [busy]="saving()" [label]="contractor() ? 'حفظ' : 'إضافة'" (dismissed)="closed.emit()" />
+  </form>
+</app-modal>

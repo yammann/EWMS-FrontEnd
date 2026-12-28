@@ -1,0 +1,71 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">الإشراف الهندسي / المقاولون</span>
+      <h1 class="title">
+        @if (page.record(); as c) { {{ c.name }} <app-supervision-chip kind="contractor" [status]="c.status" [name]="c.statusName" /> }
+        @else { {{ page.loading() ? 'جارٍ التحميل…' : 'مقاول' }} }
+      </h1>
+      <p class="muted">@if (page.record(); as c) { {{ c.kindName }}@if (c.companyName) {<span>، {{ c.companyName }}</span>} } @else { &nbsp; }</p>
+    </div>
+    <div class="header-actions">
+      @if (page.record(); as c) {
+        @if (c.canEdit) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="dialog.set('edit')"><app-action-icon kind="edit" /> تعديل</button> }
+        @if (c.canChangeStatus) {
+          <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="dialog.set('suspend')">{{ c.status === statusOf.Active ? 'إيقاف أو حرمان' : 'تعديل القرار' }}</button>
+          @if (c.status !== statusOf.Active) { <button class="btn" type="button" [disabled]="!!page.pending()" (click)="dialog.set('activate')"><app-action-icon kind="reactivate" /> إعادة التفعيل</button> }
+        }
+      }
+    </div>
+  </header>
+
+  <app-alert [message]="page.error()" retryLabel="إعادة المحاولة" (retry)="page.load()" />
+  <app-alert [message]="page.actionError()" />
+
+  @if (page.record(); as c) {
+    @if (c.status !== statusOf.Active) {
+      <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" />
+        <span><strong>{{ c.isEligible ? 'انتهت مدة القرار، ويُتعاقد معه من جديد.' : 'لا يُختار لعقد جديد' + (c.statusUntil ? '' : ' حتى إشعار آخر.') }}</strong>
+          @if (!c.isEligible && c.statusUntil) { حتى نهاية يوم {{ c.statusUntil | date:'yyyy/MM/dd' }}. }
+          السبب: {{ c.statusReason }}@if (c.statusDecisionNumber) {<span>، القرار {{ c.statusDecisionNumber }}@if (c.statusDecisionDate) {<span> بتاريخ {{ c.statusDecisionDate | date:'yyyy/MM/dd' }}</span>}</span>}.</span></p>
+    }
+    @for (w of c.warnings; track w) {
+      <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" /> {{ w }}</p>
+    }
+
+    <section class="panel">
+      <div class="panel-heading"><h2>البيانات</h2></div>
+      <dl class="facts">
+        <div><dt>الهاتف</dt><dd [class.mono]="c.phone">{{ formatPhone(c.phone) || '—' }}</dd></div>
+        <div><dt>الرقم الوطني</dt><dd [class.mono]="c.nationalId">{{ c.nationalId || '—' }}</dd></div>
+        <div><dt>الاختصاص</dt><dd>{{ c.specialty || '—' }}</dd></div>
+        <div><dt>السجل التجاري</dt><dd>{{ c.commercialRegister || '—' }}@if (c.commercialRegisterExpiry) { <span class="sub">ينتهي {{ c.commercialRegisterExpiry | date:'yyyy/MM/dd' }}</span> }</dd></div>
+        <div><dt>عضوية النقابة</dt><dd>{{ c.unionMembership || '—' }}@if (c.unionMembershipExpiry) { <span class="sub">تنتهي {{ c.unionMembershipExpiry | date:'yyyy/MM/dd' }}</span> }</dd></div>
+        <div><dt>الملاءة المالية</dt><dd class="num">{{ c.financialCapacityUsd | amount:1 }}</dd></div>
+        <div><dt>العقود في كل الأفرع</dt><dd>{{ contractsAr(c.contractsCount) }}@if (c.contractsCount) { <span class="sub">القائم منها: {{ c.openContractsCount }}</span> }</dd></div>
+        @if (c.rating; as r) {
+          <div><dt>التقييم</dt><dd>{{ r.averageGradeName }} <span class="num">({{ r.averagePercent | percent:1 }})</span><span class="sub">من {{ r.count }} بطاقة معتمدة</span></dd></div>
+        }
+        <div><dt>العنوان</dt><dd>{{ c.address || '—' }}</dd></div>
+        @if (c.notes) { <div class="wide"><dt>ملاحظات</dt><dd>{{ c.notes }}</dd></div> }
+      </dl>
+      <p class="hint">أضافه {{ c.createdByName }} في {{ c.createdAt | date:'yyyy/MM/dd' }}</p>
+    </section>
+
+    <app-supervision-attachments [ownerType]="owner" [ownerId]="c.id" [canWrite]="c.canEdit" />
+    @if (can().viewLog) { <app-supervision-activity owner="contractor" [ownerId]="c.id" /> }
+
+    @if (c.canDelete) {
+      <section class="panel danger-zone">
+        <p class="muted">يُحذف من السجل ما دام بلا عقود. من له عقود يُوقف بقرار.</p>
+        <button class="btn btn-danger" type="button" [disabled]="!!page.pending()" (click)="remove(c)"><app-delete-action-content [busy]="page.pending() === 'delete'" /></button>
+      </section>
+    }
+
+    @switch (dialog()) {
+      @case ('edit') { <app-contractor-form-dialog [contractor]="c" (saved)="saved($event)" (closed)="dialog.set(null)" /> }
+      @case ('suspend') { <app-contractor-status-dialog [contractor]="c" (saved)="saved($event)" (closed)="dialog.set(null)" /> }
+      @case ('activate') { <app-contractor-status-dialog [contractor]="c" activating (saved)="saved($event)" (closed)="dialog.set(null)" /> }
+    }
+  } @else if (page.loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+</div>

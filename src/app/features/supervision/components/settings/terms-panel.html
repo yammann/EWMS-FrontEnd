@@ -1,0 +1,64 @@
+@if (branches().length) {
+  <label class="form-field branch-pick"><span class="form-label">الفرع</span>
+    <app-select [value]="branchId()" #b (change)="setBranch(+b.value)" [disabled]="saving() || form.dirty">
+      <option value="0">فرعي</option>
+      @for (x of branches(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+    </app-select>
+    @if (form.dirty) { <small class="hint">احفظ التعديل أو تراجع عنه لتنتقل إلى فرع آخر.</small> }
+  </label>
+}
+
+<app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+@if (settings(); as s) {
+  @if (!s.isSaved) {
+    <p class="alert alert-warning state-note" role="status"><app-icon name="info" [size]="16" />
+      <span><strong>قيم مبدئية.</strong> لم يحفظ {{ s.branchName }} شروطه بعد.@if (s.canEdit) { راجعها ثم احفظها. }</span></p>
+  }
+
+  <section class="panel">
+    <div class="panel-heading"><div>
+      <h2>الشروط والمهل في {{ s.branchName }}</h2>
+      <p>تُنسخ إلى كل عقد جديد ويمكن تعديلها فيه. تغييرها هنا لا يمسّ العقود القائمة.</p>
+    </div></div>
+
+    <form appPageForm [formGroup]="form" (ngSubmit)="save()">
+      <app-alert [message]="saveError()" />
+      <app-supervision-terms-fields [group]="form.controls.terms" />
+
+      <section class="form-section">
+        <h3>المهل والتنبيهات</h3>
+        <div class="form-grid-2">
+          <label class="form-field"><span class="form-label">تنبيه على مشروع بلا تحديث بعد (يوم)</span>
+            <input autocomplete="off" type="number" min="1" max="365" formControlName="staleProjectDays">
+            @if (form.controls.staleProjectDays.touched && form.controls.staleProjectDays.invalid) { <small class="form-error">عدد أيام صحيح بين 1 و365</small> }
+          </label>
+          <label class="form-field"><span class="form-label">مهلة إدخال نتائج الزيارة (يوم)</span>
+            <input autocomplete="off" type="number" min="1" max="60" formControlName="visitEntryDays">
+            @if (form.controls.visitEntryDays.touched && form.controls.visitEntryDays.invalid) { <small class="form-error">عدد أيام صحيح بين 1 و60</small> }
+            @else { <small class="hint">بعدها يُذكَّر المهندس بإدخالها.</small> }
+          </label>
+          <label class="form-field"><span class="form-label">التنبيه الأول قبل انتهاء الكفالة (يوم)</span>
+            <input autocomplete="off" type="number" min="1" max="365" formControlName="guaranteeFirstAlertDays">
+            @if (form.controls.guaranteeFirstAlertDays.touched && form.controls.guaranteeFirstAlertDays.invalid) { <small class="form-error">عدد أيام صحيح بين 1 و365</small> }
+          </label>
+          <label class="form-field"><span class="form-label">التنبيه الثاني قبل انتهاء الكفالة (يوم)</span>
+            <input autocomplete="off" type="number" min="0" max="364" formControlName="guaranteeSecondAlertDays">
+            @if (form.controls.guaranteeSecondAlertDays.touched && form.controls.guaranteeSecondAlertDays.invalid) { <small class="form-error">عدد أيام صحيح بين 0 و364</small> }
+            @else if (form.hasError('alertOrder')) { <small class="form-error">أيامه أقل من أيام التنبيه الأول</small> }
+          </label>
+        </div>
+      </section>
+
+      <footer class="form-foot">
+        <small class="hint">@if (s.updatedAt) { آخر حفظ {{ s.updatedAt | date:'yyyy/MM/dd HH:mm' }}@if (s.updatedByName) {<span>، {{ s.updatedByName }}</span>} }</small>
+        @if (s.canEdit) {
+          <div class="actions">
+            @if (form.dirty) { <button type="button" class="ghost" [disabled]="saving()" (click)="load()">تراجع عن التعديل</button> }
+            <button type="submit" appAction="save" [busy]="saving()" [disabled]="s.isSaved && !form.dirty">حفظ الشروط</button>
+          </div>
+        }
+      </footer>
+    </form>
+  </section>
+} @else if (loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }

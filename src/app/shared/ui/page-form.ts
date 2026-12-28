@@ -1,11 +1,6 @@
 import { Directive, OnDestroy, inject } from '@angular/core';
 import { FormGroupDirective } from '@angular/forms';
-
-/** نماذج الصفحات المفتوحة الآن (صفحة كاملة لا نافذة) */
-const openForms = new Set<PageForm>();
-
-/** هل في الصفحة نموذج كامل عُدِّل ولم يُحفظ؟ (الحارس يسأل قبل المغادرة) */
-export const hasUnsavedPageForm = () => [...openForms].some((form) => form.isDirty());
+import { registerPageForm } from './open-page-forms';
 
 /**
  * نموذج طويل في صفحة كاملة (العقد، نتائج الزيارة، شبكة الكميات): يُسأل المستخدم قبل ضياع ما كتبه، كما في النوافذ.
@@ -17,10 +12,7 @@ export const hasUnsavedPageForm = () => [...openForms].some((form) => form.isDir
 })
 export class PageForm implements OnDestroy {
   private group = inject(FormGroupDirective);
-
-  constructor() {
-    openForms.add(this);
-  }
+  private unregister = registerPageForm(this);
 
   isDirty() {
     return this.group.form.dirty;
@@ -34,6 +26,6 @@ export class PageForm implements OnDestroy {
   }
 
   ngOnDestroy() {
-    openForms.delete(this);
+    this.unregister();
   }
 }

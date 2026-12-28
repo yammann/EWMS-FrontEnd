@@ -1,0 +1,52 @@
+<div class="page">
+  <app-page-header eyebrow="الإشراف الهندسي" heading="المقاولون" subtitle="سجل واحد لكل الأفرع: مقاولون واستشاريون ومزوّدون">
+    @if (can().createContractor) { <button class="btn" type="button" (click)="adding.set(true)">+ مقاول</button> }
+  </app-page-header>
+
+  <div class="filters"><div class="filters-row">
+    <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="الاسم أو الشركة أو الرقم الوطني أو السجل أو الهاتف…" aria-label="بحث"
+           [value]="search()" (input)="search.set(q.value)">
+    <app-select [value]="kind()" #k (change)="kind.set(+k.value)" aria-label="النوع">
+      <option value="0">كل الأنواع</option>
+      @for (x of kinds(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+    </app-select>
+    <app-select [value]="status()" #s (change)="status.set(+s.value)" aria-label="الحالة">
+      <option value="0">كل الحالات</option>
+      @for (x of statuses(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+    </app-select>
+    @if (hasFilter()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">مسح الفلاتر</button> }
+  </div></div>
+
+  <app-alert [message]="list.error()" retryLabel="إعادة المحاولة" (retry)="list.load()" />
+
+  <section class="panel">
+    @if (list.loading() && !list.rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
+    @else if (!list.rows().length && !list.error()) {
+      <app-empty-state><h3>{{ hasFilter() ? 'لا نتائج مطابقة' : 'السجل فارغ' }}</h3>
+        <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : 'أضف المقاولين هنا ليُختاروا عند إعداد العقود.' }}</p></app-empty-state>
+    } @else if (list.rows().length) {
+      <div class="table-wrap"><table>
+        <thead><tr><th>الاسم</th><th>النوع</th><th>الهاتف</th><th>الحالة</th><th>العقود القائمة</th></tr></thead>
+        <tbody>
+          @for (c of list.rows(); track c.id) {
+            <tr>
+              <td><a class="cell-link" [routerLink]="['/supervision/contractors', c.id]">{{ c.name }}</a>
+                @if (c.companyName) { <span class="sub">{{ c.companyName }}</span> }</td>
+              <td>{{ c.kindName }}@if (c.specialty) { <span class="sub">{{ c.specialty }}</span> }</td>
+              <td>@if (c.phone) { <span class="mono">{{ formatPhone(c.phone) }}</span> } @else { <span class="muted-cell">—</span> }</td>
+              <td><app-supervision-chip kind="contractor" [status]="c.status" [name]="c.statusName" />
+                @if (c.status !== statusOf.Active) {
+                  <span class="sub">@if (c.isEligible) { انتهت المدة، يُتعاقد معه } @else if (c.statusUntil) { حتى {{ c.statusUntil | date:'yyyy/MM/dd' }} } @else { حتى إشعار آخر }</span>
+                }
+                @for (w of c.warnings; track w) { <span class="sub soon">{{ w }}</span> }</td>
+              <td class="num">{{ c.openContractsCount }}@if (c.contractsCount > c.openContractsCount) { <span class="sub">من {{ c.contractsCount }}</span> }</td>
+            </tr>
+          }
+        </tbody>
+      </table></div>
+      <app-pager [sizes]="[]" [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" [disabled]="list.loading()" (pageChange)="list.goTo($event)" />
+    }
+  </section>
+</div>
+
+@if (adding()) { <app-contractor-form-dialog (saved)="added($event)" (closed)="adding.set(false)" /> }
