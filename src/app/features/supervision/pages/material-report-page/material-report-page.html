@@ -1,0 +1,65 @@
+<div class="page">
+  <app-alert [message]="page.error()" retryLabel="إعادة المحاولة" (retry)="page.load()" />
+  @if (page.record(); as r) {
+    @let d = r.document;
+    <app-document-header section="مطابقة المواد" [doc]="d" (changed)="page.load()">
+      @if (d.canEdit) {
+        <a class="btn" [class.btn-ghost]="r.linesCount" [routerLink]="['/supervision/materials', d.id, 'lines']">{{ r.linesCount ? 'تعديل المواد' : 'إدخال المواد' }}</a>
+        <button type="button" class="btn btn-ghost" appAction="upload" [disabled]="!!page.pending()" (click)="importing.set(true)">استيراد من Excel</button>
+        <button type="button" class="btn btn-ghost" [disabled]="!!page.pending()" (click)="editing.set(true)"><app-action-icon kind="edit" /> تعديل البيانات</button>
+      }
+    </app-document-header>
+    <app-alert [message]="page.actionError()" />
+
+    <section class="panel">
+      <div class="panel-heading"><h2>التقرير ومراجعه</h2></div>
+      <dl class="facts">
+        <div><dt>المستودع</dt><dd>{{ r.warehouseName || '—' }}</dd></div>
+        <div><dt>مستلم المواد</dt><dd>{{ r.receivedByName || '—' }}@if (r.receivedDate) { <span class="sub">{{ r.receivedDate | date:'yyyy/MM/dd' }}</span> }</dd></div>
+        <div><dt>تقرير المواد المسحوبة</dt><dd>{{ r.withdrawalReportNumber || '—' }}@if (r.withdrawalReportDate) { <span class="sub">{{ r.withdrawalReportDate | date:'yyyy/MM/dd' }}</span> }</dd></div>
+        <div><dt>تقرير لجنة الرقابة</dt><dd>{{ r.controlReportNumber || '—' }}@if (r.controlReportDate) { <span class="sub">{{ r.controlReportDate | date:'yyyy/MM/dd' }}</span> }</dd></div>
+        <div><dt>محضر الكميات المنفذة</dt><dd>@if (r.quantityReportId && can().viewQuantities) { <a [routerLink]="['/supervision/quantities', r.quantityReportId]">{{ r.quantityReportNumber }}</a> } @else { {{ r.quantityReportNumber || '—' }} }@if (r.quantityReportDate) { <span class="sub">{{ r.quantityReportDate | date:'yyyy/MM/dd' }}</span> }</dd></div>
+        @if (r.endOfWorksNumber) { <div><dt>كتاب انتهاء الأعمال</dt><dd>{{ r.endOfWorksNumber }}<span class="sub">{{ r.endOfWorksDate | date:'yyyy/MM/dd' }}</span></dd></div> }
+        @if (d.summary) { <div class="wide"><dt>ملاحظات</dt><dd>{{ d.summary }}</dd></div> }
+      </dl>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><div><h2>المواد @if (r.linesCount) { <span class="count">({{ r.linesCount }})</span> }</h2>
+        @if (r.linesCount) { <p>{{ r.differencesCount ? 'مواد فيها فرق: ' + r.differencesCount : 'لا فروق بين المسحوب والمنفذ والمعاد.' }}</p> }</div></div>
+      @if (!r.lines.length) { <app-empty-state><h3>لم تُدخل مواد بعد</h3>@if (d.canEdit) { <p>أدخلها في الشبكة، أو نزّل القالب واملأه ثم استورده.</p> }</app-empty-state> }
+      @else {
+        <div class="table-wrap"><table>
+          <thead><tr><th>الكود</th><th>المادة</th><th>الوحدة</th><th>المسحوبة</th><th>المنفذة</th><th>المعادة</th><th>الفرق</th><th>السعر الإفرادي</th><th>قيمة الفرق</th><th>الإجراء المقترح</th></tr></thead>
+          <tbody>
+            @for (l of lines.items(); track l.id) {
+              <tr>
+                <td class="mono">{{ l.materialCode || '—' }}</td><td class="description">{{ l.material }}</td><td>{{ l.unit }}</td>
+                <td class="num">{{ l.withdrawnQuantity | quantity }}</td><td class="num">{{ l.executedQuantity | quantity }}</td><td class="num">{{ l.returnedQuantity | quantity }}</td>
+                <td class="num" [class.late]="l.differenceQuantity !== 0"><bdi dir="ltr">{{ l.differenceQuantity | quantity }}</bdi></td>
+                <td class="num">{{ l.unitPrice | amount }}</td><td class="num"><bdi dir="ltr">{{ l.differenceValue | amount }}</bdi></td><td class="wrap">{{ l.proposedAction || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot><tr><th colspan="8" scope="row">مجموع قيم الفروق</th><td class="num"><strong><bdi dir="ltr">{{ r.differencesValue | amount }}</bdi></strong></td><td></td></tr></tfoot>
+        </table></div>
+        <app-pager [sizes]="lines.sizes" [page]="lines.page()" [pageSize]="lines.size()" [total]="lines.total()" (pageChange)="lines.go($event)" (sizeChange)="lines.setSize($event)" />
+      }
+    </section>
+
+    <app-document-people [people]="d.people" />
+    <app-supervision-attachments [ownerType]="owner" [ownerId]="d.id" [canWrite]="d.canAttach" [defaultKind]="scan" (changed)="page.load()" />
+
+    @if (d.canDelete) {
+      <section class="panel danger-zone">
+        <p class="muted">يُحذف التقرير ما دام مسودة بلا مرفقات.</p>
+        <button class="btn btn-danger" type="button" [disabled]="!!page.pending()" (click)="remove(r)"><app-delete-action-content [busy]="page.pending() === 'delete'" /></button>
+      </section>
+    }
+    @if (editing()) { <app-material-form-dialog [report]="r" (saved)="saved($event)" (closed)="editing.set(false)" /> }
+    @if (importing()) {
+      <app-excel-import heading="استيراد مواد التقرير" [send]="send" [template]="template" [templateName]="'مواد-' + d.number + '.xlsx'" amountLabel="قيمة الفروق"
+                        [effectNote]="r.linesCount ? 'تحل مواد الملف محل مواد التقرير كلها (' + r.linesCount + ').' : ''" (saved)="imported($event)" (closed)="importing.set(false)" />
+    }
+  } @else if (page.loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+</div>

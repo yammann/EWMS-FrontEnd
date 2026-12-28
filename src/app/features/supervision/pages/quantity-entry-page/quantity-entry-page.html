@@ -1,0 +1,45 @@
+<div class="page">
+  <app-page-header eyebrow="الإشراف الهندسي / حصر الكميات" heading="كميات المحضر" [subtitle]="report() ? report()!.document.number + '، ' + report()!.document.contract?.title : 'كما كُتبت على الورقة'" />
+  <app-alert [message]="loadError()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+  @if (loading()) { <app-empty-state panel>جارٍ تحميل بنود العقد…</app-empty-state> }
+  @else if (report(); as r) {
+    @if (!lines.count()) { <app-empty-state panel><h3>العقد بلا بنود</h3><p>قيمته إجمالية، فيكفي المحضر نسبته المكتوبة.</p><a class="btn btn-ghost" [routerLink]="['/supervision/quantities', id]">العودة إلى المحضر</a></app-empty-state> }
+    @else {
+      <section class="panel">
+        <form appPageForm [formGroup]="form" (ngSubmit)="save()">
+          <p class="context"><strong>{{ r.isCumulative ? 'الكميات من بداية العقد.' : 'كميات الفترة وحدها.' }}</strong> {{ r.isCumulative ? 'اكتب إجمالي المنفَّذ من كل بند حتى نهاية الفترة.' : 'اكتب ما نُفّذ في الفترة، ويُضاف إلى ما قبلها.' }} المعتمد في الحساب كمية الإشراف، وإلا كمية التنفيذ.</p>
+          <div class="filters-row">
+            <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="كود البند أو وصفه…" aria-label="بحث في البنود" [value]="search()" (input)="find(q.value)" (keydown.enter)="$event.preventDefault()">
+            <span class="hint">كُتبت كميات {{ writtenCount() }} من {{ lines.count() }} بنداً.</span>
+          </div>
+          <div class="rows">
+            @for (x of lines.rows(); track x.group) {
+              @let item = x.group.controls.item.value;
+              @let more = over(x.group);
+              <fieldset class="row" [formGroup]="x.group">
+                <div class="fixed"><strong><span class="mono">{{ item.code }}</span> {{ item.description }}</strong>
+                  <span class="hint">في العقد {{ item.contractQuantity | quantity }} {{ item.unit }}، نُفّذ قبله {{ item.previousQuantity | quantity }}</span></div>
+                <label class="form-field"><span class="form-label">التنفيذ</span><input autocomplete="off" type="number" min="0" step="any" formControlName="execution"></label>
+                <label class="form-field"><span class="form-label">الإشراف</span><input autocomplete="off" type="number" min="0" step="any" formControlName="supervision"></label>
+                <label class="form-field"><span class="form-label">المقاول</span><input autocomplete="off" type="number" min="0" step="any" formControlName="contractor"></label>
+                <div class="after">الإجمالي بعده<strong [class.late]="more">{{ total(x.group) | quantity }}</strong>@if (more) { <span class="late">زاد {{ more | quantity }}</span> }</div>
+                <label class="form-field"><span class="form-label">ملاحظة</span><input autocomplete="off" formControlName="note" maxlength="500"></label>
+                @if (x.group.invalid && (x.group.touched || x.group.dirty)) { <small class="form-error">{{ x.group.hasError('quantity') ? 'اكتب كمية مع الملاحظة (0 إن لم يُنفَّذ منه شيء)' : 'الكمية رقم غير سالب، بثلاث منازل على الأكثر' }}</small> }
+              </fieldset>
+            } @empty { <p class="rows-empty">لا بند يطابق البحث.</p> }
+          </div>
+          @if (lines.shownCount() > lines.pageSize) { <app-pager [sizes]="[]" [page]="lines.page()" [pageSize]="lines.pageSize" [total]="lines.shownCount()" (pageChange)="lines.page.set($event)" /> }
+          <app-alert [message]="error()" />
+          <footer class="rows-foot">
+            <span class="hint">البند بلا كمية لا يُحفظ في المحضر.</span>
+            <div class="actions">
+              <a class="btn btn-ghost" [routerLink]="['/supervision/quantities', id]">إلغاء</a>
+              <button type="submit" appAction="save" [busy]="saving()" busyLabel="جارٍ الحفظ…">حفظ الكميات</button>
+            </div>
+          </footer>
+        </form>
+      </section>
+    }
+  }
+</div>

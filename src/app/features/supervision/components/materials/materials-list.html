@@ -1,0 +1,51 @@
+<div class="filters">
+  <div class="filters-row">
+    <input autocomplete="off" #q class="search" type="search" dir="auto" [placeholder]="contract() ? 'رقم التقرير أو الورقة…' : 'رقم التقرير أو الورقة أو المشروع…'" aria-label="بحث" [value]="search()" (input)="search.set(q.value)">
+    <app-select [value]="status()" #s (change)="status.set(+s.value)" aria-label="الحالة">
+      <option value="0">كل الحالات</option>
+      @for (x of statuses(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+    </app-select>
+    @if (!contract() && branches().length) {
+      <app-select [value]="branchId()" #b (change)="branchId.set(+b.value)" aria-label="فرع الإشراف">
+        <option value="0">كل الفروع</option>
+        @for (x of branches(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+      </app-select>
+    }
+    @if (hasFilter()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">مسح الفلاتر</button> }
+  </div>
+</div>
+
+<app-alert [message]="list.error()" retryLabel="إعادة المحاولة" (retry)="list.load()" />
+
+<section class="panel">
+  @if (heading() || canAdd()) {
+    <div class="panel-heading"><h2>{{ heading() }} @if (list.total()) { <span class="count">({{ list.total() }})</span> }</h2>
+      @if (canAdd()) { <button type="button" class="btn" (click)="adding.set(true)">+ تقرير مواد</button> }</div>
+  }
+  @if (list.loading() && !list.rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
+  @else if (!list.rows().length && !list.error()) {
+    <app-empty-state><h3>{{ hasFilter() ? 'لا نتائج مطابقة' : 'لا تقارير مواد بعد' }}</h3>
+      @if (hasFilter()) { <p>جرّب تعديل البحث أو الفلاتر.</p> } @else { <p>تُقارن فيها المواد المسحوبة من المستودع بالمنفذة والمعادة.</p> }</app-empty-state>
+  } @else if (list.rows().length) {
+    <div class="table-wrap"><table>
+      <thead><tr><th>التقرير</th>@if (!contract()) { <th>المشروع والعقد</th> }<th>التاريخ</th><th>المستودع</th><th>المواد</th><th>الفروق</th><th>الحالة</th></tr></thead>
+      <tbody>
+        @for (r of list.rows(); track r.document.id) {
+          @let d = r.document;
+          <tr>
+            <td><a class="number" [routerLink]="link(d)">{{ d.number }}</a>@if (d.paperNumber) { <span class="sub">رقم الورقة {{ d.paperNumber }}</span> }</td>
+            @if (!contract()) { <td class="wrap">{{ d.projectName }}<span class="sub">{{ d.contract?.title }}</span></td> }
+            <td class="nowrap">{{ d.documentDate | date:'yyyy/MM/dd' }}</td>
+            <td class="wrap">{{ r.warehouseName || '—' }}</td>
+            <td class="num">{{ r.linesCount || 'لم تُدخل بعد' }}</td>
+            <td class="num">@if (r.differencesCount) { {{ r.differencesCount }}<span class="sub">بقيمة {{ r.differencesValue | amount }}</span> } @else { <span class="muted">{{ r.linesCount ? 'لا فروق' : '—' }}</span> }</td>
+            <td><app-supervision-chip kind="document" [status]="d.status" [name]="d.statusName" /></td>
+          </tr>
+        }
+      </tbody>
+    </table></div>
+    <app-pager [sizes]="[]" [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" [disabled]="list.loading()" (pageChange)="list.goTo($event)" />
+  }
+</section>
+
+@if (adding()) { <app-material-form-dialog [contract]="contract()" (saved)="added($event)" (closed)="adding.set(false)" /> }

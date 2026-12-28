@@ -1,0 +1,32 @@
+<app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+@if (summary(); as s) {
+  <section class="panel">
+    <div class="panel-heading"><div><h2>الكميات المنفذة</h2>
+      <p>@if (s.reportsCount) { من المحاضر المؤرشفة ({{ s.reportsCount }})، آخرها <a [routerLink]="['/supervision/quantities', s.lastReportId]">{{ s.lastReportNumber }}</a> حتى {{ s.lastPeriodTo | date:'yyyy/MM/dd' }}@if (s.hasFinalReport) {<span>، وهو حصر نهائي</span>}. } @else { لا محضر مؤرشف بعد، فلا كمية محسوبة. }</p></div>
+      @if (overCount()) { <label class="inline-field"><input #o type="checkbox" [checked]="overOnly()" (change)="overOnly.set(o.checked)"> تجاوزت كمية العقد ({{ overCount() }})</label> }
+    </div>
+    <dl class="facts">
+      <div><dt>نسبة الإنجاز المقيسة</dt><dd>{{ s.measuredPercent | percent }}</dd></div>
+      <div><dt>قيمة المنفَّذ</dt><dd class="num">{{ s.executedValue | amount:s.currency }}<span class="sub">من {{ s.itemsValue | amount:s.currency }}</span></dd></div>
+    </dl>
+    @if (!s.items.length) { <app-empty-state><h3>عقد بلا بنود</h3><p>قيمته إجمالية، فيُؤخذ إنجازه من النسبة المكتوبة في المحاضر والزيارات.</p></app-empty-state> }
+    @else {
+      <div class="table-wrap"><table>
+        <thead><tr><th>الكود</th><th>الوصف</th><th>الوحدة</th><th>كمية العقد</th><th>المنفَّذ</th><th>المتبقي</th><th>النسبة</th><th>القيمة</th></tr></thead>
+        <tbody>
+          @for (i of items.items(); track i.contractItemId) {
+            <tr [class.over]="i.overrunQuantity > 0">
+              <td class="mono">{{ i.code }}</td><td class="description">{{ i.description }}</td><td>{{ i.unit }}</td>
+              <td class="num">{{ i.contractQuantity | quantity }}</td>
+              <td class="num">{{ i.executedQuantity | quantity }}@if (i.overrunQuantity > 0) { <span class="sub late">زاد {{ i.overrunQuantity | quantity }}</span> }</td>
+              <td class="num">{{ i.remainingQuantity | quantity }}</td>
+              <td class="num share">{{ i.executedPercent | percent }}<span class="bar" aria-hidden="true"><i [style.inline-size]="width(i.executedPercent)"></i></span></td>
+              <td class="num nowrap">{{ i.executedValue | amount:s.currency }}</td>
+            </tr>
+          }
+        </tbody>
+      </table></div>
+      <app-pager [sizes]="items.sizes" [page]="items.page()" [pageSize]="items.size()" [total]="items.total()" (pageChange)="items.go($event)" (sizeChange)="items.setSize($event)" />
+    }
+  </section>
+} @else if (loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }

@@ -129,6 +129,54 @@ export const SUPERVISION_ROUTES: Routes = [
         loadComponent: () =>
           import('./pages/document-page/document-page').then((m) => m.DocumentPage),
       },
+      {
+        path: 'quantities/:id',
+        canActivate: [permissionGuard],
+        data: {
+          permission: AppPermission.ViewSupervisionQuantities,
+          back: '/supervision/documents',
+        },
+        loadComponent: () =>
+          import('./pages/quantity-report-page/quantity-report-page').then(
+            (m) => m.QuantityReportPage,
+          ),
+      },
+      {
+        path: 'quantities/:id/lines',
+        canActivate: [permissionGuard],
+        data: {
+          permission: AppPermission.EditSupervisionQuantityReport,
+          back: '/supervision/documents',
+        },
+        loadComponent: () =>
+          import('./pages/quantity-entry-page/quantity-entry-page').then(
+            (m) => m.QuantityEntryPage,
+          ),
+      },
+      {
+        path: 'materials/:id',
+        canActivate: [permissionGuard],
+        data: {
+          permission: AppPermission.ViewSupervisionMaterials,
+          back: '/supervision/documents',
+        },
+        loadComponent: () =>
+          import('./pages/material-report-page/material-report-page').then(
+            (m) => m.MaterialReportPage,
+          ),
+      },
+      {
+        path: 'materials/:id/lines',
+        canActivate: [permissionGuard],
+        data: {
+          permission: AppPermission.EditSupervisionMaterialReport,
+          back: '/supervision/documents',
+        },
+        loadComponent: () =>
+          import('./pages/material-entry-page/material-entry-page').then(
+            (m) => m.MaterialEntryPage,
+          ),
+      },
       // وجهة الإشعارات: لا تحمل نوع الوثيقة، وصفحتها تقرؤه وتفتح صفحة نوعها
       { path: 'open/:id', redirectTo: 'documents/:id' },
       {

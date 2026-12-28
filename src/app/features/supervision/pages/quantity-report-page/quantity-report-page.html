@@ -1,0 +1,65 @@
+<div class="page">
+  <app-alert [message]="page.error()" retryLabel="إعادة المحاولة" (retry)="page.load()" />
+  @if (page.record(); as r) {
+    @let d = r.document;
+    <app-document-header section="حصر الكميات" [doc]="d" (changed)="page.load()">
+      @if (d.canEdit) {
+        <a class="btn" [class.btn-ghost]="r.linesCount" [routerLink]="['/supervision/quantities', d.id, 'lines']">{{ r.linesCount ? 'تعديل الكميات' : 'إدخال الكميات' }}</a>
+        <button type="button" class="btn btn-ghost" appAction="upload" [disabled]="!!page.pending()" (click)="importing.set(true)">استيراد من Excel</button>
+        <button type="button" class="btn btn-ghost" [disabled]="!!page.pending()" (click)="editing.set(true)"><app-action-icon kind="edit" /> تعديل البيانات</button>
+      }
+    </app-document-header>
+    <app-alert [message]="page.actionError()" />
+
+    <section class="panel">
+      <div class="panel-heading"><h2>المحضر</h2></div>
+      <dl class="facts">
+        <div><dt>النوع</dt><dd>{{ r.isFinal ? 'نهائي' : 'مرحلي' }}@if (r.stageNumber) { <span class="sub">التقرير المرحلي {{ r.stageNumber }}</span> }</dd></div>
+        <div><dt>الفترة</dt><dd>{{ r.periodFrom | date:'yyyy/MM/dd' }}<span class="sub">إلى {{ r.periodTo | date:'yyyy/MM/dd' }}</span></dd></div>
+        <div><dt>الكميات المكتوبة</dt><dd>{{ r.isCumulative ? 'من بداية العقد' : 'كميات الفترة وحدها' }}<span class="sub">{{ r.isCumulative ? 'تحل محل ما قبلها' : 'تُضاف إلى ما قبلها' }}</span></dd></div>
+        <div><dt>النسبة المكتوبة</dt><dd>{{ r.progressPercent | percent }}<span class="sub">كما في الورقة</span></dd></div>
+        <div><dt>النسبة المحسوبة</dt><dd>{{ r.measuredPercent | percent }}<span class="sub">{{ d.status === archived ? 'من البنود وأسعارها' : 'إن أُرشف الآن' }}</span></dd></div>
+        @if (r.executedValue !== null) { <div><dt>قيمة المنفَّذ</dt><dd class="num">{{ r.executedValue | amount }}<span class="sub">بعملة العقد</span></dd></div> }
+        @if (d.summary) { <div class="wide"><dt>ملاحظات</dt><dd>{{ d.summary }}</dd></div> }
+      </dl>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><h2>كميات البنود @if (r.linesCount) { <span class="count">({{ r.linesCount }})</span> }</h2></div>
+      @if (!r.lines.length) { <app-empty-state><h3>لم تُدخل كميات بعد</h3>@if (d.canEdit) { <p>أدخلها في الشبكة، أو نزّل القالب ببنود العقد واملأه ثم استورده.</p> }</app-empty-state> }
+      @else {
+        <div class="table-wrap"><table>
+          <thead><tr><th>الكود</th><th>الوصف</th><th>الوحدة</th><th>كمية العقد</th><th>التنفيذ</th><th>الإشراف</th><th>المقاول</th><th>قبل المحضر</th><th>الإجمالي بعده</th></tr></thead>
+          <tbody>
+            @for (l of lines.items(); track l.contractItemId) {
+              <tr>
+                <td class="mono">{{ l.code }}</td><td class="description">{{ l.description }}@if (l.note) { <span class="sub">{{ l.note }}</span> }</td><td>{{ l.unit }}</td>
+                <td class="num">{{ l.contractQuantity | quantity }}</td>
+                <td class="num">{{ l.executionQuantity | quantity }}</td><td class="num">{{ l.supervisionQuantity | quantity }}</td>
+                <td class="num">{{ l.contractorQuantity | quantity }}@if (l.measuredQuantity === null) { <span class="sub soon">لا تُحسب وحدها</span> }</td>
+                <td class="num">{{ l.previousQuantity | quantity }}</td>
+                <td class="num"><strong>{{ l.totalQuantity | quantity }}</strong>@if (l.overrunQuantity > 0) { <span class="sub late">زاد عن العقد {{ l.overrunQuantity | quantity }}</span> }</td>
+              </tr>
+            }
+          </tbody>
+        </table></div>
+        <app-pager [sizes]="lines.sizes" [page]="lines.page()" [pageSize]="lines.size()" [total]="lines.total()" (pageChange)="lines.go($event)" (sizeChange)="lines.setSize($event)" />
+      }
+    </section>
+
+    <app-document-people [people]="d.people" />
+    <app-supervision-attachments [ownerType]="owner" [ownerId]="d.id" [canWrite]="d.canAttach" [defaultKind]="scan" (changed)="page.load()" />
+
+    @if (d.canDelete) {
+      <section class="panel danger-zone">
+        <p class="muted">يُحذف المحضر ما دام مسودة بلا مرفقات.</p>
+        <button class="btn btn-danger" type="button" [disabled]="!!page.pending()" (click)="remove(r)"><app-delete-action-content [busy]="page.pending() === 'delete'" /></button>
+      </section>
+    }
+    @if (editing()) { <app-quantity-form-dialog [report]="r" (saved)="saved($event)" (closed)="editing.set(false)" /> }
+    @if (importing()) {
+      <app-excel-import heading="استيراد كميات المحضر" [send]="send" [template]="template" [templateName]="'كميات-' + d.number + '.xlsx'" amountLabel="قيمة كميات الملف"
+                        [effectNote]="r.linesCount ? 'تحل كميات الملف محل كميات المحضر كلها (' + r.linesCount + ').' : ''" (saved)="imported($event)" (closed)="importing.set(false)" />
+    }
+  } @else if (page.loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+</div>

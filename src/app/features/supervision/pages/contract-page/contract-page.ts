@@ -23,6 +23,9 @@ import { ContractStepper } from '../../components/contracts/contract-stepper';
 import { DocumentsList } from '../../components/documents/documents-list';
 import { FindingsList } from '../../components/findings/findings-list';
 import { GuaranteesList } from '../../components/guarantees/guarantees-list';
+import { MaterialsList } from '../../components/materials/materials-list';
+import { QuantitiesList } from '../../components/quantities/quantities-list';
+import { QuantitySummaryPanel } from '../../components/quantities/quantity-summary-panel';
 import { VisitsList } from '../../components/visits/visits-list';
 import { SupervisionAccess } from '../../data-access/supervision-access';
 import { SupervisionBoqsService } from '../../data-access/supervision-boqs.service';
@@ -90,6 +93,9 @@ const REASONS: Record<
     ContractStepper,
     DocumentsList,
     FindingsList,
+    MaterialsList,
+    QuantitiesList,
+    QuantitySummaryPanel,
     VisitsList,
     ExcelImport,
     GuaranteesList,
@@ -146,6 +152,8 @@ export class ContractPage {
           ...(this.can().viewGuarantees ? [{ id: 'guarantees', label: 'الكفالات' }] : []),
           ...(this.can().viewVisits ? [{ id: 'visits', label: 'الزيارات' }] : []),
           ...(this.can().viewAllVisits ? [{ id: 'findings', label: 'الملاحظات' }] : []),
+          ...(this.can().viewQuantities ? [{ id: 'quantities', label: 'الكميات المنفذة' }] : []),
+          ...(this.can().viewMaterials ? [{ id: 'materials', label: 'مطابقة المواد' }] : []),
           ...(this.can().viewDocuments ? [{ id: 'documents', label: 'الوثائق' }] : []),
           { id: 'attachments', label: 'المرفقات' },
         ]

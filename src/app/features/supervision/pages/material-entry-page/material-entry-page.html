@@ -1,0 +1,41 @@
+<div class="page">
+  <app-page-header eyebrow="الإشراف الهندسي / مطابقة المواد" heading="مواد التقرير" [subtitle]="report() ? report()!.document.number + '، ' + report()!.document.contract?.title : 'كما كُتبت على الورقة'" />
+  <app-alert [message]="loadError()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+  @if (loading()) { <app-empty-state panel>جارٍ تحميل المواد…</app-empty-state> }
+  @else if (report()) {
+    <section class="panel">
+      <form appPageForm [formGroup]="form" (ngSubmit)="save()">
+        <div class="rows">
+          @for (x of lines.rows(); track x.group) {
+            @let row = x.group;
+            @let left = difference(row);
+            <fieldset class="row" [formGroup]="row">
+              <label class="form-field"><span class="form-label">كود المادة</span><input autocomplete="off" formControlName="materialCode" maxlength="50" dir="auto"></label>
+              <label class="form-field wide"><span class="form-label">المادة {{ x.index + 1 }}</span><input autocomplete="off" formControlName="material" maxlength="300"></label>
+              <label class="form-field"><span class="form-label">الوحدة</span><input autocomplete="off" formControlName="unit" maxlength="30"></label>
+              <label class="form-field"><span class="form-label">المسحوبة</span><input autocomplete="off" type="number" min="0" step="any" placeholder="0" formControlName="withdrawnQuantity"></label>
+              <label class="form-field"><span class="form-label">المنفذة</span><input autocomplete="off" type="number" min="0" step="any" placeholder="0" formControlName="executedQuantity"></label>
+              <label class="form-field"><span class="form-label">المعادة</span><input autocomplete="off" type="number" min="0" step="any" placeholder="0" formControlName="returnedQuantity"></label>
+              <label class="form-field"><span class="form-label">السعر الإفرادي</span><input autocomplete="off" type="number" min="0" step="any" formControlName="unitPrice"></label>
+              <button type="button" class="icon-btn danger row-remove" [attr.aria-label]="'حذف المادة ' + (x.index + 1)" title="حذف المادة" (click)="lines.remove(x.index)"><app-icon name="trash" [size]="16" /></button>
+              <label class="form-field action"><span class="form-label">الإجراء المقترح في الفرق</span><input autocomplete="off" formControlName="proposedAction" maxlength="300"></label>
+              <p class="difference" [class.late]="left !== 0">الفرق <bdi dir="ltr">{{ left | quantity }}</bdi>@if (value(row) !== null) {<span>، قيمته <bdi dir="ltr">{{ value(row) | amount }}</bdi></span>}</p>
+              @if (row.invalid && row.touched) { <small class="form-error">{{ row.controls.material.invalid ? 'اكتب اسم المادة' : row.controls.unit.invalid ? 'اكتب الوحدة' : 'الكميات أرقام غير سالبة بثلاث منازل على الأكثر، والسعر بمنزلتين' }}</small> }
+            </fieldset>
+          } @empty { <p class="rows-empty">لا مواد.</p> }
+        </div>
+        @if (lines.count() > lines.pageSize) { <app-pager [sizes]="[]" [page]="lines.page()" [pageSize]="lines.pageSize" [total]="lines.count()" (pageChange)="lines.page.set($event)" /> }
+        <app-alert [message]="error()" />
+        <footer class="rows-foot">
+          <button type="button" class="btn btn-ghost" (click)="add()">+ مادة</button>
+          <p class="total">مجموع قيم الفروق <strong><bdi dir="ltr">{{ total() | amount }}</bdi></strong></p>
+          <div class="actions">
+            <a class="btn btn-ghost" [routerLink]="['/supervision/materials', id]">إلغاء</a>
+            <button type="submit" appAction="save" [busy]="saving()" busyLabel="جارٍ الحفظ…">حفظ المواد</button>
+          </div>
+        </footer>
+      </form>
+    </section>
+  }
+</div>

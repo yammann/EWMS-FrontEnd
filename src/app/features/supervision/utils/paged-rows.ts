@@ -20,17 +20,28 @@ export class PagedRows<G extends AbstractControl> {
     return [...this.array.controls] as G[];
   });
   readonly count = computed(() => this.all().length);
+  /** بحث في الأسطر (شبكة بنودها معروفة): يعرض ما يطابقه وحده، والحفظ يبقى للمصفوفة كلها */
+  readonly match = signal<((group: G) => boolean) | null>(null);
+  private shown = computed(() => {
+    const match = this.match();
+    const all = this.all().map((group, index) => ({ group, index }));
+    return match ? all.filter(({ group }) => match(group)) : all;
+  });
+  readonly shownCount = computed(() => this.shown().length);
   readonly rows = computed(() => {
     const start = (this.page() - 1) * ROWS_PER_PAGE;
-    return this.all()
-      .slice(start, start + ROWS_PER_PAGE)
-      .map((group, i) => ({ group, index: start + i }));
+    return this.shown().slice(start, start + ROWS_PER_PAGE);
   });
 
   constructor(readonly array: FormArray<G>) {
     array.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.changes.update((n) => n + 1));
+  }
+
+  filter(match: ((group: G) => boolean) | null) {
+    this.match.set(match);
+    this.page.set(1);
   }
 
   /** أسطر محمّلة من الخادم: لا تجعل النموذج معدَّلاً */
@@ -59,6 +70,7 @@ export class PagedRows<G extends AbstractControl> {
   openInvalid(reveal: () => void): number {
     const bad = this.array.controls.findIndex((g) => g.invalid);
     if (bad < 0) return 0;
+    this.match.set(null);
     this.page.set(Math.floor(bad / ROWS_PER_PAGE) + 1);
     afterNextRender(reveal, { injector: this.injector });
     return bad + 1;
