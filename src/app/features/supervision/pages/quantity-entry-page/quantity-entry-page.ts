@@ -89,7 +89,7 @@ type LineForm = ReturnType<typeof lineForm>;
     .after { display: grid; gap: 4px; align-content: start; font-size: var(--text-sm); color: var(--ink-600); }
     .after strong { min-height: 42px; display: grid; align-content: center; font-size: var(--text-md); color: var(--ink-900); font-variant-numeric: tabular-nums; }
     .row .form-error { grid-column: 1 / -1; }
-    @media (max-width: 1000px) { .row { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fixed { grid-column: 1 / -1; } }
+    @media (max-width: 1000px) { .row { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fixed { grid-column: 1 / -1; } .note { grid-column: span 2; } }
     @media (max-width: 560px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   `,
   ],

@@ -24,7 +24,7 @@
                 <label class="form-field"><span class="form-label">الإشراف</span><input autocomplete="off" type="number" min="0" step="any" formControlName="supervision"></label>
                 <label class="form-field"><span class="form-label">المقاول</span><input autocomplete="off" type="number" min="0" step="any" formControlName="contractor"></label>
                 <div class="after">الإجمالي بعده<strong [class.late]="more">{{ total(x.group) | quantity }}</strong>@if (more) { <span class="late">زاد {{ more | quantity }}</span> }</div>
-                <label class="form-field"><span class="form-label">ملاحظة</span><input autocomplete="off" formControlName="note" maxlength="500"></label>
+                <label class="form-field note"><span class="form-label">ملاحظة</span><input autocomplete="off" formControlName="note" maxlength="500"></label>
                 @if (x.group.invalid && (x.group.touched || x.group.dirty)) { <small class="form-error">{{ x.group.hasError('quantity') ? 'اكتب كمية مع الملاحظة (0 إن لم يُنفَّذ منه شيء)' : 'الكمية رقم غير سالب، بثلاث منازل على الأكثر' }}</small> }
               </fieldset>
             } @empty { <p class="rows-empty">لا بند يطابق البحث.</p> }

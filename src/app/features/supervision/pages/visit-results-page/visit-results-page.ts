@@ -85,6 +85,7 @@ const ITEMS_SHOWN = 50;
     '../../../../shared/styles/page-base.scss',
     '../../../../shared/styles/data-tools.scss',
     '../../../../shared/styles/form-sections.scss',
+    '../../../../shared/styles/list-tools.scss',
     '../../styles/supervision.scss',
   ],
   styles: [

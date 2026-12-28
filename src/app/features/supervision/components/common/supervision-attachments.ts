@@ -28,6 +28,7 @@ const OWNER_KEYS: Record<SupervisionOwner, string> = {
 @Component({
   selector: 'app-supervision-attachments',
   imports: [AttachmentsPanel, AttachmentEditDialog],
+  styles: [`:host { display: block; min-width: 0; }`],
   template: `
     <app-attachments-panel [heading]="heading()" [source]="source()" [kinds]="kindOptions()" [defaultKind]="defaultKind()"
       [canWrite]="canWrite()" [editable]="editable" (edit)="editing.set($event)" (changed)="changed.emit()"

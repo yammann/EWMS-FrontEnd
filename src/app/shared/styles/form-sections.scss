@@ -73,6 +73,9 @@
 .row {
   display: grid;
   gap: 8px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
   align-items: start;
   padding: 10px;
   border-radius: var(--radius-sm);
