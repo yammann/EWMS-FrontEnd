@@ -30,6 +30,7 @@ import { SupervisionChip } from '../common/supervision-chip';
 import { DocumentFormDialog } from '../documents/document-form-dialog';
 import { MaterialFormDialog } from '../materials/material-form-dialog';
 import { QuantityFormDialog } from '../quantities/quantity-form-dialog';
+import { PenaltyFormDialog } from './penalty-form-dialog';
 import { PriceMatchFormDialog } from './price-match-form-dialog';
 
 /** خطوات نموذجها نموذج الوثيقة العام، ويلزمه مشروع العقد */
@@ -44,6 +45,7 @@ const DIALOGS: readonly number[] = [
   DocumentKind.QuantitySurvey,
   DocumentKind.PriceMatch,
   DocumentKind.MaterialMatch,
+  DocumentKind.Penalty,
 ];
 
 /** خطوات نموذجها صفحة كاملة: تُفتح لهذا العقد (?contract=) */
@@ -65,6 +67,7 @@ const FORM_PAGES: Record<number, string> = {
     Icon,
     DocumentFormDialog,
     MaterialFormDialog,
+    PenaltyFormDialog,
     PriceMatchFormDialog,
     QuantityFormDialog,
     SupervisionChip,

@@ -7,7 +7,7 @@ import { takesDocuments, takesKind } from './document-kinds';
 
 /** عقد فُتح النموذج منه: كاملاً من صفحته، أو كما في خطوات استلامه (بلا فرعه) */
 export type ContractRef = Pick<SupervisionContract, 'id' | 'number' | 'title'> &
-  Partial<Pick<SupervisionContract, 'branchId' | 'commencementDate'>>;
+  Partial<Pick<SupervisionContract, 'branchId' | 'commencementDate' | 'actualEndDate' | 'status'>>;
 
 /** «ع-15 — الأعمال الكهربائية»، أو الموضوع وحده قبل ترقيمه */
 export const contractLabel = (c: { number: string | null; title: string }) =>

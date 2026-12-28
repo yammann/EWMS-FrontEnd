@@ -46,6 +46,7 @@ const PAGES: Record<number, string> = {
   [DocumentKind.MaterialMatch]: '/supervision/materials',
   [DocumentKind.QualityReport]: '/supervision/quality-reports',
   [DocumentKind.PriceMatch]: '/supervision/price-matches',
+  [DocumentKind.Penalty]: '/supervision/penalties',
 };
 
 /** صفحة الوثيقة حسب نوعها: الرقم نفسه في كل المسارات */

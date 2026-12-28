@@ -1,3 +1,4 @@
+import { penaltyFixture } from '../../testing/penalty-fixture';
 import { priceMatchFixture } from '../../testing/price-match-fixture';
 import { qualityFixture } from '../../testing/quality-fixture';
 import { paged, supervisionTest } from '../../testing/supervision-testing';
@@ -35,6 +36,18 @@ describe('AcceptancesPage', () => {
     expect(el.querySelector('app-price-match-form-dialog')!.textContent).toContain(
       'مطابقة كشوف جديدة',
     );
+  });
+
+  it('الغرامات بأيامها ومبلغها، وإضافتها من تبويبها', () => {
+    const t = supervisionTest({ query: { tab: 'penalties' } });
+    const { fixture, text, el, button } = t.create(AcceptancesPage);
+    t.answer('SupervisionPenalties/GetAll', paged([penaltyFixture()]));
+    fixture.detectChanges();
+    expect(el.querySelector('td a.number')!.getAttribute('href')).toBe('/supervision/penalties/23');
+    expect(text()).toContain('81 يوماً20%بلغت السقف');
+    button('كتاب غرامة')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('app-penalty-form-dialog')!.textContent).toContain('اختر العقد');
   });
 
   it('زر الإضافة لمن يملكها وحده، والقائمة الفارغة تقول ما يُكتب فيها', () => {

@@ -162,6 +162,15 @@ export const SUPERVISION_ROUTES: Routes = [
           ),
       },
       {
+        path: 'penalties/:id',
+        canActivate: [permissionGuard],
+        data: {
+          anyPermission: [AppPermission.ViewSupervisionPenalties, ...SUPERVISION_SIGN],
+          back: '/supervision/acceptances',
+        },
+        loadComponent: () => import('./pages/penalty-page/penalty-page').then((m) => m.PenaltyPage),
+      },
+      {
         path: 'approvals',
         canActivate: [permissionGuard],
         data: { anyPermission: SUPERVISION_SIGN },

@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { PageHeader } from '@shared/ui/page-header';
+import { PenaltiesList } from '../../components/acceptance/penalties-list';
+import { PenaltyFormDialog } from '../../components/acceptance/penalty-form-dialog';
 import { PriceMatchFormDialog } from '../../components/acceptance/price-match-form-dialog';
 import { PriceMatchesList } from '../../components/acceptance/price-matches-list';
 import { QualityReportsList } from '../../components/acceptance/quality-reports-list';
@@ -17,6 +19,8 @@ import { PageTab, activeTab } from '../../utils/page-tabs';
     RouterLink,
     PageHeader,
     PageTabs,
+    PenaltiesList,
+    PenaltyFormDialog,
     PriceMatchFormDialog,
     PriceMatchesList,
     QualityReportsList,
@@ -26,15 +30,18 @@ import { PageTab, activeTab } from '../../utils/page-tabs';
       <app-page-header eyebrow="الإشراف الهندسي" heading="الاستلام" subtitle="من تقارير اللجان ومطابقاتها إلى محضري الاستلام وتقييم المقاول">
         @if (tab() === 'quality' && can().createQuality) { <a class="btn" routerLink="/supervision/quality-reports/new">+ تقرير جودة</a> }
         @if (tab() === 'prices' && can().createPriceMatch) { <button type="button" class="btn" (click)="adding.set(true)">+ مطابقة كشوف</button> }
+        @if (tab() === 'penalties' && can().createPenalty) { <button type="button" class="btn" (click)="adding.set(true)">+ كتاب غرامة</button> }
       </app-page-header>
       <app-page-tabs [tabs]="tabs()" [active]="tab()" />
       @switch (tab()) {
         @case ('quality') { <app-quality-reports-list /> }
         @case ('prices') { <app-price-matches-list /> }
+        @case ('penalties') { <app-penalties-list /> }
       }
       @if (adding()) {
         @switch (tab()) {
           @case ('prices') { <app-price-match-form-dialog (saved)="added($event.document)" (closed)="adding.set(false)" /> }
+          @case ('penalties') { <app-penalty-form-dialog (saved)="added($event.document)" (closed)="adding.set(false)" /> }
         }
       }
     </div>`,
@@ -52,6 +59,7 @@ export class AcceptancesPage {
     return [
       ...(can.viewQuality ? [{ id: 'quality', label: 'تقارير الجودة' }] : []),
       ...(can.viewPriceMatches ? [{ id: 'prices', label: 'مطابقة الكشوف' }] : []),
+      ...(can.viewPenalties ? [{ id: 'penalties', label: 'الغرامات' }] : []),
     ];
   });
   tab = activeTab(this.tabs);
