@@ -22,7 +22,7 @@ export interface DateReason {
 
 /**
  * تاريخ جديد وسببه الإلزامي: تعديل تاريخ نهاية مشروع أو مرحلة أو مهمة، وإعادة فتح مشروع مسلَّم (نهاية الإصدار الجديد وسببه).
- * الحفظ عند المستدعي (submitted)، ويمرّر خطأ الخادم في error وحالة الانشغال في busy — كنافذة السبب (StudyReasonDialog).
+ * الحفظ عند المستدعي (submitted)، ويمرّر خطأ الخادم في error وحالة الانشغال في busy — كنافذة السبب (ReasonDialog).
  */
 @Component({
   selector: 'app-study-date-reason-dialog',

@@ -24,7 +24,7 @@
           <span class="kind">{{ d.kindName }}</span>
           <div class="title">
             <strong>{{ d.name }}</strong>
-            @if (access().viewDrawings) { <a class="mono" [routerLink]="['/studies/drawings', d.id]">{{ d.drawingNumber }}</a> }
+            @if (linked()) { <a class="mono" [routerLink]="['/studies/drawings', d.id]">{{ d.drawingNumber }}</a> }
             @else { <span class="mono">{{ d.drawingNumber }}</span> }
           </div>
           <app-study-status-chip [status]="d.status" [name]="d.statusName" />

@@ -1,10 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule, FormControl } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import type { Route } from '@angular/router';
 import { MonthCalendar } from './month-calendar';
 import { Modal, hasUnsavedModal } from './modal';
 import { ConfirmService } from './confirm.service';
+import { PageForm } from './page-form';
 import { withUnsavedChangesGuard, unsavedChangesGuard } from './unsaved-changes.guard';
 import { tabDayKey } from './calendar-day-nav';
 
@@ -132,5 +133,43 @@ describe('unsaved changes in a modal', () => {
     expect(guards(routes[1])).toContain(unsavedChangesGuard);
     expect(guards(routes[2])).toHaveLength(0);
     expect(guards(routes[2].children?.[0])).toContain(unsavedChangesGuard);
+  });
+});
+
+@Component({
+  imports: [PageForm, ReactiveFormsModule],
+  template: `<form appPageForm [formGroup]="form"><input formControlName="name"></form>`,
+})
+class PageHost {
+  form = new FormGroup({ name: new FormControl('') });
+}
+
+describe('unsaved changes in a full-page form', () => {
+  it('asks before leaving, blocks unload, and stops after saving', async () => {
+    const fixture = TestBed.createComponent(PageHost);
+    fixture.detectChanges();
+    const confirm = TestBed.inject(ConfirmService);
+    const runGuard = () =>
+      TestBed.runInInjectionContext(() =>
+        unsavedChangesGuard(null, null!, null!, null!),
+      ) as Promise<boolean>;
+    await expect(runGuard()).resolves.toBe(true);
+
+    const form = fixture.componentInstance.form;
+    form.markAsDirty();
+    const unload = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(unload);
+    expect(unload.defaultPrevented).toBe(true);
+    const asked = runGuard();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(confirm.current()?.message).toContain('في الصفحة تعديلات');
+    confirm.answer(false);
+    await expect(asked).resolves.toBe(false);
+
+    form.markAsPristine();
+    await expect(runGuard()).resolves.toBe(true);
+    form.markAsDirty();
+    fixture.destroy();
+    await expect(runGuard()).resolves.toBe(true);
   });
 });

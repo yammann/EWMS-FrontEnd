@@ -15,6 +15,7 @@ import {
   Input,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { Observable, Subscription, switchMap, timer } from 'rxjs';
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
 
 /**
@@ -73,7 +74,15 @@ export interface SelectItem {
   label: string;
   disabled?: boolean;
   group?: string | null;
+  /** سطر صغير تحت النص: سبب التعطيل، أو ما يميّز المتشابهين */
+  hint?: string | null;
 }
+
+/** بحث في الخادم بدل القائمة المحمّلة: يأخذ النص المكتوب (فارغ عند الفتح) ويعيد ما يطابقه */
+export type SelectSearch = (term: string) => Observable<readonly SelectItem[]>;
+
+/** مهلة قبل البحث في الخادم أثناء الكتابة */
+const SEARCH_DELAY_MS = 300;
 
 interface Item extends Required<SelectItem> {
   /** القيمة تُقارن بـ compareWith (ngValue / options) وليس كنص */
@@ -93,6 +102,9 @@ let seq = 0;
  * </app-select>
  *
  * <app-select [options]="branches()" labelKey="name" valueKey="id" [(ngModel)]="branchId" emptyOption="كل الفروع" />
+ *
+ * قائمة أكبر من أن تُحمَّل: `searchWith` يبحث في الخادم، و`selectedLabel` نص القيمة الحالية قبل أي بحث (عند التعديل):
+ * <app-select [searchWith]="findContracts" [selectedLabel]="contract()?.title" formControlName="contractId" />
  */
 @Component({
   selector: 'app-select',
@@ -144,13 +156,13 @@ let seq = 0;
                  [class.is-disabled]="item.disabled" [class.ss-muted]="isEmptyValue(item.value)"
                  [attr.aria-selected]="isSelected(item)" [attr.aria-disabled]="item.disabled || null"
                  (mousedown)="$event.preventDefault()" (mousemove)="activeIndex.set(i)" (click)="choose(item)">
-              <span class="ss-label">{{ item.label }}</span>
+              <span class="ss-label">{{ item.label }}@if (item.hint) { <small class="ss-hint">{{ item.hint }}</small> }</span>
               @if (isSelected(item)) {
                 <svg class="ss-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10" /></svg>
               }
             </div>
           } @empty {
-            <div class="ss-empty" role="presentation">{{ noResultsText() }}</div>
+            <div class="ss-empty" role="status">{{ emptyText() }}</div>
           }
         </div>
       </div>
@@ -218,6 +230,7 @@ let seq = 0;
     .ss-option.is-selected.is-active { background: var(--brand-100); }
     .ss-option.is-disabled { opacity: .45; cursor: not-allowed; }
     .ss-label { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+    .ss-hint { display: block; color: var(--ink-500); font-size: var(--text-sm); font-weight: 400; }
     .ss-check { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
     .ss-empty { padding: 14px 10px; color: var(--ink-400); font-size: var(--text-base); text-align: center; }
   `,
@@ -236,6 +249,10 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
   readonly placeholder = input('');
   readonly searchPlaceholder = input('بحث…');
   readonly noResultsText = input('لا توجد نتائج');
+  /** بحث في الخادم (قوائم مقسّمة على صفحات)؛ بدونه يُبحث في الخيارات المحمّلة */
+  readonly searchWith = input<SelectSearch | null>(null);
+  /** نص القيمة الحالية حين لا تكون بين الخيارات (قيمة محفوظة قبل أي بحث في الخادم) */
+  readonly selectedLabel = input<string | null | undefined>(null);
   /** خيار «فارغ» يُضاف أولاً (مثل «الكل» أو «بدون») بالقيمة emptyValue */
   readonly emptyOption = input<string | null>(null);
   readonly emptyValue = input<unknown>('');
@@ -272,6 +289,11 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
   protected readonly panelWidth = signal<number>(0);
   private readonly formDisabled = signal(false);
   private readonly current = signal<unknown>(undefined);
+  /** نتائج آخر بحث في الخادم، وما اختاره المستخدم منها (يبقى نصّه ظاهراً بعد بحث آخر) */
+  private readonly found = signal<readonly SelectItem[]>([]);
+  private readonly chosen = signal<Item | null>(null);
+  private readonly searchState = signal<'idle' | 'busy' | 'failed'>('idle');
+  private searchRun: Subscription | null = null;
   /** هل كُتبت قيمة؟ (بدونها يختار <select> الأصلي الخيار الأول) */
   private readonly written = signal(false);
   /** عناصر <option> المُمرَّرة (داخل @for/@if/<optgroup>) */
@@ -301,6 +323,7 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
 
   ngOnDestroy() {
     document.removeEventListener('scroll', this.onScroll, true);
+    this.searchRun?.unsubscribe();
   }
 
   // ---------- الخيارات ----------
@@ -315,11 +338,12 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
         label: empty,
         disabled: false,
         group: null,
+        hint: null,
         raw: true,
       });
     const labelKey = this.labelKey(),
       valueKey = this.valueKey();
-    for (const o of this.options() ?? []) {
+    for (const o of [...(this.options() ?? []), ...this.foundOptions(labelKey, valueKey)]) {
       if (o !== null && typeof o === 'object') {
         const rec = o as Record<string, unknown>;
         items.push({
@@ -327,10 +351,18 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
           label: String(rec[labelKey] ?? ''),
           disabled: !!rec['disabled'],
           group: (rec['group'] as string | undefined) ?? null,
+          hint: (rec['hint'] as string | undefined) ?? null,
           raw: true,
         });
       } else {
-        items.push({ value: o, label: String(o ?? ''), disabled: false, group: null, raw: true });
+        items.push({
+          value: o,
+          label: String(o ?? ''),
+          disabled: false,
+          group: null,
+          hint: null,
+          raw: true,
+        });
       }
     }
     for (const o of this.projected()) {
@@ -339,15 +371,27 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
         label: o.label,
         disabled: o.disabled(),
         group: o.group,
+        hint: null,
         raw: o.isRaw,
       });
     }
     return items;
   }
 
+  /** نتائج الخادم بمفاتيح options نفسها */
+  private foundOptions(labelKey: string, valueKey: string) {
+    return this.found().map(({ value, label, ...rest }) => ({
+      ...rest,
+      [valueKey]: value,
+      [labelKey]: label,
+    }));
+  }
+
   protected filtered(): Item[] {
     const q = normalizeSearch(this.query());
     const all = this.items();
+    // الخادم بحث بالنص؛ الخيار الفارغ يُخفى أثناء البحث كما في البحث المحلي
+    if (this.searchWith()) return q ? all.filter((i) => !this.isEmptyValue(i.value)) : all;
     if (!q) return all;
     const terms = q.split(' ');
     return all.filter((item) => {
@@ -379,8 +423,53 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
     const v = this.current();
     return (
       items.find((i) => this.matches(i, v)) ??
-      (v === '' || v == null ? (items.find((i) => this.isEmptyValue(i.value)) ?? null) : null)
+      (this.isEmptyValue(v)
+        ? (items.find((i) => this.isEmptyValue(i.value)) ?? null)
+        : this.outsideItem(v))
     );
+  }
+
+  /** القيمة الحالية ليست بين الخيارات: اختيرت من بحث سابق، أو محفوظة ونصّها في selectedLabel */
+  private outsideItem(v: unknown): Item | null {
+    const chosen = this.chosen();
+    if (chosen && this.matches(chosen, v)) return chosen;
+    const label = this.selectedLabel();
+    return label ? { value: v, label, disabled: false, group: null, hint: null, raw: true } : null;
+  }
+
+  protected emptyText(): string {
+    if (this.searchWith() && this.searchState() === 'busy') return 'جارٍ البحث…';
+    if (this.searchWith() && this.searchState() === 'failed')
+      return 'تعذّر البحث — أعد المحاولة بكتابة نص آخر.';
+    return this.noResultsText();
+  }
+
+  /** بحث في الخادم: يلغي السابق، ويُبقي النتائج الحالية ظاهرة حتى تصل الجديدة */
+  private runSearch(term: string, delay: number) {
+    const search = this.searchWith();
+    if (!search) return;
+    this.searchRun?.unsubscribe();
+    this.searchState.set('busy');
+    this.searchRun = timer(delay)
+      .pipe(switchMap(() => search(term.trim())))
+      .subscribe({
+        next: (list) => {
+          this.found.set(list);
+          this.searchState.set('idle');
+          this.activeIndex.set(this.startIndex(this.filtered(), !term.trim()));
+        },
+        error: () => {
+          this.found.set([]);
+          this.searchState.set('failed');
+        },
+      });
+  }
+
+  /** أول خيار نشط عند الفتح: المختار حالياً إن ظهر، وإلا أول خيار متاح */
+  private startIndex(list: Item[], preferSelected: boolean) {
+    const idx =
+      preferSelected && this.selectedItem() ? list.findIndex((i) => this.isSelected(i)) : -1;
+    return idx >= 0 ? idx : this.firstEnabled(list);
   }
 
   protected isSelected(item: Item): boolean {
@@ -424,10 +513,8 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
     if (this.isDisabled() || this.open()) return;
     this.panelWidth.set(Math.max(this.trigger().nativeElement.getBoundingClientRect().width, 220));
     this.query.set(initialQuery);
-    const list = this.filtered();
-    const selected = this.selectedItem();
-    const idx = selected && !initialQuery ? list.findIndex((i) => this.isSelected(i)) : -1;
-    this.activeIndex.set(idx >= 0 ? idx : this.firstEnabled(list));
+    this.activeIndex.set(this.startIndex(this.filtered(), !initialQuery));
+    this.runSearch(initialQuery, 0);
     this.open.set(true);
     document.addEventListener('scroll', this.onScroll, true);
     this.opened.emit();
@@ -468,6 +555,7 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
   protected choose(item: Item) {
     if (item.disabled) return;
     const changed = !this.written() || !this.isSelected(item);
+    this.chosen.set(item);
     this.current.set(item.value);
     this.written.set(true);
     this.close();
@@ -479,6 +567,7 @@ export class SearchSelect implements ControlValueAccessor, OnDestroy {
 
   protected onQuery(text: string) {
     this.query.set(text);
+    this.runSearch(text, SEARCH_DELAY_MS);
     this.activeIndex.set(this.firstEnabled(this.filtered()));
     this.scrollActiveIntoView();
   }

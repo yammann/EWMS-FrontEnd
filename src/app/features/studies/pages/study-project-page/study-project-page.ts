@@ -23,7 +23,7 @@ import { StudyProjectStagesPanel } from '../../components/project/project-stages
 import { StudyProjectTeamPanel } from '../../components/project/project-team-panel';
 import { StudyProjectSchedulePanel } from '../../components/schedule/project-schedule-panel';
 import { StudyQualityReportFile } from '../../components/project/quality-report-file';
-import { StudyReasonDialog } from '../../components/common/reason-dialog';
+import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { DateReason, StudyDateReasonDialog } from '../../components/common/date-reason-dialog';
 import { StudyVersionBadge } from '../../components/common/version-badge';
 import { StudyEndDateHistory } from '../../components/project/end-date-history';
@@ -112,7 +112,7 @@ const TABS: { key: Tab; label: string }[] = [
     StudyProjectDrawingsPanel,
     StudyProjectSchedulePanel,
     StudyGantt,
-    StudyReasonDialog,
+    ReasonDialog,
     StudyDateReasonDialog,
     StudyVersionBadge,
     StudyVersionHistory,

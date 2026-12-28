@@ -1,9 +1,8 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Pagination } from '@core/utils/pagination';
-import { UtcPipe } from '@shared/pipes/format.pipes';
+import { ActivityEntry, ActivityLog, ActivityTone } from '@shared/ui/activity-log';
 import { Alert } from '@shared/ui/alert';
-import { Icon, IconName } from '@shared/ui/icon';
+import { IconName } from '@shared/ui/icon';
 import { Pager } from '@shared/ui/pager';
 import { latestRequest } from '@shared/ui/track-request';
 import { StudyDocumentsService } from '../../data-access/study-documents.service';
@@ -23,7 +22,7 @@ const ACTION_ICONS: Record<number, IconName> = {
   10: 'undo',
 };
 /** لون الشارة: اعتماد أخضر، رفض وحذف أحمر، إلغاء وإغلاق رمادي */
-const ACTION_TONES: Record<number, string> = {
+const ACTION_TONES: Record<number, ActivityTone> = {
   4: 'ok',
   5: 'bad',
   8: 'bad',
@@ -39,7 +38,7 @@ const ACTION_TONES: Record<number, string> = {
  */
 @Component({
   selector: 'app-study-activity',
-  imports: [DatePipe, UtcPipe, Alert, Icon, Pager],
+  imports: [ActivityLog, Alert, Pager],
   template: `
     <section class="panel">
       <div class="panel-heading">
@@ -52,41 +51,12 @@ const ACTION_TONES: Record<number, string> = {
       } @else if (!rows().length && !error()) {
         <p class="muted">لا أحداث بعد.</p>
       } @else {
-        <ol class="log">
-          @for (e of pager.items(); track e.id) {
-            <li>
-              <span class="dot tone-{{ tone(e) }}" aria-hidden="true"><app-icon [name]="icon(e)" [size]="14" /></span>
-              <div class="body">
-                <div class="head">
-                  <strong>{{ e.title }}</strong>
-                  <small class="tag">{{ e.entityTypeName }}، {{ e.actionName }}</small>
-                </div>
-                @if (e.details) { <p class="details">{{ e.details }}</p> }
-                <small class="muted">{{ e.userName }}، {{ e.createdAt | utc | date:'yyyy/MM/dd — HH:mm' }}</small>
-              </div>
-            </li>
-          }
-        </ol>
+        <app-activity-log [entries]="entries()" [utc]="true" />
         <app-pager [page]="pager.page()" [pageSize]="pager.size()" [total]="pager.total()" [sizes]="pager.sizes"
                    (pageChange)="pager.go($event)" (sizeChange)="pager.setSize($event)" />
       }
     </section>
   `,
-  styles: [
-    `
-    .log { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 2px; }
-    li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--separator); }
-    li:last-child { border-bottom: 0; }
-    .dot { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--fill); color: var(--ink-600); }
-    .dot.tone-ok { background: var(--brand-100); color: var(--brand-700); }
-    .dot.tone-bad { background: var(--danger-100); color: var(--danger-700); }
-    .dot.tone-mute { background: var(--fill-strong); color: var(--ink-500); }
-    .body { display: grid; gap: 3px; min-width: 0; }
-    .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-    .tag { color: var(--ink-500); font-size: var(--text-sm); }
-    .details { margin: 0; font-size: var(--text-base); color: var(--ink-700); white-space: pre-line; overflow-wrap: anywhere; }
-  `,
-  ],
 })
 export class StudyActivity {
   private service = inject(StudyDocumentsService);
@@ -111,8 +81,14 @@ export class StudyActivity {
   error = signal('');
   pager = new Pagination(() => this.rows());
 
-  icon = (e: StudyActivityLog): IconName => ACTION_ICONS[e.action] ?? 'note';
-  tone = (e: StudyActivityLog) => ACTION_TONES[e.action] ?? 'plain';
+  entries = computed<ActivityEntry[]>(() =>
+    this.pager.items().map((e) => ({
+      ...e,
+      tag: `${e.entityTypeName}، ${e.actionName}`,
+      icon: ACTION_ICONS[e.action] ?? 'note',
+      tone: ACTION_TONES[e.action] ?? 'plain',
+    })),
+  );
 
   constructor() {
     effect(() => {

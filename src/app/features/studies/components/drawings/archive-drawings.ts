@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { fileSize } from '@core/utils/file-size';
 import { ActionButton } from '@shared/ui/action-button';
+import { fileIcon } from '@shared/ui/attachments-panel';
 import { errorMessage } from '@shared/ui/error-message';
 import { FilePreview } from '@shared/ui/file-preview';
 import { Icon } from '@shared/ui/icon';
@@ -16,8 +17,10 @@ import {
   StudyAttachment,
 } from '../../data-access/studies.models';
 import { FilePrinter } from '../../utils/print-file';
-import { studyFileIcon } from '../common/study-attachments';
 import { StudyStatusChip } from '../common/study-status-chip';
+
+/** من أين تُجلب ملفات المخططات: مسارات الدراسات، أو مسارات مشروع الإشراف الذي فُتح من الدراسة */
+export type DrawingFilesSource = Pick<StudyAttachmentsService, 'previewBlob' | 'download'>;
 
 /** عدد ملفات المخططات: ما يُطبع من المتصفح (PDF والصور) وما يُنزَّل (DWG وOffice والمضغوط…) */
 export function archiveTally(drawings: readonly StudyArchiveDrawing[]) {
@@ -86,7 +89,7 @@ export function archiveTally(drawings: readonly StudyArchiveDrawing[]) {
   ],
 })
 export class StudyArchiveDrawings implements OnDestroy {
-  private attachments = inject(StudyAttachmentsService);
+  private studyFiles = inject(StudyAttachmentsService);
   private printer = inject(FilePrinter);
   private toast = inject(ToastService);
 
@@ -94,11 +97,15 @@ export class StudyArchiveDrawings implements OnDestroy {
   /** أزرار «طباعة» (صفحة الطباعة والأرشفة)؛ صفحة التسليم تعاين وتنزّل فقط */
   printable = input(true);
   emptyText = input('لا مخططات لهذا المشروع.');
+  /** مصدر آخر للملفات: يعرضها من لا يدخل صفحات الدراسات (فرع الإشراف)، فلا روابط إلى صفحات المخططات */
+  files = input<DrawingFilesSource | null>(null);
+  private attachments = computed<DrawingFilesSource>(() => this.files() ?? this.studyFiles);
 
-  access = inject(StudyAccess).can;
+  private access = inject(StudyAccess).can;
+  linked = computed(() => !this.files() && this.access().viewDrawings);
   readonly architectural = DrawingKind.Architectural;
   size = fileSize;
-  icon = studyFileIcon;
+  icon = fileIcon;
 
   kind = signal<0 | DrawingKind>(0);
   /** أنواع المخططات الموجودة فقط، بترتيب النوع، مع عددها */
@@ -124,7 +131,7 @@ export class StudyArchiveDrawings implements OnDestroy {
   private downloads = new Map<number, AbortController>();
 
   viewing = signal<StudyAttachment | null>(null);
-  previewBlob = (id: number) => this.attachments.previewBlob(id);
+  previewBlob = (id: number) => this.attachments().previewBlob(id);
   downloadViewing = () => {
     const v = this.viewing();
     if (v) void this.download(v);
@@ -137,7 +144,7 @@ export class StudyArchiveDrawings implements OnDestroy {
     try {
       let blob: Blob;
       try {
-        blob = await firstValueFrom(this.attachments.previewBlob(f.id));
+        blob = await firstValueFrom(this.attachments().previewBlob(f.id));
       } catch (e) {
         this.toast.error(errorMessage(e, 'تعذّر تحميل الملف للطباعة'));
         return;
@@ -160,7 +167,7 @@ export class StudyArchiveDrawings implements OnDestroy {
     this.downloads.set(f.id, abort);
     this.downloading.update((d) => ({ ...d, [f.id]: null }));
     try {
-      const result = await this.attachments.download(
+      const result = await this.attachments().download(
         f,
         (received, total) => {
           if (total)

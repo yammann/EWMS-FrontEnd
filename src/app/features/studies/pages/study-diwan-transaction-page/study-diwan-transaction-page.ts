@@ -18,7 +18,7 @@ import {
   StudyDiwanActionDialog,
 } from '../../components/diwan/diwan-action-dialog';
 import { StudyDiwanFormDialog } from '../../components/diwan/diwan-form-dialog';
-import { StudyReasonDialog } from '../../components/common/reason-dialog';
+import { ReasonDialog } from '@shared/ui/reason-dialog';
 import {
   StartOrderParent,
   StudyStartOrderFormDialog,
@@ -74,7 +74,7 @@ const STAGE_NOTES: Record<StudyDiwanStage, string> = {
     StudyActivity,
     StudyDiwanFormDialog,
     StudyDiwanActionDialog,
-    StudyReasonDialog,
+    ReasonDialog,
     StudyStartOrderFormDialog,
   ],
   templateUrl: './study-diwan-transaction-page.html',

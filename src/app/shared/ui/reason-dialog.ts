@@ -1,16 +1,17 @@
 import { Component, input, output, signal } from '@angular/core';
-import { Alert } from '@shared/ui/alert';
-import { FormActions } from '@shared/ui/form-actions';
-import { Modal } from '@shared/ui/modal';
+import { ActionKind } from './action-icon';
+import { Alert } from './alert';
+import { FormActions } from './form-actions';
+import { Modal } from './modal';
 
 /**
- * سبب إجراء لا رجعة فيه (إلغاء مستند): نص مطلوب يُحفظ في سجل الدراسة.
+ * سبب إجراء لا رجعة فيه (إلغاء مستند، إعادة إلى مسودة…): نص مطلوب يُحفظ في سجل النشاط.
  * الحفظ عند الصفحة المستدعية (submitted)، وتمرّر خطأ الخادم في error وحالة الانشغال في busy.
  */
 @Component({
-  selector: 'app-study-reason-dialog',
+  selector: 'app-reason-dialog',
   imports: [Modal, Alert, FormActions],
-  styleUrl: '../../../../shared/styles/data-tools.scss',
+  styleUrl: '../styles/data-tools.scss',
   template: `
     <app-modal [heading]="heading()" [subheading]="subheading()" [busy]="busy()" (closed)="closed.emit()">
       <form (submit)="$event.preventDefault(); send()">
@@ -21,17 +22,19 @@ import { Modal } from '@shared/ui/modal';
             <textarea #box rows="4" maxlength="1000" [value]="reason()" (input)="reason.set(box.value)"></textarea>
           </label>
         </div>
-        <app-form-actions [action]="null" [busy]="busy()" [disabled]="!reason().trim()" [label]="confirmLabel()" busyLabel="جارٍ التنفيذ…" (dismissed)="closed.emit()" />
+        <app-form-actions [action]="action()" [busy]="busy()" [disabled]="!reason().trim()" [label]="confirmLabel()" busyLabel="جارٍ التنفيذ…" (dismissed)="closed.emit()" />
       </form>
     </app-modal>
   `,
 })
-export class StudyReasonDialog {
+export class ReasonDialog {
   heading = input.required<string>();
   subheading = input('');
   label = input('السبب');
   hint = input('');
   confirmLabel = input('تأكيد');
+  /** أيقونة زر التأكيد؛ null = بلا أيقونة */
+  action = input<ActionKind | null>(null);
   busy = input(false);
   error = input('');
   submitted = output<string>();

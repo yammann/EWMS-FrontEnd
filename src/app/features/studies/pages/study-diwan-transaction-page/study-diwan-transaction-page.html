@@ -110,11 +110,11 @@
     @case ('refer') { @defer (on immediate) { <app-study-diwan-action-dialog mode="refer" [transaction]="t" (closed)="dialog.set(null)" (saved)="saved($event, 'أُحيلت إلى مدير المشاريع')" /> } }
     @case ('revision') { @defer (on immediate) { <app-study-diwan-action-dialog mode="revision" [transaction]="t" (closed)="dialog.set(null)" (saved)="saved($event, 'أُحيل الرد للتعديل')" /> } }
     @case ('return') {
-      @defer (on immediate) { <app-study-reason-dialog heading="إعادة إلى الديوان" [subheading]="t.transactionNumber" label="سبب الإعادة" confirmLabel="إعادة"
+      @defer (on immediate) { <app-reason-dialog heading="إعادة إلى الديوان" [subheading]="t.transactionNumber" label="سبب الإعادة" confirmLabel="إعادة"
         hint="يصحّح الديوان المعاملة أو مرفقاتها ثم يرسلها من جديد." [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="returnToDiwan($event)" /> }
     }
     @case ('cancel') {
-      @defer (on immediate) { <app-study-reason-dialog heading="إلغاء المعاملة" [subheading]="t.transactionNumber" label="سبب الإلغاء" confirmLabel="إلغاء المعاملة"
+      @defer (on immediate) { <app-reason-dialog heading="إلغاء المعاملة" [subheading]="t.transactionNumber" label="سبب الإلغاء" confirmLabel="إلغاء المعاملة"
         hint="ينهي الإلغاء سلسلة الرد، ويبقى للأرشيف." [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="cancel($event)" /> }
     }
     @case ('startOrder') {

@@ -1,7 +1,7 @@
 <section class="panel">
   <div class="panel-heading"><div>
-    <h2>المرفقات @if (items().length) { <small class="count">({{ items().length }})</small> }</h2>
-    <p>صور وPDF ومستندات Office ومخططات DWG/DXF ونصوص وملفات مضغوطة. لا سقف لحجم الملف، والحد الأقصى {{ max }} ملفاً للسجل.</p>
+    <h2>{{ heading() }} @if (items().length) { <small class="count">({{ items().length }})</small> }</h2>
+    <p>{{ formats() }}. لا سقف لحجم الملف، والحد الأقصى {{ max }} ملفاً للسجل.</p>
   </div></div>
 
   <app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
@@ -14,9 +14,9 @@
     <div class="uploader" [class.over]="dragOver()" (dragover)="over($event, true)" (dragleave)="over($event, false)" (drop)="dropped($event)">
       <label class="type-pick">
         <span class="form-label">نوع المرفق</span>
-        <app-select #t [value]="typeId() ?? ''" (change)="typeId.set(+t.value || null)" [disabled]="full()">
+        <app-select #t [value]="kindId() ?? ''" (change)="kindId.set(+t.value || null)" [disabled]="full()">
           <option value="">— اختر —</option>
-          @for (x of types(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+          @for (x of kinds() ?? []; track x.id) { <option [value]="x.id">{{ x.name }}</option> }
         </app-select>
       </label>
       <div class="drop">
@@ -25,11 +25,11 @@
         <button type="button" class="btn btn-sm" (click)="file.click()" [disabled]="full()">
           <app-action-icon kind="upload" [size]="16" [busy]="uploading()" /> اختيار ملفات
         </button>
-        <input #file type="file" multiple hidden [accept]="accept" (change)="picked(file)" />
+        <input #file type="file" multiple hidden [accept]="accept()" (change)="picked(file)" />
       </div>
     </div>
-    @if (!types().length && typesLoaded()) { <p class="muted note">لا توجد أنواع مرفقات فعّالة — أضفها من «إعدادات الدراسات».</p> }
-    @if (pickError()) { <p class="alert alert-error" role="alert">{{ pickError() }}</p> }
+    @if (kinds()?.length === 0) { <p class="muted note">{{ noKindsText() }}</p> }
+    @if (pickError() || kindsError(); as message) { <p class="alert alert-error" role="alert">{{ message }}</p> }
 
     @if (queue().length) {
       <ul class="queue">
@@ -64,10 +64,11 @@
       <tbody>
         @for (a of items(); track a.id) {
           <tr>
-            <td><span class="file"><app-icon [name]="icon(a)" [size]="18" /><span class="file-name">{{ a.fileName }}</span></span></td>
-            <td>{{ a.attachmentTypeName }}</td>
+            <td><span class="file"><app-icon [name]="icon(a)" [size]="18" /><span class="file-name">{{ a.fileName }}</span></span>
+              @if (source().note?.(a); as note) { <small class="note-line">{{ note }}</small> }</td>
+            <td>{{ source().kindName(a) }}</td>
             <td class="mono">{{ size(a.size) }}</td>
-            <td>{{ a.uploadedByName }}<small class="when">{{ a.uploadedAt | utc | date:'yyyy/MM/dd' }}</small></td>
+            <td>{{ a.uploadedByName }}<small class="when">{{ (utc() ? (a.uploadedAt | utc) : a.uploadedAt) | date:'yyyy/MM/dd' }}</small></td>
             <td class="actions">
               <div class="cell-actions">
                 @if (downloading()[a.id] !== undefined) {
@@ -76,6 +77,7 @@
                 } @else {
                   @if (a.previewable) { <button type="button" class="btn btn-ghost btn-sm" (click)="viewing.set(a)">معاينة</button> }
                   <button type="button" class="btn btn-ghost btn-sm" (click)="download(a)">تنزيل</button>
+                  @if (editable()(a)) { <button type="button" class="btn btn-ghost btn-sm" appAction="edit" [iconSize]="15" [attr.aria-label]="'تعديل نوع ' + a.fileName + ' وشرحه'" (click)="edit.emit(a)"></button> }
                   @if (a.canDelete && canWrite() && !lastKept()) {
                     <button type="button" class="btn btn-ghost btn-sm del" appAction="delete" [iconSize]="15" [busy]="removing().has(a.id)" [attr.aria-label]="'حذف ' + a.fileName" (click)="remove(a)"></button>
                   }

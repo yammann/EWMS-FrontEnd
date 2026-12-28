@@ -26,7 +26,7 @@ import {
 import { StudyAttachments } from '../../components/common/study-attachments';
 import { StudyProjectFormDialog } from '../../components/project/project-form-dialog';
 import { StudyOfficialNumberDialog } from '../../components/documents/official-number-dialog';
-import { StudyReasonDialog } from '../../components/common/reason-dialog';
+import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { StudyRequestFormDialog } from '../../components/documents/request-form-dialog';
 import {
   ResponseParent,
@@ -94,7 +94,7 @@ type Dialog =
     StudyChainView,
     StudyStatusChip,
     StudyApprovalsPanel,
-    StudyReasonDialog,
+    ReasonDialog,
     StudyRequestFormDialog,
     StudyAssignmentFormDialog,
     StudyResponseFormDialog,

@@ -255,22 +255,22 @@
         [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="reopenProject(p, $event)" /> }
     }
     @case ('cancel') {
-      @defer (on immediate) { <app-study-reason-dialog heading="إلغاء المشروع" [subheading]="p.code" label="سبب الإلغاء" confirmLabel="إلغاء المشروع"
+      @defer (on immediate) { <app-reason-dialog heading="إلغاء المشروع" [subheading]="p.code" label="سبب الإلغاء" confirmLabel="إلغاء المشروع"
         hint="يبقى المشروع للأرشيف ويُسجَّل السبب في سجل الدراسة."
         [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="cancelProject($event)" /> }
     }
     @case ('qualityReturn') {
-      @defer (on immediate) { <app-study-reason-dialog heading="إعادة المشروع إلى الأقسام" [subheading]="p.code" label="سبب الإعادة" confirmLabel="إعادة إلى الأقسام"
+      @defer (on immediate) { <app-reason-dialog heading="إعادة المشروع إلى الأقسام" [subheading]="p.code" label="سبب الإعادة" confirmLabel="إعادة إلى الأقسام"
         hint="يعود المشروع إلى عمل الأقسام ليصحّحوا مراحل العمل ثم يحيلوه من جديد. تبقى مراحل الجودة كما هي، ويُحفظ السبب في المشروع وسجل الدراسة."
         [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="returnFromQuality($event)" /> }
     }
     @case ('qualityBranchHeadReturn') {
-      @defer (on immediate) { <app-study-reason-dialog heading="إعادة الاعتماد إلى ضبط الجودة" [subheading]="p.code" label="سبب الإعادة" confirmLabel="إعادة إلى ضبط الجودة"
+      @defer (on immediate) { <app-reason-dialog heading="إعادة الاعتماد إلى ضبط الجودة" [subheading]="p.code" label="سبب الإعادة" confirmLabel="إعادة إلى ضبط الجودة"
         hint="يُمسح اعتماد ضبط الجودة ويعود المشروع إليه بسببك، فيراجع مراحله أو يعيده إلى الأقسام ثم يعتمد من جديد فيعود إليك للتوقيع. يُحفظ السبب في المشروع وسجل الدراسة."
         [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="returnQualityAsBranchHead($event)" /> }
     }
     @case ('scheduleReturn') {
-      @defer (on immediate) { <app-study-reason-dialog heading="إعادة الجدول الزمني لتنفيذ المشروع" [subheading]="p.code" label="سبب الإعادة" confirmLabel="إعادة الجدول"
+      @defer (on immediate) { <app-reason-dialog heading="إعادة الجدول الزمني لتنفيذ المشروع" [subheading]="p.code" label="سبب الإعادة" confirmLabel="إعادة الجدول"
         hint="يُرفض سطر توقيعك ويعود المشروع إلى التخطيط وإدارة المشاريع ليستبدل الملف ويؤكد من جديد، فتبدأ التواقيع من أولها. يُحفظ السبب في المشروع وسجل الدراسة."
         [busy]="busy()" [error]="actionError()" (closed)="dialog.set(null)" (submitted)="returnSchedule($event)" /> }
     }
