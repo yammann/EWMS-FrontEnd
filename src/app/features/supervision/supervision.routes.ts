@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import {
   AppPermission,
+  SUPERVISION_ACCEPTANCES_PAGE,
   SUPERVISION_ACCEPTANCE_PROGRESS,
   SUPERVISION_CONTRACTS_PAGE,
   SUPERVISION_DOCUMENTS_VIEW,
@@ -93,6 +94,49 @@ export const SUPERVISION_ROUTES: Routes = [
         loadComponent: () =>
           import('./pages/contract-acceptance-page/contract-acceptance-page').then(
             (m) => m.ContractAcceptancePage,
+          ),
+      },
+      {
+        path: 'acceptances',
+        canActivate: [permissionGuard],
+        data: { anyPermission: SUPERVISION_ACCEPTANCES_PAGE },
+        loadComponent: () =>
+          import('./pages/acceptances-page/acceptances-page').then((m) => m.AcceptancesPage),
+      },
+      {
+        path: 'quality-reports/new',
+        canActivate: [permissionGuard],
+        data: {
+          permission: AppPermission.CreateSupervisionQualityReport,
+          back: '/supervision/acceptances',
+        },
+        loadComponent: () =>
+          import('./pages/quality-report-form-page/quality-report-form-page').then(
+            (m) => m.QualityReportFormPage,
+          ),
+      },
+      {
+        path: 'quality-reports/:id',
+        canActivate: [permissionGuard],
+        data: {
+          anyPermission: [AppPermission.ViewSupervisionQualityReports, ...SUPERVISION_SIGN],
+          back: '/supervision/acceptances',
+        },
+        loadComponent: () =>
+          import('./pages/quality-report-page/quality-report-page').then(
+            (m) => m.QualityReportPage,
+          ),
+      },
+      {
+        path: 'quality-reports/:id/edit',
+        canActivate: [permissionGuard],
+        data: {
+          permission: AppPermission.EditSupervisionQualityReport,
+          back: '/supervision/acceptances',
+        },
+        loadComponent: () =>
+          import('./pages/quality-report-form-page/quality-report-form-page').then(
+            (m) => m.QualityReportFormPage,
           ),
       },
       {

@@ -46,6 +46,7 @@ import {
   MANAGE_STUDY_LOOKUPS,
   STUDY_DOCUMENTS_VIEW,
   STUDY_SIGN,
+  SUPERVISION_ACCEPTANCES_PAGE,
   SUPERVISION_CONTRACTS_PAGE,
   SUPERVISION_DOCUMENTS_VIEW,
   SUPERVISION_PROJECTS_PAGE,
@@ -325,6 +326,11 @@ export class MainLayout {
             path: '/supervision/documents',
             label: 'وثائق الإشراف',
             icon: 'folder',
+          },
+          canAny(SUPERVISION_ACCEPTANCES_PAGE) && {
+            path: '/supervision/acceptances',
+            label: 'الاستلام',
+            icon: 'clipboard',
           },
           can(AppPermission.ViewSupervisionContractors) && {
             path: '/supervision/contractors',

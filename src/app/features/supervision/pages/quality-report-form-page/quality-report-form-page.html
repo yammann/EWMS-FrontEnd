@@ -1,0 +1,57 @@
+<div class="page">
+  <app-page-header eyebrow="الإشراف الهندسي / تقارير الجودة" [heading]="id ? 'تعديل تقرير لجنة الجودة' : 'تقرير لجنة الجودة'" [subtitle]="(report() ? report()!.document.number + '، ' : '') + subtitle()" />
+  <app-alert [message]="loadError()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+  @if (!id || report()) {
+    @if (rejected()) { <p class="alert alert-warning state-note" role="status">حفظ التعديل يعيد التقرير مسودة ويمحو تواقيعه، ثم يُرسل من جديد.</p> }
+    <form appPageForm [formGroup]="form" (ngSubmit)="save()">
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>التقرير</h3>
+          @if (!id && !fromContract) {
+            <label class="form-field"><span class="form-label">العقد</span>
+              <app-select formControlName="contractId" [searchWith]="contracts.search" placeholder="ابحث برقم العقد أو موضوعه أو المشروع" />
+              @if (shown('contractId')) { <small class="form-error">اختر العقد الذي كشفت عليه اللجنة</small> }</label>
+          }
+          <div class="form-grid-3">
+            <label class="form-field"><span class="form-label">الزيارة الميدانية ووقتها</span>
+              <app-date-input type="datetime-local" formControlName="visitedAt" [max]="endOfToday" />
+              @if (shown('visitedAt')) { <small class="form-error">أدخل تاريخ زيارة اللجنة ووقتها</small> }</label>
+            <label class="form-field"><span class="form-label">تاريخ التقرير</span>
+              <app-date-input formControlName="documentDate" [max]="endOfToday.slice(0, 10)" />
+              @if (shown('documentDate')) { <small class="form-error">أدخل تاريخ التقرير</small> }</label>
+            <label class="form-field"><span class="form-label">الرقم على الورقة <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="paperNumber" maxlength="50" dir="auto"></label>
+          </div>
+        </div>
+        <fieldset class="form-section plain">
+          <legend class="form-label">المراجع التي جرى التحقق منها</legend>
+          <div class="checks">
+            @for (x of references(); track x.value) {
+              <label class="check"><input type="checkbox" [checked]="form.controls.checkedReferences.value.includes(x.value)" (change)="toggleReference(x.value)"> {{ x.name }}</label>
+            }
+          </div>
+        </fieldset>
+        <app-people-fields committee heading="لجنة الجودة" hint="من تختاره من الموظفين يوقّع التقرير في النظام. ومن تكتب اسمه يوقّع على الورق وتُرفع صورته." [rows]="form.controls.members" [employees]="employees()" [saved]="report()?.document?.members ?? []" [max]="maxMembers" />
+      </section>
+
+      <app-field-results-fields quality [entry]="this" />
+
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>التوصيات</h3>
+          <label class="form-field"><span class="form-label">توصيات اللجنة</span><textarea rows="3" formControlName="recommendations" maxlength="4000"></textarea></label>
+          <label class="form-field"><span class="form-label">ملاحظات <small class="hint">(اختياري)</small></span><textarea rows="2" formControlName="summary" maxlength="2000"></textarea></label>
+        </div>
+      </section>
+
+      <app-alert [message]="error()" />
+      <footer class="rows-foot">
+        <span class="hint">تظهر ملاحظات التقرير على العقد فور حفظه.</span>
+        <div class="actions">
+          <a class="btn btn-ghost" [routerLink]="back" [queryParams]="{ tab: backTab }">إلغاء</a>
+          <button type="submit" appAction="save" [busy]="saving()" busyLabel="جارٍ الحفظ…">{{ id ? 'حفظ' : 'حفظ مسودة' }}</button>
+        </div>
+      </footer>
+    </form>
+  } @else if (loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+</div>

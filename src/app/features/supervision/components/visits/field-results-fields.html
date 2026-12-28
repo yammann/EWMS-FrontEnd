@@ -72,7 +72,7 @@
               @if (f.location) { <span class="sub">{{ f.location }}</span> }
               @if (f.dueDate) { <span class="sub" [class.late]="f.isOverdue">موعدها {{ f.dueDate | date:'yyyy/MM/dd' }}</span> }</p>
             <label class="form-field"><span class="form-label">نتيجة المتابعة</span>
-              <app-select formControlName="result"><option [ngValue]="0">لم تُتابَع في هذه الزيارة</option>@for (x of followUpResults(); track x.value) { <option [ngValue]="x.value">{{ x.name }}</option> }</app-select></label>
+              <app-select formControlName="result"><option [ngValue]="0">{{ quality() ? 'لم يتابعها هذا التقرير' : 'لم تُتابَع في هذه الزيارة' }}</option>@for (x of followUpResults(); track x.value) { <option [ngValue]="x.value">{{ x.name }}</option> }</app-select></label>
             @if (row.result.value === continues) {
               <label class="form-field"><span class="form-label">موعد معالجة جديد <small class="hint">(اختياري)</small></span><app-date-input formControlName="dueDate" [min]="e.visitDay()" />
                 @if (wrong(r.group, 'beforeVisit')) { <small class="form-error">لا يكون قبل يوم الزيارة</small> }</label>

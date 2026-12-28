@@ -5,7 +5,11 @@ import { of } from 'rxjs';
 import { localDateInput } from '@core/utils/format';
 import { SelectSearch } from '@shared/ui/search-select';
 import { SupervisionContractsService } from '../data-access/supervision-contracts.service';
-import { SupervisionContractItem, SupervisionFinding } from '../data-access/supervision.models';
+import {
+  SupervisionContract,
+  SupervisionContractItem,
+  SupervisionFinding,
+} from '../data-access/supervision.models';
 import { FieldLists } from './field-lists';
 import { PagedRows } from './paged-rows';
 import { formReady } from './reveal-invalid';
@@ -31,7 +35,7 @@ const ITEMS_SHOWN = 50;
  */
 export abstract class FieldResultsEntry {
   protected host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private contracts = inject(SupervisionContractsService);
+  private contractsApi = inject(SupervisionContractsService);
 
   readonly endOfToday = `${localDateInput()}T23:59`;
   readonly visitedAt = new FormControl('', {
@@ -170,9 +174,22 @@ export abstract class FieldResultsEntry {
     this.followUps.replace(findings.map((f) => followUpForm(this.notBeforeVisit, f)));
   }
 
-  protected loadItems(contractId: number) {
-    this.contracts.get(contractId).subscribe({
-      next: (contract) => this.items.set(contract.items),
+  /** عقد آخر: ما رُبط ببنود العقد السابق وملاحظاته يعود بلا ربط */
+  protected unlinkContract() {
+    this.items.set([]);
+    for (const { controls } of this.lists.findings.controls) controls.contractItemId.setValue(null);
+    for (const { controls } of this.lists.checks.controls) {
+      controls.contractItemId.setValue(null);
+      if (typeof controls.link.value === 'number') controls.link.setValue(null);
+    }
+  }
+
+  protected loadItems(contractId: number, next?: (contract: SupervisionContract) => void) {
+    this.contractsApi.get(contractId).subscribe({
+      next: (contract) => {
+        this.items.set(contract.items);
+        next?.(contract);
+      },
       // حقل البند اختياري: يختفي ويُحفظ الباقي
       error: () => this.items.set([]),
     });

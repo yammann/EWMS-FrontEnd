@@ -50,7 +50,7 @@ describe('AcceptanceSteps', () => {
     expect(quality.className).toBe('current');
     expect(quality.textContent).toContain('التواقيع 2 من 4');
     // لا يعرض هذا النوع: يرى حاله بلا رابط
-    expect(quality.querySelector('a')).toBeNull();
+    expect(quality.querySelector('.name a')).toBeNull();
     expect(step('مطابقة المواد').className).toBe('stopped');
     expect(step('قرار لجنة الاستلام النهائي').textContent).toContain('لم يُستلم العقد مؤقتاً');
   });
@@ -75,6 +75,13 @@ describe('AcceptanceSteps', () => {
     expect(el.querySelector('app-document-form-dialog')).not.toBeNull();
     c.added({ id: 40, kind: 40 } as never);
     expect(navigate).toHaveBeenCalledWith(['/supervision/documents', 40]);
+  });
+
+  it('ما نموذجه صفحة كاملة يُضاف برابطها لهذا العقد', () => {
+    const { step } = open();
+    expect(step('تقرير لجنة الجودة').querySelector('a')!.getAttribute('href')).toBe(
+      '/supervision/quality-reports/new?contract=12',
+    );
   });
 
   it('الملاحظات المفتوحة تُذكر برابطها، ومن لا يرى العقد يُقال له أين تُضاف قراراته', () => {

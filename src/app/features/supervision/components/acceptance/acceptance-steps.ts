@@ -36,6 +36,11 @@ const DOCUMENT_FORMS: readonly number[] = [
   DocumentKind.FinalCommittee,
 ];
 
+/** خطوات نموذجها صفحة كاملة: تُفتح لهذا العقد (?contract=) */
+const FORM_PAGES: Record<number, string> = {
+  [DocumentKind.QualityReport]: '/supervision/quality-reports/new',
+};
+
 /**
  * خطوات استلام العقد من كتاب انتهاء الأعمال إلى تقييم المقاول: وثيقة كل خطوة وحالها، أو زر إضافتها، أو ما يمنعها.
  * في تبويب «الاستلام» من صفحة العقد، ووحدها في صفحة خفيفة لمن له وثيقة منها ولا يرى العقود.
@@ -111,6 +116,8 @@ export class AcceptanceSteps {
   }
 
   isDocumentForm = (kind: number) => DOCUMENT_FORMS.includes(kind);
+  /** صفحة إضافة النوع لمن يملك صلاحيته؛ null = لا صفحة له */
+  formPage = (kind: number) => FORM_PAGES[kind] ?? null;
   hasForm = (kind: number) => this.isDocumentForm(kind) && !!this.contract();
 
   added(doc: SupervisionDocument) {

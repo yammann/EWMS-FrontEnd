@@ -29,6 +29,8 @@
               @if (s.canAdd) {
                 @if (hasForm(step.kind)) {
                   <button type="button" class="btn btn-sm" [class.btn-ghost]="step.documentsCount" [attr.aria-label]="'إضافة ' + step.kindName" (click)="adding.set(step.kind)">{{ step.documentsCount ? 'إضافة أخرى' : 'إضافة' }}</button>
+                } @else if (formPage(step.kind); as page) {
+                  <a class="btn btn-sm" [class.btn-ghost]="step.documentsCount" [routerLink]="page" [queryParams]="{ contract: contractId() }" [attr.aria-label]="'إضافة ' + step.kindName">{{ step.documentsCount ? 'إضافة أخرى' : 'إضافة' }}</a>
                 } @else if (isDocumentForm(step.kind)) { <span class="sub">تُضاف من صفحة العقد</span> }
               }
             </div>

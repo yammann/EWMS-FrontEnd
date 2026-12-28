@@ -573,6 +573,14 @@ export const SUPERVISION_DOCUMENTS_VIEW: readonly AppPermissionName[] = [
   AppPermission.ViewSupervisionPenalties,
   AppPermission.ViewSupervisionEvaluations,
 ];
+/** صفحة «الاستلام» بتبويباتها: لكل نوع من وثائقه صلاحية عرضه */
+export const SUPERVISION_ACCEPTANCES_PAGE: readonly AppPermissionName[] = [
+  AppPermission.ViewSupervisionAcceptances,
+  AppPermission.ViewSupervisionQualityReports,
+  AppPermission.ViewSupervisionPriceMatches,
+  AppPermission.ViewSupervisionPenalties,
+  AppPermission.ViewSupervisionEvaluations,
+];
 /** موقّعو وثائق الاستلام: المناصب وأعضاء اللجان (سياسة AnySupervisionSign) */
 export const SUPERVISION_SIGN: readonly AppPermissionName[] = [
   AppPermission.SignSupervisionAsBranchHead,

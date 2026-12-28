@@ -1,0 +1,28 @@
+import { computed, signal } from '@angular/core';
+import { SupervisionKindService } from '../data-access/supervision-kind.service';
+import { SupervisionDocument } from '../data-access/supervision.models';
+import { PagedList } from './paged-list';
+
+/** قائمة نوع من وثائق الاستلام ببحثها وفلترَي الحالة والفرع. تُنشأ كحقل في المكوّن، وترسمها `app-acceptance-list` */
+export class AcceptanceList<T extends { document: SupervisionDocument }> {
+  readonly search = signal('');
+  readonly status = signal(0);
+  readonly branchId = signal(0);
+  private filter = computed(() => ({
+    search: this.search().trim() || null,
+    status: this.status() || null,
+    branchId: this.branchId() || null,
+  }));
+  readonly hasFilter = computed(() => Object.values(this.filter()).some((v) => v !== null));
+  readonly list: PagedList<T>;
+
+  constructor(service: Pick<SupervisionKindService<T, never>, 'list'>) {
+    this.list = new PagedList<T>({ filter: this.filter, fetch: (q) => service.list(q) });
+  }
+
+  clear() {
+    this.search.set('');
+    this.status.set(0);
+    this.branchId.set(0);
+  }
+}
