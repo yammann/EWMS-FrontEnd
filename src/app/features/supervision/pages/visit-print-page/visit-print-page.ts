@@ -24,7 +24,7 @@ const BLANK_FINDINGS = 4;
   selector: 'app-visit-print-page',
   imports: [DatePipe, Alert, BackButton, Icon, Logo],
   templateUrl: './visit-print-page.html',
-  styleUrl: './visit-print-page.scss',
+  styleUrls: ['../../styles/print-sheet.scss', './visit-print-page.scss'],
 })
 export class VisitPrintPage {
   private service = inject(SupervisionVisitsService);

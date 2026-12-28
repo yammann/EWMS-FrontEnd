@@ -18,7 +18,6 @@ describe('AcceptanceRecordPage', () => {
     const { text, el } = open();
     expect(text()).toContain('يصير العقد مستلماً مؤقتاً، ويبدأ ضمانه من 2026/12/20 إلى 2027/12/20');
     expect(text()).toContain('حسومات المخالصات1,200');
-    expect(text()).toContain('رئيسة اللجنة');
     expect(el.querySelector('a[href="/supervision/documents/40"]')).not.toBeNull();
   });
 

@@ -1,0 +1,100 @@
+<div class="bar no-print">
+  <app-back-button />
+  <button type="button" class="btn" (click)="print()" [disabled]="!data()"><app-icon name="printer" [size]="16" /> طباعة</button>
+</div>
+<app-alert class="no-print" [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+@if (loading()) { <p class="loading no-print" role="status">جارٍ التحميل…</p> }
+
+@if (data(); as page) {
+  @let p = page.print;
+  @let paper = page.paper;
+  @let d = p.document;
+  @if (unsent()) { <p class="alert alert-warning no-print note" role="status">لم تُرسل الوثيقة للتوقيع، فتُطبع مسودةً وبلا مربعات المناصب.</p> }
+  <article class="sheet" dir="rtl">
+    <header class="head">
+      <div class="side"><strong>{{ header.countryAr }}</strong><strong>{{ p.branchName }}</strong></div>
+      <app-logo class="emblem" />
+      <table class="ref"><tbody>
+        <tr><th>الرقم</th><td class="ltr">{{ d.paperNumber || d.number }}</td></tr>
+        <tr><th>التاريخ</th><td class="ltr">{{ d.documentDate | date:'yyyy/MM/dd' }}</td></tr>
+        <tr><th>الموافق له</th><td class="ltr">{{ p.documentDateHijri }}</td></tr>
+        @if (unsent()) { <tr><th>الحالة</th><td>{{ d.statusName }}</td></tr> }
+      </tbody></table>
+    </header>
+    <h1>{{ paper.title }} <small>{{ d.paperCode }}</small></h1>
+    @if (paper.intro) { <p class="text">{{ paper.intro }}</p> }
+    <ng-container [ngTemplateOutlet]="grid" [ngTemplateOutletContext]="{ $implicit: paper.fields }" />
+
+    @for (b of paper.blocks; track $index) {
+      @if (b.title) { <h2>{{ b.title }}</h2> }
+      @if (b.text !== undefined) { <p class="text" [class.blank]="!b.text">{{ b.text }}</p> }
+      @if (b.fields) { <ng-container [ngTemplateOutlet]="grid" [ngTemplateOutletContext]="{ $implicit: b.fields }" /> }
+      @if (b.table; as t) {
+        <table class="lines fit" [class.compact]="t.head.length > 6">
+          <thead><tr>@for (h of t.head; track $index) { <th>{{ h }}</th> }</tr></thead>
+          <tbody>
+            @for (row of t.rows; track $index) {
+              @if (row.length === 1) { <tr class="group"><th [attr.colspan]="t.head.length" scope="colgroup">{{ row[0] }}</th></tr> }
+              @else { <tr>@for (cell of row; track $index) { <td><bdi>{{ cell }}</bdi></td> }</tr> }
+            } @empty { <tr><td [attr.colspan]="t.head.length">لا يوجد</td></tr> }
+          </tbody>
+          @if (t.foot; as foot) { <tfoot><tr><th [attr.colspan]="t.head.length - 1" scope="row">{{ foot[0] }}</th><td><bdi>{{ foot[1] }}</bdi></td></tr></tfoot> }
+        </table>
+      }
+      @if (b.references; as checked) {
+        <ul class="checks">@for (x of references(); track x.value) { <li><span aria-hidden="true">{{ checked.includes(x.value) ? '☑' : '☐' }}</span> {{ x.name }}@if (!checked.includes(x.value)) { <span class="sr-only"> (لا)</span> }</li> }</ul>
+      }
+      @for (x of b.photos; track x.findingId) {
+        @for (photo of photosOf(x.findingId); track photo.id) {
+          <figure><app-print-photo [photoId]="photo.id" [alt]="photo.caption || x.item" /><figcaption>{{ x.item }}@if (x.action) {<span>. المعالجة المطلوبة: {{ x.action }}</span>}</figcaption></figure>
+        }
+      }
+    }
+
+    @if (members().length) { <ng-container [ngTemplateOutlet]="boxes" [ngTemplateOutletContext]="{ $implicit: members() }" /> }
+    @if (clearances().length) {
+      <h2>مخالصات الأقسام</h2>
+      <table class="lines fit clearances">
+        <thead><tr><th>القسم</th><th>الاسم والتوقيع</th><th>الملاحظات</th><th>الحسم</th></tr></thead>
+        <tbody>
+          @for (s of clearances(); track s.signature.id) {
+            <tr><td>{{ s.signature.capacity }}</td>
+              <td>{{ s.signature.signerName }}@if (s.image) { <img width="160" height="40" [src]="s.image" alt="التوقيع"> }</td>
+              <td class="pre">{{ s.signature.note }}</td>
+              <td><bdi>{{ s.signature.deductionAmount ? (s.signature.deductionAmount | amount) : '' }}</bdi></td></tr>
+          }
+        </tbody>
+      </table>
+    }
+    @if (signers().length) { <ng-container [ngTemplateOutlet]="boxes" [ngTemplateOutletContext]="{ $implicit: signers() }" /> }
+    @if (notes().length) {
+      <h2>ملاحظات الموقّعين</h2>
+      @for (s of notes(); track s.signature.id) { <p class="text"><strong>{{ s.signature.capacity }}:</strong> {{ s.signature.note }}</p> }
+    }
+  </article>
+}
+
+<ng-template #grid let-fields>
+  <table class="grid"><tbody>
+    @for (row of rows(fields); track $index) {
+      <tr>
+        @for (f of row; track $index) { <th>{{ f.label }}</th><td [attr.colspan]="f.wide ? 3 : null" class="pre"><bdi>{{ f.value }}</bdi></td> }
+        @if (row.length === 1 && !row[0].wide) { <th></th><td></td> }
+      </tr>
+    }
+  </tbody></table>
+</ng-template>
+
+<ng-template #boxes let-list>
+  <div class="signers">
+    @for (s of list; track $index) {
+      <div>
+        <strong>{{ s.label }}</strong>
+        <span class="name">{{ s.name }}</span>
+        @if (s.jobTitle) { <small>{{ s.jobTitle }}</small> }
+        @if (s.image) { <img width="200" height="48" [src]="s.image" alt="التوقيع"> } @else { <span class="sign-space"></span> }
+        @if (s.decidedAt) { <small class="ltr">{{ s.decidedAt }}</small> }
+      </div>
+    }
+  </div>
+</ng-template>

@@ -13,7 +13,7 @@ import {
 } from '@core/constants/access';
 import { permissionGuard } from '@core/guards/permission.guard';
 
-/** ورقة الزيارة P_03 — خارج الإطار العام (بلا سايدبار) */
+/** المطبوعات خارج الإطار العام (بلا سايدبار): ورقة الزيارة P_03، وورقة كل وثيقة إلكترونية */
 export const SUPERVISION_PRINT_ROUTES: Routes = [
   {
     path: 'supervision/visits/print/:id',
@@ -21,6 +21,17 @@ export const SUPERVISION_PRINT_ROUTES: Routes = [
     data: { anyPermission: SUPERVISION_VISITS_VIEW, back: '/supervision/visits', noPreload: true },
     loadComponent: () =>
       import('./pages/visit-print-page/visit-print-page').then((m) => m.VisitPrintPage),
+  },
+  {
+    path: 'supervision/print/:id',
+    canActivate: [permissionGuard],
+    data: {
+      anyPermission: SUPERVISION_DOCUMENT_READ,
+      back: '/supervision/documents',
+      noPreload: true,
+    },
+    loadComponent: () =>
+      import('./pages/document-print-page/document-print-page').then((m) => m.DocumentPrintPage),
   },
 ];
 

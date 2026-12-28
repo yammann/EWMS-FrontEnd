@@ -1,6 +1,12 @@
 import { SupervisionAcceptance } from '../data-access/supervision.models';
 import { quantityFixture } from './report-fixtures';
 
+/** أعضاء اللجنة كما يعيدهم قرار تشكيلها؛ المحضر نفسه لا يحملهم */
+export const committeeMembers = [
+  { userId: 54, name: 'رئيسة اللجنة', role: 1, roleName: 'رئيس اللجنة', jobTitle: null },
+  { userId: null, name: 'عضو من المالك', role: 2, roleName: 'عضو', jobTitle: null },
+];
+
 /** محضر استلام مؤقت مقبول، ضمانه سنة من يوم الكشف */
 export const acceptanceFixture = (over: object = {}, document: object = {}) =>
   ({
@@ -13,9 +19,6 @@ export const acceptanceFixture = (over: object = {}, document: object = {}) =>
       number: 'PC12-26-0001',
       source: 1,
       people: [],
-      members: [
-        { userId: 54, name: 'رئيسة اللجنة', role: 1, roleName: 'رئيس اللجنة', jobTitle: null },
-      ],
       isElectronic: true,
       signatures: [],
       submitBlockedReason: null,

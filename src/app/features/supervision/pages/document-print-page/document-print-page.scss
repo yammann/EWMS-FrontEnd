@@ -1,0 +1,79 @@
+/* ما تزيده ورقة الوثيقة على ورقة الإشراف العامة (styles/print-sheet.scss) */
+.note {
+  max-width: 210mm;
+  margin: 0 auto 16px;
+}
+.text {
+  margin: 6px 0;
+  white-space: pre-line;
+}
+/* قسم لم يُكتب فيه شيء: مساحة للكتابة باليد كما في النموذج */
+.blank {
+  min-height: 14mm;
+  border: 1px solid var(--rule);
+}
+.sheet .fit {
+  table-layout: auto;
+}
+.sheet .fit th,
+.sheet .fit td {
+  overflow-wrap: break-word;
+}
+.sheet .compact th,
+.sheet .compact td {
+  padding: 2px 4px;
+  font-size: var(--text-sm);
+}
+.sheet .lines .group th,
+.sheet .lines tfoot th,
+.sheet .lines tfoot td {
+  background: #ececef;
+  color: var(--ink);
+  font-weight: 700;
+}
+.lines .group {
+  break-after: avoid;
+}
+.checks {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+figure {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 8px 0;
+  break-inside: avoid;
+}
+.signers img,
+.clearances img {
+  width: auto;
+  height: 40px;
+  max-width: 90%;
+  object-fit: contain;
+}
+.clearances img {
+  display: block;
+}
+.signers small {
+  font-size: var(--text-sm);
+}
+@media print {
+  .sheet .lines .group th,
+  .sheet .lines tfoot th,
+  .sheet .lines tfoot td {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

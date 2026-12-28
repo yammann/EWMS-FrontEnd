@@ -1,11 +1,10 @@
+import { dayText } from '@core/utils/format';
 import {
   AcceptanceResult,
   DocumentKind,
   SupervisionAcceptance,
 } from '../data-access/supervision.models';
 import { DocumentEffect } from './document-effects';
-
-const day = (value: string | null) => value?.slice(0, 10).replaceAll('-', '/') ?? '';
 
 /** أثر محضر الاستلام في عقده حين يُؤرشف، وما يعود به إن أُعيد مسودة. المرفوض يُؤرشف بلا أثر */
 export function acceptanceEffect(a: SupervisionAcceptance): DocumentEffect {
@@ -20,7 +19,7 @@ export function acceptanceEffect(a: SupervisionAcceptance): DocumentEffect {
         undo: 'يعود العقد مستلماً مؤقتاً.',
       }
     : {
-        archive: `يصير العقد مستلماً مؤقتاً، ويبدأ ضمانه من ${day(a.warrantyStart)} إلى ${day(a.warrantyEnd)}.`,
+        archive: `يصير العقد مستلماً مؤقتاً، ويبدأ ضمانه من ${dayText(a.warrantyStart)} إلى ${dayText(a.warrantyEnd)}.`,
         undo: 'يعود العقد إلى «انتهت الأعمال»، ويُلغى ضمانه.',
       };
 }

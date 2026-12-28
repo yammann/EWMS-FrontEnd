@@ -7,6 +7,7 @@
   </div>
   <div class="header-actions">
     <ng-content />
+    @if (d.isElectronic) { <a class="btn btn-ghost" [routerLink]="['/supervision/print', d.id]"><app-icon name="printer" [size]="16" /> طباعة</a> }
     @if (d.canSubmit) { <button type="button" class="btn" appAction="send" [busy]="busy() && !returning()" busyLabel="جارٍ الإرسال…" (click)="submit()">إرسال للتوقيع</button> }
     @if (d.canArchive) { <button type="button" class="btn" appAction="save" [busy]="busy() && !returning()" busyLabel="جارٍ الأرشفة…" (click)="archive()">أرشفة</button> }
     @if (d.canReturnToDraft) { <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="askReturn()">{{ signing() ? 'سحب من التوقيع' : 'إعادة إلى مسودة' }}</button> }

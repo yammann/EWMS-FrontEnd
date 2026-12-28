@@ -11,7 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { map, merge } from 'rxjs';
-import { localDateInput } from '@core/utils/format';
+import { dayText, localDateInput } from '@core/utils/format';
 import { Alert } from '@shared/ui/alert';
 import { DateInput } from '@shared/ui/date-input';
 import { FormActions } from '@shared/ui/form-actions';
@@ -117,7 +117,7 @@ export class AcceptanceFormDialog implements OnInit {
           items.map((d) => ({
             value: d.id,
             label: d.number,
-            hint: `${d.documentDate.slice(0, 10).replaceAll('-', '/')}، ${d.statusName}`,
+            hint: `${dayText(d.documentDate)}، ${d.statusName}`,
           })),
         ),
       );

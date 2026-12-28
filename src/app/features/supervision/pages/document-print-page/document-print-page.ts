@@ -1,0 +1,161 @@
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
+import { PRINT_HEADER } from '@core/constants/print';
+import { Alert } from '@shared/ui/alert';
+import { BackButton } from '@shared/ui/back-button';
+import { Icon } from '@shared/ui/icon';
+import { Logo } from '@shared/ui/logo';
+import { trackRequest } from '@shared/ui/track-request';
+import {
+  SupervisionAcceptancesService,
+  SupervisionEvaluationsService,
+  SupervisionHandoversService,
+  SupervisionPenaltiesService,
+  SupervisionPriceMatchesService,
+  SupervisionQualityService,
+} from '../../data-access/supervision-acceptances.service';
+import { SupervisionDocumentsService } from '../../data-access/supervision-documents.service';
+import { SupervisionLookupsService } from '../../data-access/supervision-lookups.service';
+import { SupervisionReportsService } from '../../data-access/supervision-reports.service';
+import {
+  DocumentKind,
+  SupervisionAcceptance,
+  SupervisionDocumentPrint,
+} from '../../data-access/supervision.models';
+import {
+  acceptancePaper,
+  committeePaper,
+  evaluationPaper,
+  handoverPaper,
+  materialPaper,
+  penaltyPaper,
+  priceMatchPaper,
+  qualityPaper,
+  surveyPaper,
+} from '../../utils/acceptance-papers';
+import { FindingPhotosList } from '../../utils/finding-photos-list';
+import {
+  Paper,
+  PaperMember,
+  fieldRows,
+  isUnsent,
+  memberSigners,
+  roleSigners,
+  signingMembers,
+} from '../../utils/paper';
+import { AmountPipe } from '../../utils/supervision-format';
+import { PrintPhoto } from './print-photo';
+
+/**
+ * ورقة وثيقة إلكترونية على A4 بشكل نموذج الفرع: الترويسة وبيانات المشروع، ثم محتوى النوع (acceptance-papers)، ثم التواقيع
+ * بصورها المحفوظة لحظة القرار، فتعطي إعادة الطباعة بعد سنة الورقة نفسها. من يوقّع على الورق له مربع فارغ باسمه.
+ */
+@Component({
+  selector: 'app-document-print-page',
+  imports: [DatePipe, NgTemplateOutlet, Alert, BackButton, Icon, Logo, AmountPipe, PrintPhoto],
+  templateUrl: './document-print-page.html',
+  styleUrls: ['../../styles/print-sheet.scss', './document-print-page.scss'],
+})
+export class DocumentPrintPage {
+  private documents = inject(SupervisionDocumentsService);
+  private reports = inject(SupervisionReportsService);
+  private quality = inject(SupervisionQualityService);
+  private priceMatches = inject(SupervisionPriceMatchesService);
+  private acceptances = inject(SupervisionAcceptancesService);
+  private handovers = inject(SupervisionHandoversService);
+  private penalties = inject(SupervisionPenaltiesService);
+  private evaluations = inject(SupervisionEvaluationsService);
+  private id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+
+  header = PRINT_HEADER;
+  rows = fieldRows;
+  references = inject(SupervisionLookupsService).enum('checkedReferences');
+  photos = new FindingPhotosList();
+  data = signal<{ print: SupervisionDocumentPrint; paper: Paper } | null>(null);
+  loading = signal(false);
+  error = signal('');
+  unsent = computed(() => !!this.data() && isUnsent(this.data()!.print));
+  /** مربعات التواقيع: اللجنة أولاً، ثم من يوقّع على الورق وحده، ثم المناصب */
+  members = computed(() => {
+    const d = this.data();
+    return d ? memberSigners(d.print, d.paper.members ?? []) : [];
+  });
+  signers = computed(() => {
+    const d = this.data();
+    return d ? [...(d.paper.outside ?? []), ...roleSigners(d.print)] : [];
+  });
+  clearances = computed(
+    () => this.data()?.print.signatures.filter((s) => s.signature.isClearance) ?? [],
+  );
+  /** ملاحظات من وافق بملاحظات؛ وملاحظات المخالصات في جدولها */
+  notes = computed(
+    () =>
+      this.data()?.print.signatures.filter((s) => s.signature.note && !s.signature.isClearance) ??
+      [],
+  );
+
+  constructor() {
+    this.load();
+  }
+
+  load() {
+    const both = this.documents
+      .print(this.id)
+      .pipe(switchMap((print) => this.paper(print).pipe(map((paper) => ({ print, paper })))));
+    trackRequest(both, this.loading, this.error, (data) => this.data.set(data));
+  }
+
+  print() {
+    window.print();
+  }
+
+  /** صورة ملاحظة يعرضها المتصفح (صور آيفون HEIC لا تُطبع) */
+  photosOf(findingId: number) {
+    return this.photos.of(findingId).filter((p) => p.previewable);
+  }
+
+  private paper(print: SupervisionDocumentPrint): Observable<Paper> {
+    const { id, kind } = print.document;
+    switch (kind) {
+      case DocumentKind.QualityReport:
+        this.photos.load(id);
+        return this.quality.get(id).pipe(map((r) => qualityPaper(print, r)));
+      case DocumentKind.QuantitySurvey:
+        return this.reports.quantity(id).pipe(map((r) => surveyPaper(print, r)));
+      case DocumentKind.PriceMatch:
+        return this.priceMatches.get(id).pipe(map((r) => priceMatchPaper(print, r)));
+      case DocumentKind.MaterialMatch:
+        return this.reports.material(id).pipe(map((r) => materialPaper(print, r)));
+      case DocumentKind.ProvisionalAcceptance:
+      case DocumentKind.FinalAcceptance:
+        return this.acceptances
+          .get(id)
+          .pipe(
+            switchMap((r) =>
+              this.committee(print, r).pipe(map((members) => acceptancePaper(print, r, members))),
+            ),
+          );
+      case DocumentKind.InvestmentHandover:
+        return this.handovers.get(id).pipe(map((r) => handoverPaper(print, r)));
+      case DocumentKind.Penalty:
+        return this.penalties.get(id).pipe(map((r) => penaltyPaper(print, r)));
+      case DocumentKind.Evaluation:
+        return this.evaluations.get(id).pipe(map((r) => evaluationPaper(print, r)));
+      default:
+        return of(committeePaper(print));
+    }
+  }
+
+  /** محضر الاستلام توقّعه اللجنة التي سمّاها قرار تشكيلها */
+  private committee(
+    print: SupervisionDocumentPrint,
+    record: SupervisionAcceptance,
+  ): Observable<PaperMember[]> {
+    return this.documents.get(record.committeeDocumentId).pipe(
+      map((d) => d.members),
+      catchError(() => of(signingMembers(print))),
+    );
+  }
+}
