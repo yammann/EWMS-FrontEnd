@@ -19,6 +19,25 @@ interface Kind {
   tone: Tone;
 }
 
+/** إشعارات الإشراف الهندسي: ما يستدعي عملاً متأخراً بالأحمر، وما يقترب موعده بالبرتقالي */
+const SUPERVISION_KINDS: Record<string, Kind> = {
+  SupervisionStudyReady: { icon: 'folderChart', tone: 'green' },
+  SupervisionProjectAssigned: { icon: 'briefcase', tone: 'blue' },
+  SupervisionGuaranteeExpiring: { icon: 'shield', tone: 'orange' },
+  SupervisionProjectStale: { icon: 'hourglass', tone: 'orange' },
+  SupervisionVisitAssigned: { icon: 'mappin', tone: 'blue' },
+  SupervisionVisitResultsDue: { icon: 'alarm', tone: 'red' },
+  SupervisionNextVisitDue: { icon: 'calendar', tone: 'orange' },
+  SupervisionFindingsOverdue: { icon: 'warning', tone: 'red' },
+  SupervisionContractTime: { icon: 'timer', tone: 'orange' },
+  SupervisionQuantitiesConsumed: { icon: 'chart', tone: 'orange' },
+  SupervisionContractMilestone: { icon: 'cone', tone: 'green' },
+  SupervisionApprovalRequested: { icon: 'pencil', tone: 'orange' },
+  SupervisionDocumentDecided: { icon: 'docText', tone: 'blue' },
+  SupervisionNextStep: { icon: 'forward', tone: 'blue' },
+  SupervisionWarrantyEnding: { icon: 'shield', tone: 'orange' },
+};
+
 /** أيقونة ولون الإشعار حسب نوعه */
 function kindOf(type: string): Kind {
   if (type.startsWith('Vacation'))
@@ -40,6 +59,8 @@ function kindOf(type: string): Kind {
   // 2026-12-15: محطة في مشروع تتابعه (FollowStudyProjects)، تمييزاً لها عن «بانتظار توقيعك»
   if (type === 'StudyProjectProgress') return { icon: 'folderChart', tone: 'purple' };
   if (type.startsWith('Study')) return { icon: 'docText', tone: 'blue' };
+  if (type.startsWith('Supervision'))
+    return SUPERVISION_KINDS[type] ?? { icon: 'cone', tone: 'blue' };
   if (type.startsWith('Task')) return { icon: 'clipboard', tone: 'blue' };
   if (type === 'LoginLocked') return { icon: 'lock', tone: 'red' };
   if (type === 'SparePartLowStock') return { icon: 'box', tone: 'orange' };

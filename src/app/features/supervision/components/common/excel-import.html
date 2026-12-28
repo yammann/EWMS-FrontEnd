@@ -1,0 +1,51 @@
+<app-modal [heading]="heading()" [subheading]="subheading()" size="lg" [busy]="busy()" (closed)="closed.emit()">
+  <div class="modal-body form-stack">
+    <app-alert [message]="error()" />
+    <ol class="steps">
+      @if (template()) { <li>نزّل <button type="button" class="link-btn" (click)="downloadTemplate()">القالب</button> واملأه (التعليمات في ورقته الثانية).</li> }
+      <li>اختر الملف لمعاينته سطراً سطراً. لا يُحفظ شيء في المعاينة.</li>
+      <li>يُحفظ الملف كاملاً أو لا يُحفظ منه شيء: صحّح الأسطر المرفوضة ثم اختره من جديد.</li>
+    </ol>
+    <ng-content />
+    <label class="form-field"><span class="form-label">ملف Excel (‎.xlsx، حتى {{ maxRows }} سطر و5 MB)</span>
+      <input #f type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" (change)="picked(f)" [disabled]="busy()"></label>
+
+    @if (busy() && !report()) { <p class="muted" role="status">جارٍ قراءة الملف…</p> }
+    @if (report(); as r) {
+      <div class="summary" role="status">
+        <span><strong>{{ r.total }}</strong> سطراً، منها <strong>{{ r.valid }}</strong> صالح</span>
+        @if (amount()) { <span class="amount">{{ amountLabel() }}: {{ amount() }} {{ amountUnit() }}</span> }
+      </div>
+      @if (!r.total) { <p class="alert alert-warning" role="status">لا أسطر في الملف.</p> }
+      @if (r.rows.length) {
+        <div class="chips" role="group" aria-label="الأسطر المعروضة">
+          <button type="button" [class.on]="filter() === 'all'" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">الكل ({{ r.rows.length }})</button>
+          @if (rejected()) { <button type="button" [class.on]="filter() === 'rejected'" [attr.aria-pressed]="filter() === 'rejected'" (click)="filter.set('rejected')">مرفوضة ({{ rejected() }})</button> }
+          @if (warned()) { <button type="button" [class.on]="filter() === 'warned'" [attr.aria-pressed]="filter() === 'warned'" (click)="filter.set('warned')">صالحة بتنبيه ({{ warned() }})</button> }
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>السطر</th><th>الكود</th><th>الوصف</th><th>النتيجة</th></tr></thead>
+          <tbody>
+            @for (row of pager.items(); track row.row) {
+              <tr [class.rejected]="!row.ok" [class.warned]="row.ok && row.message">
+                <td>{{ row.row }}</td>
+                <td class="mono">{{ row.code || '—' }}</td>
+                <td class="desc">{{ row.description || '—' }}</td>
+                <td>
+                  <span class="state"><app-icon [name]="!row.ok ? 'xmark' : row.message ? 'warning' : 'checkmark'" [size]="14" /> {{ !row.ok ? 'مرفوض' : row.message ? 'تنبيه' : 'صالح' }}</span>
+                  @if (row.message) { <div class="message">{{ row.message }}</div> }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table></div>
+        <app-pager [page]="pager.page()" [pageSize]="pager.size()" [total]="pager.total()" [sizes]="pager.sizes" (pageChange)="pager.go($event)" (sizeChange)="pager.setSize($event)" />
+      }
+      @if (ready() && effectNote()) { <p class="alert alert-warning" role="status">{{ effectNote() }}</p> }
+    }
+  </div>
+  <footer class="modal-actions">
+    <button type="button" class="ghost" (click)="closed.emit()" [disabled]="busy()">إلغاء</button>
+    <button type="button" appAction="upload" [busy]="busy()" busyLabel="جارٍ المعالجة…" [disabled]="!ready()" (click)="commit()">حفظ الأسطر</button>
+  </footer>
+</app-modal>

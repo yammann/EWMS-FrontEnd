@@ -65,4 +65,28 @@ describe('notificationRoute for studies', () => {
       '/studies/projects/7',
     );
   });
+
+  it('opens supervision records by RelatedEntityType, with the tab the notice is about', () => {
+    const route = (entity: string, id: number | null, type: string) =>
+      notificationRoute(note(entity, id, type), false);
+    expect(route('SupervisionReadyStudies', 9, 'SupervisionStudyReady')).toBe(
+      '/supervision/projects?tab=ready',
+    );
+    // النوع نفسه لمتابع المشروع حين يتغيّر إصدار الدراسة: صفحة المشروع
+    expect(route('SupervisionProject', 9, 'SupervisionStudyReady')).toBe('/supervision/projects/9');
+    expect(route('SupervisionVisit', 4, 'SupervisionVisitAssigned')).toBe('/supervision/visits/4');
+    expect(route('SupervisionContract', 5, 'SupervisionContractTime')).toBe(
+      '/supervision/contracts/5',
+    );
+    expect(route('SupervisionContract', 5, 'SupervisionFindingsOverdue')).toBe(
+      '/supervision/contracts/5?tab=findings',
+    );
+    expect(route('SupervisionContract', 5, 'SupervisionQuantitiesConsumed')).toBe(
+      '/supervision/contracts/5?tab=quantities',
+    );
+    expect(route('SupervisionDocument', 45, 'SupervisionApprovalRequested')).toBe(
+      '/supervision/open/45',
+    );
+    expect(route('SupervisionContract', null, 'SupervisionContractTime')).toBe('/profile');
+  });
 });

@@ -317,6 +317,20 @@ const STUDY_PAGES: Record<string, string> = {
   StudyDiwanTransaction: '/studies/diwan',
 };
 
+/** صفحة كل سجل إشراف يشير إليه إشعار؛ الوجهة من RelatedEntityType لا من نوع الإشعار (النوع الواحد له أكثر من وجهة) */
+const SUPERVISION_PAGES: Record<string, string> = {
+  SupervisionProject: '/supervision/projects',
+  SupervisionContract: '/supervision/contracts',
+  SupervisionVisit: '/supervision/visits',
+  // الإشعار لا يحمل نوع الوثيقة: مسار وسيط يقرأ نوعها ثم يفتح صفحته
+  SupervisionDocument: '/supervision/open',
+};
+/** إشعارات العقد التي تخص تبويباً بعينه في صفحته */
+const SUPERVISION_CONTRACT_TABS: Record<string, string> = {
+  SupervisionFindingsOverdue: 'findings',
+  SupervisionQuantitiesConsumed: 'quantities',
+};
+
 /** الوجهة عند فتح الإشعار: طلبات تنتظر قرار المدير → المراجعة، وبقية إشعارات الإجازات → «إجازاتي»، وغيرها → الملف الشخصي */
 export function notificationRoute(
   n: AppNotification,
@@ -353,6 +367,14 @@ export function notificationRoute(
   }
   const study = n.relatedEntityType ? STUDY_PAGES[n.relatedEntityType] : undefined;
   if (study && n.relatedEntityId) return `${study}/${n.relatedEntityId}`;
+  // دراسة سُلّمت: قائمة «جاهز للتنفيذ» (الرقم رقم الدراسة، لا مشروع إشراف)
+  if (n.relatedEntityType === 'SupervisionReadyStudies') return '/supervision/projects?tab=ready';
+  const supervision = n.relatedEntityType ? SUPERVISION_PAGES[n.relatedEntityType] : undefined;
+  if (supervision && n.relatedEntityId) {
+    const tab =
+      n.relatedEntityType === 'SupervisionContract' ? SUPERVISION_CONTRACT_TABS[n.type] : undefined;
+    return `${supervision}/${n.relatedEntityId}${tab ? `?tab=${tab}` : ''}`;
+  }
   if (n.relatedEntityType === 'ToDoList' && n.relatedEntityId)
     return `/todo-lists/${n.relatedEntityId}`;
   if (n.relatedEntityType === 'MaintenanceRequest' && n.relatedEntityId)

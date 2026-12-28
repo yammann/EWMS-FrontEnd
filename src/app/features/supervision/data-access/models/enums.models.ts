@@ -1,0 +1,106 @@
+/** فرع الإشراف الهندسي — قيم الـ Enums (EWMSSS/Domain/Enums/EngineeringSupervision). الأسماء العربية من SupervisionLookups/Enums */
+
+/** مفاتيح القوائم الثابتة في SupervisionLookups/Enums */
+export type SupervisionEnumKey =
+  | 'projectStatus'
+  | 'workType'
+  | 'currency'
+  | 'contractorKind'
+  | 'contractorStatus'
+  | 'contractStatus'
+  | 'guaranteeKind'
+  | 'guaranteeForm'
+  | 'guaranteeStatus'
+  | 'attachmentKind'
+  | 'documentKind'
+  | 'documentSource'
+  | 'documentStatus'
+  | 'committeeRole'
+  | 'visitType'
+  | 'visitState'
+  | 'checkResult'
+  | 'findingPriority'
+  | 'findingStatus'
+  | 'followUpResult'
+  | 'entityType'
+  | 'logAction';
+
+export interface SupervisionEnumValue {
+  value: number;
+  name: string;
+}
+
+export const ProjectStatus = { Running: 1, Suspended: 2, Completed: 3, Cancelled: 4 } as const;
+
+export const ContractStatus = {
+  Preparing: 1,
+  AwaitingCertification: 2,
+  AwaitingCommencement: 3,
+  Running: 4,
+  WorksEnded: 5,
+  ProvisionallyAccepted: 6,
+  FinallyAccepted: 7,
+  Terminated: 8,
+  Cancelled: 9,
+} as const;
+
+export const ContractorStatus = { Active: 1, Suspended: 2, Banned: 3 } as const;
+
+export const Currency = { Usd: 1, Syp: 2 } as const;
+
+export const GuaranteeKind = { Initial: 1, Final: 2 } as const;
+export const GuaranteeForm = { Bank: 1, Cheque: 2, Cash: 3, Exemption: 4 } as const;
+export const GuaranteeStatus = { Held: 1, Released: 2, Forfeited: 3 } as const;
+
+/** صاحب المرفق وصاحب سطر السجل (القيم نفسها) */
+export const SupervisionOwner = {
+  Project: 1,
+  Contract: 2,
+  Contractor: 3,
+  Guarantee: 4,
+  Document: 9,
+} as const;
+export type SupervisionOwner = (typeof SupervisionOwner)[keyof typeof SupervisionOwner];
+
+export const AttachmentKind = { SignedScan: 1, FieldPhoto: 2, Letter: 3, Other: 4 } as const;
+
+/** 6 غير مستعمل في الباكاند (محجوز) */
+export const DocumentKind = {
+  Committee: 1,
+  SiteReceipt: 2,
+  Commencement: 3,
+  Visit: 4,
+  QuantityReport: 5,
+  MaterialReport: 7,
+  EndOfWorks: 8,
+  AreaBook: 9,
+  DailyReport: 10,
+  MeetingMinutes: 11,
+  OtherPaper: 12,
+} as const;
+export type DocumentKind = (typeof DocumentKind)[keyof typeof DocumentKind];
+
+export const DocumentSource = { Administration: 1, ExecutingBranch: 2 } as const;
+/** 2 و4 لوثائق الاستلام الموقّعة إلكترونياً */
+export const DocumentStatus = {
+  Draft: 1,
+  PendingSignatures: 2,
+  Archived: 3,
+  Rejected: 4,
+  Cancelled: 5,
+} as const;
+export const CommitteeRole = { Chairman: 1, Member: 2 } as const;
+
+export const VisitType = { Periodic: 1, Final: 2, Emergency: 3 } as const;
+export const VisitState = {
+  Planned: 1,
+  AwaitingResults: 2,
+  AwaitingArchive: 3,
+  Archived: 4,
+  Cancelled: 5,
+} as const;
+
+export const CheckResult = { Conforming: 1, NonConforming: 3, NeedsTest: 5 } as const;
+export const FindingPriority = { Urgent: 1, Normal: 2 } as const;
+export const FindingStatus = { Open: 1, Closed: 2 } as const;
+export const FollowUpResult = { Closed: 1, Continues: 2 } as const;

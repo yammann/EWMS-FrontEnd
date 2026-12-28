@@ -259,6 +259,107 @@ export const AppPermission = {
   PrintStudyDocuments: 'PrintStudyDocuments',
   /** لوحة مؤشرات الدراسات: مراحل الدراسات وتوزعها على أفرع الدراسة والكلفة التقديرية (دراسات فرعي) */
   ViewStudyDashboard: 'ViewStudyDashboard',
+  // فرع الإشراف الهندسي (2026-12-26): كل الحدود «مشاريع فرعي»، إلا سجل المقاولين المشترك بين الأفرع
+  // الدراسات المسلَّمة وملفها
+  ViewStudiesReadyForExecution: 'ViewStudiesReadyForExecution',
+  ViewSupervisionStudyFiles: 'ViewSupervisionStudyFiles',
+  // مشاريع الإشراف
+  ViewSupervisionProjects: 'ViewSupervisionProjects',
+  CreateSupervisionProject: 'CreateSupervisionProject',
+  EditSupervisionProject: 'EditSupervisionProject',
+  DeleteSupervisionProject: 'DeleteSupervisionProject',
+  ChangeSupervisionProjectStatus: 'ChangeSupervisionProjectStatus',
+  // جداول الكميات
+  ViewSupervisionBoqs: 'ViewSupervisionBoqs',
+  ViewSupervisionEstimatedPrices: 'ViewSupervisionEstimatedPrices',
+  ImportSupervisionBoq: 'ImportSupervisionBoq',
+  DeleteSupervisionBoq: 'DeleteSupervisionBoq',
+  ExportSupervisionBoq: 'ExportSupervisionBoq',
+  // العقود
+  ViewSupervisionContracts: 'ViewSupervisionContracts',
+  CreateSupervisionContract: 'CreateSupervisionContract',
+  EditSupervisionContract: 'EditSupervisionContract',
+  DeleteSupervisionContract: 'DeleteSupervisionContract',
+  SignSupervisionContract: 'SignSupervisionContract',
+  CloseSupervisionContract: 'CloseSupervisionContract',
+  // تأمينات العقود وكفالاتها
+  ViewSupervisionGuarantees: 'ViewSupervisionGuarantees',
+  CreateSupervisionGuarantee: 'CreateSupervisionGuarantee',
+  EditSupervisionGuarantee: 'EditSupervisionGuarantee',
+  DeleteSupervisionGuarantee: 'DeleteSupervisionGuarantee',
+  DecideSupervisionGuarantee: 'DecideSupervisionGuarantee',
+  // وثائق الموقع وأرشفتها
+  ViewSupervisionDocuments: 'ViewSupervisionDocuments',
+  CreateSupervisionDocument: 'CreateSupervisionDocument',
+  EditSupervisionDocument: 'EditSupervisionDocument',
+  DeleteSupervisionDocument: 'DeleteSupervisionDocument',
+  ArchiveSupervisionDocument: 'ArchiveSupervisionDocument',
+  // الزيارات الميدانية وملاحظاتها
+  ViewSupervisionVisits: 'ViewSupervisionVisits',
+  CreateSupervisionVisit: 'CreateSupervisionVisit',
+  EditSupervisionVisit: 'EditSupervisionVisit',
+  DeleteSupervisionVisit: 'DeleteSupervisionVisit',
+  EnterSupervisionVisitResults: 'EnterSupervisionVisitResults',
+  // حصر الكميات المنفذة
+  ViewSupervisionQuantities: 'ViewSupervisionQuantities',
+  CreateSupervisionQuantityReport: 'CreateSupervisionQuantityReport',
+  EditSupervisionQuantityReport: 'EditSupervisionQuantityReport',
+  DeleteSupervisionQuantityReport: 'DeleteSupervisionQuantityReport',
+  // مطابقة مواد المستودع
+  ViewSupervisionMaterials: 'ViewSupervisionMaterials',
+  CreateSupervisionMaterialReport: 'CreateSupervisionMaterialReport',
+  EditSupervisionMaterialReport: 'EditSupervisionMaterialReport',
+  DeleteSupervisionMaterialReport: 'DeleteSupervisionMaterialReport',
+  // تقارير لجنة الجودة
+  ViewSupervisionQualityReports: 'ViewSupervisionQualityReports',
+  CreateSupervisionQualityReport: 'CreateSupervisionQualityReport',
+  EditSupervisionQualityReport: 'EditSupervisionQualityReport',
+  DeleteSupervisionQualityReport: 'DeleteSupervisionQualityReport',
+  // مطابقة الكشوف المالية
+  ViewSupervisionPriceMatches: 'ViewSupervisionPriceMatches',
+  CreateSupervisionPriceMatch: 'CreateSupervisionPriceMatch',
+  EditSupervisionPriceMatch: 'EditSupervisionPriceMatch',
+  DeleteSupervisionPriceMatch: 'DeleteSupervisionPriceMatch',
+  // الاستلام والتسليم للاستثمار
+  ViewSupervisionAcceptances: 'ViewSupervisionAcceptances',
+  CreateSupervisionAcceptance: 'CreateSupervisionAcceptance',
+  EditSupervisionAcceptance: 'EditSupervisionAcceptance',
+  DeleteSupervisionAcceptance: 'DeleteSupervisionAcceptance',
+  // غرامات التأخير
+  ViewSupervisionPenalties: 'ViewSupervisionPenalties',
+  CreateSupervisionPenalty: 'CreateSupervisionPenalty',
+  EditSupervisionPenalty: 'EditSupervisionPenalty',
+  DeleteSupervisionPenalty: 'DeleteSupervisionPenalty',
+  // تقييم المقاولين
+  ViewSupervisionEvaluations: 'ViewSupervisionEvaluations',
+  CreateSupervisionEvaluation: 'CreateSupervisionEvaluation',
+  EditSupervisionEvaluation: 'EditSupervisionEvaluation',
+  DeleteSupervisionEvaluation: 'DeleteSupervisionEvaluation',
+  // التوقيع الإلكتروني على وثائق الاستلام: بمنصب أو بعضوية لجنة
+  SignSupervisionAsBranchHead: 'SignSupervisionAsBranchHead',
+  SignSupervisionAsProjectManagement: 'SignSupervisionAsProjectManagement',
+  SignSupervisionAsQualityControl: 'SignSupervisionAsQualityControl',
+  SignSupervisionAsSurvey: 'SignSupervisionAsSurvey',
+  SignSupervisionAsPricing: 'SignSupervisionAsPricing',
+  SignSupervisionAsWarehouses: 'SignSupervisionAsWarehouses',
+  SignSupervisionAsFinance: 'SignSupervisionAsFinance',
+  SignSupervisionAsContracts: 'SignSupervisionAsContracts',
+  SignSupervisionAsMember: 'SignSupervisionAsMember',
+  // المقاولون (سجل مشترك بين الأفرع)
+  ViewSupervisionContractors: 'ViewSupervisionContractors',
+  CreateSupervisionContractor: 'CreateSupervisionContractor',
+  EditSupervisionContractor: 'EditSupervisionContractor',
+  DeleteSupervisionContractor: 'DeleteSupervisionContractor',
+  ChangeSupervisionContractorStatus: 'ChangeSupervisionContractorStatus',
+  // الشروط والمهل والأفرع التنفيذية
+  ViewSupervisionSettings: 'ViewSupervisionSettings',
+  EditSupervisionSettings: 'EditSupervisionSettings',
+  ViewSupervisionExecutingBranches: 'ViewSupervisionExecutingBranches',
+  CreateSupervisionExecutingBranch: 'CreateSupervisionExecutingBranch',
+  EditSupervisionExecutingBranch: 'EditSupervisionExecutingBranch',
+  DeleteSupervisionExecutingBranch: 'DeleteSupervisionExecutingBranch',
+  // سجل نشاط الإشراف
+  ViewSupervisionActivityLog: 'ViewSupervisionActivityLog',
 } as const;
 
 export type AppPermissionName = (typeof AppPermission)[keyof typeof AppPermission];
@@ -347,17 +448,20 @@ export const SITE_ACCESS: readonly AppPermissionName[] = [
 ];
 /**
  * صفحة تفاصيل الموقع: من يملك صلاحية المواقع/الأجهزة/الطبقات، أو عرض مشاريع الدراسات (لرئيس فرع الدراسات يرى بطاقة المشاريع وحدها).
- * لكل بطاقة في الصفحة صلاحيتها (التركيبات = الأجهزة، المشاريع = ViewStudyProjects، معلومات الفروع = سجلات الطبقات)؛ سجل المواقع نفسه يبقى بـ SITE_ACCESS.
+ * لكل بطاقة في الصفحة صلاحيتها (التركيبات = الأجهزة، المشاريع = ViewStudyProjects، مشاريع الإشراف = ViewSupervisionProjects، معلومات الفروع = سجلات الطبقات)؛ سجل المواقع نفسه يبقى بـ SITE_ACCESS.
  */
 export const SITE_PAGE_ACCESS: readonly AppPermissionName[] = [
   ...SITE_ACCESS,
   AppPermission.ViewStudyProjects,
+  AppPermission.ViewSupervisionProjects,
 ];
 /** قراءة سجل المواقع (Sites/GetAll) لقائمة اختيار الموقع: نفس سياسة AnySiteView في الباك — SITE_ACCESS + عرض مشاريع الدراسات وكتابة الطلب */
 export const SITE_PICK_ACCESS: readonly AppPermissionName[] = [
   ...SITE_PAGE_ACCESS,
   AppPermission.CreateStudyRequest,
   AppPermission.EditStudyRequest,
+  AppPermission.CreateSupervisionProject,
+  AppPermission.EditSupervisionProject,
 ];
 /** مركز التقارير: صلاحية سحب أي تقرير (نفس سياسة AnyReportExport في الباكاند) */
 export const REPORT_ACCESS: readonly AppPermissionName[] = [
@@ -435,4 +539,68 @@ export const STUDY_DOCUMENTS_VIEW: readonly AppPermissionName[] = [
   AppPermission.ViewStudyResponses,
   AppPermission.ViewStudyStartOrders,
   AppPermission.ViewStudyDiwanTransactions,
+];
+
+/** «جاهز للتنفيذ»: الدراسات المسلَّمة التي لم يُفتح لها مشروع إشراف (سياسة AnySupervisionReadyStudies) */
+export const SUPERVISION_READY_STUDIES: readonly AppPermissionName[] = [
+  AppPermission.ViewStudiesReadyForExecution,
+  AppPermission.CreateSupervisionProject,
+];
+/** صفحة «المشاريع» في الإشراف بتبويبيها: المشاريع، وجاهز للتنفيذ */
+export const SUPERVISION_PROJECTS_PAGE: readonly AppPermissionName[] = [
+  AppPermission.ViewSupervisionProjects,
+  ...SUPERVISION_READY_STUDIES,
+];
+/** صفحة «العقود» بتبويبيها: العقود، والكفالات */
+export const SUPERVISION_CONTRACTS_PAGE: readonly AppPermissionName[] = [
+  AppPermission.ViewSupervisionContracts,
+  AppPermission.ViewSupervisionGuarantees,
+];
+/** الزيارات: من يرى زيارات فرعه كلها، أو المهندس الذي يُدخل نتائج زياراته وحدها (سياسة AnySupervisionVisitView) */
+export const SUPERVISION_VISITS_VIEW: readonly AppPermissionName[] = [
+  AppPermission.ViewSupervisionVisits,
+  AppPermission.EnterSupervisionVisitResults,
+];
+/** ملف الوثائق: كل نوع بصلاحية عرضه (سياسة AnySupervisionDocumentView) */
+export const SUPERVISION_DOCUMENTS_VIEW: readonly AppPermissionName[] = [
+  AppPermission.ViewSupervisionDocuments,
+  AppPermission.ViewSupervisionVisits,
+  AppPermission.ViewSupervisionQuantities,
+  AppPermission.ViewSupervisionMaterials,
+  AppPermission.ViewSupervisionQualityReports,
+  AppPermission.ViewSupervisionPriceMatches,
+  AppPermission.ViewSupervisionAcceptances,
+  AppPermission.ViewSupervisionPenalties,
+  AppPermission.ViewSupervisionEvaluations,
+];
+/** موقّعو وثائق الاستلام: المناصب وأعضاء اللجان (سياسة AnySupervisionSign) */
+export const SUPERVISION_SIGN: readonly AppPermissionName[] = [
+  AppPermission.SignSupervisionAsBranchHead,
+  AppPermission.SignSupervisionAsProjectManagement,
+  AppPermission.SignSupervisionAsQualityControl,
+  AppPermission.SignSupervisionAsSurvey,
+  AppPermission.SignSupervisionAsPricing,
+  AppPermission.SignSupervisionAsWarehouses,
+  AppPermission.SignSupervisionAsFinance,
+  AppPermission.SignSupervisionAsContracts,
+  AppPermission.SignSupervisionAsMember,
+];
+/** وثيقة بعينها: من يعرض نوعها، أو من ينتظر توقيعه عليها (سياسة AnySupervisionDocumentRead، والخادم يفحص كل وثيقة) */
+export const SUPERVISION_DOCUMENT_READ: readonly AppPermissionName[] = [
+  ...SUPERVISION_DOCUMENTS_VIEW,
+  ...SUPERVISION_SIGN,
+];
+/** إعدادات الإشراف بتبويبيها: الشروط والمهل، والأفرع التنفيذية */
+export const SUPERVISION_SETTINGS_PAGE: readonly AppPermissionName[] = [
+  AppPermission.ViewSupervisionSettings,
+  AppPermission.ViewSupervisionExecutingBranches,
+];
+/** القوائم الثابتة بأسمائها (SupervisionLookups/Enums، سياسة AnySupervisionView) */
+export const SUPERVISION_ANY_VIEW: readonly AppPermissionName[] = [
+  AppPermission.ViewSupervisionProjects,
+  AppPermission.ViewSupervisionContracts,
+  AppPermission.ViewSupervisionContractors,
+  AppPermission.ViewSupervisionGuarantees,
+  AppPermission.EnterSupervisionVisitResults,
+  ...SUPERVISION_DOCUMENT_READ,
 ];
