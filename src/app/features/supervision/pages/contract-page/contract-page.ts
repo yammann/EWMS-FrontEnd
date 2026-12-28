@@ -16,6 +16,7 @@ import { ToastService } from '@shared/ui/toast.service';
 import { ExcelImport } from '../../components/common/excel-import';
 import { PageTabs } from '../../components/common/page-tabs';
 import { ProgressAxis } from '../../components/common/progress-axis';
+import { AcceptanceSteps } from '../../components/acceptance/acceptance-steps';
 import { SupervisionAttachments } from '../../components/common/supervision-attachments';
 import { SupervisionChip } from '../../components/common/supervision-chip';
 import { ContractDateDialog } from '../../components/contracts/contract-date-dialog';
@@ -41,6 +42,7 @@ import {
   SupervisionItemsImportReport,
   SupervisionOwner,
 } from '../../data-access/supervision.models';
+import { takesAcceptance } from '../../utils/document-kinds';
 import { PageTab, activeTab } from '../../utils/page-tabs';
 import { RecordPage } from '../../utils/record-page';
 import { AmountPipe, PercentPipe, QuantityPipe } from '../../utils/supervision-format';
@@ -89,6 +91,7 @@ const REASONS: Record<
     AmountPipe,
     PercentPipe,
     QuantityPipe,
+    AcceptanceSteps,
     ContractDateDialog,
     ContractStepper,
     DocumentsList,
@@ -155,6 +158,9 @@ export class ContractPage {
           ...(this.can().viewQuantities ? [{ id: 'quantities', label: 'الكميات المنفذة' }] : []),
           ...(this.can().viewMaterials ? [{ id: 'materials', label: 'مطابقة المواد' }] : []),
           ...(this.can().viewDocuments ? [{ id: 'documents', label: 'الوثائق' }] : []),
+          ...(takesAcceptance(this.page.record()!)
+            ? [{ id: 'acceptance', label: 'الاستلام' }]
+            : []),
           { id: 'attachments', label: 'المرفقات' },
         ]
       : [],

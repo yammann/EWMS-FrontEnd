@@ -1,7 +1,11 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Subject, Subscription, debounceTime, interval, tap, catchError, EMPTY } from 'rxjs';
 import type { HubConnection } from '@microsoft/signalr';
-import { AppPermission, AppPermissionName } from '@core/constants/access';
+import {
+  AppPermission,
+  AppPermissionName,
+  SUPERVISION_ACCEPTANCE_PROGRESS,
+} from '@core/constants/access';
 import { ApiService } from '@core/services/api.service';
 import { CLIENT_ID } from '@core/services/client-id';
 import { AppNotification } from '@core/models/notification.models';
@@ -330,6 +334,8 @@ const SUPERVISION_TABS: Record<string, string> = {
   SupervisionGuaranteeExpiring: 'guarantees',
   SupervisionFindingsOverdue: 'findings',
   SupervisionQuantitiesConsumed: 'quantities',
+  SupervisionNextStep: 'acceptance',
+  SupervisionWarrantyEnding: 'acceptance',
 };
 
 /** الوجهة عند فتح الإشعار: طلبات تنتظر قرار المدير → المراجعة، وبقية إشعارات الإجازات → «إجازاتي»، وغيرها → الملف الشخصي */
@@ -372,6 +378,16 @@ export function notificationRoute(
   if (n.relatedEntityType === 'SupervisionReadyStudies') return '/supervision/projects?tab=ready';
   const supervision = n.relatedEntityType ? SUPERVISION_PAGES[n.relatedEntityType] : undefined;
   if (supervision && n.relatedEntityId) {
+    // قسم له وثيقة من الاستلام ولا يرى العقود: خطوات الاستلام وحدها
+    if (
+      n.relatedEntityType === 'SupervisionContract' &&
+      hasPermission &&
+      !hasPermission(AppPermission.ViewSupervisionContracts)
+    ) {
+      return SUPERVISION_ACCEPTANCE_PROGRESS.some(hasPermission)
+        ? `${supervision}/${n.relatedEntityId}/acceptance`
+        : '/notifications';
+    }
     const tab = SUPERVISION_TABS[n.type];
     return `${supervision}/${n.relatedEntityId}${tab ? `?tab=${tab}` : ''}`;
   }

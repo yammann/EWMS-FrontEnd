@@ -27,13 +27,14 @@ describe('ContractStepper', () => {
       'تصديق:done',
       'مباشرة:current',
       'انتهاء الأعمال:next',
-      'استلام:next',
+      'استلام مؤقت:next',
+      'استلام نهائي:next',
     ]);
   });
 
   it('keeps the last step open until the final acceptance', () => {
-    expect(states({ status: 6 }).at(-1)).toBe('استلام مؤقت:current');
-    expect(states({ status: 7 }).at(-1)).toBe('استلام:done');
+    expect(states({ status: 6 }).slice(-2)).toEqual(['استلام مؤقت:done', 'استلام نهائي:current']);
+    expect(states({ status: 7 }).at(-1)).toBe('استلام نهائي:done');
   });
 
   it('stops a terminated contract after the last step it reached', () => {

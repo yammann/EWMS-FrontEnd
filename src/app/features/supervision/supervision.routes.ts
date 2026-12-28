@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import {
   AppPermission,
+  SUPERVISION_ACCEPTANCE_PROGRESS,
   SUPERVISION_CONTRACTS_PAGE,
   SUPERVISION_DOCUMENTS_VIEW,
   SUPERVISION_DOCUMENT_READ,
@@ -84,6 +85,15 @@ export const SUPERVISION_ROUTES: Routes = [
         data: { permission: AppPermission.EditSupervisionContract, back: '/supervision/contracts' },
         loadComponent: () =>
           import('./pages/contract-form-page/contract-form-page').then((m) => m.ContractFormPage),
+      },
+      {
+        path: 'contracts/:id/acceptance',
+        canActivate: [permissionGuard],
+        data: { anyPermission: SUPERVISION_ACCEPTANCE_PROGRESS, back: '/supervision/contracts' },
+        loadComponent: () =>
+          import('./pages/contract-acceptance-page/contract-acceptance-page').then(
+            (m) => m.ContractAcceptancePage,
+          ),
       },
       {
         path: 'approvals',

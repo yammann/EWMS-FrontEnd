@@ -39,6 +39,7 @@
             @if (c.followUp.daysLeft !== null) { <span class="sub">بقي {{ daysAr(c.followUp.daysLeft) }}</span> }
             @else if (c.followUp.delayDays) { <span class="sub late">تأخر {{ daysAr(c.followUp.delayDays) }}</span> }</dd></div>
           @if (c.actualEndDate) { <div><dt>الانتهاء الفعلي</dt><dd>{{ c.actualEndDate | date:'yyyy/MM/dd' }}</dd></div> }
+          @if (c.warrantyEnd) { <div><dt>نهاية الضمان</dt><dd>{{ c.warrantyEnd | date:'yyyy/MM/dd' }}<span class="sub">بدأ {{ c.warrantyStart | date:'yyyy/MM/dd' }}</span></dd></div> }
           @if (c.followUp.executedValue !== null) { <div><dt>قيمة المنفَّذ</dt><dd class="num">{{ c.followUp.executedValue | amount:c.currency }}<span class="sub">حتى {{ c.followUp.measuredAt | date:'yyyy/MM/dd' }}</span></dd></div> }
           @if (c.followUp.openFindings !== null) {
             <div><dt>آخر زيارة</dt><dd>{{ c.followUp.lastVisitAt ? (c.followUp.lastVisitAt | date:'yyyy/MM/dd') : 'لا زيارات بعد' }}@if (c.followUp.nextVisitAt) { <span class="sub">القادمة {{ c.followUp.nextVisitAt | date:'yyyy/MM/dd' }}</span> }</dd></div>
@@ -136,6 +137,7 @@
       }
       @case ('materials') { <app-materials-list heading="مطابقة المواد" [contract]="c" /> }
       @case ('documents') { <app-documents-list heading="الوثائق" [contract]="c" /> }
+      @case ('acceptance') { <app-acceptance-steps [contractId]="c.id" [contract]="c" /> }
       @case ('attachments') { <app-supervision-attachments [ownerType]="owner" [ownerId]="c.id" [canWrite]="c.canAttach" [defaultKind]="letter" /> }
     }
 

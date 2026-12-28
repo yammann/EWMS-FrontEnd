@@ -3,7 +3,15 @@ import { ContractStatus, SupervisionContract } from '../../data-access/supervisi
 import { StepTrack, TrackStep } from '../common/step-track';
 
 const CLOSED: readonly number[] = [ContractStatus.Terminated, ContractStatus.Cancelled];
-const LABELS = ['إعداد', 'توقيع', 'تصديق', 'مباشرة', 'انتهاء الأعمال', 'استلام'];
+const LABELS = [
+  'إعداد',
+  'توقيع',
+  'تصديق',
+  'مباشرة',
+  'انتهاء الأعمال',
+  'استلام مؤقت',
+  'استلام نهائي',
+];
 /** عدد الخطوات المنجزة في كل حالة؛ التي بعدها هي الجارية */
 const REACHED: Record<number, number> = {
   [ContractStatus.Preparing]: 0,
@@ -11,12 +19,12 @@ const REACHED: Record<number, number> = {
   [ContractStatus.AwaitingCommencement]: 3,
   [ContractStatus.Running]: 4,
   [ContractStatus.WorksEnded]: 5,
-  [ContractStatus.ProvisionallyAccepted]: 5,
-  [ContractStatus.FinallyAccepted]: 6,
+  [ContractStatus.ProvisionallyAccepted]: 6,
+  [ContractStatus.FinallyAccepted]: 7,
 };
 
 /**
- * سير العقد: إعداد، توقيع، تصديق، مباشرة، انتهاء، استلام. الخطوة المنجزة بتاريخها، والفسخ أو الإلغاء يوقف السير عند
+ * سير العقد: إعداد، توقيع، تصديق، مباشرة، انتهاء، استلام مؤقت ثم نهائي. الخطوة المنجزة بتاريخها، والفسخ أو الإلغاء يوقف السير عند
  * آخر خطوة بلغها (تُعرف من تواريخه).
  */
 @Component({
@@ -47,8 +55,6 @@ export class ContractStepper {
         date: null,
         state: 'stopped',
       });
-    // الاستلام المؤقت لا يُنهي السير
-    else if (c.status === ContractStatus.ProvisionallyAccepted) steps[5]!.label = 'استلام مؤقت';
     return steps;
   });
 }

@@ -82,6 +82,11 @@ const STAGES: Record<number, readonly number[]> = {
   [DocumentKind.Evaluation]: [Running, ...SETTLING, FinallyAccepted],
 };
 
+/** لخطوات الاستلام معنى: من المباشرة، ولعقد مفسوخ لتصفية حسابه */
+export const takesAcceptance = (
+  contract: Pick<SupervisionContract, 'status' | 'commencementDate'>,
+) => !!contract.commencementDate && contract.status !== ContractStatus.Cancelled;
+
 /** العقد يقبل وثيقة من هذا النوع؛ والأوراق الميدانية يكفيها عقد موقّع */
 export const takesKind = (
   contract: Pick<SupervisionContract, 'status' | 'projectStatus'>,

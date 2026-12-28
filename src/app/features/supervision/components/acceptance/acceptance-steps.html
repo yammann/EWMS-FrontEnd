@@ -1,0 +1,44 @@
+<app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+@if (progress(); as p) {
+  @if (p.openFindings) {
+    <p class="alert alert-warning state-note" role="status"><app-icon name="warning" [size]="16" /><span>
+      <strong>على العقد {{ p.openFindings === 1 ? 'ملاحظة مفتوحة' : 'ملاحظات مفتوحة: ' + p.openFindings }}.</strong> تُغلق بزيارة ودليل قبل إرسال مطابقة الكشوف ومحضر الاستلام النهائي.
+      @if (can().viewAllVisits && can().viewContracts) { <a [routerLink]="['/supervision/contracts', contractId()]" [queryParams]="{ tab: 'findings' }">عرض الملاحظات</a> }
+    </span></p>
+  }
+  <section class="panel">
+    <div class="panel-heading"><h2>خطوات الاستلام <span class="count">أُنجز {{ doneCount() }} من {{ steps().length }}</span></h2></div>
+    <ol class="steps">
+      @for (s of steps(); track s.step.kind; let i = $index) {
+        @let step = s.step;
+        <li [class]="s.state">
+          <span class="order">@if (s.state === 'done') { <app-icon name="checkmark" [size]="15" /> } @else if (s.state === 'stopped') { <app-icon name="xmark" [size]="15" /> } @else { {{ i + 1 }} }</span>
+          <div class="body">
+            <div class="what">
+              <span class="name">
+                @if (step.documentId; as id) { <a class="cell-strong" [routerLink]="link({ id, kind: step.kind })">{{ step.kindName }}</a> } @else { <strong>{{ step.kindName }}</strong> }
+                @if (step.paperCode) { <span class="sub mono">{{ step.paperCode }}</span> }
+              </span>
+              @if (step.documentsCount) {
+                <span class="sub">@if (step.number) {<span class="mono">{{ step.number }}</span>، }{{ step.documentDate | date:'yyyy/MM/dd' }}@if (step.status === signing) {<span>، التواقيع {{ step.signedCount }} من {{ step.signaturesCount }}</span>}@if (step.documentsCount > 1) {<span>، وثائق هذه الخطوة {{ step.documentsCount }}</span>}</span>
+              } @else if (s.blocked) { <span class="sub">{{ s.blocked }}</span> }
+            </div>
+            <div class="side">
+              @if (step.status !== null) { <app-supervision-chip kind="document" [status]="step.status" [name]="step.statusName ?? ''" /> }
+              @if (s.canAdd) {
+                @if (hasForm(step.kind)) {
+                  <button type="button" class="btn btn-sm" [class.btn-ghost]="step.documentsCount" [attr.aria-label]="'إضافة ' + step.kindName" (click)="adding.set(step.kind)">{{ step.documentsCount ? 'إضافة أخرى' : 'إضافة' }}</button>
+                } @else if (isDocumentForm(step.kind)) { <span class="sub">تُضاف من صفحة العقد</span> }
+              }
+            </div>
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+} @else if (loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+
+@if (adding(); as kind) {
+  @if (isDocumentForm(kind)) { <app-document-form-dialog [presetKind]="kind" [contract]="contract()" (saved)="added($event)" (closed)="adding.set(0)" /> }
+}

@@ -84,9 +84,25 @@ describe('notificationRoute for studies', () => {
     expect(route('SupervisionContract', 5, 'SupervisionQuantitiesConsumed')).toBe(
       '/supervision/contracts/5?tab=quantities',
     );
+    expect(route('SupervisionContract', 5, 'SupervisionNextStep')).toBe(
+      '/supervision/contracts/5?tab=acceptance',
+    );
+    expect(route('SupervisionContract', 5, 'SupervisionWarrantyEnding')).toBe(
+      '/supervision/contracts/5?tab=acceptance',
+    );
     expect(route('SupervisionDocument', 45, 'SupervisionApprovalRequested')).toBe(
       '/supervision/open/45',
     );
     expect(route('SupervisionContract', null, 'SupervisionContractTime')).toBe('/profile');
+  });
+
+  it('sends a department that cannot see contracts to the acceptance steps alone', () => {
+    const route = (...held: string[]) =>
+      notificationRoute(note('SupervisionContract', 5, 'SupervisionNextStep'), false, (p) =>
+        held.includes(p),
+      );
+    expect(route('ViewSupervisionContracts')).toBe('/supervision/contracts/5?tab=acceptance');
+    expect(route('ViewSupervisionPriceMatches')).toBe('/supervision/contracts/5/acceptance');
+    expect(route('SignSupervisionAsFinance')).toBe('/notifications');
   });
 });

@@ -79,6 +79,7 @@ const MAX_HOLDERS = 3;
   styleUrls: [
     '../../../../shared/styles/page-base.scss',
     '../../../../shared/styles/data-tools.scss',
+    '../../styles/step-list.scss',
     './signatures-panel.scss',
   ],
 })
