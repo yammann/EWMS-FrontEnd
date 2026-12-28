@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Component } from '@angular/core';
 import { AuthService } from '@core/services/auth.service';
@@ -61,6 +61,26 @@ describe('MainLayout — القائمة على الشاشات الصغيرة', (
     await TestBed.inject(Router).navigateByUrl('/todo-lists');
     await f.whenStable();
     expect(layout.menuOpen()).toBe(false);
+  });
+
+  it('shows how many supervision documents wait for my signature, also on the closed section', async () => {
+    TestBed.inject(AuthService).currentUser.update((u) => ({
+      ...u!,
+      permissions: ['SignSupervisionAsFinance'],
+    }));
+    const f = TestBed.createComponent(MainLayout);
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/SupervisionApprovals/Pending?page=1&pageSize=1')
+      .flush({ items: [], totalCount: 3, page: 1, pageSize: 1, totalPages: 3 });
+    f.componentInstance.openSection.set(null);
+    await f.whenStable();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('.nav-section .nav-badge')?.textContent).toBe('3');
+    f.componentInstance.openSection.set('supervision');
+    await f.whenStable();
+    expect(el.querySelector('.nav-section .nav-badge')).toBeNull();
+    const link = el.querySelector('a[href="/supervision/approvals"]')!;
+    expect(link.getAttribute('aria-label')).toBe('بانتظار توقيعي، 3');
   });
 
   it('collapsed: one section open at a time, remembered', async () => {

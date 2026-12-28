@@ -72,6 +72,69 @@ describe('DocumentHeader', () => {
     ]);
   });
 
+  const SIGNING = {
+    isElectronic: true,
+    needsScan: false,
+    hasSignedScan: false,
+    canArchive: false,
+    status: 2,
+    statusName: 'بانتظار التواقيع',
+    signaturesCount: 2,
+    signedCount: 1,
+    signatures: [],
+  };
+
+  it('الإلكترونية تُرسل للتوقيع بعد تأكيد، وما يمنع إرسالها ظاهر', async () => {
+    const draft = { ...SIGNING, status: 1, signaturesCount: 0, signedCount: 0 };
+    const blocked = open({ ...draft, canSubmit: false, submitBlockedReason: 'لا أعضاء في اللجنة' });
+    expect(blocked.text()).toContain('لا أعضاء في اللجنة');
+    expect(blocked.button('إرسال للتوقيع')!.disabled).toBe(true);
+    TestBed.resetTestingModule();
+
+    const { button, confirm, sent, c, el } = open({
+      ...draft,
+      canSubmit: true,
+      submitBlockedReason: null,
+    });
+    expect(steps(el)).toEqual(['مسودة:current', 'التواقيع:next', 'أرشفة:next']);
+    const changed = vi.fn();
+    c.changed.subscribe(changed);
+    confirm.mockResolvedValueOnce(true);
+    button('إرسال للتوقيع')!.click();
+    await Promise.resolve();
+    await Promise.resolve();
+    const request = sent('PUT', 'SupervisionDocuments/Submit/9');
+    expect(request.request.body).toEqual({ rowVersion: 'v1' });
+    request.flush({});
+    expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it('أثناء التوقيع: الإعادة سحبٌ يمحو ما وُقّع، والصورة اللازمة تُطلب قبل آخر توقيع', () => {
+    const { button, fixture, text, el } = open({
+      ...SIGNING,
+      needsScan: true,
+      canReturnToDraft: true,
+    });
+    expect(steps(el)).toEqual(['مسودة:done', 'التواقيع:current', 'صورة موقّعة:next', 'أرشفة:next']);
+    expect(text()).toContain('قبل آخر توقيع');
+    button('سحب من التوقيع')!.click();
+    fixture.detectChanges();
+    expect(text()).toContain('تُمحى التواقيع التي تمّت');
+  });
+
+  it('المرفوضة يقف توقيعها، ويقول رأسها ما يحدث عند تعديلها', () => {
+    const { el, text } = open({
+      ...SIGNING,
+      status: 4,
+      statusName: 'مرفوضة',
+      statusReason: 'الكمية ناقصة',
+      canEdit: true,
+    });
+    expect(steps(el)).toEqual(['مسودة:done', 'التواقيع:stopped', 'أرشفة:next']);
+    expect(text()).toContain('الكمية ناقصة');
+    expect(text()).toContain('يمحو تواقيعها');
+  });
+
   it('سبب تعطّل الأرشفة ظاهر بجانب زرها المعطّل', () => {
     const { el, text } = open({
       canArchive: false,

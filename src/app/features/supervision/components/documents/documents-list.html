@@ -57,7 +57,8 @@
             <td class="nowrap">{{ d.documentDate | date:'yyyy/MM/dd' }}</td>
             <td>{{ d.sourceName }}</td>
             <td><app-supervision-chip kind="document" [status]="d.status" [name]="d.statusName" />
-              @if (d.status === draft && d.needsScan && !d.hasSignedScan) { <span class="sub soon">تنتظر الصورة الموقّعة</span> }</td>
+              @if (d.status === draft && d.needsScan && !d.hasSignedScan) { <span class="sub soon">تنتظر الصورة الموقّعة</span> }
+              @if (d.status === signing) { <span class="sub">وُقّعت {{ d.signedCount }} من {{ d.signaturesCount }}</span> }</td>
           </tr>
         }
       </tbody>

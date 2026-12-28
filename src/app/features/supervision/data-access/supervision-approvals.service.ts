@@ -19,6 +19,10 @@ export class SupervisionApprovalsService {
       '/SupervisionApprovals/Pending' + query(filter),
     );
   }
+  /** صورة توقيعي المحفوظة (ManageMySignature)؛ null = لم أحفظ توقيعاً */
+  savedSignature() {
+    return this.api.get<{ image: string | null }>('/Auth/Signature');
+  }
   decide(signatureId: number, body: SupervisionDecisionInput) {
     return this.api.put<SupervisionDocument>(`/SupervisionApprovals/Decide/${signatureId}`, body);
   }

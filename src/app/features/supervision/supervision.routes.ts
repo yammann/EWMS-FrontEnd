@@ -86,6 +86,13 @@ export const SUPERVISION_ROUTES: Routes = [
           import('./pages/contract-form-page/contract-form-page').then((m) => m.ContractFormPage),
       },
       {
+        path: 'approvals',
+        canActivate: [permissionGuard],
+        data: { anyPermission: SUPERVISION_SIGN },
+        loadComponent: () =>
+          import('./pages/approvals-page/approvals-page').then((m) => m.SupervisionApprovalsPage),
+      },
+      {
         path: 'visits',
         canActivate: [permissionGuard],
         data: { anyPermission: SUPERVISION_VISITS_VIEW },

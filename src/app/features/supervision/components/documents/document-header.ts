@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SigningQueueService } from '@core/services/signing-queue.service';
 import { ActionButton } from '@shared/ui/action-button';
 import { Alert } from '@shared/ui/alert';
 import { ConfirmService } from '@shared/ui/confirm.service';
@@ -19,6 +20,7 @@ import { contractLabel } from '../../utils/contract-picker';
 import { SupervisionStatusKind } from '../../utils/supervision-tones';
 import { StepTrack, TrackStep } from '../common/step-track';
 import { SupervisionChip } from '../common/supervision-chip';
+import { SignaturesPanel } from '../signing/signatures-panel';
 
 /** أثر الأرشفة والإعادة في العقد: يُؤكَّد قبل كل منهما */
 const EFFECTS: Record<number, { archive: string; undo: string }> = {
@@ -32,9 +34,12 @@ const EFFECTS: Record<number, { archive: string; undo: string }> = {
   },
 };
 
+const SUBMIT = 'تُرسل إلى موقّعيها بالترتيب، ولا تُعدَّل أثناء ذلك إلا بسحبها. إرسال الوثيقة للتوقيع؟';
+
 /**
- * رأس الوثيقة، واحد لكل الأنواع: النوع والرقم والحالة، ودورتها (مسودة، صورة موقّعة، أرشفة)، وتنبيهاتها، والأرشفة
- * والإعادة إلى مسودة بسبب ما يمنعهما. أزرار النوع نفسه (تعديل، نتائج، طباعة…) تُمرَّر داخله.
+ * رأس الوثيقة، واحد لكل الأنواع: النوع والرقم والحالة، ودورتها (مسودة، تواقيع أو صورة موقّعة، أرشفة)، وتنبيهاتها،
+ * والإرسال للتوقيع والأرشفة والإعادة إلى مسودة بسبب ما يمنعها، والتواقيع وقراري فيها. أزرار النوع نفسه (تعديل، نتائج،
+ * طباعة…) تُمرَّر داخله.
  */
 @Component({
   selector: 'app-document-header',
@@ -45,6 +50,7 @@ const EFFECTS: Record<number, { archive: string; undo: string }> = {
     Alert,
     Icon,
     ReasonDialog,
+    SignaturesPanel,
     StepTrack,
     SupervisionChip,
   ],
@@ -67,6 +73,7 @@ export class DocumentHeader {
   private service = inject(SupervisionDocumentsService);
   private confirm = inject(ConfirmService);
   private toast = inject(ToastService);
+  private queue = inject(SigningQueueService);
 
   doc = input.required<SupervisionDocument>();
   /** اسم القسم فوق العنوان (الوثائق، الزيارات، حصر الكميات…) */
@@ -81,13 +88,23 @@ export class DocumentHeader {
   changed = output<void>();
 
   can = inject(SupervisionAccess).can;
-  draft = DocumentStatus.Draft;
-  archived = DocumentStatus.Archived;
+  readonly statusOf = DocumentStatus;
   contractLabel = contractLabel;
   busy = signal(false);
   error = signal('');
   returning = signal(false);
-  undoHint = computed(() => EFFECTS[this.doc().kind]?.undo ?? '');
+  /** أُرسلت للتوقيع ولم تُؤرشف: الإعادة إلى مسودة سحبٌ يمحو ما وُقّع */
+  signing = computed(() => this.doc().status === DocumentStatus.PendingSignatures);
+  allSigned = computed(() => {
+    const { signaturesCount, signedCount } = this.doc();
+    return signaturesCount > 0 && signedCount === signaturesCount;
+  });
+  undoHint = computed(() => {
+    if (!this.signing()) return EFFECTS[this.doc().kind]?.undo ?? '';
+    return this.doc().signedCount
+      ? 'تُمحى التواقيع التي تمّت عليها، ويبدأ توقيعها من جديد بعد إرسالها.'
+      : 'لا تبقى عند موقّعيها، وتُرسل من جديد بعد تعديلها.';
+  });
 
   /** ما أُنجز من دورتها؛ أول ما لم يُنجز هو الجاري */
   steps = computed<TrackStep[]>(() => {
@@ -99,11 +116,17 @@ export class DocumentHeader {
         { label: first, state: 'done' },
         { label: d.statusName, state: 'stopped' },
       ];
+    if (d.status === DocumentStatus.Rejected)
+      return [
+        { label: first, state: 'done' },
+        { label: 'التواقيع', state: 'stopped' },
+        { label: 'أرشفة', state: 'next' },
+      ];
     const archived = d.status === DocumentStatus.Archived;
     const list = [
       { label: first, done: visit || this.leftDraft(d) },
       ...(visit ? [{ label: 'النتائج', done: d.resultsEntered }] : []),
-      ...(d.isElectronic ? [{ label: 'التواقيع', done: false }] : []),
+      ...(d.isElectronic ? [{ label: 'التواقيع', done: this.allSigned() }] : []),
       ...(d.needsScan ? [{ label: 'صورة موقّعة', done: d.hasSignedScan }] : []),
       { label: 'أرشفة', done: false },
     ].map((step) => ({ ...step, done: step.done || archived }));
@@ -119,10 +142,28 @@ export class DocumentHeader {
     const effect = EFFECTS[d.kind]?.archive;
     if (effect && !(await this.confirm.ask(effect, 'أرشفة', 'أرشفة الوثيقة', 'save'))) return;
     if (this.busy()) return;
-    trackRequest(this.service.archive(d.id, d.rowVersion), this.busy, this.error, () => {
-      this.toast.success('أُرشفت الوثيقة', 'save');
-      this.changed.emit();
-    });
+    trackRequest(this.service.archive(d.id, d.rowVersion), this.busy, this.error, () =>
+      this.done('أُرشفت الوثيقة'),
+    );
+  }
+
+  async submit() {
+    const d = this.doc();
+    if (!(await this.confirm.ask(SUBMIT, 'إرسال', 'إرسال للتوقيع', 'send')) || this.busy()) return;
+    trackRequest(this.service.submit(d.id, d.rowVersion), this.busy, this.error, () =>
+      this.done('أُرسلت الوثيقة للتوقيع'),
+    );
+  }
+
+  /** بعد قراري: قد تكون الوثيقة اكتملت وأُرشفت، أو انتقلت إلى الخطوة التالية */
+  decided() {
+    this.done('حُفظ قرارك');
+  }
+
+  private done(message: string) {
+    this.toast.success(message, 'save');
+    this.queue.refresh();
+    this.changed.emit();
   }
 
   returnToDraft(reason: string) {
@@ -134,8 +175,7 @@ export class DocumentHeader {
       this.error,
       () => {
         this.returning.set(false);
-        this.toast.success('عادت الوثيقة مسودة', 'save');
-        this.changed.emit();
+        this.done('عادت الوثيقة مسودة');
       },
     );
   }

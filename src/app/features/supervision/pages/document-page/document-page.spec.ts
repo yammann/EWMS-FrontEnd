@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { signatureFixture } from '../../testing/signature-fixture';
 import { supervisionTest } from '../../testing/supervision-testing';
 import { DocumentPage } from './document-page';
 
@@ -55,9 +56,21 @@ describe('DocumentPage', () => {
     });
   });
 
-  it('وثيقة استلام تُعرض بلا تعديل من هذه الصفحة', () => {
-    const { button, text } = open({ ...DOC, kind: 45, isElectronic: true, status: 2 });
+  it('قرار لجنة الاستلام يُعدَّل من هنا، وتواقيعه ظاهرة أثناء توقيعه', () => {
+    const signing = {
+      ...DOC,
+      kind: 40,
+      isElectronic: true,
+      status: 2,
+      canEdit: false,
+      signaturesCount: 1,
+      signedCount: 0,
+      signatures: [signatureFixture()],
+    };
+    const { button, text } = open(signing);
     expect(button('تعديل')).toBeUndefined();
-    expect(text()).toContain('تُوقَّع هذه الوثيقة إلكترونياً');
+    expect(text()).toContain('التواقيع 0 من 1');
+    TestBed.resetTestingModule();
+    expect(open({ ...DOC, kind: 40, isElectronic: true }).button('تعديل')).toBeDefined();
   });
 });

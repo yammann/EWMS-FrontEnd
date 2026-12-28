@@ -1,4 +1,4 @@
-<app-modal size="lg" [heading]="doc() ? 'تعديل الوثيقة' : 'وثيقة جديدة'" [subheading]="doc()?.number ?? (contract() ? contractLabel(contract()!) : project()?.name ?? '')" [busy]="saving()" (closed)="closed.emit()">
+<app-modal size="lg" [heading]="heading()" [subheading]="doc()?.number ?? (contract() ? contractLabel(contract()!) : project()?.name ?? '')" [busy]="saving()" (closed)="closed.emit()">
   <form [formGroup]="form" (ngSubmit)="save()">
     <div class="modal-body form-stack">
       <app-alert [message]="error()" />
@@ -6,25 +6,29 @@
         <h3>الوثيقة</h3>
         <div class="form-grid-2">
           @if (!doc()) {
-            <label class="form-field full"><span class="form-label">النوع</span>
-              <app-select formControlName="kind">
-                <option [ngValue]="0" disabled>اختر نوع الوثيقة…</option>
-                @for (k of kinds(); track k.value) { <option [ngValue]="k.value">{{ k.name }}</option> }
-              </app-select>
-              @if (shown('kind')) { <small class="form-error">اختر نوع الوثيقة</small> }</label>
+            @if (!presetKind()) {
+              <label class="form-field full"><span class="form-label">النوع</span>
+                <app-select formControlName="kind">
+                  <option [ngValue]="0" disabled>اختر نوع الوثيقة…</option>
+                  @for (k of kinds(); track k.value) { <option [ngValue]="k.value">{{ k.name }}</option> }
+                </app-select>
+                @if (shown('kind')) { <small class="form-error">اختر نوع الوثيقة</small> }</label>
+            }
             @if (!project() && !contract()) {
               <label class="form-field full"><span class="form-label">المشروع</span>
                 <app-select formControlName="projectId" [searchWith]="findProjects" placeholder="ابحث بكود المشروع أو اسمه" />
                 @if (shown('projectId')) { <small class="form-error">اختر المشروع</small> }</label>
             }
             @if (!contract() && form.controls.projectId.value) {
-              <label class="form-field full"><span class="form-label">العقد @if (!milestone()) { <small class="hint">(اختياري)</small> }</span>
-                <app-select formControlName="contractId" [searchWith]="contracts.search" emptyOption="المشروع كله" [emptyValue]="0" placeholder="ابحث برقم العقد أو موضوعه" />
+              <label class="form-field full"><span class="form-label">العقد @if (!contractNeeded()) { <small class="hint">(اختياري)</small> }</span>
+                <app-select formControlName="contractId" [searchWith]="contracts.search" [emptyOption]="contractNeeded() ? null : 'المشروع كله'" [emptyValue]="0" placeholder="ابحث برقم العقد أو موضوعه" />
                 @if (shown('contractId')) { <small class="form-error">اختر العقد الذي تخصه الوثيقة</small> }</label>
             }
           }
-          <label class="form-field"><span class="form-label">المصدر</span>
-            <app-select formControlName="source">@for (s of sources(); track s.value) { <option [ngValue]="s.value">{{ s.name }}</option> }</app-select></label>
+          @if (!acceptance()) {
+            <label class="form-field"><span class="form-label">المصدر</span>
+              <app-select formControlName="source">@for (s of sources(); track s.value) { <option [ngValue]="s.value">{{ s.name }}</option> }</app-select></label>
+          }
           <label class="form-field"><span class="form-label">الرقم على الورقة <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="paperNumber" maxlength="50" dir="auto"></label>
           <label class="form-field"><span class="form-label">تاريخ الورقة</span>
             <app-date-input formControlName="documentDate" [max]="today" />
@@ -45,10 +49,12 @@
             @if (shown('summary')) { <small class="form-error">اكتب ملخص الورقة، به يُبحث عنها في الأرشيف</small> }</label>
         </div>
       </section>
-      @if (kind() === kindOf.Committee) {
-        <app-people-fields committee heading="أعضاء اللجنة" [rows]="form.controls.members" [employees]="employees()" [saved]="doc()?.members ?? []" [max]="maxMembers" />
+      @if (committee()) {
+        <app-people-fields committee heading="أعضاء اللجنة" [hint]="acceptance() ? 'من تختاره من الموظفين يوقّع محضر الاستلام في النظام. ومن تكتب اسمه يوقّع على الورق وتُرفع صورته.' : ''" [rows]="form.controls.members" [employees]="employees()" [saved]="doc()?.members ?? []" [max]="maxMembers" />
       }
-      <app-people-fields hint="كما وقّعوا على الورقة، بترتيبهم." [rows]="form.controls.people" [employees]="employees()" [saved]="doc()?.people ?? []" [max]="maxPeople" />
+      @if (!acceptance()) {
+        <app-people-fields hint="كما وقّعوا على الورقة، بترتيبهم." [rows]="form.controls.people" [employees]="employees()" [saved]="doc()?.people ?? []" [max]="maxPeople" />
+      }
     </div>
     <app-form-actions [busy]="saving()" [label]="doc() ? 'حفظ' : 'حفظ مسودة'" (dismissed)="closed.emit()" />
   </form>

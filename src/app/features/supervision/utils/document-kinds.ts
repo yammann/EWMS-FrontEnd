@@ -5,7 +5,13 @@ import {
   SupervisionContract,
 } from '../data-access/supervision.models';
 
-/** أنواع تُضاف وتُعدَّل من صفحة الوثائق (رأسها يكفيها)؛ وللزيارة والحصر والمواد صفحاتها، ولوثائق الاستلام تواقيعها */
+/** قرارا لجنتي الاستلام المؤقت والنهائي: لعقد بعينه، بأعضائهما، ويوقّعهما رئيس الفرع إلكترونياً */
+export const ACCEPTANCE_COMMITTEES: readonly number[] = [
+  DocumentKind.ProvisionalCommittee,
+  DocumentKind.FinalCommittee,
+];
+
+/** أنواع تُضاف وتُعدَّل من صفحة الوثائق (رأسها يكفيها)؛ ولبقية الأنواع صفحاتها */
 export const GENERAL_KINDS: readonly number[] = [
   DocumentKind.Committee,
   DocumentKind.SiteReceipt,
@@ -15,6 +21,7 @@ export const GENERAL_KINDS: readonly number[] = [
   DocumentKind.DailyReport,
   DocumentKind.MeetingMinutes,
   DocumentKind.OtherPaper,
+  ...ACCEPTANCE_COMMITTEES,
 ];
 
 /** ورق أرشيف لا حقول له: ملخصه إلزامي وبه يُبحث عنه */
@@ -57,3 +64,26 @@ export const takesDocuments = (contract: Pick<SupervisionContract, 'status' | 'p
   isProjectOpen(contract.projectStatus) &&
   contract.status !== ContractStatus.Preparing &&
   contract.status !== ContractStatus.Cancelled;
+
+const { WorksEnded, ProvisionallyAccepted, FinallyAccepted, Running, Terminated } = ContractStatus;
+const SETTLING = [WorksEnded, ProvisionallyAccepted, Terminated];
+/** حالات العقد التي تُضاف فيها كل وثيقة استلام (SupervisionDocumentRules.StageProblem في الخادم، وله الكلمة الأخيرة) */
+const STAGES: Record<number, readonly number[]> = {
+  [DocumentKind.ProvisionalCommittee]: [WorksEnded],
+  [DocumentKind.ProvisionalAcceptance]: [WorksEnded],
+  [DocumentKind.QualityReport]: SETTLING,
+  [DocumentKind.QuantitySurvey]: SETTLING,
+  [DocumentKind.PriceMatch]: SETTLING,
+  [DocumentKind.MaterialMatch]: SETTLING,
+  [DocumentKind.Penalty]: SETTLING,
+  [DocumentKind.FinalCommittee]: [ProvisionallyAccepted],
+  [DocumentKind.FinalAcceptance]: [ProvisionallyAccepted],
+  [DocumentKind.InvestmentHandover]: [Running, ...SETTLING, FinallyAccepted],
+  [DocumentKind.Evaluation]: [Running, ...SETTLING, FinallyAccepted],
+};
+
+/** العقد يقبل وثيقة من هذا النوع؛ والأوراق الميدانية يكفيها عقد موقّع */
+export const takesKind = (
+  contract: Pick<SupervisionContract, 'status' | 'projectStatus'>,
+  kind: number,
+) => takesDocuments(contract) && (STAGES[kind]?.includes(contract.status) ?? true);

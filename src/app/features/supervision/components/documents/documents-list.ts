@@ -67,6 +67,7 @@ export class DocumentsList {
   branches = orgBranches();
   link = documentLink;
   draft = DocumentStatus.Draft;
+  signing = DocumentStatus.PendingSignatures;
   scoped = computed(() => !!(this.project() || this.contract()));
   adding = signal(false);
   canAdd = computed(() => {

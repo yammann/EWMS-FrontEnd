@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { supervisionTest } from '../../testing/supervision-testing';
 import { SupervisionContract, SupervisionDocument } from '../../data-access/supervision.models';
 import { personForm } from '../../utils/people-form';
@@ -18,6 +19,7 @@ const LISTS = {
     { value: 3, name: 'أمر المباشرة' },
     { value: 4, name: 'زيارة' },
     { value: 12, name: 'كتاب آخر' },
+    { value: 40, name: 'قرار لجنة الاستلام المؤقت' },
     { value: 45, name: 'محضر استلام مؤقت' },
   ],
   documentSource: [
@@ -101,6 +103,38 @@ describe('DocumentFormDialog', () => {
       { name: 'الرئيس', role: 1, jobTitle: null },
       { name: 'عضو أول', role: 2, jobTitle: null },
     ]);
+  });
+
+  it('قرار لجنة الاستلام: لعقد انتهت أعماله، بأعضائه وحدهم وبلا مصدر', () => {
+    const ended = { ...CONTRACT, status: 5, projectStatus: 1 };
+    const { c, sent, el, text, http } = open({ contract: ended, presetKind: 40 });
+    expect(el.querySelector('[formControlName=kind]')).toBeNull();
+    expect(el.querySelector('[formControlName=source]')).toBeNull();
+    expect(text()).toContain('قرار لجنة الاستلام المؤقت');
+    expect(text()).not.toContain('الأسماء على الورقة');
+    c.form.patchValue({ documentDate: '2026-12-20' });
+    c.save();
+    http.expectNone((r) => r.method === 'POST');
+    c.form.controls.members.at(0).patchValue({ userId: 51 });
+    c.save();
+    expect(sent('POST', 'SupervisionDocuments/Create').request.body).toMatchObject({
+      kind: 40,
+      contractId: 12,
+      source: 1,
+      people: null,
+      members: [{ userId: 51, role: 1, jobTitle: null }],
+    });
+  });
+
+  it('قرار اللجنة لا يُعرض لعقد لا تناسبه حالته', () => {
+    const kinds = (status: number) => {
+      const { c } = open({ contract: { ...CONTRACT, status, projectStatus: 1 } });
+      const values = c.kinds().map((k) => k.value);
+      TestBed.resetTestingModule();
+      return values;
+    };
+    expect(kinds(4)).not.toContain(40);
+    expect(kinds(5)).toContain(40);
   });
 
   it('ورق الأرشيف يلزمه ملخص غير فارغ', () => {

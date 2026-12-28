@@ -31,7 +31,7 @@
         } @else if (section.title) {
           <button type="button" class="nav-section" [class.has-active]="!isOpen(section) && hasActive(section)"
                   (click)="toggleSection(section)" [attr.aria-expanded]="isOpen(section)" [attr.aria-controls]="'nav-' + section.id">
-            <span>{{ section.title }}</span>
+            <span>{{ section.title }}@if (!isOpen(section) && badge(section); as n) { <span class="nav-badge">{{ n }}</span> }</span>
             <app-icon name="chevron" class="chevron" />
           </button>
         }
@@ -42,6 +42,7 @@
                   [attr.data-label]="section.title" [attr.aria-label]="section.title"
                   [attr.aria-expanded]="openSection() === section.id" [attr.aria-controls]="'nav-' + section.id">
             <app-icon [name]="section.icon" class="rail-icon" /><app-icon name="chevron" class="rail-chevron" [weight]="2.4" />
+            @if (openSection() !== section.id && badge(section); as n) { <span class="nav-badge">{{ n }}</span> }
           </button>
         }
         <div class="nav-group" [id]="'nav-' + section.id" [class.nav-main]="!section.title"
@@ -49,9 +50,10 @@
           <div class="nav-group-inner">
             @for (item of section.items; track item.path) {
               <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ paths: item.exact ? 'exact' : 'subset', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }"
-                 [attr.data-label]="item.label" [attr.aria-label]="collapsed() ? item.label : null" [style.--i]="$index"
+                 [attr.data-label]="item.label" [attr.aria-label]="collapsed() || item.badge ? item.label + (item.badge ? '، ' + item.badge : '') : null" [style.--i]="$index"
                  [attr.tabindex]="groupClosed(section) ? -1 : null">
                 <app-icon [name]="item.icon" /><span class="label">{{ item.label }}</span>
+                @if (item.badge) { <span class="nav-badge">{{ item.badge }}</span> }
               </a>
             }
           </div>

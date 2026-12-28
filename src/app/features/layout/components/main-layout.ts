@@ -14,7 +14,9 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { AuthService } from '@core/services/auth.service';
+import { liveReload } from '@core/services/live-reload';
 import { NotificationService } from '@core/services/notification.service';
+import { SigningQueueService } from '@core/services/signing-queue.service';
 import { NotificationToasts } from './notification-toasts';
 import { ConfirmHost } from '@shared/ui/confirm-host';
 import { TruncationTipService } from '@shared/ui/truncation-tip.service';
@@ -48,6 +50,7 @@ import {
   SUPERVISION_DOCUMENTS_VIEW,
   SUPERVISION_PROJECTS_PAGE,
   SUPERVISION_SETTINGS_PAGE,
+  SUPERVISION_SIGN,
   SUPERVISION_VISITS_VIEW,
 } from '@core/constants/access';
 
@@ -63,6 +66,8 @@ interface NavItem {
   label: string;
   icon: IconName;
   exact?: boolean;
+  /** عدد ينتظر المستخدم في الصفحة؛ صفر = بلا شارة */
+  badge?: number;
 }
 /** icon: أيقونة القسم في السايدبار المطوي (تنسدل تحتها أيقونات صفحاته) */
 interface NavSection {
@@ -111,6 +116,7 @@ interface NavSection {
 export class MainLayout {
   private auth = inject(AuthService);
   private notifications = inject(NotificationService);
+  private signingQueue = inject(SigningQueueService);
   user = this.auth.currentUser;
   unreadCount = this.notifications.unreadCount;
   canNotify = computed(() => this.auth.hasPermission(AppPermission.ViewNotifications));
@@ -137,6 +143,10 @@ export class MainLayout {
           companion.announce(welcome.title, welcome.message, 'greeting');
         });
     });
+    if (this.auth.hasAnyPermission(SUPERVISION_SIGN)) {
+      this.signingQueue.refresh();
+      liveReload('supervision', () => this.signingQueue.refresh());
+    }
     this.loadSidebar();
     this.watchCompact();
     // اختيار رابط يغلق القائمة على الشاشات الصغيرة
@@ -290,6 +300,12 @@ export class MainLayout {
         title: 'الإشراف الهندسي',
         icon: 'cone',
         items: [
+          canAny(SUPERVISION_SIGN) && {
+            path: '/supervision/approvals',
+            label: 'بانتظار توقيعي',
+            icon: 'pencil',
+            badge: this.signingQueue.count(),
+          },
           canAny(SUPERVISION_PROJECTS_PAGE) && {
             path: '/supervision/projects',
             label: 'مشاريع الإشراف',
@@ -475,6 +491,11 @@ export class MainLayout {
    */
   readonly collapsed = signal(false);
   readonly openSection = signal<string | null>(null);
+
+  /** ما ينتظر المستخدم في صفحات القسم: يظهر على عنوانه وهو مغلق */
+  badge(section: NavSection) {
+    return section.items.reduce((sum, item) => sum + (item.badge ?? 0), 0);
+  }
 
   isOpen(section: NavSection) {
     return !section.title || this.openSection() === section.id;
