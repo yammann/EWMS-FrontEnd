@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { daysAr } from '@core/utils/arabic-count';
 import { saveBlob } from '@core/utils/download';
@@ -12,13 +12,21 @@ import { DeleteActionContent } from '@shared/ui/delete-action-content';
 import { EmptyState } from '@shared/ui/empty-state';
 import { Icon } from '@shared/ui/icon';
 import { Pager } from '@shared/ui/pager';
+import { ReasonDialog } from '@shared/ui/reason-dialog';
+import { NextStepLine } from '../../components/common/next-step-line';
 import { PageTabs } from '../../components/common/page-tabs';
 import { StepTrack } from '../../components/common/step-track';
 import { SupervisionAttachments } from '../../components/common/supervision-attachments';
 import { SupervisionChip } from '../../components/common/supervision-chip';
 import { SupervisionTermsFacts } from '../../components/common/terms-facts';
+import { TenderAnnounceDialog } from '../../components/tenders/tender-announce-dialog';
+import { TenderExtendDialog } from '../../components/tenders/tender-extend-dialog';
+import { TenderSecretDialog } from '../../components/tenders/tender-secret-dialog';
 import { SupervisionAccess } from '../../data-access/supervision-access';
-import { SupervisionTendersService } from '../../data-access/supervision-tenders.service';
+import {
+  SupervisionTendersService,
+  TenderReasonAction,
+} from '../../data-access/supervision-tenders.service';
 import {
   SupervisionOwner,
   SupervisionTender,
@@ -28,7 +36,19 @@ import {
 import { PageTab, activeTab } from '../../utils/page-tabs';
 import { RecordPage } from '../../utils/record-page';
 import { AmountPipe, PercentPipe, QuantityPipe } from '../../utils/supervision-format';
+import { TenderRun, tenderNextStep } from '../../utils/tender-next-step';
 import { hasDocuments, hasTechnical, tenderSteps } from '../../utils/tender-steps';
+
+/** ما يُنفَّذ بسبب مكتوب: نافذته ورسالة نجاحه */
+const REASONS = {
+  ReturnToDraft: {
+    heading: 'إعادة الطلب إلى مسودة',
+    label: 'إعادة إلى مسودة',
+    hint: 'يُسمح بتعديل الطلب من جديد، ثم يحتاج اعتماداً جديداً.',
+    done: 'أُعيد الطلب إلى مسودة',
+  },
+} as const satisfies Partial<Record<TenderReasonAction, object>>;
+type Reasoned = keyof typeof REASONS;
 
 /** عملية تعاقد واحدة: أين وصلت في مسارها، وما طُلب وشروطه وبنوده ومعاييره */
 @Component({
@@ -43,14 +63,19 @@ import { hasDocuments, hasTechnical, tenderSteps } from '../../utils/tender-step
     EmptyState,
     Icon,
     Pager,
+    ReasonDialog,
     AmountPipe,
     PercentPipe,
     QuantityPipe,
+    NextStepLine,
     PageTabs,
     StepTrack,
     SupervisionAttachments,
     SupervisionChip,
     SupervisionTermsFacts,
+    TenderAnnounceDialog,
+    TenderExtendDialog,
+    TenderSecretDialog,
   ],
   templateUrl: './tender-page.html',
   styleUrls: [
@@ -69,6 +94,10 @@ export class TenderPage {
   can = inject(SupervisionAccess).can;
   owner = SupervisionOwner.Tender;
   daysAr = daysAr;
+  reasons = REASONS;
+  /** النافذة المفتوحة */
+  dialog = signal<'announce' | 'extend' | 'secret' | null>(null);
+  asking = signal<Reasoned | null>(null);
 
   page = new RecordPage<SupervisionTender>({
     fetch: (id) => this.service.get(id),
@@ -80,6 +109,10 @@ export class TenderPage {
   steps = computed(() => {
     const t = this.page.record();
     return t ? tenderSteps(t) : [];
+  });
+  next = computed(() => {
+    const t = this.page.record();
+    return t ? tenderNextStep(t) : null;
   });
   priced = computed(() => this.items.items().some((i) => i.estimatedUnitPrice !== null));
   /** معايير كل مرحلة في مسار العملية، وحد نجاحها */
@@ -111,6 +144,54 @@ export class TenderPage {
     ];
   });
   tab = activeTab(this.tabs);
+
+  runStep(step: TenderRun) {
+    if (step === 'approve') void this.approve();
+    else this.dialog.set(step);
+  }
+
+  /** حُفظت خطوة في نافذتها، وعاد الخادم بالعملية */
+  stepped(tender: SupervisionTender) {
+    this.dialog.set(null);
+    this.page.show(tender);
+  }
+
+  private async approve() {
+    const t = this.page.record();
+    if (!t) return;
+    const sure = await this.confirm.ask(
+      'لا يُعدَّل الطلب بعد اعتماده، ويُعلن عنه من يملك صلاحية الإعلان. اعتماده؟',
+      'اعتماد الطلب',
+      'اعتماد الطلب',
+      'save',
+    );
+    if (sure)
+      this.page.act(
+        'approve',
+        this.service.step(t.id, 'Approve', t.rowVersion),
+        'اعتُمد الطلب',
+        (tender) => this.page.show(tender),
+      );
+  }
+
+  ask(action: Reasoned) {
+    this.page.actionError.set('');
+    this.asking.set(action);
+  }
+
+  withReason(action: Reasoned, reason: string) {
+    const t = this.page.record();
+    if (!t) return;
+    this.page.act(
+      action,
+      this.service.withReason(t.id, action, { reason, rowVersion: t.rowVersion }),
+      REASONS[action].done,
+      (tender) => {
+        this.asking.set(null);
+        this.page.show(tender);
+      },
+    );
+  }
 
   exportItems(t: SupervisionTender) {
     this.page.act(

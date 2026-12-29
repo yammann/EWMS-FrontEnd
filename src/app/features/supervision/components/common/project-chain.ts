@@ -8,9 +8,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
-import { Icon } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { StepChain } from '@shared/ui/step-chain';
 import { latestRequest } from '@shared/ui/track-request';
@@ -31,6 +30,7 @@ import { contractLabel } from '../../utils/contract-picker';
 import { takesAcceptance } from '../../utils/document-kinds';
 import { ContractFacts, chainNodes, leadingContract } from '../../utils/project-chain';
 import { ChainRun, needsFacts, nextStep } from '../../utils/project-next-step';
+import { NextStepLine } from './next-step-line';
 
 /** أكبر صفحة يعيدها الخادم؛ عقود المشروع الواحد دونها بكثير */
 const ALL_CONTRACTS = 100;
@@ -53,7 +53,7 @@ const orNull = <T>(source: Observable<T>) =>
  */
 @Component({
   selector: 'app-project-chain',
-  imports: [RouterLink, Icon, SearchSelect, SelectOption, StepChain],
+  imports: [NextStepLine, SearchSelect, SelectOption, StepChain],
   templateUrl: './project-chain.html',
   styleUrls: [
     '../../../../shared/styles/page-base.scss',
@@ -64,18 +64,6 @@ const orNull = <T>(source: Observable<T>) =>
     :host { display: block; min-width: 0; }
     .which { display: flex; margin-top: 8px; }
     .which app-select { flex: 0 1 460px; min-width: 0; }
-    .next { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px;
-            min-height: 62px; margin-top: 8px; padding: 10px 0; border-top: 1px solid var(--separator); }
-    .next > app-icon { color: var(--brand-600); }
-    .next.closed > app-icon { color: var(--ink-500); }
-    .what { display: grid; gap: 2px; min-width: 0; }
-    .what p { margin: 0; line-height: 1.7; }
-    .title { color: var(--ink-900); font-size: var(--text-md); }
-    .title span { color: var(--ink-600); font-weight: 500; }
-    @media (max-width: 620px) {
-      .next { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
-      .next > .btn { grid-column: 2; justify-self: start; margin-top: 6px; }
-    }
   `,
 })
 export class ProjectChain {

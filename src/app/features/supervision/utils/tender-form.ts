@@ -17,12 +17,9 @@ const text = (max: number, ...validators: ValidatorFn[]) =>
     validators: [Validators.maxLength(max), ...validators],
   });
 const filled = [Validators.required, Validators.pattern(/\S/)];
-const money = () =>
-  new FormControl<number | null>(null, [
-    Validators.min(0.01),
-    Validators.max(MAX_AMOUNT),
-    maxDecimals(2),
-  ]);
+/** مبلغ اختياري أكبر من صفر */
+export const moneyValidators = [Validators.min(0.01), Validators.max(MAX_AMOUNT), maxDecimals(2)];
+const money = () => new FormControl<number | null>(null, moneyValidators);
 
 /** معيار تقييم: نصه وعلامته القصوى، وهل يستبعد صفرُه العرض */
 export const criterionForm = (

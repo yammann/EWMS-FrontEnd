@@ -11,6 +11,8 @@ export const tendersAr = (n: number) =>
     few: 'عمليات',
     many: 'عملية',
   });
+export const bidsAr = (n: number) =>
+  countAr(n, { zero: 'لا عروض', one: 'عرض واحد', two: 'عرضان', few: 'عروض', many: 'عرضاً' });
 export const guaranteesAr = (n: number) =>
   countAr(n, {
     zero: 'لا كفالات',

@@ -8,18 +8,6 @@
       </label>
     }
     <app-step-chain label="سير المشروع" [steps]="steps()" [group]="group()" />
-    <div class="next" [class.closed]="next()?.closed" aria-live="polite">
-      @if (next(); as n) {
-        <app-icon [name]="n.closed ? 'checkmark' : 'target'" [size]="18" />
-        <div class="what">
-          <strong class="title">@if (!n.closed) {<span>الخطوة التالية: </span>}{{ n.title }}</strong>
-          <p class="sub">{{ n.note }}@if (n.who) {<span> {{ n.who }}</span>}</p>
-        </div>
-        @if (n.action; as a) {
-          @if (a.run; as step) { <button type="button" class="btn btn-sm" (click)="run.emit(step)">{{ a.label }}</button> }
-          @else { <a class="btn btn-sm" [routerLink]="a.link" [queryParams]="a.query ?? null">{{ a.label }}</a> }
-        }
-      }
-    </div>
+    <app-next-step-line [step]="next()" (run)="run.emit($event)" />
   } @else { <p class="muted loading">جارٍ التحميل…</p> }
 </section>

@@ -15,17 +15,21 @@
     </div>
     <div class="header-actions">
       @if (page.record(); as t) {
+        @if (t.canExtend) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="dialog.set('extend')">تمديد التقديم</button> }
+        @if (t.canSetSecretValue) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="dialog.set('secret')">السعر السري</button> }
+        @if (t.canReturnToDraft) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="ask('ReturnToDraft')">إعادة إلى مسودة</button> }
         @if (t.canEdit) { <a class="btn btn-ghost" [routerLink]="['/supervision/tenders', t.id, 'edit']"><app-action-icon kind="edit" /> تعديل</a> }
       }
     </div>
   </header>
 
   <app-alert [message]="page.error()" retryLabel="إعادة المحاولة" (retry)="page.load()" />
-  <app-alert [message]="page.actionError()" />
+  @if (!asking()) { <app-alert [message]="page.actionError()" /> }
 
   @if (page.record(); as t) {
     <section class="panel">
       <app-step-track label="مراحل العملية" [steps]="steps()" />
+      <app-next-step-line [step]="next()" [busy]="!!page.pending()" (run)="runStep($event)" />
     </section>
 
     @if (t.closingReason) {
@@ -46,6 +50,20 @@
 
     @switch (tab()) {
       @case ('data') {
+        @if (t.opensAt) {
+          <section class="panel">
+            <div class="panel-heading"><h2>الإعلان والتقديم</h2></div>
+            <dl class="facts">
+              <div><dt>رقم الإعلان</dt><dd>{{ t.announcementNumber || '—' }}</dd></div>
+              <div><dt>بداية التقديم</dt><dd>{{ t.opensAt | date:'yyyy/MM/dd HH:mm' }}</dd></div>
+              <div><dt>نهاية التقديم</dt><dd>{{ t.closesAt | date:'yyyy/MM/dd HH:mm' }}</dd></div>
+              <div><dt>مكان التقديم</dt><dd>{{ t.receivingPlace || '—' }}</dd></div>
+              @if (t.objectionEndsOn) { <div><dt>آخر يوم للاعتراض</dt><dd>{{ t.objectionEndsOn | date:'yyyy/MM/dd' }}</dd></div> }
+              @if (t.awardDeadline) { <div><dt>مهلة الفائز</dt><dd>{{ t.awardDeadline | date:'yyyy/MM/dd' }}</dd></div> }
+            </dl>
+          </section>
+        }
+
         <section class="panel">
           <div class="panel-heading"><h2>الطلب</h2></div>
           <dl class="facts">
@@ -57,6 +75,7 @@
             <div><dt>التزام العارض بعرضه</dt><dd>{{ daysAr(t.offerValidityDays) }}@if (t.offersValidUntil) { <span class="sub">حتى {{ t.offersValidUntil | date:'yyyy/MM/dd' }}</span> }</dd></div>
             <div><dt>التأمين الأولي</dt><dd class="num">@if (t.initialGuaranteeAmount) { {{ t.initialGuaranteeAmount | amount:t.currency }} } @else { بلا تأمين }</dd></div>
             @if (can().viewPrices) { <div><dt>الكلفة التقديرية</dt><dd class="num">{{ t.estimatedValue | amount:t.currency }}</dd></div> }
+            @if (t.secretValue !== null || t.hasSecretValue || t.canSetSecretValue) { <div><dt>السعر السري</dt><dd class="num">{{ t.secretValue !== null ? (t.secretValue | amount:t.currency) : t.hasSecretValue ? 'مسجَّل' : 'لم يُحدَّد' }}</dd></div> }
             @if (t.justification) { <div class="wide"><dt>المبررات</dt><dd>{{ t.justification }}</dd></div> }
             @if (t.paymentTerms) { <div class="wide"><dt>شروط الدفع</dt><dd>{{ t.paymentTerms }}</dd></div> }
           </dl>
@@ -117,6 +136,15 @@
         @else { <p class="hint">صفر في شرط لازم يستبعد العرض مهما بلغ مجموعه.</p> }
       }
       @case ('attachments') { <app-supervision-attachments [ownerType]="owner" [ownerId]="t.id" [canWrite]="t.canAttach" /> }
+    }
+    @switch (dialog()) {
+      @case ('announce') { <app-tender-announce-dialog [tender]="t" (saved)="stepped($event)" (closed)="dialog.set(null)" /> }
+      @case ('extend') { <app-tender-extend-dialog [tender]="t" (saved)="stepped($event)" (closed)="dialog.set(null)" /> }
+      @case ('secret') { <app-tender-secret-dialog [tender]="t" (saved)="stepped($event)" (closed)="dialog.set(null)" /> }
+    }
+    @if (asking(); as action) {
+      <app-reason-dialog [heading]="reasons[action].heading" [subheading]="t.title" [hint]="reasons[action].hint" [confirmLabel]="reasons[action].label" [busy]="page.pending() === action" [error]="page.actionError()"
+                         (submitted)="withReason(action, $event)" (closed)="asking.set(null)" />
     }
   } @else if (page.loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
 </div>

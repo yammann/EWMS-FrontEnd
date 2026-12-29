@@ -1,4 +1,5 @@
 import { daysAr } from '@core/utils/arabic-count';
+import { NextStepView, holder } from '../components/common/next-step-line';
 import {
   ContractStatus,
   DocumentKind,
@@ -16,15 +17,7 @@ import { percent } from './supervision-format';
 /** ما تنفّذه الصفحة نفسها في نافذة، بلا انتقال */
 export type ChainRun = 'sign' | 'certify' | 'commence' | 'complete';
 
-export interface NextStep {
-  title: string;
-  note: string;
-  /** من ينفّذها، لمن لا يملك تنفيذها */
-  who?: string;
-  action?: { label: string; run?: ChainRun; link?: string; query?: Record<string, string> };
-  /** لا خطوة بعدها */
-  closed?: boolean;
-}
+type NextStep = NextStepView<ChainRun>;
 
 export interface NextSource extends ChainSource {
   /** الصفحة التي تعرض السلسلة: عليها ما يُنفَّذ في نافذتها بلا انتقال */
@@ -53,7 +46,6 @@ const NEEDS_FACTS: readonly number[] = [
 ];
 export const needsFacts = (c: SupervisionContract | null) => !!c && NEEDS_FACTS.includes(c.status);
 
-const holder = (permission: string) => `ينفذها من يملك صلاحية ${permission}.`;
 const contractPage = (c: SupervisionContract, tab?: string) => ({
   link: `/supervision/contracts/${c.id}`,
   ...(tab ? { query: { tab } } : {}),

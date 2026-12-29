@@ -54,4 +54,47 @@ describe('TenderPage', () => {
     expect(text()).toContain('حد النجاح 70 من 100');
     expect(text()).toContain('60% للعلامة الفنية');
   });
+
+  it('returns an approved request to draft with a reason, then shows the new state', () => {
+    const { c, button, sent, text, fixture } = open({
+      status: 2,
+      statusName: 'معتمد',
+      canReturnToDraft: true,
+    });
+    button('إعادة إلى مسودة')!.click();
+    fixture.detectChanges();
+    c.withReason('ReturnToDraft', 'خطأ في الكمية');
+    const request = sent('PUT', 'SupervisionTenders/ReturnToDraft/5');
+    expect(request.request.body).toEqual({ reason: 'خطأ في الكمية', rowVersion: 'r1' });
+    request.flush(tenderSample({ statusName: 'عادت مسودة', rowVersion: 'r2' }));
+    fixture.detectChanges();
+    expect(text()).toContain('عادت مسودة');
+    expect(c.asking()).toBeNull();
+  });
+
+  it('tells who may not see it that a secret price is set, without its value', () => {
+    const hidden = open({ hasSecretValue: true });
+    expect(hidden.text()).toContain('مسجَّل');
+    expect(hidden.button('السعر السري')).toBeUndefined();
+  });
+
+  it('clears the secret price when its field is emptied', () => {
+    const { c, button, sent, fixture } = open({
+      hasSecretValue: true,
+      secretValue: 1200,
+      canSetSecretValue: true,
+    });
+    button('السعر السري')!.click();
+    fixture.detectChanges();
+    expect(c.dialog()).toBe('secret');
+    const input = document.querySelector<HTMLInputElement>('input[formcontrolname=value]')!;
+    expect(input.value).toBe('1200');
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    input.closest('form')!.dispatchEvent(new Event('submit'));
+    expect(sent('PUT', 'SupervisionTenders/SecretValue/5').request.body).toEqual({
+      value: null,
+      rowVersion: 'r1',
+    });
+  });
 });
