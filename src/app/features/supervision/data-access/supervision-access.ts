@@ -32,6 +32,11 @@ export class SupervisionAccess {
       viewPrices: has(AppPermission.ViewSupervisionEstimatedPrices),
       exportBoq: has(AppPermission.ExportSupervisionBoq),
 
+      viewTenders: has(AppPermission.ViewSupervisionTenders),
+      createTender: has(AppPermission.CreateSupervisionTender),
+      editTender: has(AppPermission.EditSupervisionTender),
+      approveTender: has(AppPermission.ApproveSupervisionTender),
+
       viewContracts: has(AppPermission.ViewSupervisionContracts),
       createContract: has(AppPermission.CreateSupervisionContract),
       viewGuarantees: has(AppPermission.ViewSupervisionGuarantees),

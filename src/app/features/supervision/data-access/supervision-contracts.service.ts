@@ -6,6 +6,8 @@ import { excelForm } from './supervision-boqs.service';
 import {
   SupervisionContract,
   SupervisionContractCertifyInput,
+  SupervisionContractChecklist,
+  SupervisionContractChecklistInput,
   SupervisionContractFilter,
   SupervisionContractInput,
   SupervisionContractSignInput,
@@ -57,6 +59,14 @@ export class SupervisionContractsService {
   }
   remove(id: number) {
     return this.api.delete<{ message: string }>(`${CONTRACTS}/Delete/${id}`);
+  }
+
+  /** بطاقة التحقق من مستندات المقاول قبل توقيع العقد */
+  checklist(id: number) {
+    return this.api.get<SupervisionContractChecklist>(`${CONTRACTS}/Checklist/${id}`);
+  }
+  saveChecklist(id: number, body: SupervisionContractChecklistInput) {
+    return this.api.put<SupervisionContractChecklist>(`${CONTRACTS}/Checklist/${id}`, body);
   }
 
   // ─────────── التأمينات والكفالات ───────────

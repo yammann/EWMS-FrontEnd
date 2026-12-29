@@ -288,6 +288,32 @@ export const AppPermission = {
   EditSupervisionGuarantee: 'EditSupervisionGuarantee',
   DeleteSupervisionGuarantee: 'DeleteSupervisionGuarantee',
   DecideSupervisionGuarantee: 'DecideSupervisionGuarantee',
+  // التعاقد: العمليات من الطلب إلى الإعلان والإنهاء
+  ViewSupervisionTenders: 'ViewSupervisionTenders',
+  CreateSupervisionTender: 'CreateSupervisionTender',
+  EditSupervisionTender: 'EditSupervisionTender',
+  DeleteSupervisionTender: 'DeleteSupervisionTender',
+  ApproveSupervisionTender: 'ApproveSupervisionTender',
+  AnnounceSupervisionTender: 'AnnounceSupervisionTender',
+  CloseSupervisionTender: 'CloseSupervisionTender',
+  // السعر السري (السعر المرجعي للعملية)
+  ViewSupervisionTenderSecretValue: 'ViewSupervisionTenderSecretValue',
+  SetSupervisionTenderSecretValue: 'SetSupervisionTenderSecretValue',
+  // عروض المقاولين: استلامها وتقييمها وأسعارها
+  ReceiveSupervisionBid: 'ReceiveSupervisionBid',
+  EvaluateSupervisionBid: 'EvaluateSupervisionBid',
+  EnterSupervisionBidPrices: 'EnterSupervisionBidPrices',
+  // محاضر جلسات الفض
+  CreateSupervisionTenderSession: 'CreateSupervisionTenderSession',
+  EditSupervisionTenderSession: 'EditSupervisionTenderSession',
+  DeleteSupervisionTenderSession: 'DeleteSupervisionTenderSession',
+  // كتب اعتماد الترسية
+  CreateSupervisionTenderAward: 'CreateSupervisionTenderAward',
+  EditSupervisionTenderAward: 'EditSupervisionTenderAward',
+  DeleteSupervisionTenderAward: 'DeleteSupervisionTenderAward',
+  // تظلمات العارضين
+  RecordSupervisionComplaint: 'RecordSupervisionComplaint',
+  DecideSupervisionComplaint: 'DecideSupervisionComplaint',
   // وثائق الموقع وأرشفتها
   ViewSupervisionDocuments: 'ViewSupervisionDocuments',
   CreateSupervisionDocument: 'CreateSupervisionDocument',
@@ -572,6 +598,7 @@ export const SUPERVISION_DOCUMENTS_VIEW: readonly AppPermissionName[] = [
   AppPermission.ViewSupervisionAcceptances,
   AppPermission.ViewSupervisionPenalties,
   AppPermission.ViewSupervisionEvaluations,
+  AppPermission.ViewSupervisionTenders,
 ];
 /** صفحة «الاستلام» بتبويباتها: لكل نوع من وثائقه صلاحية عرضه */
 export const SUPERVISION_ACCEPTANCES_PAGE: readonly AppPermissionName[] = [

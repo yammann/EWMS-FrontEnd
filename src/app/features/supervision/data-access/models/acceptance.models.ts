@@ -38,9 +38,14 @@ export interface SupervisionPendingApproval {
   documentKindName: string;
   documentNumber: string;
   documentDate: string;
-  projectId: number;
-  projectCode: string;
-  projectName: string;
+  /** فارغة لقراري لجنتي الفض */
+  projectId: number | null;
+  projectCode: string | null;
+  projectName: string | null;
+  /** لوثائق التعاقد */
+  tenderId: number | null;
+  tenderNumber: string | null;
+  tenderTitle: string | null;
   contractId: number | null;
   contractNumber: string | null;
   contractTitle: string | null;
@@ -64,16 +69,17 @@ export interface SupervisionDocumentPrint {
   /** فرع الإشراف في الترويسة */
   branchName: string;
   documentDateHijri: string;
-  ownerName: string;
+  /** بيانات المشروع فارغة لقراري لجنتي الفض */
+  ownerName: string | null;
   subOwnerName: string | null;
-  executingBranchName: string;
+  executingBranchName: string | null;
   siteName: string | null;
-  governorateName: string;
+  governorateName: string | null;
   area: string | null;
   /** طبيعة المشروع */
-  workTypeName: string;
-  executionOrderNumber: string;
-  executionOrderDate: string;
+  workTypeName: string | null;
+  executionOrderNumber: string | null;
+  executionOrderDate: string | null;
   endOfWorksNumber: string | null;
   endOfWorksDate: string | null;
   signatures: SupervisionPrintSignature[];

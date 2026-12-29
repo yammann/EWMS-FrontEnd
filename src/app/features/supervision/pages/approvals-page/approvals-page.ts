@@ -32,14 +32,14 @@ const LONG_WAIT_DAYS = 3;
           <app-empty-state><h3>لا وثيقة تنتظر توقيعك</h3><p>يصلك إشعار حين يحين دورك.</p></app-empty-state>
         } @else if (list.rows().length) {
           <div class="table-wrap"><table>
-            <thead><tr><th>الوثيقة</th><th>المشروع والعقد</th><th>توقّعها بصفة</th><th>تنتظرك منذ</th><th></th></tr></thead>
+            <thead><tr><th>الوثيقة</th><th>المشروع والعقد أو العملية</th><th>توقّعها بصفة</th><th>تنتظرك منذ</th><th></th></tr></thead>
             <tbody>
               @for (a of list.rows(); track a.id) {
                 <tr>
                   <td><a class="number" [routerLink]="link(a)">{{ a.documentNumber }}</a><span class="cell-strong wrap block">{{ a.documentKindName }}</span>
                     <span class="sub">{{ a.documentDate | date:'yyyy/MM/dd' }}</span></td>
-                  <td class="wrap">{{ a.projectName }}
-                    @if (a.contractId) { <span class="sub">{{ a.contractNumber || a.contractTitle }}، {{ a.contractorName }}</span> } @else { <span class="sub mono">{{ a.projectCode }}</span> }</td>
+                  <td class="wrap">{{ a.projectName ?? 'كل عمليات التعاقد في الفرع' }}
+                    @if (a.contractId) { <span class="sub">{{ a.contractNumber || a.contractTitle }}، {{ a.contractorName }}</span> } @else if (a.tenderId) { <span class="sub">{{ a.tenderTitle }}، {{ a.tenderNumber }}</span> } @else { <span class="sub mono">{{ a.projectCode }}</span> }</td>
                   <td>{{ a.capacity }}@if (a.isClearance) { <span class="sub">مخالصة تقبل حسماً</span> }</td>
                   <td class="nowrap"><span [class.soon]="a.waitingDays >= longWait">{{ a.waitingDays ? days(a.waitingDays) : 'اليوم' }}</span></td>
                   <td class="actions-cell"><a class="btn btn-sm" [routerLink]="link(a)" [attr.aria-label]="'مراجعة وتوقيع ' + a.documentKindName + ' ' + a.documentNumber">مراجعة وتوقيع</a></td>

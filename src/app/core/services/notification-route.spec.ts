@@ -93,7 +93,16 @@ describe('notificationRoute for studies', () => {
     expect(route('SupervisionDocument', 45, 'SupervisionApprovalRequested')).toBe(
       '/supervision/open/45',
     );
+    expect(route('SupervisionTender', 3, 'SupervisionTenderStep')).toBe('/supervision/tenders/3');
     expect(route('SupervisionContract', null, 'SupervisionContractTime')).toBe('/profile');
+  });
+
+  it('keeps a project follower who cannot see tenders on the notifications page', () => {
+    const note62 = note('SupervisionTender', 3, 'SupervisionTenderAlert');
+    expect(notificationRoute(note62, false, () => false)).toBe('/notifications');
+    expect(notificationRoute(note62, false, (p) => p === 'ViewSupervisionTenders')).toBe(
+      '/supervision/tenders/3',
+    );
   });
 
   it('sends a department that cannot see contracts to the acceptance steps alone', () => {

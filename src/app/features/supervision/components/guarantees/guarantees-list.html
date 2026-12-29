@@ -37,16 +37,16 @@
   @if (list.loading() && !list.rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
   @else if (!list.rows().length && !list.error()) {
     <app-empty-state><h3>{{ hasFilter() ? 'لا نتائج مطابقة' : 'لا تأمينات بعد' }}</h3>
-      <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : contract() ? 'أضف الكفالة أو الشيك أو الإيصال النقدي أو كتاب الإعفاء.' : 'تُضاف التأمينات من صفحة العقد.' }}</p></app-empty-state>
+      <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : contract() ? 'أضف الكفالة أو الشيك أو الإيصال النقدي أو كتاب الإعفاء.' : 'تُضاف التأمينات من صفحة العقد، وتأمين العرض من صفحته.' }}</p></app-empty-state>
   } @else if (list.rows().length) {
     <div class="table-wrap"><table>
-      <thead><tr><th>التأمين</th>@if (!contract()) { <th>العقد</th> }<th>المبلغ</th><th>الإصدار</th><th>الانتهاء</th><th>الحالة</th></tr></thead>
+      <thead><tr><th>التأمين</th>@if (!contract()) { <th>العقد أو العرض</th> }<th>المبلغ</th><th>الإصدار</th><th>الانتهاء</th><th>الحالة</th></tr></thead>
       <tbody>
         @for (g of list.rows(); track g.id) {
           <tr>
             <td><button type="button" class="link-btn" (click)="opened.set(g)">{{ g.kindName }}، {{ g.formName }}</button>
               <span class="sub">{{ g.number || 'بلا رقم' }}@if (g.bankName) {<span>، {{ g.bankName }}</span>}</span></td>
-            @if (!contract()) { <td class="wrap">{{ g.contractNumber || g.contractTitle }}<span class="sub">{{ g.contractorName }}، {{ g.projectCode }}</span></td> }
+            @if (!contract()) { <td class="wrap">{{ g.bidId ? 'عرض في ' + g.tenderNumber : g.contractNumber || g.contractTitle }}<span class="sub">{{ g.contractorName }}، {{ g.projectCode }}</span></td> }
             <td class="num nowrap">{{ g.amount | amount:g.currency }}</td>
             <td class="nowrap">{{ g.issueDate | date:'yyyy/MM/dd' }}</td>
             <td class="nowrap">{{ g.expiryDate ? (g.expiryDate | date:'yyyy/MM/dd') : '—' }}

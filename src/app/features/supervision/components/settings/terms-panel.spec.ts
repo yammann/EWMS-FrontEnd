@@ -11,6 +11,15 @@ const TERMS = {
   changeLimitPercent: 25,
   warrantyMonths: 12,
 };
+const CONTRACTING = {
+  minAnnouncementDays: 15,
+  offerValidityDays: 30,
+  docsPassScore: 60,
+  technicalPassScore: 70,
+  technicalWeightPercent: 60,
+  objectionDays: 0,
+  committeeValidityMonths: 3,
+};
 const SETTINGS = {
   branchId: 1,
   branchName: 'فرع الإشراف',
@@ -20,6 +29,7 @@ const SETTINGS = {
   visitEntryDays: 3,
   guaranteeFirstAlertDays: 30,
   guaranteeSecondAlertDays: 7,
+  contracting: CONTRACTING,
   updatedByName: null,
   updatedAt: null,
   rowVersion: null,
@@ -39,6 +49,7 @@ describe('SupervisionTermsPanel', () => {
     const { c, text, sent, fixture } = open();
     expect(text()).toContain('قيم مبدئية');
     c.form.controls.terms.patchValue({ dailyPenaltyPercent: 0.25, penaltyDoublesEveryDays: 30 });
+    c.form.controls.contracting.patchValue({ objectionDays: 5 });
     c.save();
     const request = sent('PUT', 'SupervisionSettings/Update');
     expect(request.request.body).toEqual({
@@ -48,6 +59,7 @@ describe('SupervisionTermsPanel', () => {
       visitEntryDays: 3,
       guaranteeFirstAlertDays: 30,
       guaranteeSecondAlertDays: 7,
+      contracting: { ...CONTRACTING, objectionDays: 5 },
       rowVersion: null,
     });
     request.flush({ ...SETTINGS, isSaved: true, rowVersion: 'v1' });

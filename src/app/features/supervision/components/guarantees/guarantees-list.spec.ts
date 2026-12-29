@@ -97,6 +97,30 @@ describe('GuaranteesList', () => {
     expect(el.querySelector('app-guarantee-decision-dialog app-date-input')).toBeNull();
   });
 
+  it('names the bid instead of the contract, and keeps its guarantee initial', () => {
+    const { show, button, text, fixture, el, submit, sent } = open({
+      contractId: null,
+      contractNumber: null,
+      contractTitle: null,
+      bidId: 8,
+      tenderNumber: 'TN-26-0001',
+      tenderTitle: 'توريد مولدات',
+      kind: 1,
+      canDelete: true,
+    });
+    show();
+    expect(text()).toContain('العملية TN-26-0001');
+    button('تعديل أو تمديد')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('app-guarantee-form-dialog [formControlName=kind]')).toBeNull();
+    submit('app-guarantee-form-dialog');
+    expect(sent('PUT', 'SupervisionGuarantees/Update/5').request.body).toMatchObject({
+      contractId: null,
+      bidId: 8,
+      kind: 1,
+    });
+  });
+
   it('starts an addition from the missing amount, and sends an exemption without one', () => {
     const { button, fixture, el, submit, sent } = open();
     button('إضافة تأمين')!.click();

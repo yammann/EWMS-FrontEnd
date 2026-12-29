@@ -60,6 +60,9 @@ export interface SupervisionContract {
   contractorId: number;
   contractorName: string;
   contractorCompany: string | null;
+  /** عملية التعاقد التي أُنشئ من ترسيتها (مقاوله منها فلا يتغير)؛ null = أُضيف مباشرة */
+  tenderId: number | null;
+  tenderNumber: string | null;
   number: string | null;
   title: string;
   scope: string | null;
@@ -181,11 +184,19 @@ export interface SupervisionContractCertifyInput {
   rowVersion?: string | null;
 }
 
+/** تأمين عقد، أو تأمين أولي لعرض في عملية تعاقد: بيانات الآخر فارغة */
 export interface SupervisionGuarantee {
   id: number;
-  contractId: number;
+  contractId: number | null;
   contractNumber: string | null;
-  contractTitle: string;
+  contractTitle: string | null;
+  contractStatus: number | null;
+  bidId: number | null;
+  bidStatus: number | null;
+  tenderId: number | null;
+  tenderNumber: string | null;
+  tenderTitle: string | null;
+  tenderStatus: number | null;
   contractorName: string;
   projectId: number;
   projectCode: string;
@@ -223,7 +234,7 @@ export interface SupervisionGuarantee {
   canDelete: boolean;
   /** الحالات التي يستطيع تقريرها الآن (2 إفراج، 3 مصادرة، 1 تراجع عن القرار) */
   allowedStatuses: number[];
-  /** تأمين نهائي لعقد لم يُستلم نهائياً: الإفراج عنه يحتاج سبباً */
+  /** تأمين نهائي لعقد لم يُستلم نهائياً، أو تأمين عرض ما زال في العملية: الإفراج عنه يحتاج سبباً */
   releaseNeedsReason: boolean;
 }
 
@@ -235,6 +246,8 @@ export interface SupervisionGuaranteeFilter {
   branchId?: number | null;
   projectId?: number | null;
   contractId?: number | null;
+  tenderId?: number | null;
+  bidId?: number | null;
   /** المحجوزة التي تنتهي خلال هذا العدد من الأيام (والمنتهية) */
   expiringWithinDays?: number | null;
   page?: number | null;
@@ -242,9 +255,10 @@ export interface SupervisionGuaranteeFilter {
 }
 
 export interface SupervisionGuaranteeInput {
-  /** عند الإضافة فقط */
-  contractId: number;
-  /** 1 أولي، 2 نهائي */
+  /** عند الإضافة فقط، أحدهما */
+  contractId?: number | null;
+  bidId?: number | null;
+  /** 1 أولي (وحده لتأمين عرض)، 2 نهائي */
   kind: number;
   /** 1 كفالة مصرفية، 2 شيك مصدق، 3 نقدي، 4 إعفاء */
   form: number;

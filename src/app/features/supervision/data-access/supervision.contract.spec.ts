@@ -23,8 +23,19 @@ import { SupervisionProjectsService } from './supervision-projects.service';
 import { SupervisionRecordsService } from './supervision-records.service';
 import { SupervisionReportsService } from './supervision-reports.service';
 import { SupervisionSettingsService } from './supervision-settings.service';
+import {
+  SupervisionBidsService,
+  SupervisionComplaintsService,
+  SupervisionTenderAwardsService,
+  SupervisionTenderSessionsService,
+  SupervisionTendersService,
+} from './supervision-tenders.service';
 import { SupervisionVisitsService } from './supervision-visits.service';
-import { SupervisionContractInput, SupervisionOwner } from './supervision.models';
+import {
+  SupervisionContractInput,
+  SupervisionOwner,
+  SupervisionTenderInput,
+} from './supervision.models';
 
 /** المسارات والأفعال كما في متحكمات EWMSSS/API/Controllers/EngineeringSupervision */
 describe('Engineering supervision API contract', () => {
@@ -249,6 +260,86 @@ describe('Engineering supervision API contract', () => {
       'GET',
       'SupervisionEvaluations/Criteria',
     );
+  });
+
+  it('tenders: request, announcement, steps, and what follows the award', () => {
+    const s = TestBed.inject(SupervisionTendersService);
+    const body = { projectId: 7, title: 'كهرباء' } as SupervisionTenderInput;
+    const version = { rowVersion: 'v1' };
+    sends(
+      s.list({ projectId: 7, active: true }),
+      'GET',
+      'SupervisionTenders/GetAll?projectId=7&active=true',
+    );
+    sends(s.get(3), 'GET', 'SupervisionTenders/Get/3');
+    sends(s.defaults(7, 2), 'GET', 'SupervisionTenders/Defaults?projectId=7&path=2');
+    sends(s.create(body), 'POST', 'SupervisionTenders/Create', body);
+    sends(s.update(3, body), 'PUT', 'SupervisionTenders/Update/3', body);
+    sends(s.remove(3), 'DELETE', 'SupervisionTenders/Delete/3');
+    for (const step of ['Approve', 'StartOpening', 'OpenFinancial'] as const)
+      sends(s.step(3, step, 'v1'), 'PUT', `SupervisionTenders/${step}/3`, version);
+    for (const action of ['ReturnToDraft', 'Fail', 'Cancel', 'WinnerWithdrew'] as const)
+      sends(s.withReason(3, action, reason), 'PUT', `SupervisionTenders/${action}/3`, reason);
+    const announce = { opensAt: '2026-12-29T09:00', closesAt: '2027-01-20T14:00' };
+    sends(s.announce(3, announce), 'PUT', 'SupervisionTenders/Announce/3', announce);
+    const extend = { closesAt: '2027-01-25T14:00', reason: 'طلب المقاولين' };
+    sends(s.extend(3, extend), 'PUT', 'SupervisionTenders/Extend/3', extend);
+    sends(s.secretValue(3, { value: null }), 'PUT', 'SupervisionTenders/SecretValue/3', {
+      value: null,
+    });
+    sends(s.retender(3, 'v1'), 'POST', 'SupervisionTenders/Retender/3', version);
+    sends(s.createContract(3, 'v1'), 'POST', 'SupervisionTenders/CreateContract/3', version);
+    s.exportItems(3).subscribe();
+    http.expectOne('/api/SupervisionTenders/ExportItems/3').flush(new Blob());
+  });
+
+  it('bids: receipt, evaluation and prices', () => {
+    const s = TestBed.inject(SupervisionBidsService);
+    const body = { tenderId: 3, contractorId: 4 };
+    sends(s.get(8), 'GET', 'SupervisionBids/Get/8');
+    sends(s.create(body), 'POST', 'SupervisionBids/Create', body);
+    sends(s.update(8, body), 'PUT', 'SupervisionBids/Update/8', body);
+    sends(s.remove(8), 'DELETE', 'SupervisionBids/Delete/8');
+    sends(s.withdraw(8, { withdraw: false }), 'PUT', 'SupervisionBids/Withdraw/8');
+    sends(s.evaluate(8, 'Documents', { scores: [] }), 'PUT', 'SupervisionBids/EvaluateDocuments/8');
+    sends(s.evaluate(8, 'Technical', { scores: [] }), 'PUT', 'SupervisionBids/EvaluateTechnical/8');
+    sends(s.price(8, { price: 900 }), 'PUT', 'SupervisionBids/Price/8', { price: 900 });
+    sends(
+      s.importPrices(8, new File(['x'], 'p.xlsx'), true),
+      'POST',
+      'SupervisionBids/ImportPrices/8?dryRun=true',
+    );
+  });
+
+  it('opening sessions, awards, complaints and the checklist before signing', () => {
+    const kinds = [
+      [SupervisionTenderSessionsService, 'SupervisionTenderSessions'],
+      [SupervisionTenderAwardsService, 'SupervisionTenderAwards'],
+    ] as const;
+    for (const [type, base] of kinds) {
+      const s = TestBed.inject<SupervisionKindService<unknown, object>>(type);
+      sends(s.get(62), 'GET', `${base}/Get/62`);
+      sends(s.create({ tenderId: 3 }), 'POST', `${base}/Create`, { tenderId: 3 });
+      sends(s.update(62, { tenderId: 3 }), 'PUT', `${base}/Update/62`, { tenderId: 3 });
+      sends(s.remove(62), 'DELETE', `${base}/Delete/62`);
+    }
+    const c = TestBed.inject(SupervisionComplaintsService);
+    const complaint = { tenderId: 3, contractorId: 4, filedAt: '2026-12-28', text: 'اعتراض' };
+    sends(
+      c.list({ tenderId: 3, decision: 1 }),
+      'GET',
+      'SupervisionComplaints/GetAll?tenderId=3&decision=1',
+    );
+    sends(c.create(complaint), 'POST', 'SupervisionComplaints/Create', complaint);
+    sends(c.update(5, complaint), 'PUT', 'SupervisionComplaints/Update/5', complaint);
+    const decision = { decision: 3, note: 'لا سند له', decidedAt: '2026-12-29' };
+    sends(c.decide(5, decision), 'PUT', 'SupervisionComplaints/Decide/5', decision);
+    sends(c.remove(5), 'DELETE', 'SupervisionComplaints/Delete/5');
+
+    const contracts = TestBed.inject(SupervisionContractsService);
+    sends(contracts.checklist(4), 'GET', 'SupervisionContracts/Checklist/4');
+    const answers = { answers: [{ itemId: 1, isAvailable: true }], rowVersion: 'v1' };
+    sends(contracts.saveChecklist(4, answers), 'PUT', 'SupervisionContracts/Checklist/4', answers);
   });
 
   it('visits, their paper sheet and results, and the findings register', () => {

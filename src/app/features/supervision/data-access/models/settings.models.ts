@@ -12,6 +12,22 @@ export interface SupervisionTerms {
   warrantyMonths: number;
 }
 
+/** ما تبدأ به كل عملية تعاقد جديدة في الفرع؛ وما أُعلن لا يتغير بتغييرها */
+export interface SupervisionContractingSettings {
+  /** أقل مدة إعلان؛ الأقصر منها بقرار معلل */
+  minAnnouncementDays: number;
+  /** التزام العارض بعرضه بعد انتهاء التقديم */
+  offerValidityDays: number;
+  /** حد النجاح من مجموع علامات الوثائق، ومن مجموع علامات المغلف الفني */
+  docsPassScore: number;
+  technicalPassScore: number;
+  /** وزن العلامة الفنية % في المسار متعدد المراحل، والباقي للمالية */
+  technicalWeightPercent: number;
+  /** بين النتائج الفنية وفتح المالي؛ 0 = بلا مهلة */
+  objectionDays: number;
+  committeeValidityMonths: number;
+}
+
 export interface SupervisionSettings {
   branchId: number;
   branchName: string;
@@ -24,6 +40,7 @@ export interface SupervisionSettings {
   visitEntryDays: number;
   guaranteeFirstAlertDays: number;
   guaranteeSecondAlertDays: number;
+  contracting: SupervisionContractingSettings;
   updatedByName: string | null;
   updatedAt: string | null;
   rowVersion: string | null;
@@ -38,6 +55,8 @@ export interface SupervisionSettingsInput {
   visitEntryDays: number;
   guaranteeFirstAlertDays: number;
   guaranteeSecondAlertDays: number;
+  /** فارغ = تبقى كما هي */
+  contracting?: SupervisionContractingSettings | null;
   /** فارغ في أول حفظ (isSaved = false) */
   rowVersion?: string | null;
 }

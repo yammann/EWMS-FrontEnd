@@ -8,6 +8,7 @@ import { DeleteActionContent } from '@shared/ui/delete-action-content';
 import { errorMessage } from '@shared/ui/error-message';
 import { Modal } from '@shared/ui/modal';
 import { ToastService } from '@shared/ui/toast.service';
+import { SupervisionAccess } from '../../data-access/supervision-access';
 import { SupervisionContractsService } from '../../data-access/supervision-contracts.service';
 import {
   AttachmentKind,
@@ -41,7 +42,7 @@ import { SupervisionChip } from '../common/supervision-chip';
   ],
   template: `
     @let g = guarantee();
-    <app-modal size="lg" [heading]="g.kindName + '، ' + g.formName" [subheading]="g.projectCode + '، ' + g.contractTitle" [busy]="deleting()" (closed)="closed.emit()">
+    <app-modal size="lg" [heading]="g.kindName + '، ' + g.formName" [subheading]="g.projectCode + '، ' + (g.contractTitle ?? g.tenderTitle)" [busy]="deleting()" (closed)="closed.emit()">
       <div class="modal-body form-stack">
         <app-alert [message]="error()" />
         <div><app-supervision-chip kind="guarantee" [status]="g.status" [name]="g.statusName" /></div>
@@ -50,7 +51,11 @@ import { SupervisionChip } from '../common/supervision-chip';
           <div><dt>الرقم</dt><dd>{{ g.number || '—' }}@if (g.bankName) { <span class="sub">{{ g.bankName }}</span> }</dd></div>
           <div><dt>الإصدار</dt><dd>{{ g.issueDate | date:'yyyy/MM/dd' }}</dd></div>
           <div><dt>الانتهاء</dt><dd [class.late]="(g.daysToExpiry ?? 0) < 0">{{ g.expiryDate ? (g.expiryDate | date:'yyyy/MM/dd') : 'سارٍ حتى يُعاد' }}</dd></div>
-          <div><dt>العقد</dt><dd><a [routerLink]="['/supervision/contracts', g.contractId]" [queryParams]="{ tab: 'guarantees' }" (click)="closed.emit()">{{ g.contractNumber || g.contractTitle }}</a><span class="sub">{{ g.contractorName }}</span></dd></div>
+          @if (g.bidId) {
+            <div><dt>العرض</dt><dd>@if (can().viewTenders) { <a [routerLink]="['/supervision/bids', g.bidId]" (click)="closed.emit()">{{ g.contractorName }}</a> } @else { {{ g.contractorName }} }<span class="sub">العملية {{ g.tenderNumber }}</span></dd></div>
+          } @else {
+            <div><dt>العقد</dt><dd><a [routerLink]="['/supervision/contracts', g.contractId]" [queryParams]="{ tab: 'guarantees' }" (click)="closed.emit()">{{ g.contractNumber || g.contractTitle }}</a><span class="sub">{{ g.contractorName }}</span></dd></div>
+          }
           @if (g.decisionDate) { <div><dt>القرار</dt><dd>{{ g.decisionDate | date:'yyyy/MM/dd' }}<span class="sub">{{ g.decidedByName }}</span></dd></div> }
           @if (g.decisionReason) { <div class="wide"><dt>سبب القرار</dt><dd>{{ g.decisionReason }}</dd></div> }
         </dl>
@@ -70,6 +75,7 @@ export class GuaranteeDialog {
   private confirm = inject(ConfirmService);
   private toast = inject(ToastService);
 
+  can = inject(SupervisionAccess).can;
   guarantee = input.required<SupervisionGuarantee>();
   edit = output<void>();
   decide = output<number>();
@@ -86,7 +92,7 @@ export class GuaranteeDialog {
 
   async remove() {
     const sure = await this.confirm.ask(
-      'حذف هذا التأمين من العقد؟ لا يمكن التراجع عنه.',
+      `حذف هذا التأمين من ${this.guarantee().bidId ? 'العرض' : 'العقد'}؟ لا يمكن التراجع عنه.`,
       'حذف',
       'حذف التأمين',
       'delete',

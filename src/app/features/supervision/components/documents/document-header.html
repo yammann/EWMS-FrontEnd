@@ -31,12 +31,16 @@
     <p class="blocked">{{ d.needsScan && !d.hasSignedScan ? 'ارفع صورة الورقة الموقّعة مع المرفقات قبل آخر توقيع، فتُؤرشف الوثيقة معه وحدها.' : 'تُؤرشف الوثيقة وحدها مع آخر توقيع.' }}</p>
   }
   <dl class="facts">
-    <div><dt>المشروع</dt><dd>@if (can().viewProjects) { <a [routerLink]="['/supervision/projects', d.projectId]">{{ d.projectName }}</a> } @else { {{ d.projectName }} }<span class="sub mono">{{ d.projectCode }}</span></dd></div>
-    <div><dt>العقد</dt><dd>
-      @if (d.contract; as c) {
-        @if (can().viewContracts) { <a [routerLink]="['/supervision/contracts', c.id]">{{ contractLabel(c) }}</a> } @else { {{ contractLabel(c) }} }
-        <span class="sub">{{ c.contractorName }}</span>
-      } @else { تخص المشروع كله }</dd></div>
+    <div><dt>المشروع</dt><dd>@if (!d.projectName) { كل عمليات التعاقد في الفرع } @else if (can().viewProjects) { <a [routerLink]="['/supervision/projects', d.projectId]">{{ d.projectName }}</a> } @else { {{ d.projectName }} }<span class="sub mono">{{ d.projectCode }}</span></dd></div>
+    @if (d.tender; as t) {
+      <div><dt>عملية التعاقد</dt><dd>@if (can().viewTenders) { <a [routerLink]="['/supervision/tenders', t.id]">{{ t.title }}</a> } @else { {{ t.title }} }<span class="sub mono">{{ t.number }}</span></dd></div>
+    } @else if (d.projectName) {
+      <div><dt>العقد</dt><dd>
+        @if (d.contract; as c) {
+          @if (can().viewContracts) { <a [routerLink]="['/supervision/contracts', c.id]">{{ contractLabel(c) }}</a> } @else { {{ contractLabel(c) }} }
+          <span class="sub">{{ c.contractorName }}</span>
+        } @else { تخص المشروع كله }</dd></div>
+    }
     <div><dt>المصدر</dt><dd>{{ d.sourceName }}</dd></div>
     <div><dt>أدخلها</dt><dd>{{ d.createdByName }}<span class="sub">{{ d.createdAt | date:'yyyy/MM/dd' }}</span></dd></div>
   </dl>

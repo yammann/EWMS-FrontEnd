@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { supervisionTest } from '../../testing/supervision-testing';
 import { SupervisionContract, SupervisionDocument } from '../../data-access/supervision.models';
 import { personForm } from '../../utils/people-form';
 import { DocumentFormDialog } from './document-form-dialog';
+import { PeopleFields } from './people-fields';
 
 const CONTRACT = {
   id: 12,
@@ -29,6 +31,8 @@ const LISTS = {
   committeeRole: [
     { value: 1, name: 'رئيس' },
     { value: 2, name: 'عضو' },
+    { value: 3, name: 'منظم الجلسات' },
+    { value: 4, name: 'عضو متمم' },
   ],
 };
 
@@ -103,6 +107,16 @@ describe('DocumentFormDialog', () => {
       { name: 'الرئيس', role: 1, jobTitle: null },
       { name: 'عضو أول', role: 2, jobTitle: null },
     ]);
+  });
+
+  it('دورا لجان الفض لا يُعرضان في غيرها', () => {
+    const { c, fixture } = open();
+    c.form.patchValue({ kind: 1 });
+    fixture.detectChanges();
+    const people: PeopleFields = fixture.debugElement.query(
+      By.directive(PeopleFields),
+    ).componentInstance;
+    expect(people.roles().map((r) => r.value)).toEqual([1, 2]);
   });
 
   it('قرار لجنة الاستلام: لعقد انتهت أعماله، بأعضائه وحدهم وبلا مصدر', () => {

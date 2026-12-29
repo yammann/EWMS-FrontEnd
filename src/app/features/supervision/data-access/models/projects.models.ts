@@ -62,7 +62,10 @@ export interface SupervisionProject {
   contractsCount: number;
   /** عقود لم ينتهِ أمرها (تمنع إكمال المشروع وإلغاءه) */
   openContractsCount: number;
-  /** كفالات محجوزة لم يُقرَّر أمرها (تمنع الإكمال) */
+  tendersCount: number;
+  /** عمليات تعاقد لم ينتهِ أمرها (تمنع إكمال المشروع وإلغاءه) */
+  openTendersCount: number;
+  /** كفالات محجوزة لم يُقرَّر أمرها، ومنها تأمينات عروض التعاقد (تمنع الإكمال) */
   heldGuaranteesCount: number;
   /** رقم نسخة جدول الكميات المعمول بها؛ null = لا جدول */
   currentBoqId: number | null;
@@ -85,6 +88,7 @@ export interface SupervisionProject {
   canViewStudyFiles: boolean;
   canImportBoq: boolean;
   canAddContract: boolean;
+  canAddTender: boolean;
 }
 
 export interface SupervisionProjectFilter {

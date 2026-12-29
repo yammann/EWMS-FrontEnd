@@ -29,6 +29,11 @@ export type SupervisionEnumKey =
   | 'evaluationGrade'
   | 'checkedReferences'
   | 'qualityCheckResult'
+  | 'tenderPath'
+  | 'tenderStatus'
+  | 'tenderPhase'
+  | 'bidStatus'
+  | 'complaintDecision'
   | 'entityType'
   | 'logAction';
 
@@ -66,12 +71,14 @@ export const SupervisionOwner = {
   Contractor: 3,
   Guarantee: 4,
   Document: 9,
+  Tender: 10,
+  Bid: 11,
 } as const;
 export type SupervisionOwner = (typeof SupervisionOwner)[keyof typeof SupervisionOwner];
 
 export const AttachmentKind = { SignedScan: 1, FieldPhoto: 2, Letter: 3, Other: 4 } as const;
 
-/** 6 غير مستعمل في الباكاند (محجوز). من 23 فما فوق وثائق الاستلام: تُوقَّع إلكترونياً */
+/** 6 غير مستعمل في الباكاند (محجوز). من 23 فما فوق وثائق الاستلام والتعاقد: تُوقَّع إلكترونياً */
 export const DocumentKind = {
   Committee: 1,
   SiteReceipt: 2,
@@ -95,6 +102,12 @@ export const DocumentKind = {
   InvestmentHandover: 46,
   FinalCommittee: 47,
   FinalAcceptance: 48,
+  /** لجنة فض العروض الفنية (للوثائق والفني)، ولجنة فض العروض المالية */
+  TechnicalOpeningCommittee: 60,
+  FinancialOpeningCommittee: 61,
+  TenderSession: 62,
+  TenderAward: 63,
+  AwardNotice: 64,
 } as const;
 export type DocumentKind = (typeof DocumentKind)[keyof typeof DocumentKind];
 
@@ -108,7 +121,8 @@ export const DocumentStatus = {
   Cancelled: 5,
 } as const;
 export const AcceptanceResult = { Accepted: 1, AcceptedWithNotes: 2, Rejected: 3 } as const;
-export const CommitteeRole = { Chairman: 1, Member: 2 } as const;
+/** المنظم في لجنتي الفض، والمتمم في محضر جلسة: كلاهما بلا صوت ولا توقيع */
+export const CommitteeRole = { Chairman: 1, Member: 2, Organizer: 3, Complementary: 4 } as const;
 
 export const VisitType = { Periodic: 1, Final: 2, Emergency: 3 } as const;
 export const VisitState = {

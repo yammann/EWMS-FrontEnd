@@ -50,6 +50,12 @@
         </div>
       </section>
 
+      <section class="form-section">
+        <h3>التعاقد</h3>
+        <p class="hint">تبدأ بها كل عملية تعاقد جديدة. ما أُعلن عنه لا يتغير بتغييرها.</p>
+        <app-number-fields [group]="form.controls.contracting" [fields]="contractingFields" />
+      </section>
+
       <footer class="form-foot">
         <small class="hint">@if (s.updatedAt) { آخر حفظ {{ s.updatedAt | date:'yyyy/MM/dd HH:mm' }}@if (s.updatedByName) {<span>، {{ s.updatedByName }}</span>} }</small>
         @if (s.canEdit) {

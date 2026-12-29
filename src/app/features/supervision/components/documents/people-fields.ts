@@ -5,7 +5,11 @@ import { merge, switchMap } from 'rxjs';
 import { Icon } from '@shared/ui/icon';
 import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { SupervisionLookupsService } from '../../data-access/supervision-lookups.service';
-import { SupervisionEmployee, SupervisionPerson } from '../../data-access/supervision.models';
+import {
+  CommitteeRole,
+  SupervisionEmployee,
+  SupervisionPerson,
+} from '../../data-access/supervision.models';
 import { PersonForm, personForm } from '../../utils/people-form';
 
 /**
@@ -69,10 +73,13 @@ export class PeopleFields {
   hint = input('');
   max = input.required<number>();
   committee = input(false, { transform: booleanAttribute });
+  /** أدوار تقبلها هذه اللجنة: المنظم للجنتي الفض وحدهما */
+  allowedRoles = input<readonly number[]>([CommitteeRole.Chairman, CommitteeRole.Member]);
   /** الأسماء المحفوظة: موظف ترك الفرع يبقى اسمه في الاختيار */
   saved = input<readonly Pick<SupervisionPerson, 'userId' | 'name'>[]>([]);
 
-  roles = this.lookups.enum('committeeRole');
+  private allRoles = this.lookups.enum('committeeRole');
+  roles = computed(() => this.allRoles().filter((r) => this.allowedRoles().includes(r.value)));
   /** حالة النموذج ليست إشارات: يُعاد الرسم مع كل تغيير في الأسطر، وعند محاولة الحفظ (تظهر الأخطاء) */
   private submits = inject(FormGroupDirective).ngSubmit;
   private changes = toSignal(

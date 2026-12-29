@@ -45,15 +45,15 @@
       @else if (!awaitingScan()) { <p>تُضاف الوثيقة مسودة، ثم تُرفع صورة ورقتها الموقّعة وتُؤرشف.</p> }</app-empty-state>
   } @else if (list.rows().length) {
     <div class="table-wrap"><table>
-      <thead><tr><th>الوثيقة</th>@if (!scoped()) { <th>المشروع</th> }@if (!contract()) { <th>العقد</th> }<th>التاريخ</th><th>المصدر</th><th>الحالة</th></tr></thead>
+      <thead><tr><th>الوثيقة</th>@if (!scoped()) { <th>المشروع</th> }@if (!contract()) { <th>العقد أو العملية</th> }<th>التاريخ</th><th>المصدر</th><th>الحالة</th></tr></thead>
       <tbody>
         @for (d of list.rows(); track d.id) {
           <tr>
             <td><a class="number" [routerLink]="link(d)">{{ d.number }}</a><span class="cell-strong wrap block">{{ d.kindName }}</span>
               @if (d.paperNumber) { <span class="sub">رقم الورقة {{ d.paperNumber }}</span> }
               @if (d.summary) { <span class="sub summary">{{ d.summary }}</span> }</td>
-            @if (!scoped()) { <td class="wrap">{{ d.projectName }}<span class="sub mono">{{ d.projectCode }}</span></td> }
-            @if (!contract()) { <td class="wrap">@if (d.contract; as c) { {{ c.title }}<span class="sub">{{ c.number || c.contractorName }}</span> } @else { <span class="muted">المشروع كله</span> }</td> }
+            @if (!scoped()) { <td class="wrap">@if (d.projectName) { {{ d.projectName }}<span class="sub mono">{{ d.projectCode }}</span> } @else { <span class="muted">كل عمليات الفرع</span> }</td> }
+            @if (!contract()) { <td class="wrap">@if (d.contract; as c) { {{ c.title }}<span class="sub">{{ c.number || c.contractorName }}</span> } @else if (d.tender; as t) { {{ t.title }}<span class="sub mono">{{ t.number }}</span> } @else if (!d.projectName) { — } @else { <span class="muted">المشروع كله</span> }</td> }
             <td class="nowrap">{{ d.documentDate | date:'yyyy/MM/dd' }}</td>
             <td>{{ d.sourceName }}</td>
             <td><app-supervision-chip kind="document" [status]="d.status" [name]="d.statusName" />

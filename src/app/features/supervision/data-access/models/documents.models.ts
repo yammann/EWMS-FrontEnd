@@ -33,6 +33,27 @@ export interface SupervisionCommitteeMember {
   signsElectronically: boolean | null;
 }
 
+/** عملية التعاقد التي تخصها وثيقة */
+export interface SupervisionDocumentTender {
+  id: number;
+  number: string;
+  title: string;
+  path: number;
+  pathName: string;
+  status: number;
+  statusName: string;
+  /** لمحضر الجلسة: 1 الوثائق، 2 الفني، 3 المالي */
+  phase: number | null;
+  phaseName: string | null;
+  /** أُدخل سعر لأحد عروضها */
+  hasPrices: boolean;
+  /** لكتاب الترسية: حالة العرض الذي يرسي عليه، وحالة احتياطه، الآن */
+  winnerStatus: number | null;
+  reserveStatus: number | null;
+  /** مهلة الفائز (لإخطار مؤرشف: فارغة إن كان لترسية انسحب فائزها) */
+  awardDeadline: string | null;
+}
+
 /** توقيع إلكتروني على وثيقة: بمنصب أو بعضوية لجنة، وقد يكون مخالصة قسم بملاحظته وحسمه */
 export interface SupervisionSignature {
   id: number;
@@ -69,13 +90,16 @@ export interface SupervisionSignature {
 /** رأس الوثيقة، وهو واحد لكل الأنواع: قائمة الوثائق وتفاصيل الأنواع البسيطة تعيده وحده، والزيارة ومحضر الحصر ومطابقة المواد تعيده في حقلها document ومعه تفاصيلها. */
 export interface SupervisionDocument {
   id: number;
-  projectId: number;
-  projectCode: string;
-  projectName: string;
-  projectStatus: number;
+  /** بيانات المشروع فارغة لقراري لجنتي الفض (60 و61): يغطيان كل عمليات الفرع */
+  projectId: number | null;
+  projectCode: string | null;
+  projectName: string | null;
+  projectStatus: number | null;
   branchId: number;
-  /** null = وثيقة تخص المشروع كله */
+  /** null = وثيقة تخص المشروع كله، أو عملية تعاقد */
   contract: SupervisionDocumentContract | null;
+  /** لمحضر الجلسة وكتاب الترسية وإخطارها */
+  tender: SupervisionDocumentTender | null;
   kind: number;
   kindName: string;
   /** رمز النموذج الورقي (P_02_02)؛ null = لا نموذج له */
@@ -88,6 +112,8 @@ export interface SupervisionDocument {
   documentDate: string;
   effectiveDate: string | null;
   siteHandoverDate: string | null;
+  /** آخر يوم تعمل فيه لجنة الفض، أو مهلة الفائز في إخطار الترسية */
+  validUntil: string | null;
   summary: string | null;
   status: number;
   statusName: string;
@@ -111,7 +137,7 @@ export interface SupervisionDocument {
   needsScan: boolean;
   /** من وقّع الورقة، أو من خرج إلى الزيارة — في التفاصيل فقط */
   people: SupervisionPerson[];
-  /** أعضاء اللجنة (قرارات التشكيل، ولجنتا الجودة والحصر الفعلي) — في التفاصيل فقط */
+  /** أعضاء اللجنة (قرارات التشكيل، ولجنتا الجودة والحصر الفعلي، والمتممون في جلسة فض) — في التفاصيل فقط */
   members: SupervisionCommitteeMember[];
   /** تنبيهات لا تمنع: تواريخ لا تتسق، تأخر عن المدة، ملاحظات مفتوحة عند الانتهاء — في التفاصيل فقط */
   warnings: string[];
@@ -146,11 +172,14 @@ export interface SupervisionDocumentFilter {
   branchId?: number | null;
   projectId?: number | null;
   contractId?: number | null;
+  tenderId?: number | null;
   kind?: number | null;
   status?: number | null;
   source?: number | null;
   /** مسودات لم تُرفع صورتها الموقّعة بعد */
   awaitingScan?: boolean | null;
+  /** مؤرشفة ولم تنتهِ مدتها: قرارات لجان الفض التي تعمل الآن */
+  validNow?: boolean | null;
   /** من تاريخ الورقة وإليه */
   from?: string | null;
   to?: string | null;
@@ -162,15 +191,19 @@ export interface SupervisionCommitteeMemberInput {
   /** موظف من فرع الإشراف (ويُهمل name)، أو اسم كما كُتب على القرار */
   userId?: number | null;
   name?: string | null;
-  /** 1 رئيس اللجنة (واحد)، 2 عضو */
+  /** 1 رئيس اللجنة (واحد)، 2 عضو، 3 منظم الجلسات (في 60 و61)، 4 متمم (في 62 وحده) */
   role: number;
   jobTitle?: string | null;
 }
 
-/** وثيقة برأسها فقط: لجنة تنفيذ، استلام موقع، أمر مباشرة، انتهاء أعمال، أو ورقة للأرشيف */
+/** وثيقة برأسها فقط: لجنة، استلام موقع، أمر مباشرة، انتهاء أعمال، إخطار ترسية، أو ورقة للأرشيف */
 export interface SupervisionDocumentInput {
-  /** لا يتغيران بعد الإضافة (يُهملان في التعديل) */
-  projectId: number;
+  /** ما تخصه الوثيقة ونوعها لا يتغيران بعد الإضافة (يُهملان في التعديل). المشروع لكل الأنواع عدا 60 و61 و64 */
+  projectId?: number | null;
+  /** للنوع 64 */
+  tenderId?: number | null;
+  /** للنوعين 60 و61 ولنظرة المؤسسة فقط؛ غيرها فرعه */
+  branchId?: number | null;
   /** 1 لجنة التنفيذ، 2 استلام الموقع من المالك، 3 تسليم الموقع وأمر المباشرة، 8 انتهاء الأعمال، 9 دفتر المساحة، 10 تقرير يومي، 11 محضر اجتماع، 12 كتاب أو وثيقة أخرى */
   kind: number;
   /** إلزامي للنوعين 3 و8، واختياري لغيرهما (وثيقة تخص المشروع كله) */
@@ -184,11 +217,13 @@ export interface SupervisionDocumentInput {
   effectiveDate?: string | null;
   /** تاريخ تسليم الموقع: إلزامي للنوع 2، واختياري للنوع 3 */
   siteHandoverDate?: string | null;
+  /** آخر يوم تعمل فيه لجنة الفض (فارغ = من الإعدادات)، أو مهلة الفائز في إخطار الترسية (إلزامي) */
+  validUntil?: string | null;
   /** الملاحظات، أو ملخص الورقة (إلزامي للأنواع 9–12) */
   summary?: string | null;
   /** من وقّع الورقة بترتيبهم؛ null في التعديل = بلا تغيير */
   people?: SupervisionPersonInput[] | null;
-  /** أعضاء اللجنة (للنوع 1 وحده) */
+  /** أعضاء اللجنة: لقرارات التشكيل وحدها */
   members?: SupervisionCommitteeMemberInput[] | null;
   rowVersion?: string | null;
 }

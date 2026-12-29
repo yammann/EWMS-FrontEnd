@@ -326,6 +326,7 @@ const SUPERVISION_PAGES: Record<string, string> = {
   SupervisionProject: '/supervision/projects',
   SupervisionContract: '/supervision/contracts',
   SupervisionVisit: '/supervision/visits',
+  SupervisionTender: '/supervision/tenders',
   // الإشعار لا يحمل نوع الوثيقة: مسار وسيط يقرأ نوعها ثم يفتح صفحته
   SupervisionDocument: '/supervision/open',
 };
@@ -388,6 +389,13 @@ export function notificationRoute(
         ? `${supervision}/${n.relatedEntityId}/acceptance`
         : '/notifications';
     }
+    // متابع المشروع قد لا يرى التعاقد، والإشعار لا يحمل رقم مشروعه
+    if (
+      n.relatedEntityType === 'SupervisionTender' &&
+      hasPermission &&
+      !hasPermission(AppPermission.ViewSupervisionTenders)
+    )
+      return '/notifications';
     const tab = SUPERVISION_TABS[n.type];
     return `${supervision}/${n.relatedEntityId}${tab ? `?tab=${tab}` : ''}`;
   }

@@ -19,10 +19,12 @@ const OWNER_KEYS: Record<SupervisionOwner, string> = {
   [SupervisionOwner.Contractor]: 'SupervisionContractor',
   [SupervisionOwner.Guarantee]: 'SupervisionGuarantee',
   [SupervisionOwner.Document]: 'SupervisionDocument',
+  [SupervisionOwner.Tender]: 'SupervisionTender',
+  [SupervisionOwner.Bid]: 'SupervisionBid',
 };
 
 /**
- * مرفقات سجل إشراف (مشروع، عقد، مقاول، كفالة، وثيقة) بجدول المرفقات المشترك: النوع يُختار قبل الرفع، والشرح والملاحظة
+ * مرفقات سجل إشراف (مشروع، عقد، وثيقة، عملية تعاقد، عرض…) بجدول المرفقات المشترك: النوع يُختار قبل الرفع، والشرح والملاحظة
  * المرتبطة يُعدَّلان بعده. الصيغ كالدراسات وتزيد عليها ملفات الخرائط والفيديو وصور آيفون (العمل ميداني).
  */
 @Component({

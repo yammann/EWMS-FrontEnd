@@ -61,6 +61,23 @@ describe('DocumentHeader', () => {
     expect(steps(open().el)).toEqual(['مسودة:done', 'صورة موقّعة:done', 'أرشفة:current']);
   });
 
+  it('وثيقة تعاقد: عمليتها مكان العقد، وقرار لجنة الفض بلا مشروع', () => {
+    const tender = { id: 3, number: 'TN-26-0001', title: 'توريد مولدات' };
+    const session = open({ contract: null, tender } as unknown as Partial<SupervisionDocument>);
+    expect(session.text()).toContain('عملية التعاقد');
+    expect(session.text()).toContain('توريد مولدات');
+    expect(session.text()).not.toContain('تخص المشروع كله');
+    TestBed.resetTestingModule();
+    const committee = open({
+      contract: null,
+      projectId: null,
+      projectCode: null,
+      projectName: null,
+    });
+    expect(committee.text()).toContain('كل عمليات التعاقد في الفرع');
+    expect(committee.text()).not.toContain('تخص المشروع كله');
+  });
+
   it('المؤرشفة تكتمل خطواتها', () => {
     expect(steps(open({ status: 3 }).el).every((s) => s.endsWith(':done'))).toBe(true);
   });

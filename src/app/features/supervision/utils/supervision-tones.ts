@@ -14,7 +14,10 @@ export type SupervisionStatusKind =
   | 'acceptance'
   | 'priority'
   | 'finding'
-  | 'followUp';
+  | 'followUp'
+  | 'tender'
+  | 'bid'
+  | 'complaint';
 
 /** لون كل حالة: الأزرق جارٍ، والبرتقالي ينتظر فعلاً، والأخضر منجز، والأحمر مشكلة */
 export const SUPERVISION_TONES: Record<SupervisionStatusKind, Record<number, StatusTone>> = {
@@ -41,4 +44,30 @@ export const SUPERVISION_TONES: Record<SupervisionStatusKind, Record<number, Sta
   priority: { 1: 'rejected', 2: 'draft' },
   finding: { 1: 'pending', 2: 'approved' },
   followUp: { 1: 'approved', 2: 'pending' },
+  // المسودة رمادية، والمعتمدة تنتظر الإعلان، ثم جارية حتى الترسية، ومهلة الاعتراض تنتظر انقضاءها
+  tender: {
+    1: 'draft',
+    2: 'pending',
+    3: 'noted',
+    4: 'noted',
+    5: 'noted',
+    6: 'pending',
+    7: 'noted',
+    8: 'approved',
+    9: 'approved',
+    10: 'rejected',
+    11: 'cancelled',
+  },
+  bid: {
+    1: 'pending',
+    2: 'noted',
+    3: 'rejected',
+    4: 'noted',
+    5: 'rejected',
+    6: 'approved',
+    7: 'noted',
+    8: 'draft',
+    9: 'cancelled',
+  },
+  complaint: { 1: 'pending', 2: 'approved', 3: 'rejected' },
 };

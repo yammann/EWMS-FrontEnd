@@ -228,7 +228,7 @@ export class DocumentFormDialog implements OnInit {
     const c = this.form.controls;
     d.people.forEach((p) => c.people.push(personForm(p), { emitEvent: false }));
     d.members.forEach((m) => c.members.push(memberForm(m), { emitEvent: false }));
-    c.projectId.reset(d.projectId, { emitEvent: false });
+    c.projectId.reset(d.projectId ?? 0, { emitEvent: false });
     this.form.patchValue({
       kind: d.kind,
       contractId: d.contract?.id ?? 0,

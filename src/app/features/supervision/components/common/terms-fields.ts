@@ -1,15 +1,8 @@
 import { Component, input } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
 import { TermsForm } from '../../utils/terms-form';
+import { NumberField, NumberFields } from './number-fields';
 
-interface TermField {
-  key: keyof TermsForm['controls'];
-  label: string;
-  unit: string;
-  hint?: string;
-  /** نص الخطأ يذكر الحد المقبول */
-  range: string;
-}
+type TermField = NumberField<keyof TermsForm['controls']>;
 
 const PENALTY: TermField[] = [
   {
@@ -68,34 +61,14 @@ const SECURITY: TermField[] = [
 /** حقول الشروط المالية والمدد: غرامة التأخير ثم الضمانات. النموذج نفسه في إعدادات الفرع وفي العقد. */
 @Component({
   selector: 'app-supervision-terms-fields',
-  imports: [ReactiveFormsModule],
-  styleUrls: [
-    '../../../../shared/styles/form-sections.scss',
-    '../../../../shared/styles/data-tools.scss',
-  ],
-  styles: [
-    `
-    :host { display: grid; gap: 18px; }
-    .form-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 14px; }
-    .with-unit { display: flex; align-items: center; gap: 8px; }
-    .with-unit input { min-width: 0; }
-    .unit { flex: none; min-width: 2.2em; color: var(--ink-500); font-size: var(--text-base); }
-  `,
-  ],
+  imports: [NumberFields],
+  styleUrls: ['../../../../shared/styles/form-sections.scss'],
+  styles: [`:host { display: grid; gap: 18px; }`],
   template: `
     @for (section of sections; track section.title) {
-      <section class="form-section" [formGroup]="group()">
+      <section class="form-section">
         <h3>{{ section.title }}</h3>
-        <div class="form-grid-4">
-          @for (f of section.fields; track f.key) {
-            @let control = group().controls[f.key];
-            <label class="form-field"><span class="form-label">{{ f.label }}</span>
-              <span class="with-unit"><input autocomplete="off" type="number" min="0" step="any" [formControlName]="f.key"><span class="unit">{{ f.unit }}</span></span>
-              @if (control.touched && control.invalid) { <small class="form-error">{{ f.range }}</small> }
-              @else if (f.hint) { <small class="hint">{{ f.hint }}</small> }
-            </label>
-          }
-        </div>
+        <app-number-fields [group]="group()" [fields]="section.fields" />
       </section>
     }`,
 })

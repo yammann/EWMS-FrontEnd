@@ -19,9 +19,11 @@ import { ToastService } from '@shared/ui/toast.service';
 import { latestRequest, trackRequest } from '@shared/ui/track-request';
 import { SupervisionSettingsService } from '../../data-access/supervision-settings.service';
 import { SupervisionSettings } from '../../data-access/supervision.models';
+import { ContractingForm, contractingForm, contractingValue } from '../../utils/contracting-form';
 import { orgBranches } from '../../utils/org-branches';
 import { formReady } from '../../utils/reveal-invalid';
 import { termsForm, termsValue } from '../../utils/terms-form';
+import { NumberField, NumberFields } from '../common/number-fields';
 import { SupervisionTermsFields } from '../common/terms-fields';
 
 const days = (min: number, max: number, ...more: ValidatorFn[]) =>
@@ -32,6 +34,58 @@ const days = (min: number, max: number, ...more: ValidatorFn[]) =>
     integer,
     ...more,
   ]);
+
+const CONTRACTING: NumberField<keyof ContractingForm['controls']>[] = [
+  {
+    key: 'minAnnouncementDays',
+    label: 'أقل مدة للإعلان',
+    unit: 'يوم',
+    hint: 'مدة أقصر منها تحتاج سبباً مكتوباً.',
+    range: 'عدد أيام صحيح بين 0 و365',
+  },
+  {
+    key: 'offerValidityDays',
+    label: 'التزام العارض بعرضه',
+    unit: 'يوم',
+    hint: 'بعد آخر يوم لتقديم العروض.',
+    range: 'عدد أيام صحيح بين 0 و365',
+  },
+  {
+    key: 'docsPassScore',
+    label: 'حد نجاح الوثائق',
+    unit: 'علامة',
+    hint: 'من مجموع علامات معاييرها.',
+    range: 'علامة بين 0 و500، بمنزلتين على الأكثر',
+  },
+  {
+    key: 'technicalPassScore',
+    label: 'حد نجاح العرض الفني',
+    unit: 'علامة',
+    hint: 'للعمليات متعددة المراحل.',
+    range: 'علامة بين 0 و500، بمنزلتين على الأكثر',
+  },
+  {
+    key: 'technicalWeightPercent',
+    label: 'وزن العلامة الفنية',
+    unit: '%',
+    hint: 'للعمليات متعددة المراحل، والباقي للسعر.',
+    range: 'نسبة بين 0 و100، بمنزلتين على الأكثر',
+  },
+  {
+    key: 'objectionDays',
+    label: 'مهلة الاعتراض',
+    unit: 'يوم',
+    hint: 'بين النتائج الفنية وفتح المالي. 0 = بلا مهلة.',
+    range: 'عدد أيام صحيح بين 0 و90',
+  },
+  {
+    key: 'committeeValidityMonths',
+    label: 'مدة عمل لجنة الفض',
+    unit: 'شهر',
+    hint: 'من تاريخ قرار تشكيلها.',
+    range: 'عدد أشهر صحيح بين 1 و60',
+  },
+];
 
 /** التنبيه الثاني أقرب إلى الانتهاء من الأول */
 const secondBeforeFirst: ValidatorFn = (group) => {
@@ -50,6 +104,7 @@ const secondBeforeFirst: ValidatorFn = (group) => {
     Alert,
     EmptyState,
     Icon,
+    NumberFields,
     PageForm,
     SearchSelect,
     SelectOption,
@@ -79,6 +134,7 @@ export class SupervisionTermsPanel {
   private latest = latestRequest();
 
   branches = orgBranches();
+  readonly contractingFields = CONTRACTING;
   /** 0 = فرعي؛ من يتصفح المؤسسة يختار */
   branchId = signal(0);
 
@@ -95,6 +151,7 @@ export class SupervisionTermsPanel {
       visitEntryDays: days(1, 60),
       guaranteeFirstAlertDays: days(1, 365),
       guaranteeSecondAlertDays: days(0, 364),
+      contracting: contractingForm(),
     },
     secondBeforeFirst,
   );
@@ -139,6 +196,7 @@ export class SupervisionTermsPanel {
       visitEntryDays: v.visitEntryDays!,
       guaranteeFirstAlertDays: v.guaranteeFirstAlertDays!,
       guaranteeSecondAlertDays: v.guaranteeSecondAlertDays!,
+      contracting: contractingValue(this.form.controls.contracting),
       rowVersion: current.rowVersion,
     };
     trackRequest(this.service.update(body), this.saving, this.saveError, (saved) => {

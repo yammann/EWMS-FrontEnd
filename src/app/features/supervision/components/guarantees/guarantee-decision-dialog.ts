@@ -49,7 +49,7 @@ const TEXTS: Record<number, { heading: string; done: string; hint: string }> = {
   ],
   template: `
     @let g = guarantee();
-    <app-modal [heading]="texts().heading" [subheading]="g.contractTitle" [busy]="saving()" (closed)="closed.emit()">
+    <app-modal [heading]="texts().heading" [subheading]="g.contractTitle ?? g.contractorName" [busy]="saving()" (closed)="closed.emit()">
       <form [formGroup]="form" (ngSubmit)="save()">
         <div class="modal-body form-stack">
           <app-alert [message]="error()" />
@@ -62,7 +62,7 @@ const TEXTS: Record<number, { heading: string; done: string; hint: string }> = {
           <label class="form-field"><span class="form-label">السبب @if (!needsReason()) { <small class="hint">(اختياري)</small> }</span>
             <textarea rows="3" formControlName="reason" maxlength="500"></textarea>
             @if (form.controls.reason.touched && form.controls.reason.invalid) { <small class="form-error">اكتب السبب</small> }
-            @else if (status() === released && g.releaseNeedsReason) { <small class="hint">العقد لم يُستلم نهائياً، فالإفراج عن تأمينه النهائي يحتاج سبباً.</small> }</label>
+            @else if (status() === released && g.releaseNeedsReason) { <small class="hint">{{ g.bidId ? 'العرض ما زال في العملية، فالإفراج عن تأمينه يحتاج سبباً.' : 'العقد لم يُستلم نهائياً، فالإفراج عن تأمينه النهائي يحتاج سبباً.' }}</small> }</label>
         </div>
         <app-form-actions [busy]="saving()" [label]="texts().heading" (dismissed)="closed.emit()" />
       </form>

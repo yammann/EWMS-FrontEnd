@@ -6,12 +6,13 @@
     </app-document-header>
     <app-alert [message]="page.actionError()" />
 
-    @if (d.effectiveDate || d.siteHandoverDate || d.summary) {
+    @if (d.effectiveDate || d.siteHandoverDate || d.validUntil || d.summary) {
       <section class="panel">
         <div class="panel-heading"><h2>التفاصيل</h2></div>
         <dl class="facts">
           @if (d.effectiveDate) { <div><dt>{{ d.kind === kindOf.Commencement ? 'المباشرة المعتمدة' : d.kind === kindOf.EndOfWorks ? 'انتهاء الأعمال الفعلي' : 'التاريخ المعتمد' }}</dt><dd>{{ d.effectiveDate | date:'yyyy/MM/dd' }}</dd></div> }
           @if (d.siteHandoverDate) { <div><dt>{{ d.kind === kindOf.SiteReceipt ? 'استلام الموقع' : 'تسليم الموقع' }}</dt><dd>{{ d.siteHandoverDate | date:'yyyy/MM/dd' }}</dd></div> }
+          @if (d.validUntil) { <div><dt>{{ d.tender ? 'مهلة استكمال التعاقد' : 'تعمل اللجنة حتى' }}</dt><dd>{{ d.validUntil | date:'yyyy/MM/dd' }}</dd></div> }
           @if (d.summary) { <div class="wide"><dt>الملخص والملاحظات</dt><dd>{{ d.summary }}</dd></div> }
         </dl>
       </section>
