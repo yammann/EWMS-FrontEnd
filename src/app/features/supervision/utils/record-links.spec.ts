@@ -53,13 +53,4 @@ describe('record links of the monitoring pages', () => {
       expect(accepted, `kind ${kind}`).toContain(opening[0]);
     }
   });
-
-  it('opens a document to whoever is asked to sign it, without its view permission', () => {
-    const signer = can(AppPermission.SignSupervisionAsContracts);
-    const award = { id: 9, kind: DocumentKind.TenderAward };
-    expect(documentRecordLink(signer, award)).toBeNull();
-    expect(documentRecordLink(signer, award, true)).toEqual({
-      path: ['/supervision/tender-awards', 9],
-    });
-  });
 });

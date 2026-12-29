@@ -44,6 +44,13 @@ export const SUPERVISION_ROUTES: Routes = [
     path: 'supervision',
     children: [
       {
+        path: 'monitoring',
+        canActivate: [permissionGuard],
+        data: { permission: AppPermission.ViewSupervisionContractingDashboard },
+        loadComponent: () =>
+          import('./pages/monitoring-page/monitoring-page').then((m) => m.MonitoringPage),
+      },
+      {
         path: 'projects',
         canActivate: [permissionGuard],
         data: { anyPermission: SUPERVISION_PROJECTS_PAGE },

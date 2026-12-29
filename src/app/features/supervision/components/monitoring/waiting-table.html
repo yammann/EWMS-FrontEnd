@@ -1,0 +1,27 @@
+<div class="table-wrap"><table>
+  <thead><tr><th>المعاملة</th><th>المشروع</th><th>الخطوة</th><th>عند من</th><th>تنتظر</th><th>التأخر</th></tr></thead>
+  <tbody>
+    @for (w of rows(); track w.key) {
+      <tr>
+        <td><app-record-anchor [to]="w.link" [label]="w.name" />
+          <span class="wrap block">{{ w.title }}</span>
+          @if (w.contractorName) { <span class="sub">{{ w.contractorName }}</span> }</td>
+        <td class="wrap">{{ w.projectName ?? '—' }}@if (w.projectCode) { <span class="sub mono">{{ w.projectCode }}</span> }@if (showBranch()) { <span class="sub">{{ w.branchName }}</span> }</td>
+        <td class="wrap">{{ w.stepName }}
+          @if (w.paper) { <span class="sub">{{ w.paper }} <app-record-anchor [to]="w.paperLink" [label]="w.documentNumber ?? ''" /></span> }</td>
+        <td class="wrap">
+          @if (w.responsible.length) {
+            <ul class="people">
+              @for (p of w.responsible; track $index) { <li>{{ p.name }}@if (p.capacity) {<span class="sub">، {{ p.capacity }}</span>}</li> }
+              @if (w.others > 0) { <li class="sub">ومعهم {{ w.others }}</li> }
+            </ul>
+          } @else { <span class="missing">لا أحد يملك هذه الصلاحية</span> }
+        </td>
+        <td class="nowrap">{{ sinceDays(w.days) }}<span class="sub">{{ w.since | date:'yyyy/MM/dd' }}</span></td>
+        <td class="nowrap">
+          @if (w.isLate) { <strong class="late">{{ daysAr(w.days - w.targetDays) }}</strong> } @else { ضمن المهلة }
+          <span class="sub">المهلة: {{ daysAr(w.targetDays) }}</span></td>
+      </tr>
+    }
+  </tbody>
+</table></div>

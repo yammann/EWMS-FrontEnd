@@ -1,0 +1,72 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.as-of {
+  color: var(--ink-500);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.export {
+  margin-inline-start: auto;
+}
+
+/* الخطوات بترتيب حدوثها: عدد كل خطوة فوق اسمها، والفارغة باهتة */
+.stages-title {
+  margin: 0 0 10px;
+  font-size: var(--text-base);
+  color: var(--ink-700);
+}
+.stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stages + .stages-title {
+  margin-top: 20px;
+}
+.stage {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-md);
+  color: var(--ink-700);
+  text-decoration: none;
+}
+.stage strong {
+  color: var(--ink-900);
+  font-size: var(--text-3xl);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stage span {
+  font-size: var(--text-sm);
+}
+a.stage:hover {
+  border-color: var(--brand-300);
+  background: var(--brand-50);
+}
+a.stage:focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: 2px;
+}
+.empty .stage,
+.empty .stage strong {
+  color: var(--ink-400);
+}
+@media (max-width: 620px) {
+  .stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .export {
+    margin-inline-start: 0;
+  }
+}

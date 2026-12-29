@@ -1,4 +1,4 @@
-import { countAr } from '@core/utils/arabic-count';
+import { countAr, daysAr } from '@core/utils/arabic-count';
 
 /** أعداد سجلات الإشراف بصياغتها العربية: عقد واحد، عقدان، 3 عقود… */
 export const contractsAr = (n: number) =>
@@ -37,3 +37,11 @@ export const surveysAr = (n: number) =>
     few: 'محاضر حصر',
     many: 'محضر حصر',
   });
+
+/** المثنى مجرور بعد «منذ» و«بعد»: يومين، لا يومان */
+const daysAfter = (word: string, n: number) =>
+  n === 0 ? 'اليوم' : `${word} ${n === 2 ? 'يومين' : daysAr(n)}`;
+/** اليوم، منذ يومين، منذ 12 يوماً */
+export const sinceDays = (n: number) => daysAfter('منذ', n);
+/** اليوم، بعد يومين، بعد 12 يوماً */
+export const inDays = (n: number) => daysAfter('بعد', n);

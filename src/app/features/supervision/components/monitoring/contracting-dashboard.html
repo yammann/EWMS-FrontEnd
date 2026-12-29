@@ -1,0 +1,89 @@
+<div class="filters"><div class="filters-row">
+  @if (branches().length) {
+    <app-select [value]="branchId()" #b (change)="branchId.set(+b.value)" aria-label="فرع الإشراف">
+      <option value="0">كل الفروع</option>
+      @for (x of branches(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+    </app-select>
+  }
+  <label class="inline-field">المواعيد خلال
+    <app-select [value]="days()" #h (change)="days.set(+h.value)" aria-label="مدى المواعيد">
+      @for (n of horizons; track n) { <option [value]="n">{{ daysAr(n) }}</option> }
+    </app-select></label>
+  @if (data(); as d) { <span class="as-of">كما هي الآن: {{ d.asOf | date:'yyyy/MM/dd HH:mm' }}</span> }
+  @if (can().exportStalled) { <a class="btn btn-ghost btn-sm export" routerLink="/reports/supervision-stalled" [queryParams]="exportQuery()" title="المعاملات المتأخرة في مركز التقارير: Excel أو طباعة">تصدير المتأخرة</a> }
+</div></div>
+
+<app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+@if (data(); as d) {
+  <section class="stat-row" aria-label="ملخص المتابعة">
+    <app-stat-tile label="عمليات مفتوحة" icon="mail" [value]="d.tendersTotal" hint="من الطلب إلى الترسية" />
+    <app-stat-tile label="عقود لم تُباشَر" icon="docText" [value]="d.contractsTotal" hint="من الإعداد إلى أمر المباشرة" />
+    <app-stat-tile label="معاملات متأخرة" icon="hourglass" [value]="d.lateTotal" [hint]="'من ' + d.waitingTotal + ' تنتظر خطوة'" [tone]="d.lateTotal ? 'red' : 'green'" [alert]="d.lateTotal > 0" />
+    <app-stat-tile label="مواعيد فاتت" icon="alarm" [value]="d.overdueDeadlines" [hint]="'والقادمة خلال ' + daysAr(d.horizonDays) + ': ' + (d.deadlinesTotal - d.overdueDeadlines)" [tone]="d.overdueDeadlines ? 'red' : 'green'" [alert]="d.overdueDeadlines > 0" />
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><div><h2>أين تقف المعاملات</h2>
+      <p>اضغط أي عدد لفتح قائمته. تشمل الأعداد المشاريع المعلّقة، وهذه لا تُحسب متأخرة.</p></div></div>
+    <ng-template #cell let-s><strong>{{ s.count }}</strong><span>{{ s.statusName }}</span></ng-template>
+    @for (group of stages(); track group.title) {
+      <h3 class="stages-title">{{ group.title }} <span class="count">({{ group.total }})</span></h3>
+      <ol class="stages">
+        @for (s of group.items; track s.status) {
+          <li [class.empty]="!s.count">
+            @if (s.link) { <a class="stage" [routerLink]="s.link" [queryParams]="s.query"><ng-container [ngTemplateOutlet]="cell" [ngTemplateOutletContext]="{ $implicit: s }" /></a> }
+            @else { <span class="stage"><ng-container [ngTemplateOutlet]="cell" [ngTemplateOutletContext]="{ $implicit: s }" /></span> }
+          </li>
+        }
+      </ol>
+    }
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><div><h2>المتأخرة @if (d.lateTotal) { <span class="count">({{ d.lateTotal }})</span> }</h2>
+      <p>ما تجاوز مهلة خطوته، والأقدم أولاً.</p></div></div>
+    @if (d.stalled.length) { <app-waiting-table [items]="d.stalled" [showBranch]="branches().length > 0 && !branchId()" /> }
+    @else { <app-empty-state>لا معاملات متأخرة.</app-empty-state> }
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><div><h2>المواعيد @if (d.deadlinesTotal) { <span class="count">({{ d.deadlinesTotal }})</span> }</h2>
+      <p>ما فات ولم يُعالَج، ثم القادم خلال {{ daysAr(d.horizonDays) }}.@if (d.deadlinesTotal > d.deadlines.length) {<span> تُعرض أول {{ d.deadlines.length }}.</span>}</p></div></div>
+    @if (deadlines().length) {
+      <div class="table-wrap"><table>
+        <thead><tr><th>الموعد</th><th>التاريخ</th><th>المعاملة</th><th>المشروع</th></tr></thead>
+        <tbody>
+          @for (x of deadlines(); track x.key) {
+            <tr>
+              <td class="wrap"><strong>{{ x.kindName }}</strong></td>
+              <td class="nowrap"><span [class.late]="x.isOverdue">{{ x.due }}</span><span class="sub">{{ x.dueDate | date:(x.kind === 1 ? 'yyyy/MM/dd HH:mm' : 'yyyy/MM/dd') }}</span></td>
+              <td><app-record-anchor [to]="x.link" [label]="x.name" /><span class="wrap block">{{ x.title }}</span></td>
+              <td class="wrap">{{ x.projectName ?? '—' }}@if (x.projectCode) { <span class="sub mono">{{ x.projectCode }}</span> }</td>
+            </tr>
+          }
+        </tbody>
+      </table></div>
+    } @else { <app-empty-state>لا مواعيد فائتة ولا قادمة خلال هذه المدة.</app-empty-state> }
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><div><h2>التأمينات المحجوزة</h2><p>كل عملة في سطرها.</p></div></div>
+    @if (guarantees().length) {
+      <div class="table-wrap"><table>
+        <thead><tr><th>التأمين</th><th>كل المحجوز</th><th>تنتهي خلال {{ daysAr(d.horizonDays) }}</th><th>انتهت وما زالت لازمة</th><th>لم تعد لازمة، تنتظر الإفراج</th></tr></thead>
+        <tbody>
+          @for (g of guarantees(); track g.key) {
+            <tr>
+              <td>@if (can().viewGuarantees) { <a class="number" routerLink="/supervision/contracts" [queryParams]="g.query">{{ g.kindName }}</a> } @else { <span class="cell-strong">{{ g.kindName }}</span> }
+                <span class="sub">{{ g.currencyName }}</span></td>
+              @for (a of g.amounts; track a.key) {
+                <td class="num nowrap">@if (a.count) { <strong [class]="a.tone">{{ a.count }}</strong><span class="sub">{{ a.amount | amount:g.currency }}</span> } @else { <span class="muted">—</span> }</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table></div>
+    } @else { <app-empty-state>لا تأمينات محجوزة.</app-empty-state> }
+  </section>
+} @else if (loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }

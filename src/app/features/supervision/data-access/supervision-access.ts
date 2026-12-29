@@ -25,6 +25,10 @@ export class SupervisionAccess {
       /** نظرة المؤسسة: يختار الفرع في الفلاتر وعند الإضافة */
       orgWide: has(AppPermission.ViewOrganizationDashboard),
 
+      /** اللوحة والمعاملات المنتظرة */
+      viewDashboard: has(AppPermission.ViewSupervisionContractingDashboard),
+      exportStalled: has(AppPermission.ExportSupervisionStalledReport),
+
       viewReadyStudies: this.auth.hasAnyPermission(SUPERVISION_READY_STUDIES),
       viewProjects: has(AppPermission.ViewSupervisionProjects),
       createProject: has(AppPermission.CreateSupervisionProject),

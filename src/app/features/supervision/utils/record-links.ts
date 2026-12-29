@@ -27,15 +27,14 @@ const DOCUMENT_VIEW: Record<number, keyof Can> = {
   [DocumentKind.TenderAward]: 'viewTenders',
 };
 
-/** صفحة الوثيقة لمن يعرض نوعها أو ينتظر توقيعه عليها؛ null = يظهر اسمها بلا رابط */
+/**
+ * صفحة الوثيقة لمن يعرض نوعها؛ null = يظهر اسمها بلا رابط. (من ينتظر توقيعه عليها وحده يصل إليها من «بانتظار توقيعي»)
+ */
 export const documentRecordLink = (
   can: Can,
   doc: { id: number; kind: number },
-  signing = false,
 ): RecordLink | null =>
-  can[DOCUMENT_VIEW[doc.kind] ?? 'viewGeneralDocuments'] || (signing && can.sign)
-    ? { path: documentLink(doc) }
-    : null;
+  can[DOCUMENT_VIEW[doc.kind] ?? 'viewGeneralDocuments'] ? { path: documentLink(doc) } : null;
 
 /** صفحة عملية أو عقد أو تأمين يذكرها سطر متابعة؛ null = لا يملك المستخدم صفحتها فيظهر اسمها بلا رابط */
 export function recordLink(can: Can, type: number, id: number): RecordLink | null {

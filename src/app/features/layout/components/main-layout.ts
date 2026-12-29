@@ -307,6 +307,11 @@ export class MainLayout {
             icon: 'pencil',
             badge: this.signingQueue.count(),
           },
+          can(AppPermission.ViewSupervisionContractingDashboard) && {
+            path: '/supervision/monitoring',
+            label: 'متابعة التعاقد',
+            icon: 'chart',
+          },
           canAny(SUPERVISION_PROJECTS_PAGE) && {
             path: '/supervision/projects',
             label: 'مشاريع الإشراف',
