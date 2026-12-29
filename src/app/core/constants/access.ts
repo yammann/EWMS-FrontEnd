@@ -600,6 +600,11 @@ export const SUPERVISION_READY_STUDIES: readonly AppPermissionName[] = [
   AppPermission.ViewStudiesReadyForExecution,
   AppPermission.CreateSupervisionProject,
 ];
+/** صفحة «متابعة التعاقد» بتبويباتها: اللوحة والمعاملات المنتظرة بصلاحية، والمؤشرات بأخرى */
+export const SUPERVISION_MONITORING_PAGE: readonly AppPermissionName[] = [
+  AppPermission.ViewSupervisionContractingDashboard,
+  AppPermission.ViewSupervisionIndicators,
+];
 /** صفحة «المشاريع» في الإشراف بتبويبيها: المشاريع، وجاهز للتنفيذ */
 export const SUPERVISION_PROJECTS_PAGE: readonly AppPermissionName[] = [
   AppPermission.ViewSupervisionProjects,

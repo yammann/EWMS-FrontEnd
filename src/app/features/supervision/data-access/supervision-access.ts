@@ -28,6 +28,8 @@ export class SupervisionAccess {
       /** اللوحة والمعاملات المنتظرة */
       viewDashboard: has(AppPermission.ViewSupervisionContractingDashboard),
       exportStalled: has(AppPermission.ExportSupervisionStalledReport),
+      viewIndicators: has(AppPermission.ViewSupervisionIndicators),
+      exportIndicators: has(AppPermission.ExportSupervisionIndicatorsReport),
 
       viewReadyStudies: this.auth.hasAnyPermission(SUPERVISION_READY_STUDIES),
       viewProjects: has(AppPermission.ViewSupervisionProjects),

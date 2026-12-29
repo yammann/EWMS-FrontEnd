@@ -6,6 +6,7 @@ import {
   SUPERVISION_CONTRACTS_PAGE,
   SUPERVISION_DOCUMENTS_VIEW,
   SUPERVISION_DOCUMENT_READ,
+  SUPERVISION_MONITORING_PAGE,
   SUPERVISION_PROJECTS_PAGE,
   SUPERVISION_SETTINGS_PAGE,
   SUPERVISION_SIGN,
@@ -46,7 +47,7 @@ export const SUPERVISION_ROUTES: Routes = [
       {
         path: 'monitoring',
         canActivate: [permissionGuard],
-        data: { permission: AppPermission.ViewSupervisionContractingDashboard },
+        data: { anyPermission: SUPERVISION_MONITORING_PAGE },
         loadComponent: () =>
           import('./pages/monitoring-page/monitoring-page').then((m) => m.MonitoringPage),
       },

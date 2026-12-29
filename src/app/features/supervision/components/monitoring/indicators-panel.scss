@@ -1,0 +1,64 @@
+:host,
+.sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.export {
+  margin-inline-start: auto;
+}
+.compared {
+  margin: 0;
+  color: var(--ink-600);
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+}
+.compared strong {
+  color: var(--warning-700);
+}
+.sections {
+  transition: opacity 0.15s ease;
+}
+.sections.stale {
+  opacity: 0.6;
+}
+
+/* أعمدة بعرض واحد في كل الأقسام، فتُقرأ أرقامها على استقامة واحدة */
+table {
+  table-layout: fixed;
+  min-width: 620px;
+}
+th:first-child {
+  width: 46%;
+}
+.expand {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.expand app-icon {
+  flex: none;
+  margin-top: 5px;
+  transition: transform 0.15s ease;
+}
+.expand[aria-expanded='true'] app-icon {
+  transform: rotate(180deg);
+}
+/* يستقيم الاسم مع ما يسبقه سهم */
+.plain {
+  padding-inline-start: 22px;
+}
+.change.good {
+  color: var(--brand-700);
+}
+.change.bad {
+  color: var(--danger-700);
+}
+.details td {
+  background: var(--surface-alt);
+}
+@media (max-width: 620px) {
+  .export {
+    margin-inline-start: 0;
+  }
+}

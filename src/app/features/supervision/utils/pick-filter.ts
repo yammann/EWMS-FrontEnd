@@ -2,6 +2,7 @@ import { computed, effect, inject, signal, untracked } from '@angular/core';
 import { Observable, map, tap } from 'rxjs';
 import { SelectItem, SelectSearch } from '@shared/ui/search-select';
 import { SupervisionAccess } from '../data-access/supervision-access';
+import { SupervisionContractorsService } from '../data-access/supervision-contractors.service';
 import { SupervisionProjectsService } from '../data-access/supervision-projects.service';
 import { projectLabel } from './supervision-format';
 
@@ -57,5 +58,16 @@ export function projectFilter() {
     (term) => service.list({ search: term || null }).pipe(map((r) => r.items.map(named))),
     (id) => service.get(id).pipe(map(named)),
     () => can().viewProjects,
+  );
+}
+
+/** كل المقاولين، ومنهم الموقوف */
+export function contractorFilter() {
+  const service = inject(SupervisionContractorsService);
+  const can = inject(SupervisionAccess).can;
+  return new PickFilter(
+    (term) => service.options(term),
+    (id) => service.get(id),
+    () => can().viewContractors,
   );
 }

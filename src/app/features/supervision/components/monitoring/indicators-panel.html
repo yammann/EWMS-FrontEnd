@@ -1,0 +1,77 @@
+<div class="filters">
+  <div class="filters-row">
+    <div class="segmented" role="group" aria-label="الفترة">
+      @for (p of periods; track p.id) { <button type="button" [class.on]="period() === p.id" [attr.aria-pressed]="period() === p.id" (click)="pick(p)">{{ p.label }}</button> }
+    </div>
+    <label class="inline-field">من <app-date-input #f [value]="range().from" [max]="range().to" (change)="setFrom(f.value)" aria-label="من تاريخ" /></label>
+    <label class="inline-field">إلى <app-date-input #t [value]="range().to" [min]="range().from" (change)="setTo(t.value)" aria-label="إلى تاريخ" /></label>
+    @if (can().exportIndicators) { <a class="btn btn-ghost btn-sm export" routerLink="/reports/supervision-indicators" [queryParams]="exportQuery()" title="بالفترة والفلاتر نفسها في مركز التقارير: Excel أو طباعة">تصدير</a> }
+  </div>
+  <div class="filters-row">
+    @if (project.shown()) {
+      <app-select [value]="project.id()" #p (change)="project.id.set(+p.value)" [searchWith]="project.search" [selectedLabel]="project.label()" emptyOption="كل المشاريع" [emptyValue]="0" searchPlaceholder="كود المشروع أو اسمه" aria-label="المشروع" />
+    }
+    @if (paths().length) {
+      <app-select [value]="path()" #h (change)="path.set(+h.value)" aria-label="المسار">
+        <option value="0">كل المسارات</option>
+        @for (x of paths(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+      </app-select>
+    }
+    @if (contractor.shown()) {
+      <app-select [value]="contractor.id()" #c (change)="contractor.id.set(+c.value)" [searchWith]="contractor.search" [selectedLabel]="contractor.label()" emptyOption="كل المقاولين" [emptyValue]="0" searchPlaceholder="اسم المقاول أو شركته" aria-label="المقاول" />
+    }
+    @if (parties().length || party()) {
+      <app-select [value]="party()" #r (change)="party.set(r.value)" [selectedLabel]="party()" aria-label="الجهة الطالبة">
+        <option value="">كل الجهات الطالبة</option>
+        @for (x of parties(); track x) { <option [value]="x">{{ x }}</option> }
+      </app-select>
+    }
+    @if (branches().length) {
+      <app-select [value]="branchId()" #b (change)="branchId.set(+b.value)" aria-label="فرع الإشراف">
+        <option value="0">كل الفروع</option>
+        @for (x of branches(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+      </app-select>
+    }
+    @if (hasFilter()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">مسح الفلاتر</button> }
+  </div>
+</div>
+
+<app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+@if (data(); as d) {
+  <p class="compared">
+    من {{ d.from | date:'yyyy/MM/dd' }} إلى {{ d.to | date:'yyyy/MM/dd' }}، مقارنةً بما بين {{ d.previousFrom | date:'yyyy/MM/dd' }} و{{ d.previousTo | date:'yyyy/MM/dd' }}.
+    @if (remaining(); as left) { <strong>لم تنتهِ الفترة بعد (بقي {{ daysAr(left) }})، والسابقة كاملة، فقد تبدو الأرقام متراجعة.</strong> }
+  </p>
+  <div class="sections" [class.stale]="loading()" [attr.aria-busy]="loading()">
+    @for (s of sections(); track s.key) {
+      <section class="panel" [attr.aria-labelledby]="'section-' + s.key">
+        <div class="panel-heading"><h2 [id]="'section-' + s.key">{{ s.title }}</h2></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>المؤشر</th><th>القيمة</th><th>الفترة السابقة</th><th>التغيّر</th></tr></thead>
+          <tbody>
+            @for (r of s.rows; track r.id) {
+              @let open = opened().has(r.id);
+              <tr>
+                <td class="wrap">
+                  @if (r.indicator.items.length) {
+                    <button type="button" class="link-btn expand" [attr.aria-expanded]="open" [attr.aria-controls]="open ? r.id : null" (click)="toggle(r.id)"><app-icon name="chevron" [size]="14" />{{ r.indicator.label }}</button>
+                  } @else { <span class="plain">{{ r.indicator.label }}</span> }
+                </td>
+                <td class="num nowrap"><strong>{{ r.value }}</strong></td>
+                @if (r.previous === null) { <td colspan="2" class="muted">الآن، لا يتبع الفترة</td> }
+                @else {
+                  <td class="num nowrap">{{ r.previous }}</td>
+                  <td class="nowrap">@if (r.change; as c) { <span [class]="'change ' + c.tone">{{ c.text }}</span> } @else { <span class="muted">—</span> }</td>
+                }
+              </tr>
+              @if (open && r.indicator.items.length) {
+                <tr class="details" [id]="r.id"><td colspan="4"><app-indicator-bars [indicator]="r.indicator" /></td></tr>
+              }
+            }
+          </tbody>
+        </table></div>
+      </section>
+    } @empty { <app-empty-state panel>لا مؤشرات لهذه الفلاتر.</app-empty-state> }
+  </div>
+} @else if (loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }

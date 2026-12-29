@@ -49,6 +49,7 @@ import {
   SUPERVISION_ACCEPTANCES_PAGE,
   SUPERVISION_CONTRACTS_PAGE,
   SUPERVISION_DOCUMENTS_VIEW,
+  SUPERVISION_MONITORING_PAGE,
   SUPERVISION_PROJECTS_PAGE,
   SUPERVISION_SETTINGS_PAGE,
   SUPERVISION_SIGN,
@@ -307,7 +308,7 @@ export class MainLayout {
             icon: 'pencil',
             badge: this.signingQueue.count(),
           },
-          can(AppPermission.ViewSupervisionContractingDashboard) && {
+          canAny(SUPERVISION_MONITORING_PAGE) && {
             path: '/supervision/monitoring',
             label: 'متابعة التعاقد',
             icon: 'chart',

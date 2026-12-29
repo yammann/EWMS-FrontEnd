@@ -1,6 +1,8 @@
 import {
   SupervisionContractingDashboard,
   SupervisionDeadline,
+  SupervisionIndicator,
+  SupervisionIndicators,
   SupervisionWaiting,
 } from '../data-access/supervision.models';
 
@@ -94,4 +96,36 @@ export const dashboardSample = (
     },
   ],
   ...changes,
+});
+
+export const indicatorSample = (
+  changes: Partial<SupervisionIndicator> = {},
+): SupervisionIndicator => ({
+  key: 'announced',
+  label: 'عمليات أُعلن عنها',
+  unit: 'count',
+  currency: null,
+  currencyName: null,
+  value: 8,
+  previous: 5,
+  changePercent: 60,
+  isSnapshot: false,
+  higherIsBetter: null,
+  items: [{ label: 'مناقصة', value: 3, previous: 1 }],
+  ...changes,
+});
+
+export const indicatorsSample = (
+  indicators: SupervisionIndicator[] = [indicatorSample()],
+): SupervisionIndicators => ({
+  from: '2026-12-01T00:00:00',
+  to: '2026-12-31T00:00:00',
+  previousFrom: '2026-11-01T00:00:00',
+  previousTo: '2026-11-30T00:00:00',
+  branchId: 6,
+  branchName: 'فرع الإشراف',
+  sections: [
+    { key: 'tenders', title: 'الطرح والعروض', indicators },
+    { key: 'performance', title: 'الأداء', indicators: [] },
+  ],
 });
