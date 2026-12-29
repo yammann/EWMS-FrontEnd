@@ -30,7 +30,7 @@ import { PersonForm, personForm } from '../../utils/people-form';
       @if (hint()) { <p class="hint">{{ hint() }}</p> }
       <div class="rows">
         @for (row of drawn(); track row; let i = $index) {
-          <fieldset class="row" [class.committee]="committee()" [formGroup]="row">
+          <fieldset class="row" [class.committee]="withRoles()" [formGroup]="row">
             <label class="form-field"><span class="form-label">الاسم</span>
               <app-select formControlName="userId">
                 <option [ngValue]="0">اسم من خارج القائمة</option>
@@ -42,7 +42,7 @@ import { PersonForm, personForm } from '../../utils/people-form';
               }</label>
             <label class="form-field"><span class="form-label">{{ committee() ? 'الصفة الوظيفية' : 'الصفة' }}</span>
               <input autocomplete="off" formControlName="title" maxlength="150"></label>
-            @if (committee()) {
+            @if (withRoles()) {
               <label class="form-field"><span class="form-label">الدور</span>
                 <app-select formControlName="role">@for (r of roles(); track r.value) { <option [ngValue]="r.value">{{ r.name }}</option> }</app-select></label>
             }
@@ -75,12 +75,14 @@ export class PeopleFields {
   hint = input('');
   max = input.required<number>();
   committee = input(false, { transform: booleanAttribute });
-  /** أدوار تقبلها هذه اللجنة: المنظم للجنتي الفض وحدهما */
+  /** أدوار تقبلها هذه اللجنة: المنظم للجنتي الفض وحدهما، والمتمم لمحضر الجلسة */
   allowedRoles = input<readonly number[]>([CommitteeRole.Chairman, CommitteeRole.Member]);
   /** الأسماء المحفوظة: موظف ترك الفرع يبقى اسمه في الاختيار */
   saved = input<readonly Pick<SupervisionPerson, 'userId' | 'name'>[]>([]);
 
   private allRoles = this.lookups.enum('committeeRole');
+  /** لجنة بدور واحد (المتممون) لا يُختار فيها الدور */
+  withRoles = computed(() => this.committee() && this.allowedRoles().length > 1);
   roles = computed(() => this.allRoles().filter((r) => this.allowedRoles().includes(r.value)));
   /** حالة النموذج ليست إشارات: يُعاد الرسم مع كل تغيير في الأسطر، وعند محاولة الحفظ (تظهر الأخطاء) */
   private submits = inject(FormGroupDirective).ngSubmit;
@@ -103,7 +105,8 @@ export class PeopleFields {
   });
 
   add() {
-    this.rows().push(personForm());
+    const roles = this.allowedRoles();
+    this.rows().push(personForm(roles.length === 1 ? { role: roles[0] } : undefined));
     this.rows().markAsDirty();
   }
 

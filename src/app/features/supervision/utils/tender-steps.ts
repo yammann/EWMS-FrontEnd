@@ -1,5 +1,6 @@
 import { TrackStep } from '../components/common/step-track';
 import {
+  BidStatus,
   DocumentKind,
   DocumentStatus,
   SupervisionTender,
@@ -12,18 +13,37 @@ import {
 export const hasDocuments = (path: number) => path !== TenderPath.Direct;
 /** مغلف فني، وترسية بنتيجة موزونة: متعدد المراحل وحده */
 export const hasTechnical = (path: number) => path === TenderPath.MultiStage;
+/** «جلسة الوثائق»، «جلسة المالي»… */
+export const PHASE_NAMES: Record<number, string> = {
+  [TenderPhase.Documents]: 'الوثائق',
+  [TenderPhase.Technical]: 'الفني',
+  [TenderPhase.Financial]: 'المالي',
+};
+/** حالة عرض وصل إلى المالي وما زال ينافس، بحسب المسار */
+export const finalist = (path: number) =>
+  hasTechnical(path)
+    ? BidStatus.TechnicallyPassed
+    : hasDocuments(path)
+      ? BidStatus.Qualified
+      : BidStatus.Received;
 /** انتهى أمرها قبل عقد: فشلت أو أُلغيت */
 export const isStopped = (t: Pick<SupervisionTender, 'status'>) =>
   t.status === TenderStatus.Failed || t.status === TenderStatus.Cancelled;
 
-/** محضر جلسة المرحلة بعد اكتمال تواقيعه: به تنتقل العملية إلى ما بعدها */
-export const archivedSession = (t: SupervisionTender, phase: number) =>
+/** محضر جلسة المرحلة، أياً كانت حالته ما لم يُلغَ */
+export const sessionPaper = (t: SupervisionTender, phase: number) =>
   t.papers.find(
     (p) =>
       p.kind === DocumentKind.TenderSession &&
       p.phase === phase &&
-      p.status === DocumentStatus.Archived,
+      p.status !== DocumentStatus.Cancelled,
   );
+
+/** بعد اكتمال تواقيعه: به تنتقل العملية إلى ما بعدها */
+export const archivedSession = (t: SupervisionTender, phase: number) => {
+  const paper = sessionPaper(t, phase);
+  return paper?.status === DocumentStatus.Archived ? paper : undefined;
+};
 
 interface Stage {
   label: string;

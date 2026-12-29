@@ -1,10 +1,22 @@
 import { formatDate } from '@angular/common';
 import { NextStepView, holder } from '../components/common/next-step-line';
-import { SupervisionTender, TenderPath, TenderStatus } from '../data-access/supervision.models';
+import { dayText, localDateInput } from '@core/utils/format';
+import {
+  BidStatus,
+  DocumentStatus,
+  SupervisionTender,
+  SupervisionTenderPaper,
+  TenderPath,
+  TenderPhase,
+  TenderStatus,
+} from '../data-access/supervision.models';
 import { bidsAr } from './counts';
+import { documentLink } from './document-kinds';
+import { PHASE_NAMES, sessionPaper } from './tender-steps';
 
 /** ما تنفّذه صفحة العملية نفسها: مباشرة أو في نافذة */
-export type TenderRun = 'approve' | 'announce' | 'extend' | 'receive';
+export type TenderRun =
+  'approve' | 'announce' | 'extend' | 'receive' | 'open' | 'session' | 'financial';
 type Step = NextStepView<TenderRun>;
 
 const time = (value: string | null) =>
@@ -47,7 +59,79 @@ function receivingStep(t: SupervisionTender, now: Date): Step {
     };
   return {
     title: 'ابدأ فتح العروض',
-    note: `انتهى التقديم في ${time(t.closesAt)}، والمسجَّل ${bidsAr(t.bidsCount)}.`,
+    note: `انتهى التقديم في ${time(t.closesAt)}، والمسجَّل ${bidsAr(t.bidsCount)}. لا يُسجَّل عرض بعد بدء الفتح.`,
+    ...(t.canStartOpening
+      ? { action: { label: 'بدء فتح العروض', run: 'open' } }
+      : { who: holder('تقييم العروض') }),
+  };
+}
+
+/** وثيقة كُتبت ولم تُؤرشف بعد: ما ينقصها في صفحتها */
+function paperStep(paper: SupervisionTenderPaper, name: string): Step {
+  const [link, id] = documentLink({ id: paper.documentId, kind: paper.kind });
+  const signing = paper.status === DocumentStatus.PendingSignatures;
+  return {
+    title: signing ? `${name} بانتظار التواقيع` : `أكمل ${name} وأرسله للتوقيع`,
+    note: signing
+      ? `${paper.number}: تنتقل العملية بعد آخر توقيع.`
+      : `${paper.number}: ${paper.statusName}.`,
+    action: { label: 'فتح الوثيقة', link: `${link}/${id}` },
+  };
+}
+
+/** جلسة الوثائق أو الفني: تُقيَّم عروضها، ثم يُكتب محضرها ويُوقَّع */
+function sessionStep(t: SupervisionTender, phase: number, waiting: number): Step {
+  const name = PHASE_NAMES[phase];
+  const left = t.bids.filter((b) => b.status === waiting);
+  if (left.length) {
+    const next = left.find((b) => b.canEvaluateDocuments || b.canEvaluateTechnical);
+    return {
+      title: phase === TenderPhase.Documents ? 'قيّم وثائق العروض' : 'قيّم المغلفات الفنية',
+      note: `بقي ${bidsAr(left.length)} بلا تقييم.`,
+      ...(next
+        ? {
+            action: {
+              label: `تقييم العرض رقم ${next.sequence}`,
+              link: `/supervision/bids/${next.id}/evaluate`,
+            },
+          }
+        : { who: holder('تقييم العروض') }),
+    };
+  }
+  const paper = sessionPaper(t, phase);
+  if (paper) return paperStep(paper, `محضر جلسة ${name}`);
+  return {
+    title: `اكتب محضر جلسة ${name}`,
+    note: t.validBidsCount
+      ? `قُيّمت العروض، وينافس منها ${bidsAr(t.validBidsCount)}.`
+      : 'لم يبقَ عرض ينافس. يُوقَّع المحضر، ثم يُعلن فشل العملية بسبب.',
+    ...(t.canAddSession === phase
+      ? { action: { label: `محضر جلسة ${name}`, run: 'session' } }
+      : { who: holder('إضافة محاضر الفض') }),
+  };
+}
+
+function objectionStep(t: SupervisionTender, now: Date): Step {
+  if (t.canOpenFinancial)
+    return {
+      title: 'افتح المغلفات المالية',
+      note: 'انتهت مهلة الاعتراض، ولا تظلم ينتظر البت.',
+      action: { label: 'فتح المالي', run: 'financial' },
+    };
+  if (t.pendingComplaintsCount)
+    return {
+      title: 'بُتّ في التظلمات',
+      note: `تظلمات تنتظر البت: ${t.pendingComplaintsCount}. يُفتح المالي بعد البت فيها.`,
+    };
+  if (t.objectionEndsOn && localDateInput(now) <= t.objectionEndsOn.slice(0, 10))
+    return {
+      title: `مهلة الاعتراض حتى ${dayText(t.objectionEndsOn)}`,
+      note: 'تُسجَّل فيها تظلمات العارضين على النتيجة الفنية، ثم يُفتح المالي.',
+    };
+  return {
+    title: 'افتح المغلفات المالية',
+    note: 'انتهت مهلة الاعتراض.',
+    who: holder('تقييم العروض'),
   };
 }
 
@@ -66,6 +150,12 @@ export function tenderNextStep(t: SupervisionTender, now = new Date()): Step {
       };
     case TenderStatus.Receiving:
       return receivingStep(t, now);
+    case TenderStatus.DocumentsOpening:
+      return sessionStep(t, TenderPhase.Documents, BidStatus.Received);
+    case TenderStatus.TechnicalEvaluation:
+      return sessionStep(t, TenderPhase.Technical, BidStatus.Qualified);
+    case TenderStatus.ObjectionPeriod:
+      return objectionStep(t, now);
     default:
       return { title: t.statusName, note: '' };
   }

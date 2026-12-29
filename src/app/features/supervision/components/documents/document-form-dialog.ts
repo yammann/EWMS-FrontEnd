@@ -102,6 +102,8 @@ export class DocumentFormDialog implements OnInit {
   /** مكان الإضافة: مشروع أو عقد مفتوحة صفحته؛ بلا أي منهما يُختاران */
   project = input<Pick<SupervisionProject, 'id' | 'name' | 'branchId'> | null>(null);
   contract = input<SupervisionContract | null>(null);
+  /** فرع لجنة فض تُشكَّل من عملية تعاقد؛ null = فرع المستخدم، أو يختاره من يتصفح المؤسسة */
+  branchId = input<number | null>(null);
   saved = output<SupervisionDocument>();
   closed = output<void>();
 
@@ -213,6 +215,7 @@ export class DocumentFormDialog implements OnInit {
     const projectId = contract?.projectId ?? this.project()?.id ?? 0;
     this.form.controls.projectId.reset(projectId, { emitEvent: false });
     this.form.controls.contractId.reset(contract?.id ?? 0);
+    if (this.orgWide && this.branchId()) this.form.controls.branchId.setValue(this.branchId()!);
     if (this.presetKind()) this.form.controls.kind.setValue(this.presetKind());
     if (projectId) this.loadEmployees(contract?.branchId ?? this.project()?.branchId);
   }

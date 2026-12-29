@@ -17,6 +17,7 @@
         @if (r.bid.canUndoWithdraw) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="undoWithdraw(r.bid)">تراجع عن الانسحاب</button> }
         @if (r.bid.canWithdraw) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="page.actionError.set(''); withdrawing.set(true)">تسجيل انسحاب</button> }
         @if (r.bid.canEdit) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="editing.set(true)"><app-action-icon kind="edit" /> تعديل</button> }
+        @if (r.bid.canEvaluateDocuments || r.bid.canEvaluateTechnical) { <a class="btn" [routerLink]="['/supervision/bids', r.bid.id, 'evaluate']">{{ r.bid.canEvaluateDocuments ? 'تقييم الوثائق' : 'تقييم المغلف الفني' }}</a> }
       }
     </div>
   </header>
@@ -61,6 +62,23 @@
             <button class="btn btn-danger" type="button" [disabled]="!!page.pending()" (click)="remove(b)"><app-delete-action-content [busy]="page.pending() === 'delete'" /></button>
           </section>
         }
+      }
+      @case ('evaluation') {
+        @for (c of cards(); track c.heading) {
+          <section class="panel">
+            <div class="panel-heading"><div><h2>{{ c.heading }}</h2><p>العلامة <strong [class.late]="c.total !== null && c.pass !== null && c.total < c.pass">{{ c.total ?? '—' }}</strong> من {{ c.max }}، وحد النجاح {{ c.pass }}.</p></div></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>المعيار</th><th>العلامة</th><th>القصوى</th><th>ملاحظة</th></tr></thead>
+              <tbody>
+                @for (s of c.rows; track s.criterionId) {
+                  <tr><td class="wrap">{{ s.title }}@if (s.isMandatory) { <span class="sub">شرط لازم</span> }</td>
+                    <td class="num" [class.late]="s.isMandatory && s.score === 0">{{ s.score ?? '—' }}</td><td class="num">{{ s.maxScore }}</td><td class="wrap">{{ s.note || '—' }}</td></tr>
+                }
+              </tbody>
+            </table></div>
+          </section>
+        }
+        @if (b.checklist.length) { <app-checklist-answers heading="بطاقة متطلبات المقاول" [items]="b.checklist" /> }
       }
       @case ('guarantees') { <app-guarantees-list heading="التأمين الأولي" [bid]="guarantee()" (changed)="page.load()" /> }
       @case ('attachments') { <app-supervision-attachments [ownerType]="owner" [ownerId]="b.id" [canWrite]="b.canAttach" /> }

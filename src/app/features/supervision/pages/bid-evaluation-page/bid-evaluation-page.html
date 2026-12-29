@@ -1,0 +1,64 @@
+<div class="page">
+  <app-page-header eyebrow="الإشراف الهندسي / التعاقد / العروض" [heading]="documents() || !record() ? 'تقييم الوثائق' : 'تقييم المغلف الفني'" [subtitle]="record() ? record()!.bid.contractorName + '، ' + record()!.tender.title : ''" />
+  <app-alert [message]="loadError()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+  @if (record(); as r) {
+    @let p = progress();
+    @if (r.bid.exclusionReason) { <p class="alert alert-warning state-note" role="status"><span><strong>نتيجته الآن: {{ r.bid.statusName }}.</strong> {{ r.bid.exclusionReason }}. تُحسب من جديد بعد الحفظ.</span></p> }
+    @if (guaranteeShort(); as missing) { <p class="alert alert-warning state-note" role="status"><span>ينقص تأمينه الأولي {{ missing | amount:r.tender.currency }}، فيُستبعد ولو بلغت علامته الحد. <a [routerLink]="['/supervision/bids', r.bid.id]" [queryParams]="{ tab: 'guarantees' }">التأمين الأولي</a></span></p> }
+
+    <form appPageForm [formGroup]="form" (ngSubmit)="save()">
+      <section class="panel form-stack">
+        <div class="form-section" formArrayName="scores">
+          <h3>العلامات</h3>
+          <p class="hint">يكتب المستخدم العلامات، ويحسب النظام النتيجة. صفر في شرط لازم يستبعد العرض.</p>
+          <div class="rows">
+            @for (c of criteria(); track c.criterionId; let i = $index) {
+              @let row = form.controls.scores.controls[i];
+              <div class="row criterion" [formGroupName]="i">
+                <span class="name" [id]="'criterion-' + c.criterionId"><strong>{{ c.title }}</strong>@if (c.isMandatory) { <small class="hint">شرط لازم</small> }</span>
+                <label class="form-field"><span class="form-label">من {{ c.maxScore }}</span>
+                  <input autocomplete="off" type="number" min="0" [max]="c.maxScore" step="any" formControlName="score" [attr.aria-describedby]="'criterion-' + c.criterionId">
+                  @if (row.controls.score.touched && row.controls.score.invalid) { <small class="form-error">{{ row.value.score === null ? 'بلا علامة' : 'من 0 إلى ' + c.maxScore }}</small> }</label>
+                <label class="form-field"><span class="form-label">ملاحظة <small class="hint">(اختياري)</small></span>
+                  <input autocomplete="off" formControlName="note" maxlength="300"></label>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      @if (checklist().length) {
+        <section class="panel form-stack">
+          <div class="form-section">
+            <h3>بطاقة متطلبات المقاول</h3>
+            <p class="hint">للتوثيق، ولا تدخل في العلامة.</p>
+            <app-checklist-fields [items]="checklist()" [rows]="form.controls.answers" />
+          </div>
+        </section>
+      }
+
+      <section class="panel form-stack">
+        <label class="check"><input type="checkbox" formControlName="excluded"> <span>تستبعده اللجنة بسبب آخر<small class="hint"> يُستبعد مهما بلغت علامته، ولا يلزم إكمال العلامات.</small></span></label>
+        @if (p.excluded) {
+          <label class="form-field"><span class="form-label">سبب الاستبعاد</span><textarea rows="2" formControlName="exclusionReason" maxlength="500"></textarea>
+            @if (form.controls.exclusionReason.touched && form.controls.exclusionReason.invalid) { <small class="form-error">اكتب سبب الاستبعاد</small> }</label>
+        }
+      </section>
+
+      <app-alert [message]="error()" />
+      <footer class="rows-foot score-bar">
+        <div class="count">
+          <strong class="num" role="status">المجموع {{ p.total }} من {{ max() }}</strong>
+          <span class="num" [class.late]="p.scored === criteria().length && p.total < pass()">حد النجاح {{ pass() }}</span>
+          @if (p.scored < criteria().length) { <span class="num">بلا علامة: {{ criteria().length - p.scored }}</span> }
+          @for (c of p.failed; track c.criterionId) { <span class="late">شرط لازم بصفر: {{ c.title }}</span> }
+        </div>
+        <div class="actions">
+          <a class="btn btn-ghost" [routerLink]="['/supervision/bids', r.bid.id]">إلغاء</a>
+          <button type="submit" appAction="save" [busy]="saving()" busyLabel="جارٍ الحفظ…">حفظ التقييم</button>
+        </div>
+      </footer>
+    </form>
+  } @else if (loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+</div>

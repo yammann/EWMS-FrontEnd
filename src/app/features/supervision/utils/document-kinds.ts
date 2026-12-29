@@ -64,6 +64,7 @@ const PAGES: Record<number, string> = {
   [DocumentKind.Evaluation]: '/supervision/evaluations',
   [DocumentKind.ProvisionalAcceptance]: '/supervision/acceptances',
   [DocumentKind.FinalAcceptance]: '/supervision/acceptances',
+  [DocumentKind.TenderSession]: '/supervision/tender-sessions',
 };
 
 /** صفحة الوثيقة حسب نوعها: الرقم نفسه في كل المسارات */

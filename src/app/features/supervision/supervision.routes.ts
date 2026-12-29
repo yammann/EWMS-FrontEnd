@@ -97,6 +97,27 @@ export const SUPERVISION_ROUTES: Routes = [
         loadComponent: () => import('./pages/bid-page/bid-page').then((m) => m.BidPage),
       },
       {
+        path: 'bids/:id/evaluate',
+        canActivate: [permissionGuard],
+        data: { permission: AppPermission.EvaluateSupervisionBid, back: '/supervision/tenders' },
+        loadComponent: () =>
+          import('./pages/bid-evaluation-page/bid-evaluation-page').then(
+            (m) => m.BidEvaluationPage,
+          ),
+      },
+      {
+        path: 'tender-sessions/:id',
+        canActivate: [permissionGuard],
+        data: {
+          anyPermission: [AppPermission.ViewSupervisionTenders, ...SUPERVISION_SIGN],
+          back: '/supervision/tenders',
+        },
+        loadComponent: () =>
+          import('./pages/tender-session-page/tender-session-page').then(
+            (m) => m.TenderSessionPage,
+          ),
+      },
+      {
         path: 'contracts',
         canActivate: [permissionGuard],
         data: { anyPermission: SUPERVISION_CONTRACTS_PAGE },

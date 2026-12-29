@@ -1,0 +1,25 @@
+<app-acceptance-page section="التعاقد / محاضر الفض" [page]="page" [effect]="effect()">
+  <ng-container ngProjectAs="[actions]">
+    @if (page.record(); as s) {
+      @if (s.document.canEdit) { <button type="button" class="btn btn-ghost" [disabled]="!!page.pending()" (click)="editing.set(true)"><app-action-icon kind="edit" /> تعديل</button> }
+    }
+  </ng-container>
+  @if (page.record(); as s) {
+    <section class="panel">
+      <div class="panel-heading"><h2>جلسة {{ s.phaseName }}</h2></div>
+      <dl class="facts">
+        <div><dt>وقت انعقادها</dt><dd>{{ s.heldAt | date:'yyyy/MM/dd HH:mm' }}</dd></div>
+        <div><dt>مكانها</dt><dd>{{ s.place || '—' }}</dd></div>
+        <div><dt>قرار تشكيل اللجنة</dt><dd>@if (can().viewDocuments) { <a class="mono" [routerLink]="['/supervision/documents', s.committeeDocumentId]">{{ s.committeeNumber }}</a> } @else { <span class="mono">{{ s.committeeNumber }}</span> }<span class="sub">{{ s.committeeStatusName }}@if (s.committeeValidUntil) {<span>، تعمل حتى {{ s.committeeValidUntil | date:'yyyy/MM/dd' }}</span>}</span></dd></div>
+        @if (s.observerName) { <div><dt>المراقب</dt><dd>{{ s.observerName }}</dd></div> }
+        @if (s.phase === financial) {
+          <div><dt>توصي اللجنة بالترسية على</dt><dd>{{ s.recommendedName ?? (s.document.summary ? 'لا أحد: إعلان فشل العملية' : 'لم تُحدَّد بعد') }}@if (s.isUnanimous !== null) { <span class="sub">{{ s.isUnanimous ? 'بالإجماع' : 'بالأغلبية' }}</span> }</dd></div>
+        }
+        @for (d of declarations(); track d.label) { <div><dt>{{ d.label }}</dt><dd>@if (d.yes) { تقرّ به اللجنة } @else { <span class="late">لم تقرّ به</span> }</dd></div> }
+        @if (s.document.summary) { <div class="wide"><dt>ملخص المحضر</dt><dd>{{ s.document.summary }}</dd></div> }
+      </dl>
+    </section>
+    <app-bids-table heading="نتائج العروض" [bids]="s.bids" />
+    @if (editing()) { <app-session-form-dialog [session]="s" (saved)="saved($event)" (closed)="editing.set(false)" /> }
+  }
+</app-acceptance-page>

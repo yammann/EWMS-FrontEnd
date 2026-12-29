@@ -19,11 +19,14 @@ import { StepTrack } from '../../components/common/step-track';
 import { SupervisionAttachments } from '../../components/common/supervision-attachments';
 import { SupervisionChip } from '../../components/common/supervision-chip';
 import { SupervisionTermsFacts } from '../../components/common/terms-facts';
+import { DocumentFormDialog } from '../../components/documents/document-form-dialog';
 import { GuaranteesList } from '../../components/guarantees/guarantees-list';
 import { BidFormDialog } from '../../components/tenders/bid-form-dialog';
 import { BidsTable } from '../../components/tenders/bids-table';
+import { SessionFormDialog } from '../../components/tenders/session-form-dialog';
 import { TenderAnnounceDialog } from '../../components/tenders/tender-announce-dialog';
 import { TenderExtendDialog } from '../../components/tenders/tender-extend-dialog';
+import { TenderPapers } from '../../components/tenders/tender-papers';
 import { TenderSecretDialog } from '../../components/tenders/tender-secret-dialog';
 import { SupervisionAccess } from '../../data-access/supervision-access';
 import {
@@ -31,12 +34,15 @@ import {
   TenderReasonAction,
 } from '../../data-access/supervision-tenders.service';
 import {
+  DocumentKind,
   SupervisionBid,
+  SupervisionDocument,
   SupervisionOwner,
   SupervisionTender,
   SupervisionTenderItem,
   TenderPhase,
 } from '../../data-access/supervision.models';
+import { documentLink } from '../../utils/document-kinds';
 import { PageTab, activeTab } from '../../utils/page-tabs';
 import { RecordPage } from '../../utils/record-page';
 import { AmountPipe, PercentPipe, QuantityPipe } from '../../utils/supervision-format';
@@ -53,6 +59,28 @@ const REASONS = {
   },
 } as const satisfies Partial<Record<TenderReasonAction, object>>;
 type Reasoned = keyof typeof REASONS;
+
+/** خطوة بلا بيانات، يُسأل المستخدم قبلها */
+const STEPS = {
+  approve: {
+    step: 'Approve',
+    label: 'اعتماد الطلب',
+    question: 'لا يُعدَّل الطلب بعد اعتماده، ويُعلن عنه من يملك صلاحية الإعلان. اعتماده؟',
+    done: 'اعتُمد الطلب',
+  },
+  open: {
+    step: 'StartOpening',
+    label: 'بدء فتح العروض',
+    question: 'يُغلق سجل الاستلام، فلا يُسجَّل عرض ولا يُعدَّل بعده. بدء فتح العروض؟',
+    done: 'بدأ فتح العروض',
+  },
+  financial: {
+    step: 'OpenFinancial',
+    label: 'فتح المالي',
+    question: 'تُفتح المغلفات المالية لمن نجح فنياً. فتح المالي؟',
+    done: 'فُتحت المغلفات المالية',
+  },
+} as const satisfies Partial<Record<TenderRun, object>>;
 
 /** عملية تعاقد واحدة: أين وصلت في مسارها، وما طُلب وشروطه وبنوده ومعاييره */
 @Component({
@@ -73,15 +101,18 @@ type Reasoned = keyof typeof REASONS;
     QuantityPipe,
     BidFormDialog,
     BidsTable,
+    DocumentFormDialog,
     GuaranteesList,
     NextStepLine,
     PageTabs,
+    SessionFormDialog,
     StepTrack,
     SupervisionAttachments,
     SupervisionChip,
     SupervisionTermsFacts,
     TenderAnnounceDialog,
     TenderExtendDialog,
+    TenderPapers,
     TenderSecretDialog,
   ],
   templateUrl: './tender-page.html',
@@ -103,7 +134,9 @@ export class TenderPage {
   daysAr = daysAr;
   reasons = REASONS;
   /** النافذة المفتوحة */
-  dialog = signal<'announce' | 'extend' | 'secret' | 'receive' | null>(null);
+  dialog = signal<'announce' | 'extend' | 'secret' | 'receive' | 'session' | 'committee' | null>(
+    null,
+  );
   asking = signal<Reasoned | null>(null);
 
   page = new RecordPage<SupervisionTender>({
@@ -148,6 +181,7 @@ export class TenderPage {
       ...(t.opensAt
         ? [{ id: 'bids', label: t.bidsCount ? `العروض (${t.bidsCount})` : 'العروض' }]
         : []),
+      ...(t.papers.length || t.canAddSession ? [{ id: 'papers', label: 'المحاضر والكتب' }] : []),
       { id: 'items', label: 'البنود' },
       ...(hasDocuments(t.path) ? [{ id: 'criteria', label: 'المعايير' }] : []),
       ...(t.bidsCount && this.can().viewGuarantees
@@ -158,9 +192,22 @@ export class TenderPage {
   });
   tab = activeTab(this.tabs);
 
-  runStep(step: TenderRun) {
-    if (step === 'approve') void this.approve();
-    else this.dialog.set(step);
+  /** لجنة الفض التي تعقد جلسة المرحلة الجارية */
+  committeeKind = computed(() =>
+    this.page.record()?.canAddSession === TenderPhase.Financial
+      ? DocumentKind.FinancialOpeningCommittee
+      : DocumentKind.TechnicalOpeningCommittee,
+  );
+
+  runStep(run: TenderRun) {
+    if (run === 'approve' || run === 'open' || run === 'financial') void this.confirmStep(run);
+    else this.dialog.set(run);
+  }
+
+  /** كُتبت وثيقة: تُكمَل وتُرسل للتوقيع من صفحتها */
+  written(doc: SupervisionDocument) {
+    this.dialog.set(null);
+    this.router.navigate(documentLink(doc));
   }
 
   /** حُفظت خطوة في نافذتها، وعاد الخادم بالعملية */
@@ -175,21 +222,13 @@ export class TenderPage {
     this.router.navigate(['/supervision/bids', bid.id]);
   }
 
-  private async approve() {
+  private async confirmStep(run: keyof typeof STEPS) {
     const t = this.page.record();
     if (!t) return;
-    const sure = await this.confirm.ask(
-      'لا يُعدَّل الطلب بعد اعتماده، ويُعلن عنه من يملك صلاحية الإعلان. اعتماده؟',
-      'اعتماد الطلب',
-      'اعتماد الطلب',
-      'save',
-    );
-    if (sure)
-      this.page.act(
-        'approve',
-        this.service.step(t.id, 'Approve', t.rowVersion),
-        'اعتُمد الطلب',
-        (tender) => this.page.show(tender),
+    const { question, label, step, done } = STEPS[run];
+    if (await this.confirm.ask(question, label, label, 'save'))
+      this.page.act(run, this.service.step(t.id, step, t.rowVersion), done, (tender) =>
+        this.page.show(tender),
       );
   }
 

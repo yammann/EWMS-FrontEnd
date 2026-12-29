@@ -126,6 +126,17 @@ export const TenderStatus = {
   Failed: 10,
   Cancelled: 11,
 } as const;
+export const BidStatus = {
+  Received: 1,
+  Qualified: 2,
+  Excluded: 3,
+  TechnicallyPassed: 4,
+  TechnicallyFailed: 5,
+  Awarded: 6,
+  Reserve: 7,
+  NotAwarded: 8,
+  Withdrawn: 9,
+} as const;
 /** المغلفات: يُقيَّم كل منها في جلسته */
 export const TenderPhase = { Documents: 1, Technical: 2, Financial: 3 } as const;
 
@@ -139,7 +150,7 @@ export const DocumentStatus = {
   Cancelled: 5,
 } as const;
 export const AcceptanceResult = { Accepted: 1, AcceptedWithNotes: 2, Rejected: 3 } as const;
-/** المنظم في لجنتي الفض، والمتمم في محضر جلسة: كلاهما بلا صوت ولا توقيع */
+/** المنظم في لجنتي الفض: يحضر بلا صوت ولا توقيع. والمتمم في محضر جلسة بعينها: يصوّت ويوقّع مع أعضائها */
 export const CommitteeRole = { Chairman: 1, Member: 2, Organizer: 3, Complementary: 4 } as const;
 
 export const VisitType = { Periodic: 1, Final: 2, Emergency: 3 } as const;

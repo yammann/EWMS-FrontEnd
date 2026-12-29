@@ -69,7 +69,7 @@ export class DocumentHeader {
   section = input('الوثائق');
   /** حالة أدق من حالة الوثيقة (الزيارة: مخططة، تنتظر النتائج…) */
   chip = input<{ kind: SupervisionStatusKind; status: number; name: string } | null>(null);
-  /** أثر أرشفتها في العقد حين لا يكفيه نوعها (محضر استلام: من قرار لجنته) */
+  /** أثر أرشفتها حين لا يكفيه نوعها (محضر استلام: من قرار لجنته، ومحضر فض: من مرحلته ومسار عمليته) */
   effect = input<DocumentEffect | null>(null);
   private shownEffect = computed(() => this.effect() ?? DOCUMENT_EFFECTS[this.doc().kind]);
   shownChip = computed(() => {

@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { map, switchMap } from 'rxjs';
 import { daysAr } from '@core/utils/arabic-count';
 import { ActionIcon } from '@shared/ui/action-icon';
 import { Alert } from '@shared/ui/alert';
@@ -10,30 +9,23 @@ import { DeleteActionContent } from '@shared/ui/delete-action-content';
 import { EmptyState } from '@shared/ui/empty-state';
 import { Icon } from '@shared/ui/icon';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
+import { ChecklistAnswers } from '../../components/common/checklist-answers';
 import { PageTabs } from '../../components/common/page-tabs';
 import { SupervisionAttachments } from '../../components/common/supervision-attachments';
 import { SupervisionChip } from '../../components/common/supervision-chip';
 import { GuaranteesList } from '../../components/guarantees/guarantees-list';
 import { BidFormDialog } from '../../components/tenders/bid-form-dialog';
 import { SupervisionAccess } from '../../data-access/supervision-access';
-import {
-  SupervisionBidsService,
-  SupervisionTendersService,
-} from '../../data-access/supervision-tenders.service';
+import { SupervisionBidsService } from '../../data-access/supervision-tenders.service';
 import {
   SupervisionBid,
   SupervisionOwner,
-  SupervisionTender,
+  TenderPhase,
 } from '../../data-access/supervision.models';
+import { BidRecord, bidRecords } from '../../utils/bid-record';
 import { PageTab, activeTab } from '../../utils/page-tabs';
 import { RecordPage } from '../../utils/record-page';
 import { AmountPipe } from '../../utils/supervision-format';
-
-/** العرض ومعه عمليته: منها عملته وتأمينه المطلوب ومعاييره */
-interface BidRecord {
-  bid: SupervisionBid;
-  tender: SupervisionTender;
-}
 
 /** عرض مقاول واحد: سجل استلامه، ونتائجه، وتأمينه الأولي، ومرفقاته */
 @Component({
@@ -49,6 +41,7 @@ interface BidRecord {
     ReasonDialog,
     AmountPipe,
     BidFormDialog,
+    ChecklistAnswers,
     GuaranteesList,
     PageTabs,
     SupervisionAttachments,
@@ -64,7 +57,6 @@ interface BidRecord {
 })
 export class BidPage {
   private service = inject(SupervisionBidsService);
-  private tenders = inject(SupervisionTendersService);
   private router = inject(Router);
   private confirm = inject(ConfirmService);
 
@@ -75,14 +67,7 @@ export class BidPage {
   withdrawing = signal(false);
 
   page = new RecordPage<BidRecord>({
-    fetch: (id) =>
-      this.service
-        .get(id)
-        .pipe(
-          switchMap((bid) =>
-            this.tenders.get(bid.tenderId).pipe(map((tender) => ({ bid, tender }))),
-          ),
-        ),
+    fetch: bidRecords(),
     keys: (id, record) => [
       `SupervisionBid:${id}`,
       ...(record ? [`SupervisionTender:${record.tender.id}`] : []),
@@ -104,10 +89,27 @@ export class BidPage {
     };
   });
 
+  /** ما قُيّم من مغلفاته: علامة كل معيار، ومجموعها أمام حد النجاح */
+  cards = computed(() => {
+    const record = this.page.record();
+    if (!record) return [];
+    const { bid, tender } = record;
+    const card = (phase: number, heading: string, total: number | null, pass: number | null) => {
+      const rows = bid.scores.filter((s) => s.phase === phase);
+      const max = rows.reduce((sum, s) => sum + s.maxScore, 0);
+      return { heading, total, pass, max, rows, evaluated: rows.some((s) => s.score !== null) };
+    };
+    return [
+      card(TenderPhase.Documents, 'الوثائق', bid.docsScore, tender.docsPassScore),
+      card(TenderPhase.Technical, 'المغلف الفني', bid.technicalScore, tender.technicalPassScore),
+    ].filter((c) => c.evaluated);
+  });
+
   tabs = computed<PageTab[]>(() =>
     this.page.record()
       ? [
           { id: 'data', label: 'البيانات' },
+          ...(this.cards().length ? [{ id: 'evaluation', label: 'التقييم' }] : []),
           ...(this.can().viewGuarantees ? [{ id: 'guarantees', label: 'التأمين الأولي' }] : []),
           { id: 'attachments', label: 'المرفقات' },
         ]

@@ -63,6 +63,7 @@ const MAX_SCORE = 5;
     '../../../../shared/styles/form-sections.scss',
     '../../styles/supervision.scss',
     '../../styles/pill-choices.scss',
+    '../../styles/score-bar.scss',
     './evaluation-form-page.scss',
   ],
 })

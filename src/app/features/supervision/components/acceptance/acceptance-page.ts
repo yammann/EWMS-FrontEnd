@@ -15,7 +15,7 @@ import { DocumentHeader } from '../documents/document-header';
 import { DocumentPeople } from '../documents/document-people';
 
 /**
- * هيكل صفحة وثيقة استلام: رأسها بدورتها وتواقيعها، ثم محتوى نوعها (يُمرَّر داخله)، ثم لجنتها ومرفقاتها وحذفها.
+ * هيكل صفحة وثيقة استلام أو تعاقد: رأسها بدورتها وتواقيعها، ثم محتوى نوعها (يُمرَّر داخله)، ثم لجنتها ومرفقاتها وحذفها.
  * أزرار النوع في الرأس: `<ng-container ngProjectAs="[actions]">`.
  */
 @Component({
@@ -55,7 +55,7 @@ import { DocumentPeople } from '../documents/document-people';
 export class AcceptancePage<T extends { document: SupervisionDocument }> {
   page = input.required<AcceptanceRecord<T>>();
   section = input.required<string>();
-  /** أثر أرشفتها في العقد، إن لم يكفه نوعها */
+  /** أثر أرشفتها في العقد أو عملية التعاقد، إن لم يكفه نوعها */
   effect = input<DocumentEffect | null>(null);
   attachmentKind = input<number>(AttachmentKind.SignedScan);
   /** ملاحظات تُربط بها الصور (تقرير الجودة) */

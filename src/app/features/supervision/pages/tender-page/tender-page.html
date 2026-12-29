@@ -90,7 +90,8 @@
           </section>
         }
       }
-      @case ('bids') { <app-bids-table [tender]="t" (add)="dialog.set('receive')" /> }
+      @case ('bids') { <app-bids-table register [bids]="t.bids" [currency]="t.currency" [guaranteeRequired]="t.initialGuaranteeAmount" [canAdd]="t.canReceiveBids" (add)="dialog.set('receive')" /> }
+      @case ('papers') { <app-tender-papers [tender]="t" (addSession)="dialog.set('session')" /> }
       @case ('items') {
         <section class="panel">
           <div class="panel-heading">
@@ -143,6 +144,8 @@
       @case ('announce') { <app-tender-announce-dialog [tender]="t" (saved)="stepped($event)" (closed)="dialog.set(null)" /> }
       @case ('extend') { <app-tender-extend-dialog [tender]="t" (saved)="stepped($event)" (closed)="dialog.set(null)" /> }
       @case ('receive') { <app-bid-form-dialog [tender]="t" (saved)="received($event)" (closed)="dialog.set(null)" /> }
+      @case ('session') { <app-session-form-dialog [tender]="t" (saved)="written($event.document)" (committeeNeeded)="dialog.set('committee')" (closed)="dialog.set(null)" /> }
+      @case ('committee') { <app-document-form-dialog [presetKind]="committeeKind()" [branchId]="t.branchId" (saved)="written($event)" (closed)="dialog.set(null)" /> }
       @case ('secret') { <app-tender-secret-dialog [tender]="t" (saved)="stepped($event)" (closed)="dialog.set(null)" /> }
     }
     @if (asking(); as action) {

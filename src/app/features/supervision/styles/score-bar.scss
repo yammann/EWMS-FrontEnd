@@ -1,0 +1,16 @@
+/* العدّاد والحفظ يبقيان ظاهرين أثناء إدخال العلامات والأسعار */
+.score-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: 12px 16px;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}

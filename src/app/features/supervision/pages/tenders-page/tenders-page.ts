@@ -2,14 +2,15 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageHeader } from '@shared/ui/page-header';
 import { PageTabs } from '../../components/common/page-tabs';
+import { SessionsList } from '../../components/tenders/sessions-list';
 import { TendersList } from '../../components/tenders/tenders-list';
 import { SupervisionAccess } from '../../data-access/supervision-access';
 import { PageTab, activeTab } from '../../utils/page-tabs';
 
-/** عمليات تعاقد كل المشاريع */
+/** عمليات تعاقد كل المشاريع، ومحاضر فضها */
 @Component({
   selector: 'app-tenders-page',
-  imports: [RouterLink, PageHeader, PageTabs, TendersList],
+  imports: [RouterLink, PageHeader, PageTabs, SessionsList, TendersList],
   template: `
     <div class="page">
       <app-page-header eyebrow="الإشراف الهندسي" heading="التعاقد" subtitle="من طلب التعاقد وإعلانه واستلام العروض حتى الترسية وإنشاء العقد">
@@ -18,6 +19,7 @@ import { PageTab, activeTab } from '../../utils/page-tabs';
       <app-page-tabs [tabs]="tabs()" [active]="tab()" />
       @switch (tab()) {
         @case ('tenders') { <app-tenders-list /> }
+        @case ('sessions') { <app-sessions-list /> }
       }
     </div>`,
   styleUrls: [
@@ -27,6 +29,9 @@ import { PageTab, activeTab } from '../../utils/page-tabs';
 })
 export class TendersPage {
   can = inject(SupervisionAccess).can;
-  tabs = computed<PageTab[]>(() => [{ id: 'tenders', label: 'العمليات' }]);
+  tabs = computed<PageTab[]>(() => [
+    { id: 'tenders', label: 'العمليات' },
+    { id: 'sessions', label: 'محاضر الفض' },
+  ]);
   tab = activeTab(this.tabs);
 }

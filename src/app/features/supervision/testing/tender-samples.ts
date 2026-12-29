@@ -1,4 +1,10 @@
-import { SupervisionBid, SupervisionTender } from '../data-access/supervision.models';
+import {
+  SupervisionBid,
+  SupervisionBidScore,
+  SupervisionTender,
+  SupervisionTenderSession,
+} from '../data-access/supervision.models';
+import { quantityFixture } from './report-fixtures';
 
 export const TERMS = {
   dailyPenaltyPercent: 0.1,
@@ -161,3 +167,82 @@ export const bidSample = (changes: Partial<SupervisionBid> = {}): SupervisionBid
   canAddGuarantee: false,
   ...changes,
 });
+
+/** معيار في تفاصيل عرض، وعلامته (null = لم يُقيَّم) */
+export const bidScore = (
+  criterionId: number,
+  maxScore: number,
+  changes: Partial<SupervisionBidScore> = {},
+): SupervisionBidScore => ({
+  criterionId,
+  phase: 1,
+  phaseName: 'الوثائق',
+  title: `معيار ${criterionId}`,
+  maxScore,
+  isMandatory: false,
+  score: null,
+  note: null,
+  ...changes,
+});
+
+/** وثيقة تعاقد إلكترونية مسودة */
+const tenderDocument = (document: object, tender: object) => ({
+  ...quantityFixture().document,
+  source: 1,
+  people: [],
+  members: [],
+  warnings: [],
+  contract: null,
+  isElectronic: true,
+  signatures: [],
+  submitBlockedReason: null,
+  tender: {
+    id: 5,
+    number: 'TN-26-0005',
+    title: 'تمديدات كهربائية',
+    path: 2,
+    pathName: 'مناقصة أو عروض أسعار',
+    status: 4,
+    statusName: 'فتح الوثائق',
+    phase: null,
+    phaseName: null,
+    hasPrices: false,
+    winnerStatus: null,
+    reserveStatus: null,
+    awardDeadline: null,
+    ...tender,
+  },
+  ...document,
+});
+
+/** محضر جلسة وثائق مسودة */
+export const sessionSample = (
+  changes: Partial<SupervisionTenderSession> = {},
+  document: object = {},
+  tender: object = {},
+) =>
+  ({
+    document: tenderDocument(
+      { id: 62, kind: 62, kindName: 'محضر جلسة فض', number: 'TS-27-0001', ...document },
+      tender,
+    ),
+    phase: 1,
+    phaseName: 'الوثائق',
+    committeeDocumentId: 60,
+    committeeNumber: 'TOC-26-0001',
+    committeeDate: '2026-12-01T00:00:00',
+    committeeValidUntil: '2027-03-01T00:00:00',
+    committeeStatus: 3,
+    committeeStatusName: 'مؤرشفة',
+    heldAt: '2027-01-16T10:00:00',
+    place: 'قاعة الفرع',
+    observerName: null,
+    countMatches: true,
+    noBanned: true,
+    noKinship: true,
+    recommendedBidId: null,
+    recommendedName: null,
+    isUnanimous: null,
+    bids: [],
+    ...changes,
+  }) as unknown as SupervisionTenderSession;
