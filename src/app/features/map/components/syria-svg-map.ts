@@ -132,9 +132,19 @@ export class SyriaSvgMap implements OnDestroy {
     if (!pts.length) return [];
     const z = this.z();
     const layout = layoutPoints(
-      pts.map((p) => ({ x: p.x, y: p.y, r: p.selected ? 10 : 7.5, label: p.label, selected: p.selected })),
+      pts.map((p) => ({
+        x: p.x,
+        y: p.y,
+        r: p.selected ? 10 : 7.5,
+        label: p.label,
+        selected: p.selected,
+      })),
       z,
-      { measure: (t) => this.measureLabel(t), showLabels: this.showPointLabels(), bounds: this.visibleBox(z) },
+      {
+        measure: (t) => this.measureLabel(t),
+        showLabels: this.showPointLabels(),
+        bounds: this.visibleBox(z),
+      },
     );
     return pts.map((p, i) => ({ ...p, ...layout[i], ox: p.x, oy: p.y }));
   });
@@ -253,13 +263,19 @@ export class SyriaSvgMap implements OnDestroy {
   private measureLabel(text: string): number {
     if (this.measureCtx === undefined) {
       this.measureCtx =
-        typeof document === 'undefined' ? null : (document.createElement('canvas').getContext('2d') ?? null);
+        typeof document === 'undefined'
+          ? null
+          : (document.createElement('canvas').getContext('2d') ?? null);
       if (this.measureCtx) {
-        const family = getComputedStyle(document.documentElement).getPropertyValue('--font-sans').trim() || 'sans-serif';
+        const family =
+          getComputedStyle(document.documentElement).getPropertyValue('--font-sans').trim() ||
+          'sans-serif';
         this.measureCtx.font = `700 ${LABEL_FONT_PX}px ${family}`;
       }
     }
-    return this.measureCtx ? this.measureCtx.measureText(text).width : text.length * LABEL_FONT_PX * 0.55;
+    return this.measureCtx
+      ? this.measureCtx.measureText(text).width
+      : text.length * LABEL_FONT_PX * 0.55;
   }
 
   /** المنطقة الظاهرة فعلاً بوحدات الرسم (preserveAspectRatio = meet يُظهر أكثر من viewBox في أحد البعدين) */

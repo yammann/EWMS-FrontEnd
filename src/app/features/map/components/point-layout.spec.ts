@@ -1,7 +1,12 @@
 import { LayoutPoint, layoutPoints } from './point-layout';
 
 const measure = (t: string) => t.length * 7;
-const pt = (x: number, y: number, label: string, extra: Partial<LayoutPoint> = {}): LayoutPoint => ({
+const pt = (
+  x: number,
+  y: number,
+  label: string,
+  extra: Partial<LayoutPoint> = {},
+): LayoutPoint => ({
   x,
   y,
   r: 7.5,
@@ -36,18 +41,28 @@ describe('layoutPoints (map labels)', () => {
   });
 
   it('never lets two labels overlap, and hides one that finds no room', () => {
-    const labels = ['مكتب الإشراف — حماة', 'المبنى الإداري — حماة', 'موقع مركز البحوث الزراعية — حماة'];
-    const res = layoutPoints([pt(300, 300, labels[0]), pt(302, 303, labels[1]), pt(306, 290, labels[2])], 1, {
-      measure,
-      showLabels: true,
-    });
+    const labels = [
+      'مكتب الإشراف — حماة',
+      'المبنى الإداري — حماة',
+      'موقع مركز البحوث الزراعية — حماة',
+    ];
+    const res = layoutPoints(
+      [pt(300, 300, labels[0]), pt(302, 303, labels[1]), pt(306, 290, labels[2])],
+      1,
+      {
+        measure,
+        showLabels: true,
+      },
+    );
     const rects = res.flatMap((p, i) => (p.labelAt ? [labelRect(p.labelAt, labels[i])] : []));
     expect(rects.length).toBeGreaterThan(0);
     for (let i = 0; i < rects.length; i++)
       for (let j = i + 1; j < rects.length; j++) expect(overlaps(rects[i], rects[j])).toBe(false);
 
     const crowded = layoutPoints(
-      Array.from({ length: 12 }, (_, i) => pt(500 + (i % 4) * 16, 500 + Math.floor(i / 4) * 16, 'اسم طويل جداً للموقع ' + i)),
+      Array.from({ length: 12 }, (_, i) =>
+        pt(500 + (i % 4) * 16, 500 + Math.floor(i / 4) * 16, 'اسم طويل جداً للموقع ' + i),
+      ),
       1,
       { measure, showLabels: true },
     );
@@ -56,10 +71,14 @@ describe('layoutPoints (map labels)', () => {
 
   it('gives the selected point first pick and respects the visible bounds', () => {
     // نقطتان متجاورتان أفقياً يتنافس اسماهما على المكان فوقهما
-    const res = layoutPoints([pt(100, 100, 'اسم عادي 1'), pt(130, 100, 'اسم محدد 2', { selected: true })], 1, {
-      measure,
-      showLabels: true,
-    });
+    const res = layoutPoints(
+      [pt(100, 100, 'اسم عادي 1'), pt(130, 100, 'اسم محدد 2', { selected: true })],
+      1,
+      {
+        measure,
+        showLabels: true,
+      },
+    );
     expect(res[1].labelAt).toEqual({ x: 130, y: expect.any(Number) });
     expect(res[1].labelAt!.y).toBeLessThan(100); // المحدد أخذ المكان فوقه
     expect(res[0].labelAt?.y === res[1].labelAt!.y && res[0].labelAt?.x === 100).toBe(false);

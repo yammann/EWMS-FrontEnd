@@ -51,8 +51,17 @@ interface Rect {
 
 const overlaps = (a: Rect, b: Rect) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
 
-export function layoutPoints(points: LayoutPoint[], z: number, opts: LayoutOptions): PlacedLayout[] {
-  const placed: PlacedLayout[] = points.map((p) => ({ x: p.x, y: p.y, moved: false, labelAt: null }));
+export function layoutPoints(
+  points: LayoutPoint[],
+  z: number,
+  opts: LayoutOptions,
+): PlacedLayout[] {
+  const placed: PlacedLayout[] = points.map((p) => ({
+    x: p.x,
+    y: p.y,
+    moved: false,
+    labelAt: null,
+  }));
 
   // ─── 1) تفريق النقاط المتطابقة ───
   const groups: number[][] = [];
@@ -71,7 +80,12 @@ export function layoutPoints(points: LayoutPoint[], z: number, opts: LayoutOptio
     const radius = Math.max(12, (g.length * SPREAD_STEP_PX) / (2 * Math.PI)) * z;
     g.forEach((i, k) => {
       const a = -Math.PI / 2 + (2 * Math.PI * k) / g.length;
-      placed[i] = { x: cx + radius * Math.cos(a), y: cy + radius * Math.sin(a), moved: true, labelAt: null };
+      placed[i] = {
+        x: cx + radius * Math.cos(a),
+        y: cy + radius * Math.sin(a),
+        moved: true,
+        labelAt: null,
+      };
     });
   }
 
@@ -84,7 +98,8 @@ export function layoutPoints(points: LayoutPoint[], z: number, opts: LayoutOptio
     return { x1: p.x - r, y1: p.y - r, x2: p.x + r, y2: p.y + r };
   });
   const b = opts.bounds;
-  const inside = (rect: Rect) => !b || (rect.x1 >= b.x && rect.y1 >= b.y && rect.x2 <= b.x + b.w && rect.y2 <= b.y + b.h);
+  const inside = (rect: Rect) =>
+    !b || (rect.x1 >= b.x && rect.y1 >= b.y && rect.x2 <= b.x + b.w && rect.y2 <= b.y + b.h);
 
   // المحددة أولاً، ثم بترتيبها الأصلي
   const order = points
