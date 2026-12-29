@@ -23,7 +23,7 @@
     <app-stat-tile label="مواعيد فاتت" icon="alarm" [value]="d.overdueDeadlines" [hint]="'والقادمة خلال ' + daysAr(d.horizonDays) + ': ' + (d.deadlinesTotal - d.overdueDeadlines)" [tone]="d.overdueDeadlines ? 'red' : 'green'" [alert]="d.overdueDeadlines > 0" />
   </section>
 
-  <section class="panel">
+  <section class="panel stages-panel">
     <div class="panel-heading"><div><h2>أين تقف المعاملات</h2>
       <p>اضغط أي عدد لفتح قائمته. تشمل الأعداد المشاريع المعلّقة، وهذه لا تُحسب متأخرة.</p></div></div>
     <ng-template #cell let-s><strong>{{ s.count }}</strong><span>{{ s.statusName }}</span></ng-template>
@@ -59,7 +59,7 @@
             <tr>
               <td class="wrap"><strong>{{ x.kindName }}</strong></td>
               <td class="nowrap"><span [class.late]="x.isOverdue">{{ x.due }}</span><span class="sub">{{ x.dueDate | date:(x.kind === 1 ? 'yyyy/MM/dd HH:mm' : 'yyyy/MM/dd') }}</span></td>
-              <td><app-record-anchor [to]="x.link" [label]="x.name" /><span class="wrap block">{{ x.title }}</span></td>
+              <td class="wrap"><app-record-anchor [to]="x.link" [label]="x.name" [long]="!x.subtitle" />@if (x.subtitle) { <span class="wrap block">{{ x.subtitle }}</span> }</td>
               <td class="wrap">{{ x.projectName ?? '—' }}@if (x.projectCode) { <span class="sub mono">{{ x.projectCode }}</span> }</td>
             </tr>
           }

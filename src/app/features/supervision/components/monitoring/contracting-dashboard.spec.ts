@@ -75,6 +75,21 @@ describe('ContractingDashboard', () => {
     expect(text()).toContain('تُعرض أول 4');
   });
 
+  it('names a guarantee once, and opens it over its list', () => {
+    const title = 'تأمين أولي (كفالة مصرفية رقم ك-9031) — مازن صقر';
+    const { text, links } = open(
+      {},
+      dashboardSample({
+        stalled: [],
+        deadlines: [
+          deadlineSample({ kind: 6, entityType: 4, entityId: 9, number: 'ك-9031', title }),
+        ],
+      }),
+    );
+    expect(text().split('ك-9031')).toHaveLength(2);
+    expect(links()).toContain('/supervision/contracts?tab=guarantees&guarantee=9');
+  });
+
   it('shows names without links to someone who holds the dashboard alone', () => {
     const { links, text } = open({ permissions: ['ViewSupervisionContractingDashboard'] });
     // «كل المنتظر» في الصفحة نفسها، وبصلاحيتها

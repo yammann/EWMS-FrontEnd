@@ -39,7 +39,7 @@
             <td class="wrap">{{ f.description }}@if (f.location) { <span class="sub">{{ f.location }}</span> }</td>
             @if (!contract()) { <td class="wrap">{{ f.contractNumber || f.contractTitle }}<span class="sub">{{ scoped() ? f.contractorName : f.projectName }}</span></td> }
             <td><app-supervision-chip kind="priority" [status]="f.priority" [name]="f.priorityName" /></td>
-            <td class="nowrap">{{ f.dueDate ? (f.dueDate | date:'yyyy/MM/dd') : '—' }}@if (f.isOverdue) { <span class="sub late">فات منذ {{ daysAr(f.overdueDays) }}</span> }</td>
+            <td class="nowrap">{{ f.dueDate ? (f.dueDate | date:'yyyy/MM/dd') : '—' }}@if (f.isOverdue) { <span class="sub late">فات {{ sinceDays(f.overdueDays) }}</span> }</td>
             <td class="wrap">{{ f.responsibleParty || '—' }}</td>
             <td><app-supervision-chip kind="finding" [status]="f.status" [name]="f.statusName" />@if (f.closedAt) { <span class="sub">{{ f.closedAt | date:'yyyy/MM/dd' }}</span> }</td>
           </tr>

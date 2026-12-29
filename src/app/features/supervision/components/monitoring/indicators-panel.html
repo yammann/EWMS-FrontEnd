@@ -48,7 +48,7 @@
       <section class="panel" [attr.aria-labelledby]="'section-' + s.key">
         <div class="panel-heading"><h2 [id]="'section-' + s.key">{{ s.title }}</h2></div>
         <div class="table-wrap"><table>
-          <thead><tr><th>المؤشر</th><th>القيمة</th><th>الفترة السابقة</th><th>التغيّر</th></tr></thead>
+          <thead><tr><th>المؤشر</th><th>القيمة</th><th>السابقة</th><th>التغيّر</th></tr></thead>
           <tbody>
             @for (r of s.rows; track r.id) {
               @let open = opened().has(r.id);

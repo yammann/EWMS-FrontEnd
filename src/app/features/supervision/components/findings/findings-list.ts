@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { daysAr } from '@core/utils/arabic-count';
+import { sinceDays } from '../../utils/counts';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { Pager } from '@shared/ui/pager';
@@ -55,7 +55,7 @@ export class FindingsList {
   statuses = this.lookups.enum('findingStatus');
   priorities = this.lookups.enum('findingPriority');
   branches = orgBranches();
-  daysAr = daysAr;
+  sinceDays = sinceDays;
   scoped = computed(() => !!(this.project() || this.contract()));
 
   search = signal('');

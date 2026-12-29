@@ -17,7 +17,7 @@
         <div><dt>بند العقد</dt><dd>{{ f.contractItemCode || '—' }}</dd></div>
         <div><dt>المسؤول</dt><dd>{{ f.responsibleParty || '—' }}</dd></div>
         <div><dt>موعد المعالجة</dt><dd>{{ f.dueDate ? (f.dueDate | date:'yyyy/MM/dd') : 'بلا موعد' }}
-          @if (f.isOverdue) { <span class="sub late">فات منذ {{ daysAr(f.overdueDays) }}</span> }
+          @if (f.isOverdue) { <span class="sub late">فات {{ sinceDays(f.overdueDays) }}</span> }
           @if (f.firstDueDate && f.firstDueDate !== f.dueDate) { <span class="sub">كان {{ f.firstDueDate | date:'yyyy/MM/dd' }}</span> }</dd></div>
         @if (f.correctiveAction) { <div class="wide"><dt>الإجراء التصحيحي المطلوب</dt><dd>{{ f.correctiveAction }}</dd></div> }
       </dl>

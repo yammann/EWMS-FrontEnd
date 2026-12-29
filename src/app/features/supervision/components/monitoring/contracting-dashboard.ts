@@ -124,7 +124,10 @@ export class ContractingDashboard {
       ...d,
       key: `${d.kind}:${d.entityType}:${d.entityId}`,
       due: dueText(d),
-      name: d.number || 'بلا رقم',
+      // عنوان الكفالة من الخادم يتضمن رقمها ومقاولها، فيكفي وحده
+      ...(d.entityType === SupervisionOwner.Guarantee
+        ? { name: d.title, subtitle: '' }
+        : { name: d.number || 'بلا رقم', subtitle: d.title }),
       link:
         d.entityType === SupervisionOwner.Document
           ? // قرارا لجنتي الفض، وهما من «الوثائق»

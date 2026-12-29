@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { daysAr } from '@core/utils/arabic-count';
+import { sinceDays } from '../../utils/counts';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
 import { SupervisionChip } from '../../components/common/supervision-chip';
@@ -38,7 +38,7 @@ export class FindingPage {
   private service = inject(SupervisionVisitsService);
 
   can = inject(SupervisionAccess).can;
-  daysAr = daysAr;
+  sinceDays = sinceDays;
   page = new RecordPage<SupervisionFinding>({
     fetch: (id) => this.service.finding(id),
     keys: (id) => [`SupervisionFinding:${id}`],

@@ -29,7 +29,7 @@
               @if (f.contractItemCode) { <div><dt>البند</dt><dd class="mono">{{ f.contractItemCode }}</dd></div> }
               @if (f.correctiveAction) { <div><dt>الإجراء المطلوب</dt><dd>{{ f.correctiveAction }}</dd></div> }
               @if (f.responsibleParty) { <div><dt>المسؤول</dt><dd>{{ f.responsibleParty }}</dd></div> }
-              @if (f.dueDate) { <div><dt>موعد المعالجة</dt><dd [class.late]="f.isOverdue">{{ f.dueDate | date:'yyyy/MM/dd' }}@if (f.isOverdue) { <span class="sub late">فات منذ {{ daysAr(f.overdueDays) }}</span> }</dd></div> }
+              @if (f.dueDate) { <div><dt>موعد المعالجة</dt><dd [class.late]="f.isOverdue">{{ f.dueDate | date:'yyyy/MM/dd' }}@if (f.isOverdue) { <span class="sub late">فات {{ sinceDays(f.overdueDays) }}</span> }</dd></div> }
             </dl>
             <app-finding-photos [photos]="photos().of(f.id)" [findingId]="f.id" [refNumber]="f.refNumber" [visitId]="doc().canAttach ? doc().id : null" (added)="photoAdded.emit()" />
           </li>

@@ -53,7 +53,7 @@
             <td class="nowrap">{{ g.issueDate | date:'yyyy/MM/dd' }}</td>
             <td class="nowrap">{{ g.expiryDate ? (g.expiryDate | date:'yyyy/MM/dd') : '—' }}
               @if (g.daysToExpiry !== null && g.expiringSoon) {
-                <span class="sub" [class.late]="g.daysToExpiry < 0" [class.soon]="g.daysToExpiry >= 0">{{ g.daysToExpiry < 0 ? 'انتهى منذ ' + daysAr(-g.daysToExpiry) : g.daysToExpiry === 0 ? 'ينتهي اليوم' : 'بقي ' + daysAr(g.daysToExpiry) }}</span>
+                <span class="sub" [class.late]="g.daysToExpiry < 0" [class.soon]="g.daysToExpiry >= 0">{{ g.daysToExpiry < 0 ? 'انتهى ' + sinceDays(-g.daysToExpiry) : g.daysToExpiry === 0 ? 'ينتهي اليوم' : 'بقي ' + daysAr(g.daysToExpiry) }}</span>
               }</td>
             <td><app-supervision-chip kind="guarantee" [status]="g.status" [name]="g.statusName" />@if (g.decisionDate) { <span class="sub">{{ g.decisionDate | date:'yyyy/MM/dd' }}</span> }</td>
           </tr>

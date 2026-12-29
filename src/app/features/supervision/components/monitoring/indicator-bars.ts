@@ -23,7 +23,7 @@ import { indicatorValue } from '../../utils/indicator-format';
     .track { height: 10px; border-radius: 4px; background: var(--fill); overflow: hidden; }
     .fill { display: block; height: 100%; min-width: 3px; border-radius: 4px; background: var(--brand-600); }
     .value { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .value small { margin-inline-start: 8px; color: var(--ink-500); font-size: var(--text-sm); }
+    .value small { display: inline; margin-inline-start: 8px; color: var(--ink-500); font-size: var(--text-sm); }
     @media (max-width: 620px) {
       li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
       .track { grid-column: 1 / -1; grid-row: 2; }

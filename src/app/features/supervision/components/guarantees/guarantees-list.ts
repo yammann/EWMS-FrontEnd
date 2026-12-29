@@ -19,6 +19,7 @@ import { ToastService } from '@shared/ui/toast.service';
 import { SupervisionContractsService } from '../../data-access/supervision-contracts.service';
 import { SupervisionLookupsService } from '../../data-access/supervision-lookups.service';
 import { SupervisionContract, SupervisionGuarantee } from '../../data-access/supervision.models';
+import { sinceDays } from '../../utils/counts';
 import { orgBranches } from '../../utils/org-branches';
 import { PagedList } from '../../utils/paged-list';
 import { AmountPipe } from '../../utils/supervision-format';
@@ -80,6 +81,7 @@ export class GuaranteesList {
   /** صاحب التأمين معروف من الصفحة، فلا يُعاد في كل سطر */
   single = computed(() => !!(this.contract() || this.bid()));
   daysAr = daysAr;
+  sinceDays = sinceDays;
 
   search = signal('');
   status = signal(0);

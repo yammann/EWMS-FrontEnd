@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, booleanAttribute, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { daysAr } from '@core/utils/arabic-count';
+import { sinceDays } from '../../utils/counts';
 import { EmptyState } from '@shared/ui/empty-state';
 import { SupervisionAccess } from '../../data-access/supervision-access';
 import { SupervisionDocument } from '../../data-access/supervision.models';
@@ -44,5 +44,5 @@ export class FieldResults {
   photoAdded = output<void>();
 
   can = inject(SupervisionAccess).can;
-  daysAr = daysAr;
+  sinceDays = sinceDays;
 }

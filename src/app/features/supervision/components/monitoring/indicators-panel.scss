@@ -57,8 +57,30 @@ th:first-child {
 .details td {
   background: var(--surface-alt);
 }
+/* الهاتف: الأعمدة الأربعة في عرض الشاشة بلا تمرير، والأرقام الطويلة تلتفّ */
 @media (max-width: 620px) {
   .export {
     margin-inline-start: 0;
+  }
+  table {
+    min-width: 0;
+    font-size: var(--text-sm);
+  }
+  th,
+  td {
+    padding-inline: 4px;
+    overflow-wrap: anywhere;
+  }
+  th:first-child {
+    width: 38%;
+  }
+  th:nth-child(2) {
+    width: 26%;
+  }
+  td.nowrap {
+    white-space: normal;
+  }
+  .plain {
+    padding-inline-start: 0;
   }
 }

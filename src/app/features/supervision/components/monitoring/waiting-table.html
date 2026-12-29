@@ -20,7 +20,7 @@
         <td class="nowrap">{{ sinceDays(w.days) }}<span class="sub">{{ w.since | date:'yyyy/MM/dd' }}</span></td>
         <td class="nowrap">
           @if (w.isLate) { <strong class="late">{{ daysAr(w.days - w.targetDays) }}</strong> } @else { ضمن المهلة }
-          <span class="sub">المهلة: {{ daysAr(w.targetDays) }}</span></td>
+          <span class="sub nowrap">المهلة: {{ daysAr(w.targetDays) }}</span></td>
       </tr>
     }
   </tbody>

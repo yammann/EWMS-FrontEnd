@@ -12,7 +12,10 @@
   margin-inline-start: auto;
 }
 
-/* الخطوات بترتيب حدوثها: عدد كل خطوة فوق اسمها، والفارغة باهتة */
+/* الخطوات بترتيب حدوثها: عدد كل خطوة فوق اسمها، والفارغة باهتة. ثمانٍ في سطر أو سطرين متساويين، فلا تنزل خطوة وحدها */
+.stages-panel {
+  container: stages / inline-size;
+}
 .stages-title {
   margin: 0 0 10px;
   font-size: var(--text-base);
@@ -20,7 +23,7 @@
 }
 .stages {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -62,10 +65,17 @@ a.stage:focus-visible {
 .empty .stage strong {
   color: var(--ink-400);
 }
-@media (max-width: 620px) {
+@container stages (min-width: 1080px) {
+  .stages {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+@container stages (max-width: 520px) {
   .stages {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+@media (max-width: 620px) {
   .export {
     margin-inline-start: 0;
   }
