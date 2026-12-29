@@ -23,6 +23,7 @@ const LISTS = {
     { value: 12, name: 'كتاب آخر' },
     { value: 40, name: 'قرار لجنة الاستلام المؤقت' },
     { value: 45, name: 'محضر استلام مؤقت' },
+    { value: 60, name: 'قرار لجنة الفض الفنية' },
   ],
   documentSource: [
     { value: 1, name: 'من الإدارة' },
@@ -137,6 +138,68 @@ describe('DocumentFormDialog', () => {
       source: 1,
       people: null,
       members: [{ userId: 51, role: 1, jobTitle: null }],
+    });
+  });
+
+  describe('قرار لجنة الفض', () => {
+    const alone = () => {
+      const t = supervisionTest();
+      const view = t.create(DocumentFormDialog, {});
+      t.answer('SupervisionLookups/Enums', LISTS);
+      view.fixture.detectChanges();
+      return { ...t, ...view };
+    };
+
+    it('لكل عمليات الفرع: بلا مشروع ولا عقد ولا مصدر، ومدته من الإعدادات إن تُركت', () => {
+      const { c, sent, answer, el, text, fixture } = alone();
+      c.form.patchValue({ kind: 60, documentDate: '2026-12-20' });
+      expect(answer('SupervisionLookups/Employees', [])).toBe(1);
+      fixture.detectChanges();
+      expect(el.querySelector('[formControlName=projectId]')).toBeNull();
+      expect(el.querySelector('[formControlName=source]')).toBeNull();
+      expect(text()).toContain('تعمل حتى');
+      const members = c.form.controls.members;
+      members.at(0).patchValue({ userId: 51 });
+      members.at(1).patchValue({ userId: 52 });
+      members.push(personForm({ userId: 53, role: 3 }));
+      c.save();
+      expect(sent('POST', 'SupervisionDocuments/Create').request.body).toMatchObject({
+        projectId: null,
+        branchId: null,
+        kind: 60,
+        source: 1,
+        validUntil: null,
+        people: null,
+        members: [
+          { userId: 51, role: 1 },
+          { userId: 52, role: 2 },
+          { userId: 53, role: 3 },
+        ],
+      });
+    });
+
+    it('رئيس بلا عضو يصوّت معه، أو منظمان، لا يُحفظ', () => {
+      const { c, http } = alone();
+      c.form.patchValue({ kind: 60, documentDate: '2026-12-20' });
+      const members = c.form.controls.members;
+      members.at(0).patchValue({ userId: 51 });
+      members.at(1).patchValue({ userId: 52, role: 3 });
+      expect(members.hasError('voter')).toBe(true);
+      members.at(1).patchValue({ role: 2 });
+      expect(members.valid).toBe(true);
+      members.push(personForm({ userId: 53, role: 3 }));
+      members.push(personForm({ userId: 54, role: 3 }));
+      expect(members.hasError('organizers')).toBe(true);
+      c.save();
+      http.expectNone((r) => r.method === 'POST');
+    });
+
+    it('لا يُعرض في صفحة مشروع أو عقد', () => {
+      expect(
+        open()
+          .c.kinds()
+          .map((k) => k.value),
+      ).not.toContain(60);
     });
   });
 

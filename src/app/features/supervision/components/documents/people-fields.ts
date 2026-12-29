@@ -53,6 +53,8 @@ import { PersonForm, personForm } from '../../utils/people-form';
       <div class="rows-foot">
         <button type="button" class="btn btn-ghost btn-sm" [disabled]="rows().length >= max()" (click)="add()">+ {{ committee() ? 'عضو' : 'اسم' }}</button>
         @if (rows().touched && rows().hasError('chairman')) { <small class="form-error">حدّد رئيساً واحداً للجنة</small> }
+        @else if (rows().touched && rows().hasError('voter')) { <small class="form-error">أضف إلى رئيس اللجنة عضواً يصوّت معه على الأقل</small> }
+        @else if (rows().touched && rows().hasError('organizers')) { <small class="form-error">للجنة منظم جلسات واحد</small> }
         @else if (rows().touched && rows().hasError('minlength')) { <small class="form-error">أضف اسماً واحداً على الأقل</small> }
       </div>
     </div>`,

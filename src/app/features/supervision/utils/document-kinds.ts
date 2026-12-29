@@ -11,6 +11,12 @@ export const ACCEPTANCE_COMMITTEES: readonly number[] = [
   DocumentKind.FinalCommittee,
 ];
 
+/** قرارا لجنتي الفض، الفنية والمالية: لكل عمليات الفرع حتى تنتهي مدتهما، فلا مشروع لهما ولا عقد */
+export const OPENING_COMMITTEES: readonly number[] = [
+  DocumentKind.TechnicalOpeningCommittee,
+  DocumentKind.FinancialOpeningCommittee,
+];
+
 /** أنواع تُضاف وتُعدَّل من صفحة الوثائق (رأسها يكفيها)؛ ولبقية الأنواع صفحاتها */
 export const GENERAL_KINDS: readonly number[] = [
   DocumentKind.Committee,
@@ -22,6 +28,7 @@ export const GENERAL_KINDS: readonly number[] = [
   DocumentKind.MeetingMinutes,
   DocumentKind.OtherPaper,
   ...ACCEPTANCE_COMMITTEES,
+  ...OPENING_COMMITTEES,
 ];
 
 /** ورق أرشيف لا حقول له: ملخصه إلزامي وبه يُبحث عنه */

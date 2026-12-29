@@ -1,4 +1,11 @@
-import { FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormArray,
+  FormControl,
+  FormGroup,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import {
   CommitteeRole,
   SupervisionCommitteeMember,
@@ -54,10 +61,16 @@ export const membersValue = (rows: FormArray<PersonForm>): SupervisionCommitteeM
     jobTitle: title(row),
   }));
 
+const inRole = (rows: AbstractControl, role: number) =>
+  (rows as FormArray<PersonForm>).controls.filter((row) => row.value.role === role).length;
+
 /** للجنة رئيس واحد */
-export const oneChairman: ValidatorFn = (rows) => {
-  const chairmen = (rows as FormArray<PersonForm>).controls.filter(
-    (row) => row.value.role === CommitteeRole.Chairman,
-  ).length;
-  return chairmen === 1 ? null : { chairman: true };
+export const oneChairman: ValidatorFn = (rows) =>
+  inRole(rows, CommitteeRole.Chairman) === 1 ? null : { chairman: true };
+
+/** لجنة الفض: معه عضو يصوّت على الأقل، ومنظم جلسات واحد على الأكثر */
+export const openingMembers: ValidatorFn = (rows) => {
+  if (oneChairman(rows)) return { chairman: true };
+  if (!inRole(rows, CommitteeRole.Member)) return { voter: true };
+  return inRole(rows, CommitteeRole.Organizer) > 1 ? { organizers: true } : null;
 };

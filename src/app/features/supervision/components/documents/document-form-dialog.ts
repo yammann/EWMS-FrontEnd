@@ -45,6 +45,7 @@ import {
   ACCEPTANCE_COMMITTEES,
   GENERAL_KINDS,
   MILESTONE_KINDS,
+  OPENING_COMMITTEES,
   SUMMARY_KINDS,
   isProjectOpen,
   takesKind,
@@ -56,14 +57,16 @@ import {
   memberForm,
   membersValue,
   oneChairman,
+  openingMembers,
   peopleValue,
   personForm,
 } from '../../utils/people-form';
+import { orgBranches } from '../../utils/org-branches';
 import { formReady } from '../../utils/reveal-invalid';
 import { PeopleFields } from './people-fields';
 
 /**
- * وثيقة يكفيها رأسها: لجنة التنفيذ، استلام الموقع، أمر المباشرة، انتهاء الأعمال، ورق الأرشيف، وقرارا لجنتي الاستلام. تُحفظ مسودة، ثم تُرفع
+ * وثيقة يكفيها رأسها: لجنة التنفيذ، استلام الموقع، أمر المباشرة، انتهاء الأعمال، ورق الأرشيف، وقرارات لجنتي الاستلام ولجنتي الفض. تُحفظ مسودة، ثم تُرفع
  * صورتها الموقّعة وتُؤرشف من صفحتها. النوع والمشروع والعقد لا تتغيّر بعد الإضافة.
  */
 @Component({
@@ -109,13 +112,14 @@ export class DocumentFormDialog implements OnInit {
   today = localDateInput();
   sources = this.lookups.enum('documentSource');
   private allKinds = this.lookups.enum('documentKind');
-  /** ما يكفيه رأسه؛ وفي صفحة عقد لا يُعرض قرار لجنة لا تناسبه حالة العقد */
+  /** ما يكفيه رأسه. في صفحة عقد لا يُعرض قرار لجنة لا تناسبه حالة العقد، ولا قرار لجنة فض في صفحة مشروع أو عقد */
   kinds = computed(() => {
     const contract = this.contract();
     return this.allKinds().filter(
       (k) =>
         GENERAL_KINDS.includes(k.value) &&
-        (!contract || !ACCEPTANCE_COMMITTEES.includes(k.value) || takesKind(contract, k.value)),
+        (!contract || !ACCEPTANCE_COMMITTEES.includes(k.value) || takesKind(contract, k.value)) &&
+        (!(contract || this.project()) || !OPENING_COMMITTEES.includes(k.value)),
     );
   });
   employees = signal<SupervisionEmployee[]>([]);
@@ -126,11 +130,13 @@ export class DocumentFormDialog implements OnInit {
     kind: new FormControl(0, { nonNullable: true, validators: Validators.min(1) }),
     projectId: new FormControl(0, { nonNullable: true, validators: Validators.min(1) }),
     contractId: new FormControl(0, { nonNullable: true }),
+    branchId: new FormControl(0, { nonNullable: true }),
     source: new FormControl<number>(DocumentSource.Administration, { nonNullable: true }),
     paperNumber: new FormControl('', { nonNullable: true }),
     documentDate: new FormControl('', { nonNullable: true, validators: Validators.required }),
     effectiveDate: new FormControl('', { nonNullable: true }),
     siteHandoverDate: new FormControl('', { nonNullable: true }),
+    validUntil: new FormControl('', { nonNullable: true }),
     summary: new FormControl('', { nonNullable: true }),
     people: new FormArray<PersonForm>([]),
     members: new FormArray<PersonForm>([]),
@@ -140,14 +146,32 @@ export class DocumentFormDialog implements OnInit {
   summaryNeeded = computed(() => SUMMARY_KINDS.includes(this.kind()));
   /** قرار لجنة استلام: لعقد، وأعضاؤه موقّعو المحضر، ومصدره الإدارة دائماً */
   acceptance = computed(() => ACCEPTANCE_COMMITTEES.includes(this.kind()));
-  committee = computed(() => this.kind() === DocumentKind.Committee || this.acceptance());
+  /** قرار لجنة فض: لفرع الإشراف كله حتى تنتهي مدتها */
+  opening = computed(() => OPENING_COMMITTEES.includes(this.kind()));
+  /** قرار يصدر عن الإدارة ويُوقَّع في النظام: لا مصدر يُختار له، ولا أسماء موقّعين تُكتب */
+  decision = computed(() => this.acceptance() || this.opening());
+  committee = computed(() => this.kind() === DocumentKind.Committee || this.decision());
+  roles = computed(() =>
+    this.opening()
+      ? [CommitteeRole.Chairman, CommitteeRole.Member, CommitteeRole.Organizer]
+      : [CommitteeRole.Chairman, CommitteeRole.Member],
+  );
+  membersHint = computed(() =>
+    this.acceptance()
+      ? 'من تختاره من الموظفين يوقّع محضر الاستلام في النظام. ومن تكتب اسمه يوقّع على الورق وتُرفع صورته.'
+      : this.opening()
+        ? 'الرئيس والأعضاء يصوّتون ويوقّعون محاضر الجلسات، ومنظم الجلسات يحضرها بلا تصويت ولا توقيع. ولا يصوّت أحد في اللجنتين الفنية والمالية لعملية واحدة.'
+        : '',
+  );
   contractNeeded = computed(() => this.milestone() || this.acceptance());
   heading = computed(() => {
-    if (this.doc()) return `تعديل ${this.acceptance() ? this.doc()!.kindName : 'الوثيقة'}`;
+    if (this.doc()) return `تعديل ${this.decision() ? this.doc()!.kindName : 'الوثيقة'}`;
     const preset = this.kinds().find((k) => k.value === this.presetKind());
     return preset?.name ?? 'وثيقة جديدة';
   });
 
+  /** لنظرة المؤسسة وحدها: فرع لجنة الفض */
+  orgBranches = orgBranches();
   /** فرع كل مشروع ظهر في البحث: منه موظفو نظرة المؤسسة */
   private branches = new Map<number, number>();
   findProjects: SelectSearch = (term) =>
@@ -174,6 +198,9 @@ export class DocumentFormDialog implements OnInit {
       c.contractId.setValue(0);
       this.loadEmployees(this.branches.get(id));
     });
+    c.branchId.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((id) => this.loadEmployees(id || undefined));
   }
 
   ngOnInit() {
@@ -201,10 +228,11 @@ export class DocumentFormDialog implements OnInit {
     const v = this.form.getRawValue();
     const text = (value: string) => value.trim() || null;
     const body = {
-      projectId: v.projectId,
+      projectId: this.opening() ? null : v.projectId,
+      branchId: (this.opening() && !d && v.branchId) || null,
       kind: v.kind,
       contractId: v.contractId || null,
-      source: this.acceptance() ? DocumentSource.Administration : v.source,
+      source: this.decision() ? DocumentSource.Administration : v.source,
       paperNumber: text(v.paperNumber),
       documentDate: v.documentDate,
       effectiveDate: this.milestone() ? v.effectiveDate : null,
@@ -212,8 +240,9 @@ export class DocumentFormDialog implements OnInit {
         v.kind === DocumentKind.SiteReceipt || v.kind === DocumentKind.Commencement
           ? v.siteHandoverDate || null
           : null,
+      validUntil: (this.opening() && v.validUntil) || null,
       summary: text(v.summary),
-      people: this.acceptance() ? null : peopleValue(this.form.controls.people),
+      people: this.decision() ? null : peopleValue(this.form.controls.people),
       members: this.committee() ? membersValue(this.form.controls.members) : null,
       rowVersion: d?.rowVersion ?? null,
     };
@@ -237,6 +266,7 @@ export class DocumentFormDialog implements OnInit {
       documentDate: d.documentDate.slice(0, 10),
       effectiveDate: d.effectiveDate?.slice(0, 10) ?? '',
       siteHandoverDate: d.siteHandoverDate?.slice(0, 10) ?? '',
+      validUntil: d.validUntil?.slice(0, 10) ?? '',
       summary: d.summary ?? '',
     });
     this.form.markAsPristine();
@@ -249,9 +279,14 @@ export class DocumentFormDialog implements OnInit {
     const c = this.form.controls;
     const need = (control: FormControl, when: boolean, ...rules: ValidatorFn[]) => {
       control.setValidators(when ? rules : null);
-      control.updateValueAndValidity();
+      // بلا حدث: لم تتغيّر القيمة، وتغيّر المشروع يفرّغ العقد
+      control.updateValueAndValidity({ emitEvent: false });
     };
     const milestone = this.milestone();
+    const opening = this.opening();
+    need(c.projectId, !opening, Validators.min(1));
+    need(c.branchId, opening && this.orgWide && !this.doc(), Validators.min(1));
+    if (opening && !this.orgWide && !this.employees().length) this.loadEmployees(undefined);
     need(c.contractId, this.contractNeeded(), Validators.min(1));
     // عقد اختير لنوع قبله ولا تناسب حالتُه هذا النوع
     const picked = this.contracts.find(c.contractId.value);
@@ -260,9 +295,11 @@ export class DocumentFormDialog implements OnInit {
     need(c.siteHandoverDate, kind === DocumentKind.SiteReceipt, Validators.required);
     need(c.summary, this.summaryNeeded(), Validators.required, Validators.pattern(/\S/));
     const committee = this.committee();
-    c.members.setValidators(committee ? oneChairman : null);
-    if (committee && !c.members.length)
+    c.members.setValidators(opening ? openingMembers : committee ? oneChairman : null);
+    if (committee && !c.members.length) {
       c.members.push(personForm({ role: CommitteeRole.Chairman }));
+      if (opening) c.members.push(personForm());
+    }
     if (!committee) c.members.clear();
     c.members.updateValueAndValidity();
   }

@@ -14,18 +14,27 @@
                 </app-select>
                 @if (shown('kind')) { <small class="form-error">اختر نوع الوثيقة</small> }</label>
             }
-            @if (!project() && !contract()) {
+            @if (opening()) {
+              @if (orgBranches().length) {
+                <label class="form-field full"><span class="form-label">الفرع</span>
+                  <app-select formControlName="branchId">
+                    <option [ngValue]="0" disabled>اختر الفرع…</option>
+                    @for (b of orgBranches(); track b.id) { <option [ngValue]="b.id">{{ b.name }}</option> }
+                  </app-select>
+                  @if (shown('branchId')) { <small class="form-error">اختر الفرع الذي تعمل فيه اللجنة</small> }</label>
+              }
+            } @else if (!project() && !contract()) {
               <label class="form-field full"><span class="form-label">المشروع</span>
                 <app-select formControlName="projectId" [searchWith]="findProjects" placeholder="ابحث بكود المشروع أو اسمه" />
                 @if (shown('projectId')) { <small class="form-error">اختر المشروع</small> }</label>
             }
-            @if (!contract() && form.controls.projectId.value) {
+            @if (!contract() && !opening() && form.controls.projectId.value) {
               <label class="form-field full"><span class="form-label">العقد @if (!contractNeeded()) { <small class="hint">(اختياري)</small> }</span>
                 <app-select formControlName="contractId" [searchWith]="contracts.search" [emptyOption]="contractNeeded() ? null : 'المشروع كله'" [emptyValue]="0" placeholder="ابحث برقم العقد أو موضوعه" />
                 @if (shown('contractId')) { <small class="form-error">اختر العقد الذي تخصه الوثيقة</small> }</label>
             }
           }
-          @if (!acceptance()) {
+          @if (!decision()) {
             <label class="form-field"><span class="form-label">المصدر</span>
               <app-select formControlName="source">@for (s of sources(); track s.value) { <option [ngValue]="s.value">{{ s.name }}</option> }</app-select></label>
           }
@@ -33,6 +42,11 @@
           <label class="form-field"><span class="form-label">تاريخ الورقة</span>
             <app-date-input formControlName="documentDate" [max]="today" />
             @if (shown('documentDate')) { <small class="form-error">أدخل تاريخ الورقة</small> }</label>
+          @if (opening()) {
+            <label class="form-field"><span class="form-label">تعمل حتى <small class="hint">(اختياري)</small></span>
+              <app-date-input formControlName="validUntil" [min]="form.controls.documentDate.value" />
+              <small class="hint">فارغ = من تاريخ القرار بمدة لجنة الفض في الإعدادات.</small></label>
+          }
           @if (milestone()) {
             <label class="form-field"><span class="form-label">{{ kind() === kindOf.Commencement ? 'تاريخ المباشرة المعتمد' : 'انتهاء الأعمال الفعلي' }}</span>
               <app-date-input formControlName="effectiveDate" [max]="kind() === kindOf.EndOfWorks ? today : ''" />
@@ -50,9 +64,9 @@
         </div>
       </section>
       @if (committee()) {
-        <app-people-fields committee heading="أعضاء اللجنة" [hint]="acceptance() ? 'من تختاره من الموظفين يوقّع محضر الاستلام في النظام. ومن تكتب اسمه يوقّع على الورق وتُرفع صورته.' : ''" [rows]="form.controls.members" [employees]="employees()" [saved]="doc()?.members ?? []" [max]="maxMembers" />
+        <app-people-fields committee heading="أعضاء اللجنة" [hint]="membersHint()" [allowedRoles]="roles()" [rows]="form.controls.members" [employees]="employees()" [saved]="doc()?.members ?? []" [max]="maxMembers" />
       }
-      @if (!acceptance()) {
+      @if (!decision()) {
         <app-people-fields hint="كما وقّعوا على الورقة، بترتيبهم." [rows]="form.controls.people" [employees]="employees()" [saved]="doc()?.people ?? []" [max]="maxPeople" />
       }
     </div>
