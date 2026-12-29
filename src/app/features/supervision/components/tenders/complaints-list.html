@@ -1,0 +1,56 @@
+@if (!tender()) {
+  <div class="filters"><div class="filters-row">
+    <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="نص التظلم أو المقاول أو رقم العملية أو موضوعها…" aria-label="بحث" [value]="search()" (input)="search.set(q.value)">
+    <app-select [value]="decision()" #d (change)="decision.set(+d.value)" aria-label="القرار">
+      <option value="0">كل القرارات</option>
+      @for (x of decisions(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+    </app-select>
+    @if (branches().length) {
+      <app-select [value]="branchId()" #b (change)="branchId.set(+b.value)" aria-label="فرع الإشراف">
+        <option value="0">كل الفروع</option>
+        @for (x of branches(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+      </app-select>
+    }
+    @if (hasFilter()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">مسح الفلاتر</button> }
+  </div></div>
+}
+
+<app-alert [message]="list.error()" retryLabel="إعادة المحاولة" (retry)="list.load()" />
+
+<section class="panel">
+  @if (tender(); as t) {
+    <div class="panel-heading">
+      <div><h2>التظلمات @if (list.total()) { <span class="count">({{ list.total() }})</span> }</h2>
+        @if (t.pendingComplaintsCount) { <p>ينتظر البت: {{ t.pendingComplaintsCount }}.@if (delaysPrices()) {<span> لا يُفتح المالي قبل البت فيها.</span>}</p> }</div>
+      @if (t.canAddComplaint) { <button type="button" class="btn" (click)="adding.set(true)">+ تسجيل تظلم</button> }
+    </div>
+  }
+  @if (list.loading() && !list.rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
+  @else if (!list.rows().length && !list.error()) {
+    <app-empty-state><h3>{{ hasFilter() ? 'لا نتائج مطابقة' : 'لا تظلمات' }}</h3>
+      <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : tender() ? 'يُسجَّل هنا اعتراض أي عارض على نتيجته، ثم يُبتّ فيه.' : 'يُسجَّل التظلم من صفحة العملية.' }}</p></app-empty-state>
+  } @else if (list.rows().length) {
+    <div class="table-wrap"><table>
+      <thead><tr><th>المتظلم</th>@if (!tender()) { <th>العملية</th> }<th>التاريخ</th><th>نص التظلم</th><th>القرار</th></tr></thead>
+      <tbody>
+        @for (c of list.rows(); track c.id) {
+          <tr>
+            <td class="wrap"><button type="button" class="link-btn" (click)="opened.set(c)">{{ c.contractorName }}</button></td>
+            @if (!tender()) { <td class="wrap">{{ c.tenderTitle }}<span class="sub mono">{{ c.tenderNumber }}</span></td> }
+            <td class="nowrap">{{ c.filedAt | date:'yyyy/MM/dd' }}</td>
+            <td class="wrap"><span class="excerpt">{{ c.text }}</span></td>
+            <td><app-supervision-chip kind="complaint" [status]="c.decision" [name]="c.decisionName" />@if (c.decidedAt) { <span class="sub">{{ c.decidedAt | date:'yyyy/MM/dd' }}</span> }</td>
+          </tr>
+        }
+      </tbody>
+    </table></div>
+    <app-pager [sizes]="[]" [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" [disabled]="list.loading()" (pageChange)="list.goTo($event)" />
+  }
+</section>
+
+@if (adding()) { <app-complaint-form-dialog [tender]="tender()" (saved)="done()" (closed)="adding.set(false)" /> }
+@if (opened(); as c) {
+  @if (editing()) { <app-complaint-form-dialog [tender]="tender()" [complaint]="c" (saved)="done($event)" (closed)="editing.set(false)" /> }
+  @else if (deciding() !== null) { <app-complaint-decision-dialog [complaint]="c" [decision]="deciding()!" (saved)="done($event)" (closed)="deciding.set(null)" /> }
+  @else { <app-complaint-dialog [complaint]="c" (edit)="editing.set(true)" (decide)="deciding.set($event)" (removed)="done()" (closed)="opened.set(null)" /> }
+}

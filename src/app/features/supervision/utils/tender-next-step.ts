@@ -239,6 +239,13 @@ function closedStep(t: SupervisionTender): Step {
   };
 }
 
+/** تبويب التظلمات في صفحة العملية */
+const complaintsTab = (t: SupervisionTender) => ({
+  label: 'التظلمات',
+  link: `/supervision/tenders/${t.id}`,
+  query: { tab: 'complaints' },
+});
+
 function objectionStep(t: SupervisionTender, now: Date): Step {
   if (t.canOpenFinancial)
     return {
@@ -250,11 +257,13 @@ function objectionStep(t: SupervisionTender, now: Date): Step {
     return {
       title: 'بُتّ في التظلمات',
       note: `تظلمات تنتظر البت: ${t.pendingComplaintsCount}. يُفتح المالي بعد البت فيها.`,
+      action: complaintsTab(t),
     };
   if (t.objectionEndsOn && localDateInput(now) <= t.objectionEndsOn.slice(0, 10))
     return {
       title: `مهلة الاعتراض حتى ${dayText(t.objectionEndsOn)}`,
       note: 'تُسجَّل فيها تظلمات العارضين على النتيجة الفنية، ثم يُفتح المالي.',
+      ...(t.canAddComplaint ? { action: complaintsTab(t) } : {}),
     };
   return {
     title: 'افتح المغلفات المالية',

@@ -26,6 +26,7 @@ import { GuaranteesList } from '../../components/guarantees/guarantees-list';
 import { AwardFormDialog } from '../../components/tenders/award-form-dialog';
 import { BidFormDialog } from '../../components/tenders/bid-form-dialog';
 import { BidsTable } from '../../components/tenders/bids-table';
+import { ComplaintsList } from '../../components/tenders/complaints-list';
 import { SessionFormDialog } from '../../components/tenders/session-form-dialog';
 import { TenderAnnounceDialog } from '../../components/tenders/tender-announce-dialog';
 import { TenderExtendDialog } from '../../components/tenders/tender-extend-dialog';
@@ -130,6 +131,7 @@ const STEPS = {
     AwardFormDialog,
     BidFormDialog,
     BidsTable,
+    ComplaintsList,
     DocumentFormDialog,
     GuaranteesList,
     NextStepLine,
@@ -216,6 +218,7 @@ export class TenderPage {
       ...(t.papers.length || t.canAddSession || t.canAddAward || t.canAddNotice
         ? [{ id: 'papers', label: 'المحاضر والكتب' }]
         : []),
+      ...(t.bidsCount ? [{ id: 'complaints', label: 'التظلمات' }] : []),
       { id: 'items', label: 'البنود' },
       ...(hasDocuments(t.path) ? [{ id: 'criteria', label: 'المعايير' }] : []),
       ...(t.bidsCount && this.can().viewGuarantees

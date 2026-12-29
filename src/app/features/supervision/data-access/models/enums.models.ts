@@ -65,6 +65,8 @@ export const GuaranteeKind = { Initial: 1, Final: 2 } as const;
 export const GuaranteeForm = { Bank: 1, Cheque: 2, Cash: 3, Exemption: 4 } as const;
 export const GuaranteeStatus = { Held: 1, Released: 2, Forfeited: 3 } as const;
 
+export const ComplaintDecision = { Pending: 1, Accepted: 2, Rejected: 3 } as const;
+
 /** صاحب المرفق وصاحب سطر السجل (القيم نفسها) */
 export const SupervisionOwner = {
   Project: 1,

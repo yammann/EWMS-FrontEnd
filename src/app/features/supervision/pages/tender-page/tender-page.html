@@ -106,6 +106,7 @@
       }
       @case ('bids') { <app-bids-table register [bids]="t.bids" [currency]="t.currency" [guaranteeRequired]="t.initialGuaranteeAmount" [canAdd]="t.canReceiveBids" (add)="dialog.set('receive')" /> }
       @case ('papers') { <app-tender-papers [tender]="t" (add)="dialog.set($event)" /> }
+      @case ('complaints') { <app-complaints-list [tender]="t" (changed)="page.load()" /> }
       @case ('items') {
         <section class="panel">
           <div class="panel-heading">

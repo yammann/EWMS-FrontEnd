@@ -68,7 +68,11 @@ describe('tenderNextStep', () => {
   it('keeps the prices closed until the objections end', () => {
     const objection = { status: 6, objectionEndsOn: '2027-01-12T00:00:00' };
     expect(next(objection).title).toContain('2027/01/12');
-    expect(next({ ...objection, pendingComplaintsCount: 2 }).note).toContain('2');
+    expect(next(objection).action).toBeUndefined();
+    expect(next({ ...objection, pendingComplaintsCount: 2 })).toMatchObject({
+      note: expect.stringContaining('2'),
+      action: { query: { tab: 'complaints' } },
+    });
     expect(next({ ...objection, canOpenFinancial: true }).action?.run).toBe('financial');
   });
 
