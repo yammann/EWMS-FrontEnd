@@ -2,6 +2,7 @@ import { acceptanceFixture, committeeMembers } from '../../testing/acceptance-fi
 import { printFixture, printSignature } from '../../testing/print-fixture';
 import { qualityFixture } from '../../testing/quality-fixture';
 import { supervisionTest } from '../../testing/supervision-testing';
+import { awardSample, bidSample, sessionSample, tenderSample } from '../../testing/tender-samples';
 import { DocumentPrintPage } from './document-print-page';
 
 const PNG = 'data:image/png;base64,AA==';
@@ -119,5 +120,39 @@ describe('DocumentPrintPage', () => {
     expect(text()).toContain('مهمة اللجنة');
     expect(el.querySelector('.lines tbody')!.textContent).toContain('رئيسة اللجنة');
     expect(el.querySelectorAll('.signers > div')).toHaveLength(1);
+  });
+
+  it('محضر جلسة الفض: لجنته بلا منظم الجلسات ومعها المتمم، وأسعاره بعملة العملية', () => {
+    const t = supervisionTest({ id: 62 });
+    const { fixture, el, text } = t.create(DocumentPrintPage);
+    const added = { ...committeeMembers[1], role: 4, name: 'عضو متمم', roleName: 'عضو متمم' };
+    const s = sessionSample(
+      { phase: 3, phaseName: 'المالي', bids: [bidSample({ price: 900, rank: 1 })] },
+      { members: [added] },
+    );
+    t.answer('SupervisionDocuments/Print/62', printFixture(s.document));
+    t.answer('SupervisionTenderSessions/Get/62', s);
+    const organizer = { ...committeeMembers[1], role: 3, name: 'منظم الجلسات' };
+    t.answer('SupervisionDocuments/Get/60', { members: [...committeeMembers, organizer] });
+    t.answer('SupervisionTenders/Get/5', tenderSample({ currency: 2 }));
+    fixture.detectChanges();
+    expect(text()).toContain('900 ل.س');
+    expect(
+      [...el.querySelector('.signers')!.querySelectorAll('.name')].map((x) => x.textContent),
+    ).toEqual(['رئيسة اللجنة', 'عضو من المالك', 'عضو متمم']);
+  });
+
+  it('إخطار الترسية يُطبع لمن لا يرى العملية، واسم الفائز فارغ', () => {
+    const t = supervisionTest({ id: 64 });
+    const { fixture, el, text } = t.create(DocumentPrintPage);
+    const { document } = awardSample({}, { id: 64, kind: 64, kindName: 'إخطار بالترسية' });
+    t.answer('SupervisionDocuments/Print/64', printFixture(document));
+    t.http
+      .expectOne((r) => r.url.endsWith('SupervisionTenders/Get/5'))
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+    fixture.detectChanges();
+    expect(el.querySelector('h1')!.textContent).toContain('إخطار بالترسية');
+    expect(text()).toContain('إلى السادة:');
+    expect(text()).not.toContain('المقاول');
   });
 });

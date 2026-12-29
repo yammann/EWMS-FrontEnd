@@ -74,8 +74,8 @@ export const day = (value: string | null | undefined) => dayText(value, '');
 export const period = (from: string | null | undefined, to: string | null | undefined) =>
   from ? `من ${day(from)}${to ? ` إلى ${day(to)}` : ''}` : '';
 
-/** بيانات المشروع والمقاول في رأس كل ورقة، بترتيب النماذج */
-export const projectFields = (p: SupervisionDocumentPrint): PaperField[] => [
+/** بيانات المشروع في رأس الورقة، بترتيب النماذج */
+export const placeFields = (p: SupervisionDocumentPrint): PaperField[] => [
   field('رقم / كود المشروع', p.document.projectCode),
   field('اسم المشروع', p.document.projectName),
   field(
@@ -86,6 +86,11 @@ export const projectFields = (p: SupervisionDocumentPrint): PaperField[] => [
   field('الجهة الفرعية', p.subOwnerName),
   field('الجهة المالكة للمشروع', p.ownerName),
   field('طبيعة المشروع', p.workTypeName),
+];
+
+/** ومعها المقاول، في أوراق العقد */
+export const projectFields = (p: SupervisionDocumentPrint): PaperField[] => [
+  ...placeFields(p),
   field('المقاول', p.document.contract?.contractorName),
 ];
 

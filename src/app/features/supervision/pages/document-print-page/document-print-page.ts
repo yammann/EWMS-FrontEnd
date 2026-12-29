@@ -1,7 +1,7 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Observable, catchError, map, of, switchMap } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { PRINT_HEADER } from '@core/constants/print';
 import { Alert } from '@shared/ui/alert';
 import { BackButton } from '@shared/ui/back-button';
@@ -20,9 +20,17 @@ import { SupervisionDocumentsService } from '../../data-access/supervision-docum
 import { SupervisionLookupsService } from '../../data-access/supervision-lookups.service';
 import { SupervisionReportsService } from '../../data-access/supervision-reports.service';
 import {
+  SupervisionTenderAwardsService,
+  SupervisionTenderSessionsService,
+  SupervisionTendersService,
+} from '../../data-access/supervision-tenders.service';
+import {
+  CommitteeRole,
   DocumentKind,
-  SupervisionAcceptance,
+  SupervisionCommitteeMember,
   SupervisionDocumentPrint,
+  SupervisionTender,
+  SupervisionTenderSession,
 } from '../../data-access/supervision.models';
 import {
   acceptancePaper,
@@ -46,10 +54,21 @@ import {
   signingMembers,
 } from '../../utils/paper';
 import { AmountPipe } from '../../utils/supervision-format';
+import {
+  awardOfNotice,
+  awardPaper,
+  noticePaper,
+  openingCommitteePaper,
+  sessionMinutesPaper,
+} from '../../utils/tender-papers';
 import { PrintPhoto } from './print-photo';
 
+/** منظم جلسات الفض يحضر ولا يوقّع */
+const signing = (members: readonly SupervisionCommitteeMember[]) =>
+  members.filter((m) => m.role !== CommitteeRole.Organizer);
+
 /**
- * ورقة وثيقة إلكترونية على A4 بشكل نموذج الفرع: الترويسة وبيانات المشروع، ثم محتوى النوع (acceptance-papers)، ثم التواقيع
+ * ورقة وثيقة إلكترونية على A4 بشكل نموذج الفرع: الترويسة وبيانات المشروع، ثم محتوى النوع (acceptance-papers وtender-papers)، ثم التواقيع
  * بصورها المحفوظة لحظة القرار، فتعطي إعادة الطباعة بعد سنة الورقة نفسها. من يوقّع على الورق له مربع فارغ باسمه.
  */
 @Component({
@@ -67,6 +86,9 @@ export class DocumentPrintPage {
   private handovers = inject(SupervisionHandoversService);
   private penalties = inject(SupervisionPenaltiesService);
   private evaluations = inject(SupervisionEvaluationsService);
+  private tenders = inject(SupervisionTendersService);
+  private sessions = inject(SupervisionTenderSessionsService);
+  private awards = inject(SupervisionTenderAwardsService);
   private id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
   header = PRINT_HEADER;
@@ -134,7 +156,9 @@ export class DocumentPrintPage {
           .get(id)
           .pipe(
             switchMap((r) =>
-              this.committee(print, r).pipe(map((members) => acceptancePaper(print, r, members))),
+              this.committee(print, r.committeeDocumentId).pipe(
+                map((members) => acceptancePaper(print, r, members)),
+              ),
             ),
           );
       case DocumentKind.InvestmentHandover:
@@ -143,18 +167,59 @@ export class DocumentPrintPage {
         return this.penalties.get(id).pipe(map((r) => penaltyPaper(print, r)));
       case DocumentKind.Evaluation:
         return this.evaluations.get(id).pipe(map((r) => evaluationPaper(print, r)));
+      case DocumentKind.TechnicalOpeningCommittee:
+      case DocumentKind.FinancialOpeningCommittee:
+        return of(openingCommitteePaper(print));
+      case DocumentKind.TenderSession:
+        return this.sessions.get(id).pipe(switchMap((s) => this.minutes(print, s)));
+      case DocumentKind.TenderAward:
+        return this.awards
+          .get(id)
+          .pipe(map((a) => awardPaper(print, a, signing(a.document.members))));
+      case DocumentKind.AwardNotice:
+        return this.notice(print);
       default:
         return of(committeePaper(print));
     }
   }
 
-  /** محضر الاستلام توقّعه اللجنة التي سمّاها قرار تشكيلها */
+  /** محضر الجلسة توقّعه لجنتها ومتمموها، وعملة أسعاره من العملية */
+  private minutes(print: SupervisionDocumentPrint, s: SupervisionTenderSession) {
+    return forkJoin({
+      members: this.committee(print, s.committeeDocumentId, s.document.members),
+      tender: this.tender(print),
+    }).pipe(
+      map(({ members, tender }) =>
+        sessionMinutesPaper(print, s, members, tender?.currency ?? null),
+      ),
+    );
+  }
+
+  /** الفائز وقيمة ترسيته من كتاب الترسية الذي يخطر به */
+  private notice(print: SupervisionDocumentPrint): Observable<Paper> {
+    return this.tender(print).pipe(
+      switchMap((tender) => {
+        const award = tender && awardOfNotice(print, tender.papers);
+        return award ? this.awards.get(award).pipe(catchError(() => of(null))) : of(null);
+      }),
+      map((award) => noticePaper(print, award)),
+    );
+  }
+
+  /** null = لا يراها من يطبع */
+  private tender(print: SupervisionDocumentPrint): Observable<SupervisionTender | null> {
+    const id = print.document.tender?.id;
+    return id ? this.tenders.get(id).pipe(catchError(() => of(null))) : of(null);
+  }
+
+  /** محضرا الاستلام والفض توقّعهما اللجنة التي سمّاها قرار تشكيلها، ومعها من أُضيف إلى الجلسة */
   private committee(
     print: SupervisionDocumentPrint,
-    record: SupervisionAcceptance,
+    decisionId: number,
+    added: readonly PaperMember[] = [],
   ): Observable<PaperMember[]> {
-    return this.documents.get(record.committeeDocumentId).pipe(
-      map((d) => d.members),
+    return this.documents.get(decisionId).pipe(
+      map((d) => [...signing(d.members), ...added]),
       catchError(() => of(signingMembers(print))),
     );
   }
