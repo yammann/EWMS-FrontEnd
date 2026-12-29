@@ -6,6 +6,7 @@ const CAN = {
   viewProjects: true,
   viewContracts: true,
   viewBoqs: true,
+  viewTenders: true,
   createDocument: true,
   viewVisits: true,
   viewQuantities: true,
@@ -166,6 +167,50 @@ describe('project chain', () => {
     expect(nextStep(done({})).action).toEqual({ label: 'إكمال المشروع', run: 'complete' });
     expect(nextStep(done({ allowedStatuses: [] })).who).toContain('تغيير حالة المشروع');
     expect(nextStep(done({ status: 3 })).closed).toBe(true);
+  });
+
+  it('shows the tendering step for what went through it only', () => {
+    const keys = (over: Partial<NextSource>) => chainNodes(source(over)).map((n) => n.key);
+    expect(keys({ contract: contract(1) })).not.toContain('tender');
+    expect(keys({ project: project() })).not.toContain('tender');
+    const from = { contract: contract(1, { tenderId: 5, tenderNumber: 'TN-26-0005' }) };
+    expect(chainNodes(source(from)).find((n) => n.key === 'tender')).toMatchObject({
+      tone: 'done',
+      state: 'TN-26-0005',
+      link: '/supervision/tenders/5',
+    });
+    const open = {
+      project: project({
+        currentBoqId: 7,
+        currentBoqVersion: 1,
+        tendersCount: 2,
+        openTendersCount: 1,
+      }),
+    };
+    expect(running(open)).toMatchObject([{ key: 'tender', state: 'عملية واحدة' }]);
+    expect(nextStep(source(open))).toMatchObject({
+      title: 'تابع التعاقد حتى توقيع عقده',
+      action: { query: { tab: 'tenders' } },
+    });
+  });
+
+  it('starts with a tender request, and keeps the direct contract to who may not request', () => {
+    const p = { currentBoqId: 7 };
+    expect(nextStep(source({ project: project({ ...p, canAddTender: true }) })).action?.link).toBe(
+      '/supervision/tenders/new',
+    );
+    expect(nextStep(source({ project: project(p) })).title).toBe('أضف عقد المقاول');
+  });
+
+  it('replaces a cancelled contract from its award, and closes no project with open tenders', () => {
+    const p = project({ contractsCount: 1, tendersCount: 1, openTendersCount: 1 });
+    const cancelled = contract(9, { tenderId: 5 });
+    expect(nextStep(source({ project: p, contract: cancelled })).action?.link).toBe(
+      '/supervision/tenders/5',
+    );
+    const settled = { project: p, contract: contract(7) };
+    expect(nextStep(source(settled)).title).toBe('أنهِ عمليات التعاقد');
+    expect(tones(settled).at(-1)).toBe('completion:missing');
   });
 
   it('stops a terminated or cancelled contract at the step it reached', () => {

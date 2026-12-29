@@ -10,7 +10,7 @@ import {
   SupervisionDocument,
   SupervisionProject,
 } from '../data-access/supervision.models';
-import { contractsAr, surveysAr, visitsAr } from './counts';
+import { contractsAr, surveysAr, tendersAr, visitsAr } from './counts';
 import { takesAcceptance } from './document-kinds';
 
 /** ما تعرفه السلسلة عن العقد المختار من وثائقه؛ null = لا يراه المستخدم أو لم يصل */
@@ -31,7 +31,7 @@ export interface ChainSource {
   /** null = لا عقد بعد، أو لا يرى المستخدم العقود */
   contract: SupervisionContract | null;
   facts: ContractFacts | null;
-  can: { viewProjects: boolean; viewContracts: boolean; viewBoqs: boolean };
+  can: { viewProjects: boolean; viewContracts: boolean; viewBoqs: boolean; viewTenders: boolean };
 }
 
 const {
@@ -158,7 +158,10 @@ function contractNodes(c: SupervisionContract, facts: ContractFacts | null): Ste
 /** بلا عقد مختار: لم يُضف بعد، أو للمشروع عقود لا يراها المستخدم */
 function emptyContractNodes(project: SupervisionProject | null): StepNode[] {
   const count = project?.contractsCount ?? 0;
-  const ready = project?.status === ProjectStatus.Running && !!project.currentBoqId;
+  const ready =
+    project?.status === ProjectStatus.Running &&
+    !!project.currentBoqId &&
+    !project.openTendersCount;
   return CONTRACT_STEPS.map((step, i) => ({
     ...step,
     link: null,
@@ -183,6 +186,33 @@ function boqNode({ project, contract, can }: ChainSource, link: string | null): 
   };
 }
 
+/**
+ * خطوة التعاقد: لعقد أُنشئ من ترسية، أو لمشروع بلا عقد له عمليات تعاقد. والعقد الذي أُضيف مباشرة لم يمرّ بها، فلا تظهر معه.
+ */
+function tenderNodes({ project, contract, can }: ChainSource, link: string | null): StepNode[] {
+  const node = { key: 'tender', label: 'التعاقد', icon: 'request' as const };
+  if (contract?.tenderId)
+    return [
+      {
+        ...node,
+        tone: 'done',
+        state: contract.tenderNumber ?? '',
+        link: can.viewTenders ? `/supervision/tenders/${contract.tenderId}` : null,
+      },
+    ];
+  if (contract || !project?.tendersCount) return [];
+  const open = project.openTendersCount;
+  return [
+    {
+      ...node,
+      tone: open ? 'wait' : 'off',
+      state: open ? tendersAr(open) : 'لم تُثمر عقداً',
+      link: can.viewTenders ? link : null,
+      query: { tab: 'tenders' },
+    },
+  ];
+}
+
 function completionNode({ project, contract, facts }: ChainSource, link: string | null): StepNode {
   const node = {
     key: 'completion',
@@ -196,13 +226,14 @@ function completionNode({ project, contract, facts }: ChainSource, link: string 
   if (status === ProjectStatus.Completed)
     return state('done', day(project?.statusChangedAt) || 'مكتمل');
   if (status === ProjectStatus.Cancelled) return state('off', 'ملغى');
-  if (!project || project.openContractsCount || !isSettled(contract)) return state('missing', '');
+  const busy = !!project && (project.openContractsCount || project.openTendersCount);
+  if (!project || busy || !isSettled(contract)) return state('missing', '');
   if (owesSettlement(contract, facts)) return state('missing', '');
   return state('wait', project.heldGuaranteesCount ? 'ينتظر الكفالات' : 'حان وقته');
 }
 
 /**
- * خطوات مشروع الإشراف من فتحه إلى إكماله، وما بين جدول الكميات والإكمال منها يتبع عقداً واحداً. الحالات من بيانات الخادم:
+ * خطوات مشروع الإشراف من فتحه إلى إكماله، وما بين جدول الكميات والإكمال منها يتبع عقداً واحداً وعملية تعاقده. الحالات من بيانات الخادم:
  * السلسلة تعرض الترتيب ولا تفرضه، وما يمنعه الخادم يقوله عند الحفظ.
  */
 export function chainNodes(source: ChainSource): StepNode[] {
@@ -223,6 +254,7 @@ export function chainNodes(source: ChainSource): StepNode[] {
   const nodes = [
     opening,
     boqNode(source, link),
+    ...tenderNodes(source, link),
     ...(contract ? contractNodes(contract, facts) : emptyContractNodes(project)),
     completionNode(source, link),
   ].map((n) => (n.link === link && link ? { ...n, query: { ...n.query, ...from } } : n));

@@ -17,7 +17,12 @@ import { Modal } from '@shared/ui/modal';
 import { ToastService } from '@shared/ui/toast.service';
 import { trackRequest } from '@shared/ui/track-request';
 import { SupervisionContractsService } from '../../data-access/supervision-contracts.service';
-import { SupervisionContract } from '../../data-access/supervision.models';
+import {
+  Currency,
+  SupervisionContract,
+  SupervisionContractChecklist,
+} from '../../data-access/supervision.models';
+import { unpricedItems } from '../../utils/project-next-step';
 import { formReady } from '../../utils/reveal-invalid';
 
 /** تسجيل توقيع العقد الورقي (رقمه وتاريخه) أو تصديقه (تاريخه) */
@@ -28,12 +33,17 @@ import { formReady } from '../../utils/reveal-invalid';
     '../../../../shared/styles/data-tools.scss',
     '../../../../shared/styles/form-sections.scss',
   ],
+  styles: `ul { margin: 4px 0 0; padding-inline-start: 20px; }`,
   template: `
     <app-modal [heading]="signing() ? 'تسجيل التوقيع' : 'تسجيل التصديق'" [subheading]="contract().title" [busy]="saving()" (closed)="closed.emit()">
       <form [formGroup]="form" (ngSubmit)="save()">
         <div class="modal-body form-stack">
           <app-alert [message]="error()" />
           <p class="hint">{{ signing() ? 'بعد التسجيل تُقفل بيانات العقد وبنوده، وينتظر التصديق. لتعديله لاحقاً يُعاد إلى الإعداد بسبب.' : 'بعد التصديق ينتظر العقد أمر المباشرة، ومنه تبدأ مدته.' }}</p>
+          @if (signing() && gaps().length) {
+            <div class="alert alert-warning" role="status"><strong>راجع قبل التوقيع:</strong>
+              <ul>@for (g of gaps(); track g) { <li>{{ g }}</li> }</ul></div>
+          }
           @if (signing()) {
             <label class="form-field"><span class="form-label">رقم العقد</span>
               <input autocomplete="off" formControlName="number" maxlength="50" dir="auto">
@@ -63,6 +73,22 @@ export class ContractDateDialog implements OnInit {
     this.signing() ? '' : (this.contract().contractDate?.slice(0, 10) ?? ''),
   );
   today = localDateInput();
+  private checklist = signal<SupervisionContractChecklist | null>(null);
+  /** نقص لا يمنع التوقيع، ولا يُصحَّح بعده إلا بإعادة العقد إلى الإعداد */
+  gaps = computed(() => {
+    const contract = this.contract();
+    const unpriced = unpricedItems(contract);
+    const missing = this.checklist()?.missing;
+    return [
+      unpriced ? `بنود بسعر صفر: ${unpriced}.` : '',
+      contract.currency === Currency.Usd && !contract.usdToSypRate
+        ? 'العقد بالدولار بلا سعر صرف.'
+        : '',
+      missing
+        ? `بطاقة التحقق: ${missing} من ${this.checklist()!.items.length} غير متوفر أو لم يُفحص.`
+        : '',
+    ].filter(Boolean);
+  });
   saving = signal(false);
   error = signal('');
   form = inject(FormBuilder).nonNullable.group({
@@ -74,6 +100,11 @@ export class ContractDateDialog implements OnInit {
     if (!this.signing()) return;
     this.form.controls.number.setValidators([Validators.required, Validators.pattern(/\S/)]);
     this.form.controls.number.reset(this.contract().number ?? '');
+    // عون لا شرط: إن لم تصل البطاقة يُسجَّل التوقيع بلا تنبيهها
+    this.service.checklist(this.contract().id).subscribe({
+      next: (card) => this.checklist.set(card),
+      error: () => undefined,
+    });
   }
 
   save() {

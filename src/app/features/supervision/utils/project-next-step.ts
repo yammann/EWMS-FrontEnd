@@ -9,7 +9,7 @@ import {
   SupervisionProject,
 } from '../data-access/supervision.models';
 import { AcceptanceStepView, acceptanceSteps } from './acceptance-steps';
-import { contractsAr, guaranteesAr } from './counts';
+import { contractsAr, guaranteesAr, tendersAr } from './counts';
 import { documentLink, isProjectOpen } from './document-kinds';
 import { ChainSource, ContractFacts, owesSettlement } from './project-chain';
 import { percent } from './supervision-format';
@@ -191,6 +191,14 @@ function closingStep(source: NextSource): NextStep {
         ? { action: { label: 'عقود المشروع', ...projectPage(p, 'contracts') } }
         : {}),
     };
+  if (p.openTendersCount)
+    return {
+      title: 'أنهِ عمليات التعاقد',
+      note: `في المشروع ${tendersAr(p.openTendersCount)} لم ينتهِ أمرها، ولا يُكمل قبلها.`,
+      ...(can.viewTenders
+        ? { action: { label: 'التعاقد', ...projectPage(p, 'tenders') } }
+        : { who: holder('عرض عمليات التعاقد') }),
+    };
   if (p.heldGuaranteesCount)
     return {
       title: 'قرّر مصير الكفالات المحجوزة',
@@ -222,7 +230,9 @@ function contractStep(c: SupervisionContract, source: NextSource): NextStep {
     case Preparing:
       return {
         title: 'سجّل توقيع العقد',
-        note: 'برقمه الرسمي وتاريخه، بعد اكتمال بياناته وبنوده. لا تُعدَّل البنود بعد التوقيع.',
+        note: unpricedItems(c)
+          ? `فيه بنود بسعر صفر: ${unpricedItems(c)}. أكمل أسعارها قبل التوقيع، فلا تُعدَّل بعده.`
+          : 'برقمه الرسمي وتاريخه، بعد اكتمال بياناته وبنوده. لا تُعدَّل البنود بعد التوقيع.',
         ...(c.canSign
           ? {
               action: here
@@ -290,6 +300,10 @@ function contractStep(c: SupervisionContract, source: NextSource): NextStep {
   }
 }
 
+/** بنود دخلت من ترسية بسعر إجمالي، أو كُتبت بلا سعر (في تفاصيل العقد وحدها) */
+export const unpricedItems = (c: Pick<SupervisionContract, 'items'>) =>
+  c.items?.filter((i) => !i.unitPrice).length ?? 0;
+
 const newContract = (p: SupervisionProject, title: string, note: string): NextStep => ({
   title,
   note,
@@ -304,12 +318,20 @@ const newContract = (p: SupervisionProject, title: string, note: string): NextSt
     : { who: holder('إضافة العقود') }),
 });
 
-/** لا عقد مختار: جدول الكميات ثم العقد الأول */
+/** لا عقد مختار: جدول الكميات، ثم التعاقد أو العقد المباشر */
 function firstContractStep(p: SupervisionProject, { can }: NextSource): NextStep {
   if (p.contractsCount && !can.viewContracts)
     return {
       title: 'العمل الآن في عقود المشروع',
       note: `فيه ${contractsAr(p.contractsCount)}، ويتابع خطواتها من يملك صلاحية عرض العقود.`,
+    };
+  if (p.openTendersCount)
+    return {
+      title: 'تابع التعاقد حتى توقيع عقده',
+      note: `في المشروع ${tendersAr(p.openTendersCount)} قائمة، ومن ترسيتها يُنشأ العقد.`,
+      ...(can.viewTenders
+        ? { action: { label: 'التعاقد', ...projectPage(p, 'tenders') } }
+        : { who: holder('عرض عمليات التعاقد') }),
     };
   if (!p.currentBoqId)
     return {
@@ -318,6 +340,16 @@ function firstContractStep(p: SupervisionProject, { can }: NextSource): NextStep
       ...(p.canImportBoq && can.viewBoqs
         ? { action: { label: 'جدول الكميات', ...projectPage(p, 'boq') } }
         : { who: holder('استيراد جدول الكميات') }),
+    };
+  if (p.canAddTender)
+    return {
+      title: 'ابدأ التعاقد',
+      note: 'بطلب تعاقد يُدار إعلانه وعروضه وترسيته هنا. وما تم التعاقد عليه خارج النظام يُضاف عقده مباشرة من تبويب «العقود».',
+      action: {
+        label: 'طلب تعاقد',
+        link: '/supervision/tenders/new',
+        query: { project: String(p.id) },
+      },
     };
   return newContract(p, 'أضف عقد المقاول', 'بنوده من جدول الكميات، والمقاول من سجل المقاولين.');
 }
@@ -339,6 +371,14 @@ export function nextStep(source: NextSource): NextStep {
       closed: true,
     };
   if (!c) return p ? firstContractStep(p, source) : { title: '', note: '' };
+  if (c.status === ContractStatus.Cancelled && c.tenderId && p?.openTendersCount)
+    return {
+      title: 'أنشئ عقداً بديلاً من الترسية',
+      note: 'أُلغي هذا العقد، وعادت عمليته مرساة: يُنشأ منها عقد جديد، أو يُسجَّل انسحاب الفائز.',
+      ...(source.can.viewTenders
+        ? { action: { label: 'فتح العملية', link: `/supervision/tenders/${c.tenderId}` } }
+        : { who: holder('عرض عمليات التعاقد') }),
+    };
   if (c.status === ContractStatus.Cancelled && p && !p.openContractsCount)
     return newContract(
       p,

@@ -19,8 +19,10 @@
               <input autocomplete="off" formControlName="title" maxlength="200">
               @if (shown('title')) { <small class="form-error">اكتب موضوع العقد</small> }</label>
             <label class="form-field"><span class="form-label">المقاول</span>
-              <app-select formControlName="contractorId" [searchWith]="findContractors" [selectedLabel]="contract()?.contractorName" placeholder="ابحث باسم المقاول" />
-              @if (shown('contractorId')) { <small class="form-error">اختر المقاول</small> }
+              @if (contract()?.tenderId) { <input [value]="contract()!.contractorName" readonly> }
+              @else { <app-select formControlName="contractorId" [searchWith]="findContractors" [selectedLabel]="contract()?.contractorName" placeholder="ابحث باسم المقاول" /> }
+              @if (contract()?.tenderId) { <small class="hint">الفائز بعملية التعاقد {{ contract()!.tenderNumber }}، فلا يتغيّر.</small> }
+              @else if (shown('contractorId')) { <small class="form-error">اختر المقاول</small> }
               @else { <small class="hint">الموقوف والمحروم يظهران معطّلين بالسبب.</small> }</label>
             <label class="form-field"><span class="form-label">رقم العقد <small class="hint">(اختياري)</small></span>
               <input autocomplete="off" formControlName="number" maxlength="50" dir="auto">

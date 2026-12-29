@@ -147,4 +147,24 @@ describe('ContractPage', () => {
     expect(text()).toContain('الإنجاز خلف المدة بـ 15 نقطة');
     expect(text()).toContain('بقي 54 يوماً');
   });
+
+  it('lists what is missing before signing, without blocking it', () => {
+    const items = [{ ...CONTRACT.items[0], unitPrice: 0 }];
+    const { button, fixture, answer, text } = open({ items, usdToSypRate: null });
+    expect(text()).toContain('فيه بنود بسعر صفر: 1');
+    button('تسجيل التوقيع')!.click();
+    fixture.detectChanges();
+    answer('SupervisionContracts/Checklist/4', {
+      contractId: 4,
+      missing: 2,
+      items: [1, 2, 3].map((itemId) => ({ itemId, text: 'بند', isAvailable: null, note: null })),
+      rowVersion: 'v1',
+      canEdit: true,
+    });
+    fixture.detectChanges();
+    expect(text()).toContain('بنود بسعر صفر: 1.');
+    expect(text()).toContain('بلا سعر صرف');
+    expect(text()).toContain('بطاقة التحقق: 2 من 3');
+    expect(button('تسجيل التوقيع')!.disabled).toBe(false);
+  });
 });

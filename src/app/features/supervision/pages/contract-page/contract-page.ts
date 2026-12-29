@@ -21,6 +21,7 @@ import { AcceptanceSteps } from '../../components/acceptance/acceptance-steps';
 import { SupervisionAttachments } from '../../components/common/supervision-attachments';
 import { SupervisionChip } from '../../components/common/supervision-chip';
 import { SupervisionTermsFacts } from '../../components/common/terms-facts';
+import { ContractChecklist } from '../../components/contracts/contract-checklist';
 import { ContractDateDialog } from '../../components/contracts/contract-date-dialog';
 import { DocumentFormDialog } from '../../components/documents/document-form-dialog';
 import { DocumentsList } from '../../components/documents/documents-list';
@@ -96,6 +97,7 @@ const REASONS: Record<
     AmountPipe,
     QuantityPipe,
     AcceptanceSteps,
+    ContractChecklist,
     ContractDateDialog,
     DocumentFormDialog,
     DocumentsList,
@@ -169,6 +171,7 @@ export class ContractPage {
           ...(takesAcceptance(this.page.record()!)
             ? [{ id: 'acceptance', label: 'الاستلام' }]
             : []),
+          { id: 'checklist', label: 'التحقق قبل التوقيع' },
           { id: 'attachments', label: 'المرفقات' },
         ]
       : [],

@@ -68,6 +68,8 @@ export interface SupervisionContract {
   scope: string | null;
   status: number;
   statusName: string;
+  /** منذ متى هو في حالته */
+  statusSince: string;
   /** سبب الفسخ أو الإلغاء */
   closingReason: string | null;
   currency: number;
