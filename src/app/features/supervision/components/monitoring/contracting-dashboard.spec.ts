@@ -38,6 +38,13 @@ describe('ContractingDashboard', () => {
     expect(links()).toContain('/reports/supervision-stalled?branch=6');
   });
 
+  it('leads to the rest of the late ones when the table does not hold them all', () => {
+    expect(open().links()).toContain('/?tab=waiting');
+    TestBed.resetTestingModule();
+    const { links } = open({ query: { branch: '6' } }, dashboardSample({ lateTotal: 14 }));
+    expect(links()).toContain('/?tab=waiting&late=1&branch=6');
+  });
+
   it('marks lateness and missed dates only when there are any', () => {
     const calm = open({}, dashboardSample({ lateTotal: 0, stalled: [], deadlines: [] }));
     expect(calm.el.querySelector('.stat-alert')).toBeNull();
@@ -70,7 +77,8 @@ describe('ContractingDashboard', () => {
 
   it('shows names without links to someone who holds the dashboard alone', () => {
     const { links, text } = open({ permissions: ['ViewSupervisionContractingDashboard'] });
-    expect(links()).toEqual([]);
+    // «كل المنتظر» في الصفحة نفسها، وبصلاحيتها
+    expect(links()).toEqual(['/?tab=waiting']);
     expect(text()).toContain('TN-26-0004');
     expect(text()).toContain('TS-26-0003');
   });

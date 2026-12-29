@@ -1,0 +1,33 @@
+<div class="filters">
+  <div class="filters-row">
+    <app-select [value]="step()" #s (change)="step.set(+s.value)" aria-label="الخطوة" [selectedLabel]="list.rows()[0]?.stepName ?? 'خطوة لا ينتظرها شيء'">
+      <option value="0">كل الخطوات</option>
+      @for (x of steps(); track x.step) { <option [value]="x.step">{{ x.stepName }} ({{ x.count }})</option> }
+    </app-select>
+    @if (project.shown()) {
+      <app-select class="project" [value]="project.id()" #p (change)="project.id.set(+p.value)" [searchWith]="project.search" [selectedLabel]="project.label()" emptyOption="كل المشاريع" [emptyValue]="0" searchPlaceholder="كود المشروع أو اسمه" aria-label="المشروع" />
+    }
+    @if (branches().length) {
+      <app-select [value]="branchId()" #b (change)="branchId.set(+b.value)" aria-label="فرع الإشراف">
+        <option value="0">كل الفروع</option>
+        @for (x of branches(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+      </app-select>
+    }
+    <label class="inline-field"><input #l type="checkbox" [checked]="late()" (change)="late.set(l.checked)"> المتأخرة وحدها</label>
+    @if (hasFilter()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">مسح الفلاتر</button> }
+    @if (can().exportStalled) { <a class="btn btn-ghost btn-sm export" routerLink="/reports/supervision-stalled" [queryParams]="exportQuery()" title="بهذه الفلاتر في مركز التقارير: Excel أو طباعة">تصدير</a> }
+  </div>
+</div>
+
+<app-alert [message]="list.error()" retryLabel="إعادة المحاولة" (retry)="list.load()" />
+
+<section class="panel">
+  @if (list.loading() && !list.rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
+  @else if (!list.rows().length && !list.error()) {
+    <app-empty-state><h3>{{ hasFilter() ? 'لا نتائج مطابقة' : 'لا معاملات تنتظر أحداً' }}</h3>
+      <p>{{ hasFilter() ? 'جرّب تعديل الفلاتر.' : 'تظهر هنا كل عملية أو عقد أو وثيقة تقف عند خطوة. ولا تظهر معاملات المشاريع المعلّقة.' }}</p></app-empty-state>
+  } @else if (list.rows().length) {
+    <app-waiting-table [items]="list.rows()" [showBranch]="branches().length > 0 && !branchId()" />
+    <app-pager [sizes]="[]" [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" [disabled]="list.loading()" (pageChange)="list.goTo($event)" />
+  }
+</section>

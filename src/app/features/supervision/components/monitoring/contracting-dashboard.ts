@@ -84,7 +84,12 @@ export class ContractingDashboard {
   /** الفرع المختار ينتقل مع كل رابط من اللوحة إلى قائمتها */
   private branch = computed(() => (this.branchId() ? { branch: this.branchId() } : {}));
   exportQuery = this.branch;
-  lateQuery = computed(() => ({ tab: 'waiting', late: 1, ...this.branch() }));
+  /** ما لم يتّسع له الجدول من المتأخرة، وإلا فكل ما ينتظر */
+  waitingQuery = computed(() => {
+    const d = this.data();
+    const more = !!d && d.lateTotal > d.stalled.length;
+    return { tab: 'waiting', ...(more ? { late: 1 } : {}), ...this.branch() };
+  });
 
   stages = computed(() => {
     const d = this.data();

@@ -42,7 +42,8 @@
 
   <section class="panel">
     <div class="panel-heading"><div><h2>المتأخرة @if (d.lateTotal) { <span class="count">({{ d.lateTotal }})</span> }</h2>
-      <p>ما تجاوز مهلة خطوته، والأقدم أولاً.</p></div></div>
+      <p>ما تجاوز مهلة خطوته، والأقدم أولاً.</p></div>
+      <a class="btn btn-ghost btn-sm" [routerLink]="[]" [queryParams]="waitingQuery()">{{ d.lateTotal > d.stalled.length ? 'عرض الكل' : 'كل المنتظر' }}</a></div>
     @if (d.stalled.length) { <app-waiting-table [items]="d.stalled" [showBranch]="branches().length > 0 && !branchId()" /> }
     @else { <app-empty-state>لا معاملات متأخرة.</app-empty-state> }
   </section>
