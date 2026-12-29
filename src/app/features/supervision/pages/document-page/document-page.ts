@@ -86,7 +86,12 @@ export class DocumentPage {
         'delete',
         this.service.remove(doc.id),
         'حُذفت الوثيقة',
-        () => this.router.navigate(['/supervision/documents']),
+        () =>
+          doc.tender
+            ? this.router.navigate(['/supervision/tenders', doc.tender.id], {
+                queryParams: { tab: 'papers' },
+              })
+            : this.router.navigate(['/supervision/documents']),
         'delete',
       );
   }

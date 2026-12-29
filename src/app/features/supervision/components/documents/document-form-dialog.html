@@ -1,4 +1,4 @@
-<app-modal size="lg" [heading]="heading()" [subheading]="doc()?.number ?? (contract() ? contractLabel(contract()!) : project()?.name ?? '')" [busy]="saving()" (closed)="closed.emit()">
+<app-modal size="lg" [heading]="heading()" [subheading]="doc()?.number ?? (contract() ? contractLabel(contract()!) : project()?.name ?? tender()?.winnerName ?? '')" [busy]="saving()" (closed)="closed.emit()">
   <form [formGroup]="form" (ngSubmit)="save()">
     <div class="modal-body form-stack">
       <app-alert [message]="error()" />
@@ -23,12 +23,12 @@
                   </app-select>
                   @if (shown('branchId')) { <small class="form-error">اختر الفرع الذي تعمل فيه اللجنة</small> }</label>
               }
-            } @else if (!project() && !contract()) {
+            } @else if (!project() && !contract() && !notice()) {
               <label class="form-field full"><span class="form-label">المشروع</span>
                 <app-select formControlName="projectId" [searchWith]="findProjects" placeholder="ابحث بكود المشروع أو اسمه" />
                 @if (shown('projectId')) { <small class="form-error">اختر المشروع</small> }</label>
             }
-            @if (!contract() && !opening() && form.controls.projectId.value) {
+            @if (!contract() && !projectless() && form.controls.projectId.value) {
               <label class="form-field full"><span class="form-label">العقد @if (!contractNeeded()) { <small class="hint">(اختياري)</small> }</span>
                 <app-select formControlName="contractId" [searchWith]="contracts.search" [emptyOption]="contractNeeded() ? null : 'المشروع كله'" [emptyValue]="0" placeholder="ابحث برقم العقد أو موضوعه" />
                 @if (shown('contractId')) { <small class="form-error">اختر العقد الذي تخصه الوثيقة</small> }</label>
@@ -46,6 +46,12 @@
             <label class="form-field"><span class="form-label">تعمل حتى <small class="hint">(اختياري)</small></span>
               <app-date-input formControlName="validUntil" [min]="form.controls.documentDate.value" />
               <small class="hint">فارغ = من تاريخ القرار بمدة لجنة الفض في الإعدادات.</small></label>
+          }
+          @if (notice()) {
+            <label class="form-field"><span class="form-label">مهلة الفائز حتى</span>
+              <app-date-input formControlName="validUntil" [min]="form.controls.documentDate.value" />
+              @if (shown('validUntil')) { <small class="form-error">أدخل آخر يوم في مهلة الفائز</small> }
+              @else { <small class="hint">يستكمل فيها التأمين النهائي والوثائق وتوقيع العقد.</small> }</label>
           }
           @if (milestone()) {
             <label class="form-field"><span class="form-label">{{ kind() === kindOf.Commencement ? 'تاريخ المباشرة المعتمد' : 'انتهاء الأعمال الفعلي' }}</span>

@@ -41,6 +41,14 @@ export const DOCUMENT_EFFECTS: Record<number, DocumentEffect> = {
     archive: 'تنتهي أعمال العقد في التاريخ المكتوب، ويتوقف حساب مدته.',
     undo: 'يعود العقد قيد التنفيذ، ويُستأنف حساب مدته.',
   },
+  [DocumentKind.TenderAward]: {
+    archive: 'تُرسى العملية على الفائز، ويُخطَر بها ثم يُنشأ عقده.',
+    undo: 'تعود العملية إلى فتح المالي بلا فائز، ما لم يُنشأ منها عقد.',
+  },
+  [DocumentKind.AwardNotice]: {
+    archive: 'تبدأ مهلة الفائز لاستكمال التعاقد، حتى التاريخ المكتوب.',
+    undo: 'تُلغى مهلة الفائز حتى يُعتمد الإخطار من جديد.',
+  },
   [DocumentKind.TechnicalOpeningCommittee]: OPENING,
   [DocumentKind.FinancialOpeningCommittee]: OPENING,
 };

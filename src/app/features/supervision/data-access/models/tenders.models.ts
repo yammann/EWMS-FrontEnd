@@ -103,6 +103,11 @@ export interface SupervisionTender {
   validBidsCount: number;
   pendingComplaintsCount: number;
   attachmentsCount: number;
+  /** تصنيف سبب الفشل أو الإلغاء */
+  closingCause: number | null;
+  closingCauseName: string | null;
+  /** منذ متى هي في حالتها */
+  statusSince: string;
   /** الفائز وقيمة الترسية بعد اعتماد كتابها */
   winnerName: string | null;
   awardedValue: number | null;

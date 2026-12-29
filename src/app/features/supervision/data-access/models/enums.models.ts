@@ -30,6 +30,7 @@ export type SupervisionEnumKey =
   | 'checkedReferences'
   | 'qualityCheckResult'
   | 'tenderPath'
+  | 'tenderClosingCause'
   | 'tenderStatus'
   | 'tenderPhase'
   | 'bidStatus'
@@ -126,6 +127,8 @@ export const TenderStatus = {
   Failed: 10,
   Cancelled: 11,
 } as const;
+/** تصنيف سبب فشل عملية التعاقد أو إلغائها؛ أسماؤه من القوائم الثابتة */
+export const TenderClosingCause = { Other: 6 } as const;
 export const BidStatus = {
   Received: 1,
   Qualified: 2,

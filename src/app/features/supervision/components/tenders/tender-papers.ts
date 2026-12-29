@@ -26,7 +26,9 @@ import { SupervisionChip } from '../common/supervision-chip';
     @let t = tender();
     <section class="panel">
       <div class="panel-heading"><h2>المحاضر والكتب</h2>
-        @if (t.canAddSession; as phase) { <button type="button" class="btn" (click)="addSession.emit()">+ محضر جلسة {{ phases[phase] }}</button> }</div>
+        @if (t.canAddSession; as phase) { <button type="button" class="btn" (click)="add.emit('session')">+ محضر جلسة {{ phases[phase] }}</button> }
+        @if (t.canAddAward) { <button type="button" class="btn" (click)="add.emit('award')">+ كتاب الترسية</button> }
+        @if (t.canAddNotice) { <button type="button" class="btn" (click)="add.emit('notice')">+ إخطار الفائز</button> }</div>
       @if (!t.papers.length) {
         <app-empty-state><h3>لا وثائق بعد</h3><p>لكل جلسة محضر يوقّعه أعضاء لجنتها، ثم كتاب الترسية وإخطار الفائز.</p></app-empty-state>
       } @else {
@@ -47,7 +49,7 @@ import { SupervisionChip } from '../common/supervision-chip';
 })
 export class TenderPapers {
   tender = input.required<SupervisionTender>();
-  addSession = output<void>();
+  add = output<'session' | 'award' | 'notice'>();
 
   private can = inject(SupervisionAccess).can;
   readonly phases = PHASE_NAMES;

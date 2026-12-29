@@ -1,3 +1,6 @@
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { ConfirmService } from '@shared/ui/confirm.service';
 import { SupervisionTender } from '../../data-access/supervision.models';
 import { criterion, tenderSample } from '../../testing/tender-samples';
 import { supervisionTest } from '../../testing/supervision-testing';
@@ -96,5 +99,46 @@ describe('TenderPage', () => {
       value: null,
       rowVersion: 'r1',
     });
+  });
+
+  it('declares a failure with its reason and its class', () => {
+    const { c, button, sent, fixture, text } = open({
+      status: 7,
+      canFail: true,
+      validBidsCount: 2,
+    });
+    button('إعلان الفشل')!.click();
+    fixture.detectChanges();
+    expect(text()).toContain('تصنيف السبب');
+    c.cause.setValue(4);
+    c.withReason('Fail', 'كل الأسعار فوق المقبول');
+    expect(sent('PUT', 'SupervisionTenders/Fail/5').request.body).toEqual({
+      reason: 'كل الأسعار فوق المقبول',
+      rowVersion: 'r1',
+      cause: 4,
+    });
+  });
+
+  it('forgets the class chosen in a dialog that was closed', () => {
+    const { c } = open({ status: 7, canFail: true, canCancel: true });
+    c.ask('Fail');
+    c.cause.setValue(4);
+    c.ask('Cancel');
+    expect(c.cause.value).toBeNull();
+  });
+
+  it('creates the contract of the winner, and opens it', async () => {
+    const { c, sent } = open({
+      status: 8,
+      winnerName: 'شركة باء',
+      awardDeadline: '2027-02-01T00:00:00',
+      canCreateContract: true,
+    });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    vi.spyOn(TestBed.inject(ConfirmService), 'ask').mockResolvedValue(true);
+    c.runStep('contract');
+    await Promise.resolve();
+    sent('POST', 'SupervisionTenders/CreateContract/5').flush({ id: 12 });
+    expect(navigate).toHaveBeenCalledWith(['/supervision/contracts', 12]);
   });
 });

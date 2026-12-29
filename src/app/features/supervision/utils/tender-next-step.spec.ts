@@ -1,5 +1,5 @@
 import { SupervisionTender } from '../data-access/supervision.models';
-import { bidSample, tenderSample } from '../testing/tender-samples';
+import { bidSample, paperSample, tenderSample } from '../testing/tender-samples';
 import { tenderNextStep } from './tender-next-step';
 
 describe('tenderNextStep', () => {
@@ -70,5 +70,42 @@ describe('tenderNextStep', () => {
     expect(next(objection).title).toContain('2027/01/12');
     expect(next({ ...objection, pendingComplaintsCount: 2 }).note).toContain('2');
     expect(next({ ...objection, canOpenFinancial: true }).action?.run).toBe('financial');
+  });
+
+  it('writes the award once the financial paper is archived, and follows it', () => {
+    const financial = { status: 7, papers: [paperSample(62, { phase: 3 })], validBidsCount: 1 };
+    expect(next({ ...financial, canAddAward: true }).action?.run).toBe('award');
+    const draft = paperSample(63, { status: 1, statusName: 'مسودة' });
+    expect(next({ ...financial, papers: [...financial.papers, draft] }).action?.link).toBe(
+      '/supervision/tender-awards/63',
+    );
+    // كتاب مؤرشف لفائز انسحب: يُكتب غيره
+    const old = [...financial.papers, paperSample(63)];
+    expect(next({ ...financial, papers: old, canAddAward: true }).action?.run).toBe('award');
+    expect(next({ ...financial, validBidsCount: 0, canFail: true }).action?.run).toBe('Fail');
+  });
+
+  it('notifies the winner before the contract, then follows the contract', () => {
+    const awarded = {
+      status: 8,
+      winnerName: 'شركة باء',
+      canAddNotice: true,
+      canCreateContract: true,
+    };
+    expect(next(awarded).action?.run).toBe('notice');
+    const notified = { ...awarded, canAddNotice: false, awardDeadline: '2027-02-01T00:00:00' };
+    expect(next(notified).action?.run).toBe('contract');
+    expect(next(notified).note).toContain('2027/02/01');
+    expect(next({ ...notified, contractId: 12, canCreateContract: false }).action?.link).toBe(
+      '/supervision/contracts/12',
+    );
+  });
+
+  it('retenders what failed, or opens what was already retendered', () => {
+    const failed = { status: 10, statusName: 'فشلت' };
+    expect(next({ ...failed, canRetender: true }).action?.run).toBe('retender');
+    expect(next({ ...failed, nextTenderId: 9, nextTenderNumber: 'TN-27-0009' }).action?.link).toBe(
+      '/supervision/tenders/9',
+    );
   });
 });

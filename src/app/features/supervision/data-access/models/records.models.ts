@@ -74,6 +74,8 @@ export interface SupervisionActivityLog {
 export interface SupervisionReasonInput {
   reason: string;
   rowVersion?: string | null;
+  /** تصنيف سبب فشل عملية تعاقد أو إلغائها؛ فارغ = يستنتجه الخادم */
+  cause?: number | null;
 }
 
 export interface SupervisionItemsImportRow {

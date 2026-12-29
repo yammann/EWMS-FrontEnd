@@ -8,7 +8,7 @@
       </h1>
       <p class="muted">
         @if (page.record(); as t) {
-          <span class="mono">{{ t.number }}</span>، {{ t.pathName }}، مشروع
+          <span class="mono">{{ t.number }}</span>، {{ t.pathName }}، {{ t.statusName }} منذ {{ t.statusSince | date:'yyyy/MM/dd' }}، مشروع
           @if (can().viewProjects) { <a [routerLink]="['/supervision/projects', t.projectId]">{{ t.projectName }}</a> } @else { {{ t.projectName }} }
         } @else { &nbsp; }
       </p>
@@ -17,6 +17,10 @@
       @if (page.record(); as t) {
         @if (t.canExtend) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="dialog.set('extend')">تمديد التقديم</button> }
         @if (t.canSetSecretValue) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="dialog.set('secret')">السعر السري</button> }
+        @if (t.canRecordWinnerWithdrawal) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="ask('WinnerWithdrew')">انسحاب الفائز</button> }
+        @if (t.canFail && next()?.action?.run !== 'Fail') { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="ask('Fail')">إعلان الفشل</button> }
+        @if (t.canCancel) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="ask('Cancel')">إلغاء العملية</button> }
+        @if (t.canCreateContract && next()?.action?.run !== 'contract') { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="runStep('contract')">إنشاء العقد</button> }
         @if (t.canReturnToDraft) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="ask('ReturnToDraft')">إعادة إلى مسودة</button> }
         @if (t.canEdit) { <a class="btn btn-ghost" [routerLink]="['/supervision/tenders', t.id, 'edit']"><app-action-icon kind="edit" /> تعديل</a> }
       }
@@ -33,7 +37,7 @@
     </section>
 
     @if (t.closingReason) {
-      <p class="alert alert-warning state-note" role="status"><app-icon name="info" [size]="16" /><span><strong>العملية {{ t.statusName }}.</strong> السبب: {{ t.closingReason }}</span></p>
+      <p class="alert alert-warning state-note" role="status"><app-icon name="info" [size]="16" /><span><strong>العملية {{ t.statusName }}@if (t.closingCauseName) {<span>: {{ t.closingCauseName }}</span>}.</strong> السبب: {{ t.closingReason }}</span></p>
     }
     @if (t.previousTenderId || t.nextTenderId) {
       <p class="notice state-note"><app-icon name="info" [size]="16" /><span>
@@ -50,6 +54,17 @@
 
     @switch (tab()) {
       @case ('data') {
+        @if (t.winnerName) {
+          <section class="panel">
+            <div class="panel-heading"><h2>الترسية</h2></div>
+            <dl class="facts">
+              <div><dt>الفائز</dt><dd>{{ t.winnerName }}</dd></div>
+              <div><dt>قيمة الترسية</dt><dd class="num">{{ t.awardedValue | amount:t.currency }}</dd></div>
+              <div><dt>مهلة الفائز</dt><dd>@if (t.awardDeadline) { {{ t.awardDeadline | date:'yyyy/MM/dd' }} } @else { لم يُخطَر بعد }</dd></div>
+              <div><dt>العقد</dt><dd>@if (t.contractId && can().viewContracts) { <a [routerLink]="['/supervision/contracts', t.contractId]">{{ t.contractNumber || 'بلا رقم بعد' }}</a> } @else { {{ t.contractId ? t.contractNumber || 'بلا رقم بعد' : 'لم يُنشأ بعد' }} }@if (t.contractStatusName) { <span class="sub">{{ t.contractStatusName }}</span> }</dd></div>
+            </dl>
+          </section>
+        }
         @if (t.opensAt) {
           <section class="panel">
             <div class="panel-heading"><h2>الإعلان والتقديم</h2></div>
@@ -59,7 +74,6 @@
               <div><dt>نهاية التقديم</dt><dd>{{ t.closesAt | date:'yyyy/MM/dd HH:mm' }}</dd></div>
               <div><dt>مكان التقديم</dt><dd>{{ t.receivingPlace || '—' }}</dd></div>
               @if (t.objectionEndsOn) { <div><dt>آخر يوم للاعتراض</dt><dd>{{ t.objectionEndsOn | date:'yyyy/MM/dd' }}</dd></div> }
-              @if (t.awardDeadline) { <div><dt>مهلة الفائز</dt><dd>{{ t.awardDeadline | date:'yyyy/MM/dd' }}</dd></div> }
             </dl>
           </section>
         }
@@ -91,7 +105,7 @@
         }
       }
       @case ('bids') { <app-bids-table register [bids]="t.bids" [currency]="t.currency" [guaranteeRequired]="t.initialGuaranteeAmount" [canAdd]="t.canReceiveBids" (add)="dialog.set('receive')" /> }
-      @case ('papers') { <app-tender-papers [tender]="t" (addSession)="dialog.set('session')" /> }
+      @case ('papers') { <app-tender-papers [tender]="t" (add)="dialog.set($event)" /> }
       @case ('items') {
         <section class="panel">
           <div class="panel-heading">
@@ -145,12 +159,22 @@
       @case ('extend') { <app-tender-extend-dialog [tender]="t" (saved)="stepped($event)" (closed)="dialog.set(null)" /> }
       @case ('receive') { <app-bid-form-dialog [tender]="t" (saved)="received($event)" (closed)="dialog.set(null)" /> }
       @case ('session') { <app-session-form-dialog [tender]="t" (saved)="written($event.document)" (committeeNeeded)="dialog.set('committee')" (closed)="dialog.set(null)" /> }
+      @case ('award') { <app-award-form-dialog [tender]="t" (saved)="written($event.document)" (closed)="dialog.set(null)" /> }
+      @case ('notice') { <app-document-form-dialog [presetKind]="noticeKind" [tender]="t" [branchId]="t.branchId" (saved)="written($event)" (closed)="dialog.set(null)" /> }
       @case ('committee') { <app-document-form-dialog [presetKind]="committeeKind()" [branchId]="t.branchId" (saved)="written($event)" (closed)="dialog.set(null)" /> }
       @case ('secret') { <app-tender-secret-dialog [tender]="t" (saved)="stepped($event)" (closed)="dialog.set(null)" /> }
     }
     @if (asking(); as action) {
       <app-reason-dialog [heading]="reasons[action].heading" [subheading]="t.title" [hint]="reasons[action].hint" [confirmLabel]="reasons[action].label" [busy]="page.pending() === action" [error]="page.actionError()"
-                         (submitted)="withReason(action, $event)" (closed)="asking.set(null)" />
+                         (submitted)="withReason(action, $event)" (closed)="asking.set(null)">
+        @if (action === 'Fail' || action === 'Cancel') {
+          <label class="form-field"><span class="form-label">تصنيف السبب <small class="hint">(للمؤشرات)</small></span>
+            <app-select [formControl]="cause">
+              <option [ngValue]="null">{{ action === 'Fail' ? 'يُستنتج من عدد العروض' : 'سبب آخر' }}</option>
+              @for (x of causes(); track x.value) { @if (action === 'Fail' || x.value !== otherCause) { <option [ngValue]="x.value">{{ x.name }}</option> } }
+            </app-select></label>
+        }
+      </app-reason-dialog>
     }
   } @else if (page.loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
 </div>

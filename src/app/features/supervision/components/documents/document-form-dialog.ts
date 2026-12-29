@@ -39,6 +39,7 @@ import {
   SupervisionDocument,
   SupervisionEmployee,
   SupervisionProject,
+  SupervisionTender,
 } from '../../data-access/supervision.models';
 import { ContractPicker, contractLabel } from '../../utils/contract-picker';
 import {
@@ -66,7 +67,7 @@ import { formReady } from '../../utils/reveal-invalid';
 import { PeopleFields } from './people-fields';
 
 /**
- * وثيقة يكفيها رأسها: لجنة التنفيذ، استلام الموقع، أمر المباشرة، انتهاء الأعمال، ورق الأرشيف، وقرارات لجنتي الاستلام ولجنتي الفض. تُحفظ مسودة، ثم تُرفع
+ * وثيقة يكفيها رأسها: لجنة التنفيذ، استلام الموقع، أمر المباشرة، انتهاء الأعمال، ورق الأرشيف، وإخطار الترسية، وقرارات لجنتي الاستلام ولجنتي الفض. تُحفظ مسودة، ثم تُرفع
  * صورتها الموقّعة وتُؤرشف من صفحتها. النوع والمشروع والعقد لا تتغيّر بعد الإضافة.
  */
 @Component({
@@ -102,6 +103,8 @@ export class DocumentFormDialog implements OnInit {
   /** مكان الإضافة: مشروع أو عقد مفتوحة صفحته؛ بلا أي منهما يُختاران */
   project = input<Pick<SupervisionProject, 'id' | 'name' | 'branchId'> | null>(null);
   contract = input<SupervisionContract | null>(null);
+  /** عملية التعاقد التي يُخطَر فائزها */
+  tender = input<Pick<SupervisionTender, 'id' | 'title' | 'winnerName'> | null>(null);
   /** فرع لجنة فض تُشكَّل من عملية تعاقد؛ null = فرع المستخدم، أو يختاره من يتصفح المؤسسة */
   branchId = input<number | null>(null);
   saved = output<SupervisionDocument>();
@@ -114,12 +117,13 @@ export class DocumentFormDialog implements OnInit {
   today = localDateInput();
   sources = this.lookups.enum('documentSource');
   private allKinds = this.lookups.enum('documentKind');
-  /** ما يكفيه رأسه. في صفحة عقد لا يُعرض قرار لجنة لا تناسبه حالة العقد، ولا قرار لجنة فض في صفحة مشروع أو عقد */
+  /** ما يكفيه رأسه. إخطار الترسية من صفحة عمليته وحدها. وفي صفحة عقد لا يُعرض قرار لجنة لا تناسبه حالة العقد، ولا قرار لجنة فض في صفحة مشروع أو عقد */
   kinds = computed(() => {
     const contract = this.contract();
     return this.allKinds().filter(
       (k) =>
         GENERAL_KINDS.includes(k.value) &&
+        k.value !== DocumentKind.AwardNotice &&
         (!contract || !ACCEPTANCE_COMMITTEES.includes(k.value) || takesKind(contract, k.value)) &&
         (!(contract || this.project()) || !OPENING_COMMITTEES.includes(k.value)),
     );
@@ -150,9 +154,15 @@ export class DocumentFormDialog implements OnInit {
   acceptance = computed(() => ACCEPTANCE_COMMITTEES.includes(this.kind()));
   /** قرار لجنة فض: لفرع الإشراف كله حتى تنتهي مدتها */
   opening = computed(() => OPENING_COMMITTEES.includes(this.kind()));
-  /** قرار يصدر عن الإدارة ويُوقَّع في النظام: لا مصدر يُختار له، ولا أسماء موقّعين تُكتب */
-  decision = computed(() => this.acceptance() || this.opening());
-  committee = computed(() => this.kind() === DocumentKind.Committee || this.decision());
+  /** إخطار الفائز بالترسية: لعمليته، ومهلته إلزامية */
+  notice = computed(() => this.kind() === DocumentKind.AwardNotice);
+  /** بلا مشروع يُختار: قرار لجنة الفض للفرع، والإخطار لعمليته */
+  projectless = computed(() => this.opening() || this.notice());
+  /** يصدر عن الإدارة ويُوقَّع في النظام: لا مصدر يُختار له، ولا أسماء موقّعين تُكتب */
+  decision = computed(() => this.acceptance() || this.projectless());
+  committee = computed(
+    () => this.kind() === DocumentKind.Committee || this.acceptance() || this.opening(),
+  );
   roles = computed(() =>
     this.opening()
       ? [CommitteeRole.Chairman, CommitteeRole.Member, CommitteeRole.Organizer]
@@ -168,7 +178,7 @@ export class DocumentFormDialog implements OnInit {
   contractNeeded = computed(() => this.milestone() || this.acceptance());
   heading = computed(() => {
     if (this.doc()) return `تعديل ${this.decision() ? this.doc()!.kindName : 'الوثيقة'}`;
-    const preset = this.kinds().find((k) => k.value === this.presetKind());
+    const preset = this.allKinds().find((k) => k.value === this.presetKind());
     return preset?.name ?? 'وثيقة جديدة';
   });
 
@@ -231,7 +241,8 @@ export class DocumentFormDialog implements OnInit {
     const v = this.form.getRawValue();
     const text = (value: string) => value.trim() || null;
     const body = {
-      projectId: this.opening() ? null : v.projectId,
+      projectId: this.projectless() ? null : v.projectId,
+      tenderId: this.notice() ? (d?.tender?.id ?? this.tender()?.id) : null,
       branchId: (this.opening() && !d && v.branchId) || null,
       kind: v.kind,
       contractId: v.contractId || null,
@@ -243,7 +254,7 @@ export class DocumentFormDialog implements OnInit {
         v.kind === DocumentKind.SiteReceipt || v.kind === DocumentKind.Commencement
           ? v.siteHandoverDate || null
           : null,
-      validUntil: (this.opening() && v.validUntil) || null,
+      validUntil: (this.projectless() && v.validUntil) || null,
       summary: text(v.summary),
       people: this.decision() ? null : peopleValue(this.form.controls.people),
       members: this.committee() ? membersValue(this.form.controls.members) : null,
@@ -287,7 +298,8 @@ export class DocumentFormDialog implements OnInit {
     };
     const milestone = this.milestone();
     const opening = this.opening();
-    need(c.projectId, !opening, Validators.min(1));
+    need(c.projectId, !this.projectless(), Validators.min(1));
+    need(c.validUntil, this.notice(), Validators.required);
     need(c.branchId, opening && this.orgWide && !this.doc(), Validators.min(1));
     if (opening && !this.orgWide && !this.employees().length) this.loadEmployees(undefined);
     need(c.contractId, this.contractNeeded(), Validators.min(1));

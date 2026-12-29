@@ -2,6 +2,8 @@ import {
   SupervisionBid,
   SupervisionBidScore,
   SupervisionTender,
+  SupervisionTenderAward,
+  SupervisionTenderPaper,
   SupervisionTenderSession,
 } from '../data-access/supervision.models';
 import { quantityFixture } from './report-fixtures';
@@ -67,6 +69,9 @@ export const tenderSample = (changes: Partial<SupervisionTender> = {}): Supervis
   validBidsCount: 0,
   pendingComplaintsCount: 0,
   attachmentsCount: 0,
+  closingCause: null,
+  closingCauseName: null,
+  statusSince: '2026-12-01T09:00:00',
   winnerName: null,
   awardedValue: null,
   contractId: null,
@@ -246,3 +251,49 @@ export const sessionSample = (
     bids: [],
     ...changes,
   }) as unknown as SupervisionTenderSession;
+
+/** كتاب ترسية مسودة على من أوصى به المحضر */
+export const awardSample = (
+  changes: Partial<SupervisionTenderAward> = {},
+  document: object = {},
+  tender: object = {},
+) =>
+  ({
+    document: tenderDocument(
+      { id: 63, kind: 63, kindName: 'كتاب اعتماد ترسية', number: 'TA-27-0001', ...document },
+      { status: 7, statusName: 'فتح المالي', ...tender },
+    ),
+    sessionDocumentId: 62,
+    sessionNumber: 'TS-27-0003',
+    sessionHeldAt: '2026-12-10T10:00:00',
+    bidId: 2,
+    winnerName: 'شركة باء',
+    winnerCompany: null,
+    offerPrice: 800,
+    offerDurationDays: 60,
+    isRecommended: true,
+    reserveBidId: null,
+    reserveName: null,
+    value: 800,
+    durationDays: 60,
+    currency: 1,
+    currencyName: 'دولار',
+    ...changes,
+  }) as unknown as SupervisionTenderAward;
+
+/** محضر أو كتاب في وثائق العملية */
+export const paperSample = (
+  kind: number,
+  changes: Partial<SupervisionTenderPaper> = {},
+): SupervisionTenderPaper => ({
+  documentId: kind,
+  kind,
+  kindName: 'وثيقة',
+  phase: null,
+  phaseName: null,
+  number: `DOC-${kind}`,
+  documentDate: '2026-12-10T00:00:00',
+  status: 3,
+  statusName: 'مؤرشفة',
+  ...changes,
+});

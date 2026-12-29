@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { daysAr } from '@core/utils/arabic-count';
 import { saveBlob } from '@core/utils/download';
@@ -13,6 +14,7 @@ import { EmptyState } from '@shared/ui/empty-state';
 import { Icon } from '@shared/ui/icon';
 import { Pager } from '@shared/ui/pager';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
+import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { NextStepLine } from '../../components/common/next-step-line';
 import { PageTabs } from '../../components/common/page-tabs';
 import { StepTrack } from '../../components/common/step-track';
@@ -21,6 +23,7 @@ import { SupervisionChip } from '../../components/common/supervision-chip';
 import { SupervisionTermsFacts } from '../../components/common/terms-facts';
 import { DocumentFormDialog } from '../../components/documents/document-form-dialog';
 import { GuaranteesList } from '../../components/guarantees/guarantees-list';
+import { AwardFormDialog } from '../../components/tenders/award-form-dialog';
 import { BidFormDialog } from '../../components/tenders/bid-form-dialog';
 import { BidsTable } from '../../components/tenders/bids-table';
 import { SessionFormDialog } from '../../components/tenders/session-form-dialog';
@@ -29,6 +32,7 @@ import { TenderExtendDialog } from '../../components/tenders/tender-extend-dialo
 import { TenderPapers } from '../../components/tenders/tender-papers';
 import { TenderSecretDialog } from '../../components/tenders/tender-secret-dialog';
 import { SupervisionAccess } from '../../data-access/supervision-access';
+import { SupervisionLookupsService } from '../../data-access/supervision-lookups.service';
 import {
   SupervisionTendersService,
   TenderReasonAction,
@@ -40,6 +44,7 @@ import {
   SupervisionOwner,
   SupervisionTender,
   SupervisionTenderItem,
+  TenderClosingCause,
   TenderPhase,
 } from '../../data-access/supervision.models';
 import { documentLink } from '../../utils/document-kinds';
@@ -57,8 +62,28 @@ const REASONS = {
     hint: 'يُسمح بتعديل الطلب من جديد، ثم يحتاج اعتماداً جديداً.',
     done: 'أُعيد الطلب إلى مسودة',
   },
+  WinnerWithdrew: {
+    heading: 'تسجيل انسحاب الفائز',
+    label: 'تسجيل الانسحاب',
+    hint: 'تعود العملية إلى فتح المالي، فتُرسى على غيره أو يُعلن فشلها. ويُقرَّر أمر تأمينه الأولي من صفحة عرضه.',
+    done: 'سُجّل انسحاب الفائز',
+  },
+  Fail: {
+    heading: 'إعلان فشل العملية',
+    label: 'إعلان الفشل',
+    hint: 'تنتهي العملية ولا يُتراجع عن ذلك. يُقرَّر بعدها أمر التأمينات الأولية، ويمكن إعادة طرحها.',
+    done: 'أُعلن فشل العملية',
+  },
+  Cancel: {
+    heading: 'إلغاء العملية',
+    label: 'إلغاء العملية',
+    hint: 'تنتهي العملية ولا يُتراجع عن ذلك. يُقرَّر بعدها أمر التأمينات الأولية، ويمكن إعادة طرحها.',
+    done: 'أُلغيت العملية',
+  },
 } as const satisfies Partial<Record<TenderReasonAction, object>>;
 type Reasoned = keyof typeof REASONS;
+type Dialog =
+  'announce' | 'extend' | 'secret' | 'receive' | 'session' | 'award' | 'notice' | 'committee';
 
 /** خطوة بلا بيانات، يُسأل المستخدم قبلها */
 const STEPS = {
@@ -95,10 +120,14 @@ const STEPS = {
     EmptyState,
     Icon,
     Pager,
+    ReactiveFormsModule,
     ReasonDialog,
+    SearchSelect,
+    SelectOption,
     AmountPipe,
     PercentPipe,
     QuantityPipe,
+    AwardFormDialog,
     BidFormDialog,
     BidsTable,
     DocumentFormDialog,
@@ -134,9 +163,12 @@ export class TenderPage {
   daysAr = daysAr;
   reasons = REASONS;
   /** النافذة المفتوحة */
-  dialog = signal<'announce' | 'extend' | 'secret' | 'receive' | 'session' | 'committee' | null>(
-    null,
-  );
+  dialog = signal<Dialog | null>(null);
+  readonly noticeKind = DocumentKind.AwardNotice;
+  /** تصنيف سبب الفشل أو الإلغاء */
+  cause = new FormControl<number | null>(null);
+  causes = inject(SupervisionLookupsService).enum('tenderClosingCause');
+  readonly otherCause = TenderClosingCause.Other;
   asking = signal<Reasoned | null>(null);
 
   page = new RecordPage<SupervisionTender>({
@@ -181,7 +213,9 @@ export class TenderPage {
       ...(t.opensAt
         ? [{ id: 'bids', label: t.bidsCount ? `العروض (${t.bidsCount})` : 'العروض' }]
         : []),
-      ...(t.papers.length || t.canAddSession ? [{ id: 'papers', label: 'المحاضر والكتب' }] : []),
+      ...(t.papers.length || t.canAddSession || t.canAddAward || t.canAddNotice
+        ? [{ id: 'papers', label: 'المحاضر والكتب' }]
+        : []),
       { id: 'items', label: 'البنود' },
       ...(hasDocuments(t.path) ? [{ id: 'criteria', label: 'المعايير' }] : []),
       ...(t.bidsCount && this.can().viewGuarantees
@@ -201,6 +235,9 @@ export class TenderPage {
 
   runStep(run: TenderRun) {
     if (run === 'approve' || run === 'open' || run === 'financial') void this.confirmStep(run);
+    else if (run === 'contract') void this.createContract();
+    else if (run === 'retender') void this.retender();
+    else if (run === 'Fail') this.ask(run);
     else this.dialog.set(run);
   }
 
@@ -232,7 +269,44 @@ export class TenderPage {
       );
   }
 
+  private async createContract() {
+    const t = this.page.record();
+    if (!t) return;
+    const sure = await this.confirm.ask(
+      `يُنشأ عقد قيد الإعداد مع ${t.winnerName} بشروط العملية وأسعار عرضه، وتُراجَع بياناته قبل توقيعه. إنشاء العقد؟`,
+      'إنشاء العقد',
+      'إنشاء العقد',
+      'save',
+    );
+    if (sure)
+      this.page.act(
+        'contract',
+        this.service.createContract(t.id, t.rowVersion),
+        'أُنشئ العقد قيد الإعداد',
+        (contract) => this.router.navigate(['/supervision/contracts', contract.id]),
+      );
+  }
+
+  private async retender() {
+    const t = this.page.record();
+    if (!t) return;
+    const sure = await this.confirm.ask(
+      'يُنسخ طلب جديد ببنود هذه العملية ومعاييرها وشروطها، مسودةً تُعدَّل قبل اعتمادها. إعادة الطرح؟',
+      'إعادة الطرح',
+      'إعادة الطرح',
+      'save',
+    );
+    if (sure)
+      this.page.act(
+        'retender',
+        this.service.retender(t.id, t.rowVersion),
+        'أُنشئ طلب الطرح الجديد',
+        (tender) => this.router.navigate(['/supervision/tenders', tender.id]),
+      );
+  }
+
   ask(action: Reasoned) {
+    this.cause.reset(null);
     this.page.actionError.set('');
     this.asking.set(action);
   }
@@ -242,7 +316,11 @@ export class TenderPage {
     if (!t) return;
     this.page.act(
       action,
-      this.service.withReason(t.id, action, { reason, rowVersion: t.rowVersion }),
+      this.service.withReason(t.id, action, {
+        reason,
+        rowVersion: t.rowVersion,
+        ...(action === 'Fail' || action === 'Cancel' ? { cause: this.cause.value } : {}),
+      }),
       REASONS[action].done,
       (tender) => {
         this.asking.set(null);

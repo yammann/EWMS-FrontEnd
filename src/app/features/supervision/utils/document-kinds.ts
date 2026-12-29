@@ -27,6 +27,7 @@ export const GENERAL_KINDS: readonly number[] = [
   DocumentKind.DailyReport,
   DocumentKind.MeetingMinutes,
   DocumentKind.OtherPaper,
+  DocumentKind.AwardNotice,
   ...ACCEPTANCE_COMMITTEES,
   ...OPENING_COMMITTEES,
 ];
@@ -65,6 +66,7 @@ const PAGES: Record<number, string> = {
   [DocumentKind.ProvisionalAcceptance]: '/supervision/acceptances',
   [DocumentKind.FinalAcceptance]: '/supervision/acceptances',
   [DocumentKind.TenderSession]: '/supervision/tender-sessions',
+  [DocumentKind.TenderAward]: '/supervision/tender-awards',
 };
 
 /** صفحة الوثيقة حسب نوعها: الرقم نفسه في كل المسارات */

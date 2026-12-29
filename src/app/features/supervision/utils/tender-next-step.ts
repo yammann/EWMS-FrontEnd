@@ -3,6 +3,7 @@ import { NextStepView, holder } from '../components/common/next-step-line';
 import { dayText, localDateInput } from '@core/utils/format';
 import {
   BidStatus,
+  DocumentKind,
   DocumentStatus,
   SupervisionTender,
   SupervisionTenderPaper,
@@ -12,11 +13,22 @@ import {
 } from '../data-access/supervision.models';
 import { bidsAr } from './counts';
 import { documentLink } from './document-kinds';
-import { PHASE_NAMES, finalist, sessionPaper } from './tender-steps';
+import { PHASE_NAMES, archivedSession, finalist, sessionPaper } from './tender-steps';
 
 /** ما تنفّذه صفحة العملية نفسها: مباشرة أو في نافذة */
 export type TenderRun =
-  'approve' | 'announce' | 'extend' | 'receive' | 'open' | 'session' | 'financial';
+  | 'approve'
+  | 'announce'
+  | 'extend'
+  | 'receive'
+  | 'open'
+  | 'session'
+  | 'financial'
+  | 'award'
+  | 'notice'
+  | 'contract'
+  | 'Fail'
+  | 'retender';
 type Step = NextStepView<TenderRun>;
 
 const time = (value: string | null) =>
@@ -138,11 +150,93 @@ function financialStep(t: SupervisionTender): Step {
         : { who: holder('إدخال أسعار العروض') }),
     };
   }
+  if (archivedSession(t, TenderPhase.Financial)) return awardStep(t);
   return paperOrSession(
     t,
     TenderPhase.Financial,
     'أُدخلت الأسعار ورُتّبت العروض. يُكتب المحضر بتوصية اللجنة.',
   );
+}
+
+/** وثيقة من هذا النوع لم تُؤرشف بعد. والمؤرشفة لفائز انسحب سجل لما كان */
+const openPaper = (t: SupervisionTender, kind: number) =>
+  t.papers.find(
+    (p) =>
+      p.kind === kind &&
+      p.status !== DocumentStatus.Archived &&
+      p.status !== DocumentStatus.Cancelled,
+  );
+
+function awardStep(t: SupervisionTender): Step {
+  const paper = openPaper(t, DocumentKind.TenderAward);
+  if (paper) return paperStep(paper, 'كتاب الترسية');
+  if (!t.validBidsCount)
+    return {
+      title: 'أعلن فشل العملية',
+      note: 'لم يبقَ عرض ينافس.',
+      ...(t.canFail
+        ? { action: { label: 'إعلان الفشل', run: 'Fail' } }
+        : { who: holder('إعلان الفشل والإلغاء وانسحاب الفائز') }),
+    };
+  return {
+    title: 'اكتب كتاب الترسية',
+    note: 'اعتُمد محضر الجلسة المالية. تُرسى العملية على من أوصى به، أو يُعلن فشلها إن أوصى بذلك.',
+    ...(t.canAddAward
+      ? { action: { label: 'كتاب الترسية', run: 'award' } }
+      : { who: holder('إضافة كتب اعتماد الترسية') }),
+  };
+}
+
+/** بعد الترسية: يُخطَر الفائز، ثم يُنشأ عقده ويُوقَّع */
+function awardedStep(t: SupervisionTender): Step {
+  const notice = openPaper(t, DocumentKind.AwardNotice);
+  if (notice) return paperStep(notice, 'إخطار الفائز');
+  const until = t.awardDeadline ? `مهلة الفائز حتى ${dayText(t.awardDeadline)}.` : '';
+  if (t.contractId)
+    return {
+      title: 'أكمل العقد ووقّعه',
+      note: `العقد ${t.contractStatusName}. ${until}`,
+      action: { label: 'فتح العقد', link: `/supervision/contracts/${t.contractId}` },
+    };
+  if (!t.awardDeadline)
+    return {
+      title: 'أخطر الفائز بالترسية',
+      note: `أُرسيت على ${t.winnerName}. يحدد الإخطار مهلته لاستكمال التعاقد.`,
+      ...(t.canAddNotice
+        ? { action: { label: 'إخطار الفائز', run: 'notice' } }
+        : { who: holder('إضافة وثائق الموقع') }),
+    };
+  return {
+    title: 'أنشئ العقد من الترسية',
+    note: `${until} يُنشأ العقد بشروط العملية وأسعار الفائز، ثم يُراجَع ويُوقَّع.`,
+    ...(t.canCreateContract
+      ? { action: { label: 'إنشاء العقد', run: 'contract' } }
+      : { who: holder('إنشاء العقود') }),
+  };
+}
+
+function closedStep(t: SupervisionTender): Step {
+  if (t.status === TenderStatus.Contracted)
+    return {
+      title: 'تم التعاقد',
+      note: `${t.winnerName}: العقد ${t.contractStatusName ?? ''}`,
+      ...(t.contractId
+        ? { action: { label: 'فتح العقد', link: `/supervision/contracts/${t.contractId}` } }
+        : {}),
+    };
+  if (t.nextTenderId)
+    return {
+      title: `أُعيد طرحها في ${t.nextTenderNumber}`,
+      note: 'يُتابَع العمل في العملية الجديدة.',
+      action: { label: 'فتح العملية الجديدة', link: `/supervision/tenders/${t.nextTenderId}` },
+    };
+  return {
+    title: `العملية ${t.statusName}`,
+    note: 'يُعاد طرحها بطلب جديد يُنسخ منها، ويُعدَّل قبل اعتماده.',
+    ...(t.canRetender
+      ? { action: { label: 'إعادة الطرح', run: 'retender' } }
+      : { who: holder('إضافة طلبات التعاقد') }),
+  };
 }
 
 function objectionStep(t: SupervisionTender, now: Date): Step {
@@ -192,7 +286,9 @@ export function tenderNextStep(t: SupervisionTender, now = new Date()): Step {
       return objectionStep(t, now);
     case TenderStatus.FinancialOpening:
       return financialStep(t);
+    case TenderStatus.Awarded:
+      return awardedStep(t);
     default:
-      return { title: t.statusName, note: '' };
+      return closedStep(t);
   }
 }

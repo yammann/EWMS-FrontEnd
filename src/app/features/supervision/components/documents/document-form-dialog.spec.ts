@@ -262,4 +262,27 @@ describe('DocumentFormDialog', () => {
       rowVersion: 'v2',
     });
   });
+
+  it('notifies the winner of a tender with a deadline, without asking for a project', () => {
+    const { c, submit, sent, http, text } = open({
+      presetKind: 64,
+      tender: { id: 5, title: 'تمديدات', winnerName: 'شركة باء' },
+    });
+    expect(text()).toContain('شركة باء');
+    expect(text()).not.toContain('المشروع');
+    c.form.controls.documentDate.setValue('2026-12-20');
+    submit();
+    http.expectNone((r) => r.method === 'POST');
+    c.form.controls.validUntil.setValue('2027-01-05');
+    submit();
+    expect(sent('POST', 'SupervisionDocuments/Create').request.body).toMatchObject({
+      kind: 64,
+      tenderId: 5,
+      projectId: null,
+      contractId: null,
+      validUntil: '2027-01-05',
+      members: null,
+      people: null,
+    });
+  });
 });
