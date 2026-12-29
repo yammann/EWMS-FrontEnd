@@ -13,6 +13,7 @@ import { SupervisionContract } from '../../data-access/supervision.models';
 import { orgBranches } from '../../utils/org-branches';
 import { PagedList } from '../../utils/paged-list';
 import { AmountPipe } from '../../utils/supervision-format';
+import { UrlFilters } from '../../utils/url-filters';
 import { ProgressAxis } from '../common/progress-axis';
 import { SupervisionChip } from '../common/supervision-chip';
 
@@ -62,6 +63,17 @@ export class ContractsList {
   delayed = signal(false);
   from = signal('');
   to = signal('');
+  private url = new UrlFilters(
+    {
+      q: this.search,
+      status: this.status,
+      branch: this.branchId,
+      delayed: this.delayed,
+      from: this.from,
+      to: this.to,
+    },
+    () => !this.scoped(),
+  );
   private filter = computed(() => ({
     search: this.search().trim() || null,
     status: this.status() || null,
@@ -85,11 +97,6 @@ export class ContractsList {
   });
 
   clear() {
-    this.search.set('');
-    this.status.set(0);
-    this.branchId.set(0);
-    this.delayed.set(false);
-    this.from.set('');
-    this.to.set('');
+    this.url.clear();
   }
 }

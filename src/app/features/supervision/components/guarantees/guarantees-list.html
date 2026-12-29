@@ -68,5 +68,5 @@
 @if (opened(); as g) {
   @if (editing()) { <app-guarantee-form-dialog [guarantee]="g" (saved)="saved($event)" (closed)="editing.set(false)" /> }
   @else if (deciding()) { <app-guarantee-decision-dialog [guarantee]="g" [status]="deciding()" (saved)="saved($event)" (closed)="deciding.set(0)" /> }
-  @else { <app-guarantee-dialog [guarantee]="g" (edit)="editing.set(true)" (decide)="deciding.set($event)" (changed)="reread(); list.load()" (removed)="removed()" (closed)="opened.set(null)" /> }
+  @else { <app-guarantee-dialog [guarantee]="g" (edit)="editing.set(true)" (decide)="deciding.set($event)" (changed)="reread(); list.load()" (removed)="removed()" (closed)="close()" /> }
 }

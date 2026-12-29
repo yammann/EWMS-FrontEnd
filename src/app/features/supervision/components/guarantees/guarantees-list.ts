@@ -1,5 +1,14 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { daysAr } from '@core/utils/arabic-count';
 import { Alert } from '@shared/ui/alert';
 import { EmptyState } from '@shared/ui/empty-state';
@@ -13,6 +22,7 @@ import { SupervisionContract, SupervisionGuarantee } from '../../data-access/sup
 import { orgBranches } from '../../utils/org-branches';
 import { PagedList } from '../../utils/paged-list';
 import { AmountPipe } from '../../utils/supervision-format';
+import { UrlFilters } from '../../utils/url-filters';
 import { SupervisionChip } from '../common/supervision-chip';
 import { GuaranteeDecisionDialog } from './guarantee-decision-dialog';
 import { GuaranteeDialog } from './guarantee-dialog';
@@ -76,6 +86,19 @@ export class GuaranteesList {
   kind = signal(0);
   branchId = signal(0);
   soon = signal(false);
+  /** التأمين المفتوح من الرابط (?guarantee=، من مواعيد المتابعة): لا صفحة له، فتُفتح نافذته فوق القائمة */
+  private linked = signal(0);
+  private url = new UrlFilters(
+    {
+      q: this.search,
+      status: this.status,
+      kind: this.kind,
+      branch: this.branchId,
+      soon: this.soon,
+      guarantee: this.linked,
+    },
+    () => !this.scoped(),
+  );
   private filter = computed(() => ({
     search: this.search().trim() || null,
     status: this.status() || null,
@@ -111,6 +134,28 @@ export class GuaranteesList {
   /** القرار الجاري على التأمين المفتوح؛ 0 = لا قرار */
   deciding = signal(0);
 
+  constructor() {
+    effect(() => {
+      const id = this.linked();
+      if (id) untracked(() => this.openLinked(id));
+    });
+  }
+
+  private openLinked(id: number) {
+    this.service.guarantee(id).subscribe({
+      next: (g) => this.opened.set(g),
+      error: (e) => {
+        this.linked.set(0);
+        this.toast.error(errorMessage(e, 'تعذّر فتح التأمين'));
+      },
+    });
+  }
+
+  close() {
+    this.opened.set(null);
+    this.linked.set(0);
+  }
+
   saved(guarantee: SupervisionGuarantee) {
     const added = this.adding();
     this.adding.set(false);
@@ -134,16 +179,12 @@ export class GuaranteesList {
   }
 
   removed() {
-    this.opened.set(null);
+    this.close();
     this.refresh();
   }
 
   clear() {
-    this.search.set('');
-    this.status.set(0);
-    this.kind.set(0);
-    this.branchId.set(0);
-    this.soon.set(false);
+    this.url.clear();
   }
 
   private refresh() {

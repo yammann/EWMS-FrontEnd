@@ -11,6 +11,7 @@ import { SupervisionTender } from '../../data-access/supervision.models';
 import { orgBranches } from '../../utils/org-branches';
 import { PagedList } from '../../utils/paged-list';
 import { AmountPipe } from '../../utils/supervision-format';
+import { UrlFilters } from '../../utils/url-filters';
 import { SupervisionChip } from '../common/supervision-chip';
 
 /** عمليات التعاقد: في صفحتها بكل الفلاتر، وفي صفحة المشروع بعملياته وحدها */
@@ -55,6 +56,16 @@ export class TendersList {
   path = signal(0);
   branchId = signal(0);
   active = signal(false);
+  private url = new UrlFilters(
+    {
+      q: this.search,
+      status: this.status,
+      path: this.path,
+      branch: this.branchId,
+      active: this.active,
+    },
+    () => !this.projectId(),
+  );
   private filter = computed(() => ({
     search: this.search().trim() || null,
     status: this.status() || null,
@@ -73,10 +84,6 @@ export class TendersList {
   });
 
   clear() {
-    this.search.set('');
-    this.status.set(0);
-    this.path.set(0);
-    this.branchId.set(0);
-    this.active.set(false);
+    this.url.clear();
   }
 }

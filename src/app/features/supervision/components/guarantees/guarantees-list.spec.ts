@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { paged, supervisionTest } from '../../testing/supervision-testing';
 import { GuaranteesList } from './guarantees-list';
 
@@ -138,5 +140,33 @@ describe('GuaranteesList', () => {
       amount: 0,
       bankName: null,
     });
+  });
+
+  it('opens the guarantee named in the link over the list, and drops it from the link when closed', () => {
+    const t = supervisionTest({ query: { tab: 'guarantees', guarantee: '5' } });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const { fixture, el, c } = t.create(GuaranteesList);
+    t.answer('SupervisionGuarantees/GetAll', paged([]));
+    t.http.expectOne('/api/SupervisionGuarantees/Get/5').flush(GUARANTEE);
+    fixture.detectChanges();
+    expect(el.querySelector('app-guarantee-dialog')?.textContent).toContain('كفالة مصرفية');
+    expect(navigate).not.toHaveBeenCalled();
+    c.close();
+    fixture.detectChanges();
+    expect(el.querySelector('app-guarantee-dialog')).toBeNull();
+    expect(navigate.mock.lastCall?.[1]?.queryParams).toMatchObject({ guarantee: null });
+  });
+
+  it('a guarantee that cannot be read leaves the list usable', () => {
+    const t = supervisionTest({ query: { guarantee: '5' } });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const { fixture, el } = t.create(GuaranteesList);
+    t.http
+      .expectOne('/api/SupervisionGuarantees/Get/5')
+      .flush({ message: 'غير موجود' }, { status: 404, statusText: 'Not Found' });
+    t.answer('SupervisionGuarantees/GetAll', paged([GUARANTEE]));
+    fixture.detectChanges();
+    expect(el.querySelector('app-guarantee-dialog')).toBeNull();
+    expect(el.querySelectorAll('tbody tr')).toHaveLength(1);
   });
 });

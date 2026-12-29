@@ -26,7 +26,7 @@ import { PageTab, activeTab } from '../../utils/page-tabs';
       <app-page-header eyebrow="الإشراف الهندسي" heading="التعاقد" subtitle="من طلب التعاقد وإعلانه واستلام العروض حتى الترسية وإنشاء العقد">
         @if (can().createTender) { <a class="btn" routerLink="/supervision/tenders/new">+ طلب تعاقد</a> }
       </app-page-header>
-      <app-page-tabs [tabs]="tabs()" [active]="tab()" />
+      <app-page-tabs [tabs]="tabs()" [active]="tab()" [keeps]="['branch']" />
       @switch (tab()) {
         @case ('tenders') { <app-tenders-list /> }
         @case ('sessions') { <app-sessions-list /> }

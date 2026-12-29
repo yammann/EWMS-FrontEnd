@@ -1,5 +1,5 @@
 import { Component, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { PageTab } from '../../utils/page-tabs';
 
 /** تبويبات صفحة إشراف في ?tab= (الأول بلا معامل). تختفي إن لم يبقَ للمستخدم إلا تبويب واحد. */
@@ -20,14 +20,20 @@ import { PageTab } from '../../utils/page-tabs';
 })
 export class PageTabs {
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   tabs = input.required<readonly PageTab[]>();
   active = input.required<string>();
   label = input('الأقسام');
+  /** ما يبقى من معاملات الرابط عند تبديل التبويب؛ null = كلها. لتبويبات كلٌّ منها قائمة بفلاترها في الرابط (UrlFilters) */
+  keeps = input<readonly string[] | null>(null);
 
   open(id: string) {
+    const tab = id === this.tabs()[0]?.id ? null : id;
+    const keeps = this.keeps();
+    const params = this.route.snapshot.queryParamMap;
     this.router.navigate([], {
-      queryParams: { tab: id === this.tabs()[0]?.id ? null : id },
-      queryParamsHandling: 'merge',
+      queryParams: { ...Object.fromEntries((keeps ?? []).map((k) => [k, params.get(k)])), tab },
+      queryParamsHandling: keeps ? 'replace' : 'merge',
     });
   }
 }

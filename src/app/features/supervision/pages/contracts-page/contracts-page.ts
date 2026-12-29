@@ -16,7 +16,7 @@ import { PageTab, activeTab } from '../../utils/page-tabs';
       <app-page-header eyebrow="الإشراف الهندسي" heading="العقود" subtitle="من إعداد العقد وتوقيعه حتى انتهاء أعماله، وتأميناته">
         @if (can().createContract && can().viewContracts) { <a class="btn" routerLink="/supervision/contracts/new">+ عقد جديد</a> }
       </app-page-header>
-      <app-page-tabs [tabs]="tabs()" [active]="tab()" />
+      <app-page-tabs [tabs]="tabs()" [active]="tab()" [keeps]="['branch']" />
       @switch (tab()) {
         @case ('contracts') { <app-contracts-list /> }
         @case ('guarantees') { <app-guarantees-list /> }
