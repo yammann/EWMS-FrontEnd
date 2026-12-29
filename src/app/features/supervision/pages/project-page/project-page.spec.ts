@@ -122,6 +122,7 @@ describe('SupervisionProjectPage', () => {
       'data',
       'study',
       'boq',
+      'tenders',
       'contracts',
       'guarantees',
       'visits',

@@ -1,0 +1,151 @@
+@let c = form.controls;
+<div class="page">
+  <app-page-header eyebrow="الإشراف الهندسي / التعاقد" [heading]="id ? 'تعديل طلب التعاقد' : 'طلب تعاقد'" [subtitle]="project()?.name ?? tender()?.projectName ?? 'يُحفظ الطلب مسودة، ثم يُعتمد ويُعلن من صفحته'" />
+  <app-alert [message]="loadError()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+  @if (loading()) { <app-empty-state panel>جارٍ تحميل الطلب…</app-empty-state> }
+  @else if (!loadError()) {
+    <form appPageForm [formGroup]="form" (ngSubmit)="save()">
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>الطلب</h3>
+          @if (!id) {
+            <label class="form-field"><span class="form-label">المشروع</span>
+              <app-select formControlName="projectId" [searchWith]="findProjects" [selectedLabel]="project() ? project()!.code + ' — ' + project()!.name : null" placeholder="ابحث بكود المشروع أو اسمه" />
+              @if (shown(c.projectId)) { <small class="form-error">اختر المشروع</small> }
+              @else if (project() && !project()!.canAddTender) { <small class="form-error">المشروع {{ project()!.statusName }}، فلا يُضاف إليه طلب تعاقد.</small> }</label>
+          }
+          <fieldset class="choices">
+            <legend class="form-label">مسار التعاقد</legend>
+            @for (p of paths(); track p.value) {
+              <label class="choice" [class.on]="path() === p.value"><input type="radio" formControlName="path" [value]="p.value"> {{ p.name }}</label>
+            }
+          </fieldset>
+          <p class="hint">{{ pathHints[path()] }}</p>
+          <div class="form-grid-2">
+            <label class="form-field full"><span class="form-label">موضوع التعاقد</span>
+              <input autocomplete="off" formControlName="title" maxlength="200">
+              @if (shown(c.title)) { <small class="form-error">اكتب موضوع التعاقد</small> }</label>
+            <label class="form-field"><span class="form-label">الجهة الطالبة</span>
+              <input autocomplete="off" formControlName="requestingParty" maxlength="200">
+              @if (shown(c.requestingParty)) { <small class="form-error">اكتب الجهة الطالبة</small> }</label>
+            <label class="form-field"><span class="form-label">أقصى مدة للتنفيذ بالأيام</span>
+              <input autocomplete="off" type="number" min="1" max="3650" formControlName="maxDurationDays">
+              @if (shown(c.maxDurationDays)) { <small class="form-error">عدد أيام صحيح بين 1 و3650</small> }
+              @else { <small class="hint">يُنبَّه إلى كل عرض مدته أطول منها.</small> }</label>
+            <label class="form-field full"><span class="form-label">المبررات @if (documented()) { <small class="hint">(اختياري)</small> }</span>
+              <textarea rows="3" formControlName="justification" maxlength="2000"></textarea>
+              @if (!documented()) { <small class="hint">مبرر الشراء المباشر أو سند التراضي. لا يُعتمد الطلب بلا مبرر.</small> }</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>الاعتماد المالي</h3>
+          <p class="hint">{{ documented() ? 'لا يُعتمد الطلب للإعلان بلا بند موازنة ورقم حجز.' : 'اختياري في المسار المباشر.' }}</p>
+          <div class="form-grid-3">
+            <label class="form-field"><span class="form-label">بند الموازنة</span><input autocomplete="off" formControlName="budgetLine" maxlength="100"></label>
+            <label class="form-field"><span class="form-label">رقم حجز الاعتماد</span><input autocomplete="off" formControlName="reservationNumber" maxlength="50" dir="auto"></label>
+            <label class="form-field"><span class="form-label">العملة</span>
+              <app-select formControlName="currency">@for (x of currencies(); track x.value) { <option [ngValue]="x.value">{{ x.name }}</option> }</app-select>
+              <small class="hint">بها تُقدَّم الأسعار والتأمين.</small></label>
+            <label class="form-field"><span class="form-label">المبلغ المحجوز <small class="hint">(اختياري)</small></span>
+              <input autocomplete="off" type="number" min="0" step="any" formControlName="reservedAmount">
+              @if (shown(c.reservedAmount)) { <small class="form-error">رقم أكبر من صفر، بمنزلتين على الأكثر</small> }</label>
+            @if (can().viewPrices) {
+              <label class="form-field"><span class="form-label">الكلفة التقديرية <small class="hint">(اختياري)</small></span>
+                <input autocomplete="off" type="number" min="0" step="any" formControlName="estimatedValue">
+                @if (shown(c.estimatedValue)) { <small class="form-error">رقم أكبر من صفر، بمنزلتين على الأكثر</small> }
+                @else { <small class="hint">يراها من يملك صلاحية الأسعار التقديرية وحده.</small> }</label>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>البنود المطروحة</h3>
+          <p class="hint">من جدول كميات المشروع، كلها أو جزء منها. وبلا بنود يقدَّم العرض بسعر إجمالي واحد.</p>
+          <div class="rows" formArrayName="items">
+            @for (r of items.rows(); track r.group) {
+              @let item = r.group.controls.item.value;
+              <fieldset class="row item" [formGroup]="r.group">
+                <div class="fixed"><strong><span class="mono">{{ item.code }}</span> {{ item.description }}</strong>
+                  <span class="hint">الوحدة {{ item.unit }}، في الجدول {{ item.boqQuantity | quantity }}@if (item.boqVersion) {<span>، من النسخة V{{ item.boqVersion }}</span>}</span></div>
+                <label class="form-field"><span class="form-label">الكمية المطروحة</span>
+                  <input autocomplete="off" type="number" min="0" step="any" formControlName="quantity">
+                  @if (shown(r.group.controls.quantity)) { <small class="form-error">أكبر من صفر وحتى {{ item.boqQuantity | quantity }}</small> }</label>
+                <button type="button" class="icon-btn danger row-remove" [attr.aria-label]="'حذف البند ' + (r.index + 1)" title="حذف البند" (click)="items.remove(r.index)"><app-icon name="trash" [size]="16" /></button>
+              </fieldset>
+            } @empty { <p class="rows-empty">لا بنود: عرض بسعر إجمالي.</p> }
+          </div>
+          @if (items.count() > items.pageSize) { <app-pager [sizes]="[]" [page]="items.page()" [pageSize]="items.pageSize" [total]="items.count()" (pageChange)="items.page.set($event)" /> }
+          <div class="rows-foot">
+            <div class="actions">
+              @if (project()?.currentBoqId && can().viewBoqs) { <button type="button" class="btn btn-ghost" (click)="picking.set(true)">+ من جدول الكميات</button> }
+              @else if (project() && !project()!.currentBoqId) { <p class="hint">لا جدول كميات في المشروع بعد.</p> }
+              @else if (!project()) { <p class="hint">اختر المشروع أولاً.</p> }
+            </div>
+            @if (items.count()) { <p class="total">عدد البنود <strong>{{ items.count() }}</strong></p> }
+          </div>
+        </div>
+      </section>
+
+      @if (documented()) {
+        <section class="panel form-stack">
+          @if (defaultsError()) { <app-alert message="تعذّرت قراءة المعايير المبدئية للفرع. أعد المحاولة، أو اكتبها هنا." retryLabel="إعادة المحاولة" (retry)="loadDefaults()" /> }
+          @else if (!id && !defaults()) { <p class="hint">{{ defaultsLoading() ? 'جارٍ قراءة معايير الفرع…' : 'تصل المعايير المبدئية للفرع بعد اختيار المشروع.' }}</p> }
+          <div class="form-section">
+            <h3>معايير تقييم الوثائق</h3>
+            <app-criteria-fields [array]="c.documents" [pass]="c.docsPassScore" [optional]="optional()" />
+          </div>
+          @if (technical()) {
+            <div class="form-section">
+              <h3>معايير التقييم الفني</h3>
+              <app-criteria-fields [array]="c.technical" [pass]="c.technicalPassScore">
+                <label class="form-field"><span class="form-label">وزن العلامة الفنية %</span>
+                  <input autocomplete="off" type="number" min="0" max="100" step="any" [formControl]="c.technicalWeightPercent">
+                  @if (shown(c.technicalWeightPercent)) { <small class="form-error">نسبة بين 0 و100، بمنزلتين على الأكثر</small> }
+                  @else { <small class="hint">في الترتيب النهائي، والباقي للسعر.</small> }</label>
+              </app-criteria-fields>
+            </div>
+          }
+        </section>
+      }
+
+      <section class="panel form-stack">
+        <div class="form-section">
+          <h3>شروط العرض</h3>
+          <div class="form-grid-2">
+            <label class="form-field"><span class="form-label">التأمين الأولي المطلوب</span>
+              <input autocomplete="off" type="number" min="0" step="any" formControlName="initialGuaranteeAmount">
+              @if (shown(c.initialGuaranteeAmount)) { <small class="form-error">رقم غير سالب، بمنزلتين على الأكثر</small> }
+              @else { <small class="hint">مبلغ مقطوع بعملة العملية. 0 = بلا تأمين.</small> }</label>
+            <label class="form-field"><span class="form-label">التزام العارض بعرضه بالأيام</span>
+              <input autocomplete="off" type="number" min="0" max="365" formControlName="offerValidityDays">
+              @if (shown(c.offerValidityDays)) { <small class="form-error">عدد أيام صحيح بين 0 و365</small> }
+              @else { <small class="hint">بعد آخر يوم لتقديم العروض.</small> }</label>
+            <label class="form-field full"><span class="form-label">شروط الدفع <small class="hint">(اختياري)</small></span><textarea rows="2" formControlName="paymentTerms" maxlength="1000"></textarea></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel form-stack">
+        <p class="hint">شروط العقد الذي ينشأ من الترسية.@if (!id) {<span> بدأت من إعدادات الفرع، وتعديلها هنا يخص هذه العملية وحدها.</span>}</p>
+        <app-supervision-terms-fields [group]="c.terms" />
+      </section>
+
+      <app-alert [message]="error()" />
+      <footer class="rows-foot">
+        <span></span>
+        <div class="actions">
+          <a class="btn btn-ghost" [routerLink]="backLink()">إلغاء</a>
+          <button type="submit" appAction="save" [busy]="saving()" busyLabel="جارٍ الحفظ…">{{ id ? 'حفظ الطلب' : 'إنشاء الطلب' }}</button>
+        </div>
+      </footer>
+    </form>
+  }
+</div>
+
+@if (picking()) { <app-boq-items-picker [boqId]="project()!.currentBoqId!" [taken]="linkedIds()" takenLabel="في الطلب" (added)="addFromBoq($event)" (closed)="picking.set(false)" /> }

@@ -24,6 +24,7 @@ import { FindingsList } from '../../components/findings/findings-list';
 import { GuaranteesList } from '../../components/guarantees/guarantees-list';
 import { SupervisionProjectFormDialog } from '../../components/projects/project-form-dialog';
 import { StudyPackagePanel } from '../../components/projects/study-package-panel';
+import { TendersList } from '../../components/tenders/tenders-list';
 import { VisitsList } from '../../components/visits/visits-list';
 import { SupervisionAccess } from '../../data-access/supervision-access';
 import { SupervisionProjectsService } from '../../data-access/supervision-projects.service';
@@ -32,7 +33,7 @@ import {
   SupervisionOwner,
   SupervisionProject,
 } from '../../data-access/supervision.models';
-import { contractsAr, guaranteesAr } from '../../utils/counts';
+import { contractsAr, guaranteesAr, tendersAr } from '../../utils/counts';
 import { PageTab, activeTab } from '../../utils/page-tabs';
 import { missingProgress } from '../../utils/project-progress';
 import { RecordPage } from '../../utils/record-page';
@@ -62,6 +63,7 @@ interface StatusMove {
     ReasonDialog,
     BoqPanel,
     ContractsList,
+    TendersList,
     DocumentsList,
     FindingsList,
     VisitsList,
@@ -112,6 +114,7 @@ export class SupervisionProjectPage {
       { id: 'data', label: 'البيانات' },
       ...(p.studyProjectId && p.canViewStudyFiles ? [{ id: 'study', label: 'ملف الدراسة' }] : []),
       ...(this.can().viewBoqs ? [{ id: 'boq', label: 'جدول الكميات' }] : []),
+      ...(this.can().viewTenders ? [{ id: 'tenders', label: 'التعاقد' }] : []),
       ...(this.can().viewContracts ? [{ id: 'contracts', label: 'العقود' }] : []),
       ...(this.can().viewGuarantees ? [{ id: 'guarantees', label: 'الكفالات' }] : []),
       ...(this.can().viewVisits ? [{ id: 'visits', label: 'الزيارات' }] : []),
@@ -189,6 +192,7 @@ export class SupervisionProjectPage {
     )
       return '';
     const held = [
+      p.openTendersCount ? `عمليات تعاقد لم تنتهِ (${tendersAr(p.openTendersCount)})` : '',
       p.openContractsCount ? `عقود لم ينتهِ أمرها (${contractsAr(p.openContractsCount)})` : '',
       p.heldGuaranteesCount ? `كفالات محجوزة (${guaranteesAr(p.heldGuaranteesCount)})` : '',
     ].filter(Boolean);

@@ -3,6 +3,14 @@ import { countAr } from '@core/utils/arabic-count';
 /** أعداد سجلات الإشراف بصياغتها العربية: عقد واحد، عقدان، 3 عقود… */
 export const contractsAr = (n: number) =>
   countAr(n, { zero: 'لا عقود', one: 'عقد واحد', two: 'عقدان', few: 'عقود', many: 'عقداً' });
+export const tendersAr = (n: number) =>
+  countAr(n, {
+    zero: 'لا عمليات',
+    one: 'عملية واحدة',
+    two: 'عمليتان',
+    few: 'عمليات',
+    many: 'عملية',
+  });
 export const guaranteesAr = (n: number) =>
   countAr(n, {
     zero: 'لا كفالات',

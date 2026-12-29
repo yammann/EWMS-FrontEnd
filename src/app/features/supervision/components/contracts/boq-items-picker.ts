@@ -19,7 +19,7 @@ import { SupervisionBoqsService } from '../../data-access/supervision-boqs.servi
 import { SupervisionBoq, SupervisionBoqItem } from '../../data-access/supervision.models';
 import { QuantityPipe } from '../../utils/supervision-format';
 
-/** اختيار بنود العقد من النسخة المعمول بها من جدول الكميات. ما في العقد أصلاً يظهر معطّلاً: البند يُدرج مرة واحدة. */
+/** اختيار بنود العقد أو طلب التعاقد من النسخة المعمول بها من جدول الكميات. المدرج أصلاً يظهر معطّلاً: البند يُدرج مرة واحدة. */
 @Component({
   selector: 'app-boq-items-picker',
   imports: [Alert, EmptyState, Modal, Pager, QuantityPipe],
@@ -47,7 +47,7 @@ import { QuantityPipe } from '../../utils/supervision-format';
                 <tr>
                   <td><input type="checkbox" [id]="'boq-' + i.id" [checked]="picked().has(i.id) || taken().has(i.id)" [disabled]="taken().has(i.id)" (change)="toggle(i.id)"></td>
                   <td class="mono"><label [for]="'boq-' + i.id">{{ i.code }}</label></td>
-                  <td class="wrap"><label [for]="'boq-' + i.id">{{ i.description }}</label>@if (i.section) { <span class="sub">{{ i.section }}</span> }@if (taken().has(i.id)) { <span class="sub">في العقد</span> }</td>
+                  <td class="wrap"><label [for]="'boq-' + i.id">{{ i.description }}</label>@if (i.section) { <span class="sub">{{ i.section }}</span> }@if (taken().has(i.id)) { <span class="sub">{{ takenLabel() }}</span> }</td>
                   <td>{{ i.unit }}</td><td class="num">{{ i.quantity | quantity }}</td>
                   <td class="num" [class.late]="i.quantity < i.contractedQuantity">{{ i.quantity - i.contractedQuantity | quantity }}</td>
                 </tr>
@@ -67,8 +67,9 @@ export class BoqItemsPicker {
   private service = inject(SupervisionBoqsService);
 
   boqId = input.required<number>();
-  /** بنود الجدول الموجودة في العقد */
+  /** البنود المدرجة أصلاً، وأين */
   taken = input<ReadonlySet<number>>(new Set());
+  takenLabel = input('في العقد');
   added = output<SupervisionBoqItem[]>();
   closed = output<void>();
 

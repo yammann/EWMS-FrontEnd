@@ -2,14 +2,14 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { integer, maxDecimals } from '@core/utils/validators';
 import { SupervisionContractingSettings } from '../data-access/supervision.models';
 
-const whole = (min: number, max: number) =>
+export const whole = (min: number, max: number) =>
   new FormControl<number | null>(null, [
     Validators.required,
     Validators.min(min),
     Validators.max(max),
     integer,
   ]);
-const score = (max: number) =>
+export const score = (max: number) =>
   new FormControl<number | null>(null, [
     Validators.required,
     Validators.min(0),

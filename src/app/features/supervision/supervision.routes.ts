@@ -36,7 +36,7 @@ export const SUPERVISION_PRINT_ROUTES: Routes = [
 ];
 
 /**
- * فرع الإشراف الهندسي: المشاريع وعقودها وكفالاتها، ووثائقها وزياراتها، وسجل المقاولين، والإعدادات.
+ * فرع الإشراف الهندسي: المشاريع والتعاقد عليها وعقودها وكفالاتها، ووثائقها وزياراتها، وسجل المقاولين، والإعدادات.
  * حدّ كل صلاحية «مشاريع فرعي» يطبّقه الخادم.
  */
 export const SUPERVISION_ROUTES: Routes = [
@@ -63,6 +63,32 @@ export const SUPERVISION_ROUTES: Routes = [
         data: { permission: AppPermission.ImportSupervisionBoq, back: '/supervision/projects' },
         loadComponent: () =>
           import('./pages/boq-entry-page/boq-entry-page').then((m) => m.BoqEntryPage),
+      },
+      {
+        path: 'tenders',
+        canActivate: [permissionGuard],
+        data: { permission: AppPermission.ViewSupervisionTenders },
+        loadComponent: () => import('./pages/tenders-page/tenders-page').then((m) => m.TendersPage),
+      },
+      {
+        path: 'tenders/new',
+        canActivate: [permissionGuard],
+        data: { permission: AppPermission.CreateSupervisionTender, back: '/supervision/tenders' },
+        loadComponent: () =>
+          import('./pages/tender-form-page/tender-form-page').then((m) => m.TenderFormPage),
+      },
+      {
+        path: 'tenders/:id',
+        canActivate: [permissionGuard],
+        data: { permission: AppPermission.ViewSupervisionTenders, back: '/supervision/tenders' },
+        loadComponent: () => import('./pages/tender-page/tender-page').then((m) => m.TenderPage),
+      },
+      {
+        path: 'tenders/:id/edit',
+        canActivate: [permissionGuard],
+        data: { permission: AppPermission.EditSupervisionTender, back: '/supervision/tenders' },
+        loadComponent: () =>
+          import('./pages/tender-form-page/tender-form-page').then((m) => m.TenderFormPage),
       },
       {
         path: 'contracts',

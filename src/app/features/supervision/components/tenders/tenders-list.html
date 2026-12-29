@@ -1,0 +1,61 @@
+@if (!projectId()) {
+  <div class="filters">
+    <div class="filters-row">
+      <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="رقم العملية أو موضوعها أو رقم الإعلان أو المشروع…" aria-label="بحث" [value]="search()" (input)="search.set(q.value)">
+      <app-select [value]="status()" #s (change)="status.set(+s.value)" aria-label="الحالة">
+        <option value="0">كل الحالات</option>
+        @for (x of statuses(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+      </app-select>
+      <app-select [value]="path()" #p (change)="path.set(+p.value)" aria-label="المسار">
+        <option value="0">كل المسارات</option>
+        @for (x of paths(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+      </app-select>
+      @if (branches().length) {
+        <app-select [value]="branchId()" #b (change)="branchId.set(+b.value)" aria-label="فرع الإشراف">
+          <option value="0">كل الفروع</option>
+          @for (x of branches(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
+        </app-select>
+      }
+    </div>
+    <div class="filters-row">
+      <label class="inline-field"><input #a type="checkbox" [checked]="active()" (change)="active.set(a.checked)"> ما لم ينتهِ أمره</label>
+      @if (hasFilter()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">مسح الفلاتر</button> }
+    </div>
+  </div>
+}
+
+<app-alert [message]="list.error()" retryLabel="إعادة المحاولة" (retry)="list.load()" />
+
+<section class="panel">
+  @if (heading() || canAdd()) {
+    <div class="panel-heading"><h2>{{ heading() }} @if (list.total()) { <span class="count">({{ list.total() }})</span> }</h2>
+      @if (canAdd()) { <a class="btn" routerLink="/supervision/tenders/new" [queryParams]="{ project: projectId() }">+ طلب تعاقد</a> }</div>
+  }
+  @if (list.loading() && !list.rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
+  @else if (!list.rows().length && !list.error()) {
+    <app-empty-state><h3>{{ hasFilter() ? 'لا نتائج مطابقة' : 'لا عمليات تعاقد بعد' }}</h3>
+      @if (hasFilter()) { <p>جرّب تعديل البحث أو الفلاتر.</p> }
+      @else { <p>تبدأ بطلب تعاقد، ثم الاعتماد والإعلان واستلام العروض، وتنتهي بترسية يُنشأ منها العقد.</p> }</app-empty-state>
+  } @else if (list.rows().length) {
+    <div class="table-wrap"><table>
+      <thead><tr><th>العملية</th>@if (!projectId()) { <th>المشروع</th> }<th>المسار</th><th>التقديم</th><th>العروض</th><th>الحالة</th></tr></thead>
+      <tbody>
+        @for (t of list.rows(); track t.id) {
+          <tr>
+            <td><a class="number" [routerLink]="['/supervision/tenders', t.id]">{{ t.number }}</a>
+              <span class="cell-strong wrap block">{{ t.title }}</span>
+              @if (t.attempt > 1) { <span class="sub">الطرح رقم {{ t.attempt }}</span> }</td>
+            @if (!projectId()) { <td class="wrap">{{ t.projectName }}<span class="sub mono">{{ t.projectCode }}</span></td> }
+            <td class="wrap">{{ t.pathName }}</td>
+            <td class="nowrap">@if (t.closesAt) { حتى {{ t.closesAt | date:'yyyy/MM/dd' }}<span class="sub">{{ t.closesAt | date:'HH:mm' }}</span> } @else { <span class="muted">لم يُعلن</span> }</td>
+            <td class="num">{{ t.opensAt ? t.bidsCount : '—' }}@if (t.bidsCount && t.validBidsCount !== t.bidsCount) { <span class="sub">تنافس: {{ t.validBidsCount }}</span> }</td>
+            <td><app-supervision-chip kind="tender" [status]="t.status" [name]="t.statusName" />
+              @if (t.winnerName) { <span class="sub">{{ t.winnerName }}@if (t.awardedValue !== null) {<span>، {{ t.awardedValue | amount:t.currency }}</span>}</span> }
+              @if (t.pendingComplaintsCount) { <span class="sub soon">تظلمات معلّقة: {{ t.pendingComplaintsCount }}</span> }</td>
+          </tr>
+        }
+      </tbody>
+    </table></div>
+    <app-pager [sizes]="[]" [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" [disabled]="list.loading()" (pageChange)="list.goTo($event)" />
+  }
+</section>

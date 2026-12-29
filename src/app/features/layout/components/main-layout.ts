@@ -312,6 +312,11 @@ export class MainLayout {
             label: 'مشاريع الإشراف',
             icon: 'hammer',
           },
+          can(AppPermission.ViewSupervisionTenders) && {
+            path: '/supervision/tenders',
+            label: 'التعاقد',
+            icon: 'mail',
+          },
           canAny(SUPERVISION_CONTRACTS_PAGE) && {
             path: '/supervision/contracts',
             label: 'العقود والكفالات',

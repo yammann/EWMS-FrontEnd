@@ -73,23 +73,7 @@
             @if (c.scope) { <div class="wide"><dt>نطاق العمل</dt><dd>{{ c.scope }}</dd></div> }
             @if (c.paymentTerms) { <div class="wide"><dt>شروط الدفع</dt><dd>{{ c.paymentTerms }}</dd></div> }
           </dl>
-          <details class="terms">
-            <summary>الشروط المالية والمدد</summary>
-            <h3>غرامة التأخير</h3>
-            <dl class="facts">
-              <div><dt>غرامة اليوم الواحد</dt><dd>{{ c.terms.dailyPenaltyPercent | percent:4 }}</dd></div>
-              <div><dt>التضاعف</dt><dd>{{ c.terms.penaltyDoublesEveryDays ? 'كل ' + daysAr(c.terms.penaltyDoublesEveryDays) : 'لا تتضاعف' }}</dd></div>
-              <div><dt>سقف الغرامة</dt><dd>{{ c.terms.penaltyCapPercent | percent }}</dd></div>
-              <div><dt>أقصى مدة تأخير</dt><dd>{{ c.terms.maxDelayDays ? daysAr(c.terms.maxDelayDays) : 'بلا حد' }}</dd></div>
-            </dl>
-            <h3>التأمين والمحتجز والضمان</h3>
-            <dl class="facts">
-              <div><dt>التأمين النهائي</dt><dd>{{ c.terms.finalGuaranteePercent | percent }}</dd></div>
-              <div><dt>المحتجز من الكشوف</dt><dd>{{ c.terms.retentionPercent | percent }}</dd></div>
-              <div><dt>حد أوامر التغيير</dt><dd>{{ c.terms.changeLimitPercent | percent }}</dd></div>
-              <div><dt>مدة الضمان</dt><dd>{{ monthsAr(c.terms.warrantyMonths) }}</dd></div>
-            </dl>
-          </details>
+          <app-supervision-terms-facts [terms]="c.terms" />
           <p class="hint">أدخله {{ c.createdByName }} في {{ c.createdAt | date:'yyyy/MM/dd' }}</p>
         </section>
 

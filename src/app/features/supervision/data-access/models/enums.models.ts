@@ -111,6 +111,24 @@ export const DocumentKind = {
 } as const;
 export type DocumentKind = (typeof DocumentKind)[keyof typeof DocumentKind];
 
+export const TenderPath = { Direct: 1, Public: 2, MultiStage: 3 } as const;
+export const TenderStatus = {
+  Draft: 1,
+  Approved: 2,
+  Receiving: 3,
+  DocumentsOpening: 4,
+  TechnicalEvaluation: 5,
+  /** بعد إعلان النتائج الفنية وقبل فتح المالي، إن كان للفرع مهلة اعتراض */
+  ObjectionPeriod: 6,
+  FinancialOpening: 7,
+  Awarded: 8,
+  Contracted: 9,
+  Failed: 10,
+  Cancelled: 11,
+} as const;
+/** المغلفات: يُقيَّم كل منها في جلسته */
+export const TenderPhase = { Documents: 1, Technical: 2, Financial: 3 } as const;
+
 export const DocumentSource = { Administration: 1, ExecutingBranch: 2 } as const;
 /** 2 و4 لوثائق الاستلام الموقّعة إلكترونياً */
 export const DocumentStatus = {

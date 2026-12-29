@@ -1,0 +1,122 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">الإشراف الهندسي / التعاقد</span>
+      <h1 class="title">
+        @if (page.record(); as t) { {{ t.title }} <app-supervision-chip kind="tender" [status]="t.status" [name]="t.statusName" /> }
+        @else { {{ page.loading() ? 'جارٍ التحميل…' : 'عملية تعاقد' }} }
+      </h1>
+      <p class="muted">
+        @if (page.record(); as t) {
+          <span class="mono">{{ t.number }}</span>، {{ t.pathName }}، مشروع
+          @if (can().viewProjects) { <a [routerLink]="['/supervision/projects', t.projectId]">{{ t.projectName }}</a> } @else { {{ t.projectName }} }
+        } @else { &nbsp; }
+      </p>
+    </div>
+    <div class="header-actions">
+      @if (page.record(); as t) {
+        @if (t.canEdit) { <a class="btn btn-ghost" [routerLink]="['/supervision/tenders', t.id, 'edit']"><app-action-icon kind="edit" /> تعديل</a> }
+      }
+    </div>
+  </header>
+
+  <app-alert [message]="page.error()" retryLabel="إعادة المحاولة" (retry)="page.load()" />
+  <app-alert [message]="page.actionError()" />
+
+  @if (page.record(); as t) {
+    <section class="panel">
+      <app-step-track label="مراحل العملية" [steps]="steps()" />
+    </section>
+
+    @if (t.closingReason) {
+      <p class="alert alert-warning state-note" role="status"><app-icon name="info" [size]="16" /><span><strong>العملية {{ t.statusName }}.</strong> السبب: {{ t.closingReason }}</span></p>
+    }
+    @if (t.previousTenderId || t.nextTenderId) {
+      <p class="notice state-note"><app-icon name="info" [size]="16" /><span>
+        @if (t.previousTenderId) { الطرح رقم {{ t.attempt }}، بعد <a [routerLink]="['/supervision/tenders', t.previousTenderId]">{{ t.previousTenderNumber }}</a>. }
+        @if (t.nextTenderId) { أُعيد طرحها في <a [routerLink]="['/supervision/tenders', t.nextTenderId]">{{ t.nextTenderNumber }}</a>. }</span></p>
+    }
+    @if (t.warnings.length) {
+      <ul class="warnings" aria-label="تنبيهات العملية">
+        @for (w of t.warnings; track w) { <li class="alert alert-warning state-note"><app-icon name="warning" [size]="16" /><span>{{ w }}</span></li> }
+      </ul>
+    }
+
+    <app-page-tabs [tabs]="tabs()" [active]="tab()" label="أقسام العملية" />
+
+    @switch (tab()) {
+      @case ('data') {
+        <section class="panel">
+          <div class="panel-heading"><h2>الطلب</h2></div>
+          <dl class="facts">
+            <div><dt>الجهة الطالبة</dt><dd>{{ t.requestingParty }}</dd></div>
+            <div><dt>بند الموازنة</dt><dd>{{ t.budgetLine || '—' }}</dd></div>
+            <div><dt>حجز الاعتماد</dt><dd>{{ t.reservationNumber || '—' }}@if (t.reservedAmount !== null) { <span class="sub num">{{ t.reservedAmount | amount:t.currency }}</span> }</dd></div>
+            <div><dt>العملة</dt><dd>{{ t.currencyName }}</dd></div>
+            <div><dt>أقصى مدة للتنفيذ</dt><dd>{{ daysAr(t.maxDurationDays) }}</dd></div>
+            <div><dt>التزام العارض بعرضه</dt><dd>{{ daysAr(t.offerValidityDays) }}@if (t.offersValidUntil) { <span class="sub">حتى {{ t.offersValidUntil | date:'yyyy/MM/dd' }}</span> }</dd></div>
+            <div><dt>التأمين الأولي</dt><dd class="num">@if (t.initialGuaranteeAmount) { {{ t.initialGuaranteeAmount | amount:t.currency }} } @else { بلا تأمين }</dd></div>
+            @if (can().viewPrices) { <div><dt>الكلفة التقديرية</dt><dd class="num">{{ t.estimatedValue | amount:t.currency }}</dd></div> }
+            @if (t.justification) { <div class="wide"><dt>المبررات</dt><dd>{{ t.justification }}</dd></div> }
+            @if (t.paymentTerms) { <div class="wide"><dt>شروط الدفع</dt><dd>{{ t.paymentTerms }}</dd></div> }
+          </dl>
+          <app-supervision-terms-facts [terms]="t.terms" />
+          <p class="hint">أدخله {{ t.createdByName }} في {{ t.createdAt | date:'yyyy/MM/dd' }}</p>
+        </section>
+
+        @if (t.canDelete) {
+          <section class="panel danger-zone">
+            <p class="muted">يُحذف الطلب ما دام مسودة وبلا مرفقات. بعد الاعتماد تُلغى العملية بسبب.</p>
+            <button class="btn btn-danger" type="button" [disabled]="!!page.pending()" (click)="remove(t)"><app-delete-action-content [busy]="page.pending() === 'delete'" /></button>
+          </section>
+        }
+      }
+      @case ('items') {
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>البنود المطروحة @if (t.items.length) { <span class="count">({{ t.items.length }})</span> }</h2>
+            @if (t.items.length) { <button type="button" class="btn btn-ghost" appAction="download" [busy]="page.pending() === 'export'" title="بلا أسعار: يملؤه المقاول، ومنه تُستورد أسعار عرضه" (click)="exportItems(t)">ملف للتسعير</button> }
+          </div>
+          @if (!t.items.length) { <app-empty-state><h3>عرض بسعر إجمالي</h3><p>لا بنود مطروحة، فيُقدَّم سعر واحد للعمل كله.</p></app-empty-state> }
+          @else {
+            <div class="table-wrap"><table>
+              <thead><tr><th>الكود</th><th>الوصف</th><th>الوحدة</th><th>الكمية المطروحة</th><th>كمية الجدول</th>@if (priced()) { <th>السعر التقديري</th> }</tr></thead>
+              <tbody>
+                @for (i of items.items(); track i.boqItemId) {
+                  <tr>
+                    <td class="mono">{{ i.code }}</td>
+                    <td class="description">{{ i.description }}<span class="sub">النسخة V{{ i.boqVersion }}</span></td>
+                    <td>{{ i.unit }}</td>
+                    <td class="num">{{ i.quantity | quantity }}</td><td class="num">{{ i.boqQuantity | quantity }}</td>
+                    @if (priced()) { <td class="num nowrap">{{ i.estimatedUnitPrice | amount }}</td> }
+                  </tr>
+                }
+              </tbody>
+            </table></div>
+            <app-pager [sizes]="items.sizes" [page]="items.page()" [pageSize]="items.size()" [total]="items.total()" (pageChange)="items.go($event)" (sizeChange)="items.setSize($event)" />
+          }
+        </section>
+      }
+      @case ('criteria') {
+        @for (card of cards(); track card.heading) {
+          <section class="panel">
+            <div class="panel-heading"><div><h2>{{ card.heading }}</h2><p>حد النجاح {{ card.pass }} من {{ card.total }}.</p></div></div>
+            @if (card.rows.length) {
+              <div class="table-wrap"><table>
+                <thead><tr><th>المعيار</th><th>العلامة القصوى</th><th>شرط لازم</th></tr></thead>
+                <tbody>
+                  @for (c of card.rows; track c.id) {
+                    <tr><td class="wrap">{{ c.title }}</td><td class="num">{{ c.maxScore }}</td><td>{{ c.isMandatory ? 'نعم' : '—' }}</td></tr>
+                  }
+                </tbody>
+              </table></div>
+            } @else { <app-empty-state><p>لا معايير لهذه المرحلة، فلا يُعتمد الطلب.</p></app-empty-state> }
+          </section>
+        }
+        @if (t.technicalWeightPercent !== null) { <p class="hint">الترتيب النهائي: {{ t.technicalWeightPercent | percent }} للعلامة الفنية، والباقي للسعر. وصفر في شرط لازم يستبعد العرض مهما بلغ مجموعه.</p> }
+        @else { <p class="hint">صفر في شرط لازم يستبعد العرض مهما بلغ مجموعه.</p> }
+      }
+      @case ('attachments') { <app-supervision-attachments [ownerType]="owner" [ownerId]="t.id" [canWrite]="t.canAttach" /> }
+    }
+  } @else if (page.loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+</div>

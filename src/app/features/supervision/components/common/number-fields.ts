@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { formChanges } from '../../utils/form-changes';
 
 /** حقل رقم بوحدته: نسبة، أيام، أشهر، علامة… */
 export interface NumberField<K extends string = string> {
@@ -33,7 +34,7 @@ export interface NumberField<K extends string = string> {
         @let control = group().controls[f.key];
         <label class="form-field"><span class="form-label">{{ f.label }}</span>
           <span class="with-unit"><input autocomplete="off" type="number" min="0" step="any" [formControlName]="f.key"><span class="unit">{{ f.unit }}</span></span>
-          @if (control.touched && control.invalid) { <small class="form-error">{{ f.range }}</small> }
+          @if (changes() && control.touched && control.invalid) { <small class="form-error">{{ f.range }}</small> }
           @else if (f.hint) { <small class="hint">{{ f.hint }}</small> }
         </label>
       }
@@ -42,4 +43,6 @@ export interface NumberField<K extends string = string> {
 export class NumberFields {
   group = input.required<FormGroup>();
   fields = input.required<readonly NumberField[]>();
+  /** محاولة حفظ من الصفحة تُظهر أخطاء الحقول هنا */
+  changes = formChanges(this.group);
 }

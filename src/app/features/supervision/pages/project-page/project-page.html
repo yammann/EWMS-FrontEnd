@@ -94,6 +94,7 @@
       }
       @case ('study') { <app-study-package-panel [projectId]="p.id" [studyProjectId]="p.studyProjectId!" /> }
       @case ('boq') { <app-boq-panel [project]="p" /> }
+      @case ('tenders') { <app-tenders-list heading="التعاقد" [projectId]="p.id" [canAdd]="p.canAddTender" /> }
       @case ('contracts') { <app-contracts-list heading="العقود" [projectId]="p.id" [canAdd]="p.canAddContract" /> }
       @case ('guarantees') { <app-guarantees-list heading="الكفالات" [projectId]="p.id" /> }
       @case ('visits') { <app-visits-list heading="الزيارات" [project]="p" /> }

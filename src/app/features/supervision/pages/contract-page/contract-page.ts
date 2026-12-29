@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { daysAr, monthsAr } from '@core/utils/arabic-count';
+import { daysAr } from '@core/utils/arabic-count';
 import { Pagination } from '@core/utils/pagination';
 import { ActionButton } from '@shared/ui/action-button';
 import { ActionIcon } from '@shared/ui/action-icon';
@@ -20,6 +20,7 @@ import { ProjectChain } from '../../components/common/project-chain';
 import { AcceptanceSteps } from '../../components/acceptance/acceptance-steps';
 import { SupervisionAttachments } from '../../components/common/supervision-attachments';
 import { SupervisionChip } from '../../components/common/supervision-chip';
+import { SupervisionTermsFacts } from '../../components/common/terms-facts';
 import { ContractDateDialog } from '../../components/contracts/contract-date-dialog';
 import { DocumentFormDialog } from '../../components/documents/document-form-dialog';
 import { DocumentsList } from '../../components/documents/documents-list';
@@ -49,7 +50,7 @@ import { documentLink, takesAcceptance } from '../../utils/document-kinds';
 import { PageTab, activeTab } from '../../utils/page-tabs';
 import { ChainRun } from '../../utils/project-next-step';
 import { RecordPage } from '../../utils/record-page';
-import { AmountPipe, PercentPipe, QuantityPipe } from '../../utils/supervision-format';
+import { AmountPipe, QuantityPipe } from '../../utils/supervision-format';
 
 const REASONS: Record<
   ContractReasonAction,
@@ -93,7 +94,6 @@ const REASONS: Record<
     Pager,
     ReasonDialog,
     AmountPipe,
-    PercentPipe,
     QuantityPipe,
     AcceptanceSteps,
     ContractDateDialog,
@@ -111,6 +111,7 @@ const REASONS: Record<
     ProjectChain,
     SupervisionAttachments,
     SupervisionChip,
+    SupervisionTermsFacts,
   ],
   templateUrl: './contract-page.html',
   styleUrls: [
@@ -123,7 +124,6 @@ const REASONS: Record<
     `
     .course { display: grid; gap: 20px; }
     .description { min-width: 220px; white-space: pre-line; overflow-wrap: anywhere; }
-    .terms h3 { margin: 18px 0 10px; font-size: var(--text-md); color: var(--ink-700); }
   `,
   ],
 })
@@ -139,7 +139,6 @@ export class ContractPage {
   letter = AttachmentKind.Letter;
   usd = Currency.Usd;
   daysAr = daysAr;
-  monthsAr = monthsAr;
   reasons = REASONS;
   dating = signal<'sign' | 'certify' | null>(null);
   asking = signal<ContractReasonAction | null>(null);
