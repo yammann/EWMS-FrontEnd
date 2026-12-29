@@ -2,12 +2,14 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { daysAr } from '@core/utils/arabic-count';
+import { Pagination } from '@core/utils/pagination';
 import { ActionIcon } from '@shared/ui/action-icon';
 import { Alert } from '@shared/ui/alert';
 import { ConfirmService } from '@shared/ui/confirm.service';
 import { DeleteActionContent } from '@shared/ui/delete-action-content';
 import { EmptyState } from '@shared/ui/empty-state';
 import { Icon } from '@shared/ui/icon';
+import { Pager } from '@shared/ui/pager';
 import { ReasonDialog } from '@shared/ui/reason-dialog';
 import { ChecklistAnswers } from '../../components/common/checklist-answers';
 import { PageTabs } from '../../components/common/page-tabs';
@@ -25,9 +27,9 @@ import {
 import { BidRecord, bidRecords } from '../../utils/bid-record';
 import { PageTab, activeTab } from '../../utils/page-tabs';
 import { RecordPage } from '../../utils/record-page';
-import { AmountPipe } from '../../utils/supervision-format';
+import { AmountPipe, PercentPipe, QuantityPipe } from '../../utils/supervision-format';
 
-/** عرض مقاول واحد: سجل استلامه، ونتائجه، وتأمينه الأولي، ومرفقاته */
+/** عرض مقاول واحد: سجل استلامه، ونتائجه وسعره، وتأمينه الأولي، ومرفقاته */
 @Component({
   selector: 'app-bid-page',
   imports: [
@@ -38,8 +40,11 @@ import { AmountPipe } from '../../utils/supervision-format';
     DeleteActionContent,
     EmptyState,
     Icon,
+    Pager,
     ReasonDialog,
     AmountPipe,
+    PercentPipe,
+    QuantityPipe,
     BidFormDialog,
     ChecklistAnswers,
     GuaranteesList,
@@ -110,12 +115,15 @@ export class BidPage {
       ? [
           { id: 'data', label: 'البيانات' },
           ...(this.cards().length ? [{ id: 'evaluation', label: 'التقييم' }] : []),
+          ...(this.page.record()!.bid.price !== null ? [{ id: 'price', label: 'السعر' }] : []),
           ...(this.can().viewGuarantees ? [{ id: 'guarantees', label: 'التأمين الأولي' }] : []),
           { id: 'attachments', label: 'المرفقات' },
         ]
       : [],
   );
   tab = activeTab(this.tabs);
+  /** أسعار بنوده، على صفحات */
+  prices = new Pagination(() => this.page.record()?.bid.prices ?? []);
 
   edited() {
     this.editing.set(false);

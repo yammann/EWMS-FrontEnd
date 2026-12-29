@@ -1,0 +1,64 @@
+<div class="page">
+  <app-page-header eyebrow="الإشراف الهندسي / التعاقد / العروض" heading="سعر العرض" [subtitle]="record() ? record()!.bid.contractorName + '، ' + record()!.tender.title : ''">
+    @if (lines.count()) { <button type="button" class="btn btn-ghost" appAction="upload" (click)="importing.set(true)">استيراد من Excel</button> }
+  </app-page-header>
+  <app-alert [message]="loadError()" retryLabel="إعادة المحاولة" (retry)="load()" />
+
+  @if (loading() && !record()) { <app-empty-state panel>جارٍ تحميل العرض…</app-empty-state> }
+  @else if (record(); as r) {
+    @let t = totals();
+    @let currency = r.tender.currency;
+    @if (firstPrice()) {
+      <p class="alert alert-warning state-note" role="status"><span><strong>هذا أول سعر في العملية.</strong> بعد حفظه لا يُحدَّد السعر السري ولا يُعدَّل، ولا تعود محاضر الجلسات السابقة إلى مسودة. @if (!r.tender.hasSecretValue) { ولم يُسجَّل سعر سري حتى الآن. }</span></p>
+    }
+    <section class="panel">
+      <form appPageForm [formGroup]="form" (ngSubmit)="save()">
+        @if (lines.count()) {
+          <p class="context">اكتب السعر الإفرادي لكل بند مطروح، و0 لما كان بلا مقابل. وإن قدّم العارض سعراً واحداً للعمل كله فاترك البنود فارغة واكتب السعر الإجمالي.</p>
+          <div class="filters-row">
+            <input autocomplete="off" #q class="search" type="search" dir="auto" placeholder="كود البند أو وصفه…" aria-label="بحث في البنود" [value]="search()" (input)="find(q.value)" (keydown.enter)="$event.preventDefault()">
+            <span class="hint">البنود المسعَّرة: {{ t.priced }} من {{ lines.count() }}</span>
+          </div>
+          <div class="rows">
+            @for (x of lines.rows(); track x.group) {
+              @let item = x.group.controls.item.value;
+              <fieldset class="row" [formGroup]="x.group">
+                <div class="fixed"><strong><span class="mono">{{ item.code }}</span> {{ item.description }}</strong>
+                  <span class="hint">{{ item.quantity | quantity }} {{ item.unit }}</span></div>
+                <label class="form-field"><span class="form-label">السعر الإفرادي</span><input autocomplete="off" type="number" min="0" step="any" formControlName="unitPrice"></label>
+                <div class="after">قيمة البند<strong>{{ rowTotal(x.group) | amount:currency }}</strong></div>
+                @if (x.group.invalid && (x.group.touched || x.group.dirty)) { <small class="form-error">السعر رقم غير سالب، بمنزلتين على الأكثر</small> }
+              </fieldset>
+            } @empty { <p class="rows-empty">لا بند يطابق البحث.</p> }
+          </div>
+          @if (lines.shownCount() > lines.pageSize) { <app-pager [sizes]="[]" [page]="lines.page()" [pageSize]="lines.pageSize" [total]="lines.shownCount()" (pageChange)="lines.page.set($event)" /> }
+        }
+        <div class="form-grid-2">
+          <label class="form-field"><span class="form-label">السعر الإجمالي ({{ r.tender.currencyName }})</span>
+            <input autocomplete="off" type="number" min="0" step="any" formControlName="price" [placeholder]="t.priced ? (t.items | amount) : ''">
+            @if (form.controls.price.touched && form.controls.price.invalid) { <small class="form-error">رقم أكبر من صفر، بمنزلتين على الأكثر</small> }
+            @else if (t.differs) { <small class="hint soon">لا يساوي مجموع البنود ({{ t.items | amount:currency }}). يُحفظ كما كتبه العارض، ويظهر تنبيه على العرض.</small> }
+            @else if (lines.count()) { <small class="hint">فارغ = مجموع البنود. ويُكتب إن خالفه المكتوب في العرض.</small> }</label>
+          <label class="form-field"><span class="form-label">مدة التنفيذ بالأيام <small class="hint">(اختياري)</small></span>
+            <input autocomplete="off" type="number" min="1" step="1" formControlName="durationDays">
+            @if (form.controls.durationDays.touched && form.controls.durationDays.invalid) { <small class="form-error">عدد صحيح من 1 إلى 3650</small> }
+            @else { <small class="hint" [class.soon]="(form.controls.durationDays.value ?? 0) > r.tender.maxDurationDays">المطلوب ألا تزيد على {{ daysAr(r.tender.maxDurationDays) }}.</small> }</label>
+          <label class="form-field full"><span class="form-label">شروط العارض وملاحظاته <small class="hint">(اختياري)</small></span>
+            <textarea rows="2" formControlName="offerNotes" maxlength="1000"></textarea></label>
+        </div>
+        <app-alert [message]="error()" />
+        <footer class="rows-foot">
+          <span>سعر العرض <strong>{{ t.price | amount:currency }}</strong></span>
+          <div class="actions">
+            <a class="btn btn-ghost" [routerLink]="['/supervision/tenders', r.tender.id]" [queryParams]="{ tab: 'bids' }">إلغاء</a>
+            <button type="submit" appAction="save" [busy]="saving()" busyLabel="جارٍ الحفظ…">حفظ السعر</button>
+          </div>
+        </footer>
+      </form>
+    </section>
+    @if (importing()) {
+      <app-excel-import heading="استيراد أسعار العرض" [subheading]="r.bid.contractorName" [send]="send" [template]="template" [templateName]="'بنود-' + r.tender.number + '.xlsx'" amountLabel="مجموع البنود" [amountUnit]="currencySymbol()"
+                        effectNote="تحل أسعار الملف محل أسعار البنود كلها، المحفوظة والمكتوبة الآن." (saved)="imported($event)" (closed)="importing.set(false)" />
+    }
+  }
+</div>

@@ -106,6 +106,13 @@ export const SUPERVISION_ROUTES: Routes = [
           ),
       },
       {
+        path: 'bids/:id/prices',
+        canActivate: [permissionGuard],
+        data: { permission: AppPermission.EnterSupervisionBidPrices, back: '/supervision/tenders' },
+        loadComponent: () =>
+          import('./pages/bid-prices-page/bid-prices-page').then((m) => m.BidPricesPage),
+      },
+      {
         path: 'tender-sessions/:id',
         canActivate: [permissionGuard],
         data: {

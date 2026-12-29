@@ -29,6 +29,7 @@ import {
   SupervisionProject,
 } from '../../data-access/supervision.models';
 import { contractorPicker } from '../../utils/contractor-picker';
+import { lineTotal } from '../../utils/line-total';
 import { PagedRows } from '../../utils/paged-rows';
 import { formReady } from '../../utils/reveal-invalid';
 import { AmountPipe, QuantityPipe } from '../../utils/supervision-format';
@@ -238,8 +239,7 @@ export class ContractFormPage {
   }
 
   lineTotal(row: ItemForm) {
-    const { quantity, unitPrice } = row.value;
-    return Math.round((quantity ?? 0) * (unitPrice ?? 0) * 100) / 100;
+    return lineTotal(row.value.quantity, row.value.unitPrice);
   }
 
   /** ما يزيد به البند مع العقود الأخرى على كمية الجدول؛ 0 = ضمنها */

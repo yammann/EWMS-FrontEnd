@@ -54,6 +54,17 @@ describe('tenderNextStep', () => {
     expect(signing.action?.link).toBe('/supervision/tender-sessions/62');
   });
 
+  it('asks for the prices of the finalists only, then for the financial paper', () => {
+    const financial = { status: 7, canAddSession: 3 };
+    const out = bidSample({ status: 3 });
+    const waiting = bidSample({ id: 23, sequence: 3, status: 2, canEnterPrice: true });
+    expect(next({ ...financial, bids: [out, waiting] }).action?.link).toBe(
+      '/supervision/bids/23/prices',
+    );
+    const priced = bidSample({ status: 2, price: 900 });
+    expect(next({ ...financial, bids: [out, priced] }).action?.run).toBe('session');
+  });
+
   it('keeps the prices closed until the objections end', () => {
     const objection = { status: 6, objectionEndsOn: '2027-01-12T00:00:00' };
     expect(next(objection).title).toContain('2027/01/12');

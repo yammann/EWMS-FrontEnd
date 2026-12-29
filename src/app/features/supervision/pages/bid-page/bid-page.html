@@ -17,6 +17,7 @@
         @if (r.bid.canUndoWithdraw) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="undoWithdraw(r.bid)">تراجع عن الانسحاب</button> }
         @if (r.bid.canWithdraw) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="page.actionError.set(''); withdrawing.set(true)">تسجيل انسحاب</button> }
         @if (r.bid.canEdit) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="editing.set(true)"><app-action-icon kind="edit" /> تعديل</button> }
+        @if (r.bid.canEnterPrice) { <a class="btn" [routerLink]="['/supervision/bids', r.bid.id, 'prices']">{{ r.bid.price !== null ? 'تعديل السعر' : 'إدخال السعر' }}</a> }
         @if (r.bid.canEvaluateDocuments || r.bid.canEvaluateTechnical) { <a class="btn" [routerLink]="['/supervision/bids', r.bid.id, 'evaluate']">{{ r.bid.canEvaluateDocuments ? 'تقييم الوثائق' : 'تقييم المغلف الفني' }}</a> }
       }
     </div>
@@ -49,7 +50,6 @@
             <div><dt>التأمين الأولي</dt><dd class="num">@if (b.guaranteeExempt) { معفى } @else if (r.tender.initialGuaranteeAmount || b.guaranteeHeld) { {{ b.guaranteeHeld | amount:r.tender.currency }}<span class="sub">من {{ r.tender.initialGuaranteeAmount | amount:r.tender.currency }} مطلوبة</span> } @else { غير مطلوب }</dd></div>
             @if (b.docsScore !== null) { <div><dt>علامة الوثائق</dt><dd>{{ b.docsScore }}<span class="sub">حد النجاح {{ r.tender.docsPassScore }}</span></dd></div> }
             @if (b.technicalScore !== null) { <div><dt>العلامة الفنية</dt><dd>{{ b.technicalScore }}<span class="sub">حد النجاح {{ r.tender.technicalPassScore }}</span></dd></div> }
-            @if (b.price !== null) { <div><dt>السعر</dt><dd class="num">{{ b.price | amount:r.tender.currency }}</dd></div> }
             @if (b.durationDays !== null) { <div><dt>مدة التنفيذ</dt><dd>{{ daysAr(b.durationDays) }}</dd></div> }
             @if (b.notes) { <div class="wide"><dt>ملاحظات الاستلام</dt><dd>{{ b.notes }}</dd></div> }
             @if (b.offerNotes) { <div class="wide"><dt>شروط العارض</dt><dd>{{ b.offerNotes }}</dd></div> }
@@ -79,6 +79,30 @@
           </section>
         }
         @if (b.checklist.length) { <app-checklist-answers heading="بطاقة متطلبات المقاول" [items]="b.checklist" /> }
+      }
+      @case ('price') {
+        <section class="panel">
+          <div class="panel-heading"><h2>سعر العرض</h2></div>
+          <dl class="facts">
+            <div><dt>السعر</dt><dd class="num">{{ b.price | amount:r.tender.currency }}@if (b.itemsTotal !== null && b.itemsTotal !== b.price) { <span class="sub soon">مجموع بنوده {{ b.itemsTotal | amount:r.tender.currency }}</span> }</dd></div>
+            @if (b.rank) { <div><dt>ترتيبه</dt><dd>{{ b.rank }}</dd></div> }
+            @if (b.finalPercent !== null) { <div><dt>النتيجة الموزونة</dt><dd>{{ b.finalPercent }}<span class="sub">فني {{ b.technicalPercent }}، مالي {{ b.financialPercent }}</span></dd></div> }
+            @if (b.percentOfSecret !== null) { <div><dt>من السعر السري</dt><dd>{{ b.percentOfSecret | percent }}</dd></div> }
+            @if (b.percentOfEstimate !== null) { <div><dt>من الكلفة التقديرية</dt><dd>{{ b.percentOfEstimate | percent }}</dd></div> }
+          </dl>
+          @if (b.itemsTotal === null) { <p class="muted">قدّم العارض سعراً واحداً للعمل كله.</p> }
+          @else {
+            <div class="table-wrap"><table>
+              <thead><tr><th>الكود</th><th>البند</th><th>الكمية</th><th>السعر الإفرادي</th><th>القيمة</th></tr></thead>
+              <tbody>
+                @for (p of prices.items(); track p.boqItemId) {
+                  <tr><td class="mono">{{ p.code }}</td><td class="wrap">{{ p.description }}</td><td class="num nowrap">{{ p.quantity | quantity }} {{ p.unit }}</td><td class="num nowrap">{{ p.unitPrice | amount:r.tender.currency }}</td><td class="num nowrap">{{ p.total | amount:r.tender.currency }}</td></tr>
+                }
+              </tbody>
+            </table></div>
+            <app-pager [page]="prices.page()" [pageSize]="prices.size()" [total]="prices.total()" [sizes]="prices.sizes" (pageChange)="prices.go($event)" (sizeChange)="prices.setSize($event)" />
+          }
+        </section>
       }
       @case ('guarantees') { <app-guarantees-list heading="التأمين الأولي" [bid]="guarantee()" (changed)="page.load()" /> }
       @case ('attachments') { <app-supervision-attachments [ownerType]="owner" [ownerId]="b.id" [canWrite]="b.canAttach" /> }

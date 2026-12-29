@@ -12,7 +12,7 @@ import {
 } from '../data-access/supervision.models';
 import { bidsAr } from './counts';
 import { documentLink } from './document-kinds';
-import { PHASE_NAMES, sessionPaper } from './tender-steps';
+import { PHASE_NAMES, finalist, sessionPaper } from './tender-steps';
 
 /** ما تنفّذه صفحة العملية نفسها: مباشرة أو في نافذة */
 export type TenderRun =
@@ -81,7 +81,6 @@ function paperStep(paper: SupervisionTenderPaper, name: string): Step {
 
 /** جلسة الوثائق أو الفني: تُقيَّم عروضها، ثم يُكتب محضرها ويُوقَّع */
 function sessionStep(t: SupervisionTender, phase: number, waiting: number): Step {
-  const name = PHASE_NAMES[phase];
   const left = t.bids.filter((b) => b.status === waiting);
   if (left.length) {
     const next = left.find((b) => b.canEvaluateDocuments || b.canEvaluateTechnical);
@@ -98,17 +97,52 @@ function sessionStep(t: SupervisionTender, phase: number, waiting: number): Step
         : { who: holder('تقييم العروض') }),
     };
   }
+  return paperOrSession(
+    t,
+    phase,
+    t.validBidsCount
+      ? `قُيّمت العروض، وينافس منها ${bidsAr(t.validBidsCount)}.`
+      : 'لم يبقَ عرض ينافس. يُوقَّع المحضر، ثم يُعلن فشل العملية بسبب.',
+  );
+}
+
+/** محضر المرحلة: يُكتب، ثم يُكمَل ويُوقَّع من صفحته */
+function paperOrSession(t: SupervisionTender, phase: number, note: string): Step {
+  const name = PHASE_NAMES[phase];
   const paper = sessionPaper(t, phase);
   if (paper) return paperStep(paper, `محضر جلسة ${name}`);
   return {
     title: `اكتب محضر جلسة ${name}`,
-    note: t.validBidsCount
-      ? `قُيّمت العروض، وينافس منها ${bidsAr(t.validBidsCount)}.`
-      : 'لم يبقَ عرض ينافس. يُوقَّع المحضر، ثم يُعلن فشل العملية بسبب.',
+    note,
     ...(t.canAddSession === phase
       ? { action: { label: `محضر جلسة ${name}`, run: 'session' } }
       : { who: holder('إضافة محاضر الفض') }),
   };
+}
+
+/** الجلسة المالية: أسعار من وصل إليها، ثم محضرها بتوصية اللجنة */
+function financialStep(t: SupervisionTender): Step {
+  const left = t.bids.filter((b) => b.price === null && b.status === finalist(t.path));
+  if (left.length) {
+    const next = left.find((b) => b.canEnterPrice);
+    return {
+      title: 'أدخل أسعار العروض',
+      note: `بقي ${bidsAr(left.length)} بلا سعر.`,
+      ...(next
+        ? {
+            action: {
+              label: `سعر العرض رقم ${next.sequence}`,
+              link: `/supervision/bids/${next.id}/prices`,
+            },
+          }
+        : { who: holder('إدخال أسعار العروض') }),
+    };
+  }
+  return paperOrSession(
+    t,
+    TenderPhase.Financial,
+    'أُدخلت الأسعار ورُتّبت العروض. يُكتب المحضر بتوصية اللجنة.',
+  );
 }
 
 function objectionStep(t: SupervisionTender, now: Date): Step {
@@ -156,6 +190,8 @@ export function tenderNextStep(t: SupervisionTender, now = new Date()): Step {
       return sessionStep(t, TenderPhase.Technical, BidStatus.Qualified);
     case TenderStatus.ObjectionPeriod:
       return objectionStep(t, now);
+    case TenderStatus.FinancialOpening:
+      return financialStep(t);
     default:
       return { title: t.statusName, note: '' };
   }

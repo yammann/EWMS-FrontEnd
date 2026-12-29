@@ -71,7 +71,6 @@ const scoreForm = (s: SupervisionBidScore) =>
     form { display: grid; gap: 20px; }
     .criterion { grid-template-columns: minmax(0, 1.2fr) 130px minmax(0, 1fr); align-items: center; }
     .name { display: grid; gap: 2px; overflow-wrap: anywhere; }
-    .late { color: var(--danger-700); }
     @media (max-width: 760px) { .criterion { grid-template-columns: minmax(0, 1fr); } }
   `,
   ],
