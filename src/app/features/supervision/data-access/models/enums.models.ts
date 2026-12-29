@@ -35,6 +35,8 @@ export type SupervisionEnumKey =
   | 'tenderPhase'
   | 'bidStatus'
   | 'complaintDecision'
+  | 'waitingStep'
+  | 'deadlineKind'
   | 'entityType'
   | 'logAction';
 

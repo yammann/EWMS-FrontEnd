@@ -47,6 +47,12 @@
             @if (form.controls.guaranteeSecondAlertDays.touched && form.controls.guaranteeSecondAlertDays.invalid) { <small class="form-error">عدد أيام صحيح بين 0 و364</small> }
             @else if (form.hasError('alertOrder')) { <small class="form-error">أيامه أقل من أيام التنبيه الأول</small> }
           </label>
+          <label class="form-field" formGroupName="contracting"><span class="form-label">مهلة إنجاز كل خطوة في التعاقد (يوم)</span>
+            @let step = form.controls.contracting.controls.stepTargetDays;
+            <input autocomplete="off" type="number" min="1" max="90" formControlName="stepTargetDays">
+            @if (step.touched && step.invalid) { <small class="form-error">عدد أيام صحيح بين 1 و90</small> }
+            @else { <small class="hint">ما زاد عليها يظهر متأخراً في متابعة التعاقد، للعمليات القائمة أيضاً.</small> }
+          </label>
         </div>
       </section>
 

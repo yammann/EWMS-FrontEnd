@@ -19,6 +19,7 @@ const CONTRACTING = {
   technicalWeightPercent: 60,
   objectionDays: 0,
   committeeValidityMonths: 3,
+  stepTargetDays: 7,
 };
 const SETTINGS = {
   branchId: 1,
@@ -49,7 +50,7 @@ describe('SupervisionTermsPanel', () => {
     const { c, text, sent, fixture } = open();
     expect(text()).toContain('قيم مبدئية');
     c.form.controls.terms.patchValue({ dailyPenaltyPercent: 0.25, penaltyDoublesEveryDays: 30 });
-    c.form.controls.contracting.patchValue({ objectionDays: 5 });
+    c.form.controls.contracting.patchValue({ objectionDays: 5, stepTargetDays: 10 });
     c.save();
     const request = sent('PUT', 'SupervisionSettings/Update');
     expect(request.request.body).toEqual({
@@ -59,7 +60,7 @@ describe('SupervisionTermsPanel', () => {
       visitEntryDays: 3,
       guaranteeFirstAlertDays: 30,
       guaranteeSecondAlertDays: 7,
-      contracting: { ...CONTRACTING, objectionDays: 5 },
+      contracting: { ...CONTRACTING, objectionDays: 5, stepTargetDays: 10 },
       rowVersion: null,
     });
     request.flush({ ...SETTINGS, isSaved: true, rowVersion: 'v1' });
@@ -77,6 +78,16 @@ describe('SupervisionTermsPanel', () => {
     c.form.controls.guaranteeSecondAlertDays.setValue(7);
     c.form.controls.terms.controls.penaltyCapPercent.setValue(10.125);
     c.save();
+    http.expectNone('/api/SupervisionSettings/Update');
+  });
+
+  it('keeps the step deadline within what the server accepts', () => {
+    const { c, http, text, fixture } = open();
+    expect(text()).toContain('مهلة إنجاز كل خطوة في التعاقد');
+    c.form.controls.contracting.controls.stepTargetDays.setValue(91);
+    c.save();
+    fixture.detectChanges();
+    expect(text()).toContain('عدد أيام صحيح بين 1 و90');
     http.expectNone('/api/SupervisionSettings/Update');
   });
 

@@ -26,6 +26,8 @@ export interface SupervisionContractingSettings {
   /** بين النتائج الفنية وفتح المالي؛ 0 = بلا مهلة */
   objectionDays: number;
   committeeValidityMonths: number;
+  /** مهلة إنجاز كل خطوة في التعاقد؛ ما زاد عليها متأخر في المتابعة، للعمليات القائمة أيضاً */
+  stepTargetDays: number;
 }
 
 export interface SupervisionSettings {

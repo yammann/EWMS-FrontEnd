@@ -299,6 +299,11 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
         names: ['ViewStudiesReadyForExecution', 'ViewSupervisionStudyFiles'],
       },
       {
+        key: 'supervision-monitoring',
+        title: 'متابعة التعاقد',
+        names: ['ViewSupervisionContractingDashboard', 'ViewSupervisionIndicators'],
+      },
+      {
         key: 'supervision-projects',
         title: 'مشاريع الإشراف',
         names: [
@@ -641,6 +646,24 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
           'ExportStudyQualityReport',
           'ExportStudyDrawingsReport',
           'ExportStudyDeliveredReport',
+        ],
+      },
+      {
+        key: 'reports-supervision',
+        title: 'تقارير الإشراف الهندسي',
+        names: [
+          'ExportSupervisionIndicatorsReport',
+          'ExportSupervisionStalledReport',
+          'ExportSupervisionTendersReport',
+          'ExportSupervisionBidsReport',
+          'ExportSupervisionContractsReport',
+          'ExportSupervisionGuaranteesReport',
+          'ExportSupervisionContractorsReport',
+          'ExportSupervisionPenaltiesReport',
+          'ExportSupervisionDocumentsReport',
+          'ExportSupervisionProjectsReport',
+          'ExportSupervisionVisitsReport',
+          'ExportSupervisionFindingsReport',
         ],
       },
       {

@@ -19,6 +19,7 @@ import { SupervisionContractsService } from './supervision-contracts.service';
 import { SupervisionDocumentsService } from './supervision-documents.service';
 import { SupervisionKindService } from './supervision-kind.service';
 import { SupervisionLookupsService } from './supervision-lookups.service';
+import { SupervisionMonitoringService } from './supervision-monitoring.service';
 import { SupervisionProjectsService } from './supervision-projects.service';
 import { SupervisionRecordsService } from './supervision-records.service';
 import { SupervisionReportsService } from './supervision-reports.service';
@@ -340,6 +341,23 @@ describe('Engineering supervision API contract', () => {
     sends(contracts.checklist(4), 'GET', 'SupervisionContracts/Checklist/4');
     const answers = { answers: [{ itemId: 1, isAvailable: true }], rowVersion: 'v1' };
     sends(contracts.saveChecklist(4, answers), 'PUT', 'SupervisionContracts/Checklist/4', answers);
+  });
+
+  it('monitoring: the dashboard, what waits, and the indicators of a period', () => {
+    const s = TestBed.inject(SupervisionMonitoringService);
+    const base = 'SupervisionDashboards';
+    sends(s.contracting({ branchId: null, days: 60 }), 'GET', `${base}/Contracting?days=60`);
+    sends(
+      s.waiting({ step: 14, lateOnly: true, page: 1, pageSize: 20 }),
+      'GET',
+      `${base}/Waiting?step=14&lateOnly=true&page=1&pageSize=20`,
+    );
+    sends(
+      s.indicators({ from: '2026-12-01', to: '2026-12-31', requestingParty: 'مديرية التربية' }),
+      'GET',
+      `${base}/Indicators?from=2026-12-01&to=2026-12-31&requestingParty=مديرية+التربية`,
+    );
+    sends(s.requestingParties(6), 'GET', `${base}/RequestingParties?branchId=6`);
   });
 
   it('visits, their paper sheet and results, and the findings register', () => {

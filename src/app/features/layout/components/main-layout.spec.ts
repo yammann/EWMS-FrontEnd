@@ -83,6 +83,17 @@ describe('MainLayout — القائمة على الشاشات الصغيرة', (
     expect(link.getAttribute('aria-label')).toBe('بانتظار توقيعي، 3');
   });
 
+  it('opens the report centre to a role that holds a single supervision report', async () => {
+    TestBed.inject(AuthService).currentUser.update((u) => ({
+      ...u!,
+      permissions: ['ExportSupervisionStalledReport'],
+    }));
+    const f = TestBed.createComponent(MainLayout);
+    f.componentInstance.openSection.set('reports');
+    await f.whenStable();
+    expect((f.nativeElement as HTMLElement).querySelector('a[href="/reports"]')).not.toBeNull();
+  });
+
   it('collapsed: one section open at a time, remembered', async () => {
     const f = TestBed.createComponent(MainLayout);
     const layout = f.componentInstance;

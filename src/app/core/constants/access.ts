@@ -386,6 +386,22 @@ export const AppPermission = {
   DeleteSupervisionExecutingBranch: 'DeleteSupervisionExecutingBranch',
   // سجل نشاط الإشراف
   ViewSupervisionActivityLog: 'ViewSupervisionActivityLog',
+  // متابعة التعاقد (2026-12-29): اللوحة والمعاملات المنتظرة، ومؤشرات الفترة
+  ViewSupervisionContractingDashboard: 'ViewSupervisionContractingDashboard',
+  ViewSupervisionIndicators: 'ViewSupervisionIndicators',
+  // تقارير الإشراف في مركز التقارير: صلاحية التقرير تكفي وحدها لفتحه
+  ExportSupervisionIndicatorsReport: 'ExportSupervisionIndicatorsReport',
+  ExportSupervisionStalledReport: 'ExportSupervisionStalledReport',
+  ExportSupervisionTendersReport: 'ExportSupervisionTendersReport',
+  ExportSupervisionBidsReport: 'ExportSupervisionBidsReport',
+  ExportSupervisionContractsReport: 'ExportSupervisionContractsReport',
+  ExportSupervisionGuaranteesReport: 'ExportSupervisionGuaranteesReport',
+  ExportSupervisionContractorsReport: 'ExportSupervisionContractorsReport',
+  ExportSupervisionPenaltiesReport: 'ExportSupervisionPenaltiesReport',
+  ExportSupervisionDocumentsReport: 'ExportSupervisionDocumentsReport',
+  ExportSupervisionProjectsReport: 'ExportSupervisionProjectsReport',
+  ExportSupervisionVisitsReport: 'ExportSupervisionVisitsReport',
+  ExportSupervisionFindingsReport: 'ExportSupervisionFindingsReport',
 } as const;
 
 export type AppPermissionName = (typeof AppPermission)[keyof typeof AppPermission];
@@ -517,6 +533,18 @@ export const REPORT_ACCESS: readonly AppPermissionName[] = [
   AppPermission.ExportStudyQualityReport,
   AppPermission.ExportStudyDrawingsReport,
   AppPermission.ExportStudyDeliveredReport,
+  AppPermission.ExportSupervisionIndicatorsReport,
+  AppPermission.ExportSupervisionStalledReport,
+  AppPermission.ExportSupervisionTendersReport,
+  AppPermission.ExportSupervisionBidsReport,
+  AppPermission.ExportSupervisionContractsReport,
+  AppPermission.ExportSupervisionGuaranteesReport,
+  AppPermission.ExportSupervisionContractorsReport,
+  AppPermission.ExportSupervisionPenaltiesReport,
+  AppPermission.ExportSupervisionDocumentsReport,
+  AppPermission.ExportSupervisionProjectsReport,
+  AppPermission.ExportSupervisionVisitsReport,
+  AppPermission.ExportSupervisionFindingsReport,
 ];
 /** إعدادات الدراسات (أفرع الدراسات والمرفقات والاختصاصات والجهات المستفيدة): لمن يدير القوائم — العرض وحده للنماذج */
 export const MANAGE_STUDY_LOOKUPS: readonly AppPermissionName[] = [

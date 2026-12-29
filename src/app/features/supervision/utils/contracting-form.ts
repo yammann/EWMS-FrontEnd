@@ -20,7 +20,7 @@ export const score = (max: number) =>
 /** أكبر علامة أو حد نجاح يقبله الخادم */
 export const MAX_SCORE = 500;
 
-/** ما تبدأ به كل عملية تعاقد جديدة، بحدود الخادم (SupervisionContractingSettingsValidator) */
+/** ما تبدأ به كل عملية تعاقد جديدة، ومهلة خطواتها، بحدود الخادم (SupervisionContractingSettingsValidator) */
 export const contractingForm = () =>
   new FormGroup({
     minAnnouncementDays: whole(0, 365),
@@ -30,6 +30,7 @@ export const contractingForm = () =>
     technicalWeightPercent: score(100),
     objectionDays: whole(0, 90),
     committeeValidityMonths: whole(1, 60),
+    stepTargetDays: whole(1, 90),
   });
 export type ContractingForm = ReturnType<typeof contractingForm>;
 

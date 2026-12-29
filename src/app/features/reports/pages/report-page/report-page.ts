@@ -91,9 +91,12 @@ export class ReportPage {
 
   constructor() {
     // التحديث اللحظي: أي حفظ من أي مستخدم في هذه المجالات يعيد تحميل الصفحة
-    liveReload(['org', 'vacations', 'maintenance', 'devices', 'map', 'tasks', 'studies'], () => {
-      if (this.definition()) this.run();
-    });
+    liveReload(
+      ['org', 'vacations', 'maintenance', 'devices', 'map', 'tasks', 'studies', 'supervision'],
+      () => {
+        if (this.definition()) this.run();
+      },
+    );
     this.loadDefinition();
   }
 
