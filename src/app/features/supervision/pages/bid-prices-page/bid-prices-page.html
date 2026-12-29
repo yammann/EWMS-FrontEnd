@@ -57,7 +57,7 @@
       </form>
     </section>
     @if (importing()) {
-      <app-excel-import heading="استيراد أسعار العرض" [subheading]="r.bid.contractorName" [send]="send" [template]="template" [templateName]="'بنود-' + r.tender.number + '.xlsx'" amountLabel="مجموع البنود" [amountUnit]="currencySymbol()"
+      <app-excel-import heading="استيراد أسعار العرض" [subheading]="r.bid.contractorName" [send]="send" [template]="template" [templateName]="'بنود-' + r.tender.number + '.xlsx'" templateHint="واملأ عمود السعر الإفرادي، و0 لما كان بلا مقابل." amountLabel="مجموع البنود" [amountUnit]="currencySymbol()"
                         effectNote="تحل أسعار الملف محل أسعار البنود كلها، المحفوظة والمكتوبة الآن." (saved)="imported($event)" (closed)="importing.set(false)" />
     }
   }

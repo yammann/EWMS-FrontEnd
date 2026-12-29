@@ -85,7 +85,9 @@ describe('tenderNextStep', () => {
     );
     // كتاب مؤرشف لفائز انسحب: يُكتب غيره
     const old = [...financial.papers, paperSample(63)];
-    expect(next({ ...financial, papers: old, canAddAward: true }).action?.run).toBe('award');
+    const again = next({ ...financial, papers: old, canAddAward: true });
+    expect(again.action?.run).toBe('award');
+    expect(again.note).toContain('انسحب الفائز');
     expect(next({ ...financial, validBidsCount: 0, canFail: true }).action?.run).toBe('Fail');
   });
 

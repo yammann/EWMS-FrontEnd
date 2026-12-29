@@ -198,6 +198,8 @@ html:has(.chain-panel) {
   min-height: 100%;
   padding: 32px var(--page-pad-x) 40px;
   display: grid;
+  /* لا يوسّع جدولٌ عريض الصفحة على الهاتف، بل يُمرَّر داخل إطاره */
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
   align-content: start;
   color: var(--ink-900);

@@ -69,7 +69,7 @@ const MAX_DAYS = 3650;
           <app-alert [message]="error()" />
           @if (loading()) { <p class="muted" role="status">جارٍ تحميل العروض ومحضر الجلسة المالية…</p> }
           @if (session(); as paper) {
-            <p class="hint">محضر الجلسة المالية <span class="mono">{{ paper.document.number }}</span>: {{ paper.recommendedName ? 'أوصت اللجنة بالترسية على ' + paper.recommendedName + '.' : 'أوصت اللجنة بإعلان الفشل.' }}</p>
+            <p class="hint">محضر الجلسة المالية <span class="mono">{{ paper.document.number }}</span>: {{ paper.recommendedName ? 'أوصت اللجنة بالترسية على ' + paper.recommendedName + (s.gone ? '، وخرج عرضه من المنافسة.' : '.') : 'أوصت اللجنة بإعلان الفشل.' }}</p>
             <div class="form-grid-2">
               <label class="form-field full"><span class="form-label">الفائز</span>
                 <app-select formControlName="bidId">
@@ -155,9 +155,12 @@ export class AwardFormDialog implements OnInit {
     this.changes();
     const { bidId, value } = this.form.getRawValue();
     const winner = this.finalists().find((b) => b.id === bidId);
+    const recommended = this.session()?.recommendedBidId;
     return {
       winner,
-      other: !!winner && winner.id !== this.session()?.recommendedBidId,
+      other: !!winner && winner.id !== recommended,
+      /** انسحب الموصى به أو استُبعد، فلا يُختار */
+      gone: !!recommended && !this.finalists().some((b) => b.id === recommended),
       above: !!winner && value !== null && value > winner.price!,
     };
   });

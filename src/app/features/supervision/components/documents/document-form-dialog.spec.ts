@@ -164,7 +164,7 @@ describe('DocumentFormDialog', () => {
       members.push(personForm({ userId: 53, role: 3 }));
       c.save();
       expect(sent('POST', 'SupervisionDocuments/Create').request.body).toMatchObject({
-        projectId: null,
+        projectId: undefined,
         branchId: null,
         kind: 60,
         source: 1,
@@ -278,7 +278,7 @@ describe('DocumentFormDialog', () => {
     expect(sent('POST', 'SupervisionDocuments/Create').request.body).toMatchObject({
       kind: 64,
       tenderId: 5,
-      projectId: null,
+      projectId: undefined,
       contractId: null,
       validUntil: '2027-01-05',
       members: null,

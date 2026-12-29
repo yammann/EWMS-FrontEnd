@@ -50,7 +50,7 @@
             <td class="nowrap">@if (t.closesAt) { حتى {{ t.closesAt | date:'yyyy/MM/dd' }}<span class="sub">{{ t.closesAt | date:'HH:mm' }}</span> } @else { <span class="muted">لم يُعلن</span> }</td>
             <td class="num">{{ t.opensAt ? t.bidsCount : '—' }}@if (t.bidsCount && t.validBidsCount !== t.bidsCount) { <span class="sub">تنافس: {{ t.validBidsCount }}</span> }</td>
             <td><app-supervision-chip kind="tender" [status]="t.status" [name]="t.statusName" />
-              @if (t.winnerName) { <span class="sub">{{ t.winnerName }}@if (t.awardedValue !== null) {<span>، {{ t.awardedValue | amount:t.currency }}</span>}</span> }
+              @if (t.winnerName) { <span class="sub">{{ t.winnerName }}@if (t.awardedValue !== null) {<span>، <span class="nowrap">{{ t.awardedValue | amount:t.currency }}</span></span>}</span> }
               @if (t.pendingComplaintsCount) { <span class="sub soon">تظلمات معلّقة: {{ t.pendingComplaintsCount }}</span> }</td>
           </tr>
         }

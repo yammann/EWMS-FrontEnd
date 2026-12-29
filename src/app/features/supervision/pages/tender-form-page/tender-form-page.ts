@@ -33,7 +33,7 @@ import {
 } from '../../data-access/supervision.models';
 import { PagedRows } from '../../utils/paged-rows';
 import { formReady } from '../../utils/reveal-invalid';
-import { QuantityPipe } from '../../utils/supervision-format';
+import { projectLabel, QuantityPipe } from '../../utils/supervision-format';
 import { CriterionForm, criterionForm, tenderForm, tenderItemForm } from '../../utils/tender-form';
 import { hasDocuments, hasTechnical } from '../../utils/tender-steps';
 import { termsValue } from '../../utils/terms-form';
@@ -138,12 +138,13 @@ export class TenderFormPage {
         : ['/supervision/tenders'],
   );
 
+  projectLabel = projectLabel;
   findProjects = (term: string) =>
     this.projects.list({ search: term || null }).pipe(
       map(({ items }) =>
         items.map((p) => ({
           value: p.id,
-          label: `${p.code} — ${p.name}`,
+          label: projectLabel(p),
           disabled: !p.canAddTender,
           hint: p.canAddTender ? null : `المشروع ${p.statusName}`,
         })),

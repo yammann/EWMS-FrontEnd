@@ -11,6 +11,11 @@ export function amount(value: number | null | undefined, currency?: number | nul
   return symbol ? `${text} ${symbol}` : text;
 }
 
+/** اسم المشروع في قوائم الاختيار، وكوده معزول: وإلا انقلب ترتيب أجزائه وسط العربية */
+export function projectLabel(p: { code: string; name: string }): string {
+  return `\u2066${p.code}\u2069 — ${p.name}`;
+}
+
 /** كمية بثلاث منازل على الأكثر (دقة كميات الإشراف) */
 export function quantity(value: number | null | undefined): string {
   return value == null ? '—' : value.toLocaleString('en-US', { maximumFractionDigits: 3 });

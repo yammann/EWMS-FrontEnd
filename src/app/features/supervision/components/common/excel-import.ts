@@ -56,6 +56,7 @@ export class ExcelImport {
   /** قالب الاستيراد واسم ملفه */
   template = input<(() => Observable<Blob>) | null>(null);
   templateName = input('قالب-الاستيراد.xlsx');
+  templateHint = input('واملأه (التعليمات في ورقته الثانية).');
   /** عنوان المجموع المحسوب من الملف (قيمة البنود، قيمة الفروق) وعملته */
   amountLabel = input('المجموع');
   amountUnit = input('');

@@ -2,7 +2,7 @@
   <div class="modal-body form-stack">
     <app-alert [message]="error()" />
     <ol class="steps">
-      @if (template()) { <li>نزّل <button type="button" class="link-btn" (click)="downloadTemplate()">القالب</button> واملأه (التعليمات في ورقته الثانية).</li> }
+      @if (template()) { <li>نزّل <button type="button" class="link-btn" (click)="downloadTemplate()">القالب</button> {{ templateHint() }}</li> }
       <li>اختر الملف لمعاينته سطراً سطراً. لا يُحفظ شيء في المعاينة.</li>
       <li>يُحفظ الملف كاملاً أو لا يُحفظ منه شيء: صحّح الأسطر المرفوضة ثم اختره من جديد.</li>
     </ol>

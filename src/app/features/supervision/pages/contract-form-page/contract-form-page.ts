@@ -32,7 +32,7 @@ import { contractorPicker } from '../../utils/contractor-picker';
 import { lineTotal } from '../../utils/line-total';
 import { PagedRows } from '../../utils/paged-rows';
 import { formReady } from '../../utils/reveal-invalid';
-import { AmountPipe, QuantityPipe } from '../../utils/supervision-format';
+import { AmountPipe, projectLabel, QuantityPipe } from '../../utils/supervision-format';
 import { termsForm, termsValue } from '../../utils/terms-form';
 
 const MAX_QUANTITY = 999_999_999;
@@ -202,12 +202,13 @@ export class ContractFormPage {
   private fromProject = Number(this.route.snapshot.queryParamMap.get('project')) || 0;
 
   findContractors = contractorPicker(() => this.contract()?.contractorId);
+  projectLabel = projectLabel;
   findProjects = (term: string) =>
     this.projects.list({ search: term || null }).pipe(
       map(({ items }) =>
         items.map((p) => ({
           value: p.id,
-          label: `${p.code} — ${p.name}`,
+          label: projectLabel(p),
           disabled: !p.canAddContract,
           hint: p.canAddContract ? null : `المشروع ${p.statusName}`,
         })),

@@ -28,7 +28,7 @@ const UNRANKED = Number.MAX_SAFE_INTEGER;
       <div class="panel-heading"><h2>{{ heading() }} @if (bids().length) { <span class="count">({{ bids().length }})</span> }</h2>
         @if (canAdd()) { <button type="button" class="btn" (click)="add.emit()">+ تسجيل عرض</button> }</div>
       @if (!bids().length) {
-        <app-empty-state>@if (register()) { <h3>لا عروض بعد</h3><p>يُسجَّل كل عرض بوقت استلامه ومن سلّمه، ما دام التقديم مفتوحاً.</p> } @else { <p>لا عروض في هذه الجلسة.</p> }</app-empty-state>
+        <app-empty-state>@if (register()) { <h3>لا عروض بعد</h3><p>يُسجَّل كل عرض بوقت استلامه ومن سلّمه، حتى يبدأ فتح العروض.</p> } @else { <p>لا عروض في هذه الجلسة.</p> }</app-empty-state>
       } @else {
         <div class="table-wrap"><table>
           <thead><tr><th>الرقم</th><th>المقاول</th>@if (register()) { <th>الاستلام</th><th>التأمين الأولي</th> }@if (s.docs) { <th>الوثائق</th> }@if (s.technical) { <th>الفني</th> }@if (s.price) { <th>السعر</th> }@if (s.final) { <th>النتيجة</th> }@if (s.price) { <th>الترتيب</th> }<th>الحالة</th>@if (s.work) { <th aria-label="العمل على العرض"></th> }</tr></thead>
@@ -47,10 +47,10 @@ const UNRANKED = Number.MAX_SAFE_INTEGER;
                 @if (s.technical) { <td class="num">{{ b.technicalScore ?? '—' }}</td> }
                 @if (s.price) {
                   <td class="num nowrap">{{ b.price | amount:currency() }}
-                    @if (b.percentOfSecret !== null) { <span class="sub">{{ b.percentOfSecret | percent }} من السعر السري</span> }
-                    @if (b.percentOfEstimate !== null) { <span class="sub">{{ b.percentOfEstimate | percent }} من التقديرية</span> }</td>
+                    @if (b.percentOfSecret !== null) { <span class="sub nowrap">{{ b.percentOfSecret | percent }} من السعر السري</span> }
+                    @if (b.percentOfEstimate !== null) { <span class="sub nowrap">{{ b.percentOfEstimate | percent }} من التقديرية</span> }</td>
                 }
-                @if (s.final) { <td class="num">{{ b.finalPercent ?? '—' }}@if (b.finalPercent !== null) { <span class="sub">فني {{ b.technicalPercent }}، مالي {{ b.financialPercent }}</span> }</td> }
+                @if (s.final) { <td class="num">{{ b.finalPercent ?? '—' }}@if (b.finalPercent !== null) { <span class="sub nowrap">فني {{ b.technicalPercent }}، مالي {{ b.financialPercent }}</span> }</td> }
                 @if (s.price) { <td class="num">@if (b.rank) { <strong>{{ b.rank }}</strong> } @else { — }</td> }
                 <td><app-supervision-chip kind="bid" [status]="b.status" [name]="b.statusName" />
                   @if (b.exclusionReason) { <span class="sub">{{ b.exclusionReason }}</span> }</td>

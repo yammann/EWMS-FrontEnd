@@ -26,9 +26,9 @@ const SESSION = sessionSample({
 });
 
 describe('AwardFormDialog', () => {
-  function add() {
+  function add(bids = TENDER.bids) {
     const t = supervisionTest();
-    const view = t.create(AwardFormDialog, { tender: TENDER });
+    const view = t.create(AwardFormDialog, { tender: { ...TENDER, bids } });
     t.answer('SupervisionTenderSessions/Get/62', SESSION);
     view.fixture.detectChanges();
     return { ...t, ...view };
@@ -64,6 +64,12 @@ describe('AwardFormDialog', () => {
       bidId: 1,
       summary: 'خبرة أوسع',
     });
+  });
+
+  it('says so when the recommended bid is out of the race', () => {
+    const { c, text } = add(TENDER.bids.filter((b) => b.id !== 2));
+    expect(c.form.controls.bidId.value).toBe(0);
+    expect(text()).toContain('وخرج عرضه من المنافسة.');
   });
 
   it('refuses a value above the offer, and a reserve that is the winner', () => {

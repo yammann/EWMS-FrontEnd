@@ -1,7 +1,7 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
 import { PRINT_HEADER } from '@core/constants/print';
 import { Alert } from '@shared/ui/alert';
 import { BackButton } from '@shared/ui/back-button';
@@ -183,15 +183,11 @@ export class DocumentPrintPage {
     }
   }
 
-  /** محضر الجلسة توقّعه لجنتها ومتمموها، وعملة أسعاره من العملية */
+  /** محضر الجلسة توقّعه لجنتها ومتمموها (أسماؤهم كلها فيه)، وعملة أسعاره من العملية */
   private minutes(print: SupervisionDocumentPrint, s: SupervisionTenderSession) {
-    return forkJoin({
-      members: this.committee(print, s.committeeDocumentId, s.document.members),
-      tender: this.tender(print),
-    }).pipe(
-      map(({ members, tender }) =>
-        sessionMinutesPaper(print, s, members, tender?.currency ?? null),
-      ),
+    const members = signing(s.document.members);
+    return this.tender(print).pipe(
+      map((tender) => sessionMinutesPaper(print, s, members, tender?.currency ?? null)),
     );
   }
 
@@ -212,14 +208,13 @@ export class DocumentPrintPage {
     return id ? this.tenders.get(id).pipe(catchError(() => of(null))) : of(null);
   }
 
-  /** محضرا الاستلام والفض توقّعهما اللجنة التي سمّاها قرار تشكيلها، ومعها من أُضيف إلى الجلسة */
+  /** محضر الاستلام توقّعه اللجنة التي سمّاها قرار تشكيلها */
   private committee(
     print: SupervisionDocumentPrint,
     decisionId: number,
-    added: readonly PaperMember[] = [],
   ): Observable<PaperMember[]> {
     return this.documents.get(decisionId).pipe(
-      map((d) => [...signing(d.members), ...added]),
+      map((d) => signing(d.members)),
       catchError(() => of(signingMembers(print))),
     );
   }

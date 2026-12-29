@@ -64,7 +64,7 @@ function receivingStep(t: SupervisionTender, now: Date): Step {
   if (!t.bidsCount)
     return {
       title: 'انتهى التقديم بلا عروض',
-      note: 'يُمدَّد التقديم، أو يُعلن فشل العملية بسبب.',
+      note: 'ما استُلم خلال المدة يُسجَّل في سجل العروض. وإلا يُمدَّد التقديم، أو يُعلن فشل العملية بسبب.',
       ...(t.canExtend
         ? { action: { label: 'تمديد التقديم', run: 'extend' } }
         : { who: holder('الإعلان عن عمليات التعاقد') }),
@@ -178,9 +178,13 @@ function awardStep(t: SupervisionTender): Step {
         ? { action: { label: 'إعلان الفشل', run: 'Fail' } }
         : { who: holder('إعلان الفشل والإلغاء وانسحاب الفائز') }),
     };
+  // كتاب مؤرشف والعملية ما زالت في المالي: انسحب من أُرسيت عليه
+  const withdrew = t.papers.some((p) => p.kind === DocumentKind.TenderAward);
   return {
     title: 'اكتب كتاب الترسية',
-    note: 'اعتُمد محضر الجلسة المالية. تُرسى العملية على من أوصى به، أو يُعلن فشلها إن أوصى بذلك.',
+    note: withdrew
+      ? 'انسحب الفائز بعد اعتماد ترسيته. تُرسى العملية على عرض آخر بسبب يُكتب في الكتاب، أو يُعلن فشلها.'
+      : 'اعتُمد محضر الجلسة المالية. تُرسى العملية على من أوصى به، أو يُعلن فشلها إن أوصى بذلك.',
     ...(t.canAddAward
       ? { action: { label: 'كتاب الترسية', run: 'award' } }
       : { who: holder('إضافة كتب اعتماد الترسية') }),

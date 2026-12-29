@@ -11,7 +11,7 @@
           <h3>الطلب</h3>
           @if (!id) {
             <label class="form-field"><span class="form-label">المشروع</span>
-              <app-select formControlName="projectId" [searchWith]="findProjects" [selectedLabel]="project() ? project()!.code + ' — ' + project()!.name : null" placeholder="ابحث بكود المشروع أو اسمه" />
+              <app-select formControlName="projectId" [searchWith]="findProjects" [selectedLabel]="project() ? projectLabel(project()!) : null" placeholder="ابحث بكود المشروع أو اسمه" />
               @if (shown(c.projectId)) { <small class="form-error">اختر المشروع</small> }
               @else if (project() && !project()!.canAddTender) { <small class="form-error">المشروع {{ project()!.statusName }}، فلا يُضاف إليه طلب تعاقد.</small> }</label>
           }
@@ -72,7 +72,7 @@
               @let item = r.group.controls.item.value;
               <fieldset class="row item" [formGroup]="r.group">
                 <div class="fixed"><strong><span class="mono">{{ item.code }}</span> {{ item.description }}</strong>
-                  <span class="hint">الوحدة {{ item.unit }}، في الجدول {{ item.boqQuantity | quantity }}@if (item.boqVersion) {<span>، من النسخة V{{ item.boqVersion }}</span>}</span></div>
+                  <span class="hint">الوحدة {{ item.unit }}، في الجدول {{ item.boqQuantity | quantity }}@if (item.boqVersion) {<span>، من النسخة {{ item.boqVersion }}</span>}</span></div>
                 <label class="form-field"><span class="form-label">الكمية المطروحة</span>
                   <input autocomplete="off" type="number" min="0" step="any" formControlName="quantity">
                   @if (shown(r.group.controls.quantity)) { <small class="form-error">أكبر من صفر وحتى {{ item.boqQuantity | quantity }}</small> }</label>

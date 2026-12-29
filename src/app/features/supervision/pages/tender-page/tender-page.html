@@ -121,7 +121,7 @@
                 @for (i of items.items(); track i.boqItemId) {
                   <tr>
                     <td class="mono">{{ i.code }}</td>
-                    <td class="description">{{ i.description }}<span class="sub">النسخة V{{ i.boqVersion }}</span></td>
+                    <td class="description">{{ i.description }}<span class="sub">النسخة {{ i.boqVersion }}</span></td>
                     <td>{{ i.unit }}</td>
                     <td class="num">{{ i.quantity | quantity }}</td><td class="num">{{ i.boqQuantity | quantity }}</td>
                     @if (priced()) { <td class="num nowrap">{{ i.estimatedUnitPrice | amount }}</td> }

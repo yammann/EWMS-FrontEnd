@@ -64,6 +64,7 @@ import {
 } from '../../utils/people-form';
 import { orgBranches } from '../../utils/org-branches';
 import { formReady } from '../../utils/reveal-invalid';
+import { projectLabel } from '../../utils/supervision-format';
 import { PeopleFields } from './people-fields';
 
 /**
@@ -192,7 +193,7 @@ export class DocumentFormDialog implements OnInit {
       map(({ items }) =>
         items.map((p) => ({
           value: p.id,
-          label: `${p.code} — ${p.name}`,
+          label: projectLabel(p),
           disabled: !isProjectOpen(p.status),
           hint: isProjectOpen(p.status) ? null : `المشروع ${p.statusName}`,
         })),
@@ -241,7 +242,8 @@ export class DocumentFormDialog implements OnInit {
     const v = this.form.getRawValue();
     const text = (value: string) => value.trim() || null;
     const body = {
-      projectId: this.projectless() ? null : v.projectId,
+      // لا يُرسل بلا مشروع: الخادم يقبل غيابه لا null
+      projectId: this.projectless() ? undefined : v.projectId,
       tenderId: this.notice() ? (d?.tender?.id ?? this.tender()?.id) : null,
       branchId: (this.opening() && !d && v.branchId) || null,
       kind: v.kind,

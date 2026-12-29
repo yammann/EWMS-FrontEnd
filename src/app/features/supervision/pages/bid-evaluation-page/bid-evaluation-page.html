@@ -11,7 +11,7 @@
       <section class="panel form-stack">
         <div class="form-section" formArrayName="scores">
           <h3>العلامات</h3>
-          <p class="hint">يكتب المستخدم العلامات، ويحسب النظام النتيجة. صفر في شرط لازم يستبعد العرض.</p>
+          <p class="hint">اكتب العلامات، ويحسب النظام النتيجة. صفر في شرط لازم يستبعد العرض.</p>
           <div class="rows">
             @for (c of criteria(); track c.criterionId; let i = $index) {
               @let row = form.controls.scores.controls[i];

@@ -34,6 +34,9 @@ td .sub {
   margin-top: 2px;
   white-space: normal;
 }
+td .sub.nowrap {
+  white-space: nowrap;
+}
 td .sub.late,
 .late {
   color: var(--danger-700);

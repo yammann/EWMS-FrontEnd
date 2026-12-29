@@ -126,14 +126,13 @@ describe('DocumentPrintPage', () => {
     const t = supervisionTest({ id: 62 });
     const { fixture, el, text } = t.create(DocumentPrintPage);
     const added = { ...committeeMembers[1], role: 4, name: 'عضو متمم', roleName: 'عضو متمم' };
+    const organizer = { ...committeeMembers[1], role: 3, name: 'منظم الجلسات' };
     const s = sessionSample(
       { phase: 3, phaseName: 'المالي', bids: [bidSample({ price: 900, rank: 1 })] },
-      { members: [added] },
+      { members: [...committeeMembers, organizer, added] },
     );
     t.answer('SupervisionDocuments/Print/62', printFixture(s.document));
     t.answer('SupervisionTenderSessions/Get/62', s);
-    const organizer = { ...committeeMembers[1], role: 3, name: 'منظم الجلسات' };
-    t.answer('SupervisionDocuments/Get/60', { members: [...committeeMembers, organizer] });
     t.answer('SupervisionTenders/Get/5', tenderSample({ currency: 2 }));
     fixture.detectChanges();
     expect(text()).toContain('900 ل.س');

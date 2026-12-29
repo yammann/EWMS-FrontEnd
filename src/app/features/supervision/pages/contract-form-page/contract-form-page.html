@@ -11,7 +11,7 @@
           <div class="form-grid-2">
             @if (!id) {
               <label class="form-field full"><span class="form-label">المشروع</span>
-                <app-select formControlName="projectId" [searchWith]="findProjects" [selectedLabel]="project() ? project()!.code + ' — ' + project()!.name : null" placeholder="ابحث بكود المشروع أو اسمه" />
+                <app-select formControlName="projectId" [searchWith]="findProjects" [selectedLabel]="project() ? projectLabel(project()!) : null" placeholder="ابحث بكود المشروع أو اسمه" />
                 @if (shown('projectId')) { <small class="form-error">اختر المشروع</small> }
                 @else if (project() && !project()!.canAddContract) { <small class="form-error">المشروع {{ project()!.statusName }}، فلا يُضاف إليه عقد.</small> }</label>
             }
