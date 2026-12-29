@@ -31,13 +31,15 @@ import {
 import { formReady } from '../../utils/reveal-invalid';
 import { AmountPipe } from '../../utils/supervision-format';
 
-/** عرض يُضاف له تأمين أولي: ما يعبّئه النموذج منه */
+/** عرض وتأمينه الأولي: المطلوب في عمليته والمحجوز منه بعملتها */
 export interface GuaranteeBid {
   id: number;
   contractorName: string;
   currency: number;
-  /** ما ينقص التأمين الأولي المطلوب */
-  missing: number;
+  required: number;
+  held: number;
+  exempt: boolean;
+  canAdd: boolean;
 }
 
 /** تأمين عقد، أو تأمين أولي لعرض: كفالة مصرفية أو شيك أو نقد أو إعفاء. التمديد من النموذج نفسه بتغيير تاريخ الانتهاء. */
@@ -64,6 +66,8 @@ export interface GuaranteeBid {
           <app-alert [message]="error()" />
           @if (contract(); as c) {
             @if (!guarantee() && missing()) { <p class="context">المطلوب من التأمين النهائي {{ c.finalGuaranteeRequired | amount:c.currency }}، والمحجوز {{ c.finalGuaranteeHeld | amount:c.currency }}.</p> }
+          } @else if (bid(); as b) {
+            @if (missing()) { <p class="context">المطلوب من التأمين الأولي {{ b.required | amount:b.currency }}، والمحجوز {{ b.held | amount:b.currency }}.</p> }
           }
           <div class="form-grid-2">
             @if (!forBid()) {
@@ -167,12 +171,11 @@ export class GuaranteeFormDialog implements OnInit {
 
   /** ما ينقص التأمين المطلوب: النهائي للعقد، أو الأولي للعرض */
   missing() {
-    const bid = this.bid();
-    if (bid) return bid.missing;
-    const c = this.contract();
-    return c
-      ? Math.max(0, Math.round((c.finalGuaranteeRequired - c.finalGuaranteeHeld) * 100) / 100)
-      : 0;
+    const [bid, c] = [this.bid(), this.contract()];
+    const [required, held] = bid
+      ? [bid.required, bid.held]
+      : [c?.finalGuaranteeRequired ?? 0, c?.finalGuaranteeHeld ?? 0];
+    return Math.max(0, Math.round((required - held) * 100) / 100);
   }
 
   shown(name: 'amount' | 'bankName' | 'issueDate') {

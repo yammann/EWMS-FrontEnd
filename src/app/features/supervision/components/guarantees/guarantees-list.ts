@@ -16,12 +16,12 @@ import { AmountPipe } from '../../utils/supervision-format';
 import { SupervisionChip } from '../common/supervision-chip';
 import { GuaranteeDecisionDialog } from './guarantee-decision-dialog';
 import { GuaranteeDialog } from './guarantee-dialog';
-import { GuaranteeFormDialog } from './guarantee-form-dialog';
+import { GuaranteeBid, GuaranteeFormDialog } from './guarantee-form-dialog';
 
 /** «قرب الانتهاء»: المحجوزة التي تنتهي خلالها، والمنتهية */
 const SOON_DAYS = 30;
 
-/** التأمينات والكفالات: كلها في صفحتها، أو تأمينات مشروع أو عقد. النقر على سطر يفتح تفاصيله ومرفقاته وقراره. */
+/** التأمينات والكفالات: كلها في صفحتها، أو تأمينات مشروع أو عقد أو عملية تعاقد أو عرض. النقر على سطر يفتح تفاصيله ومرفقاته وقراره. */
 @Component({
   selector: 'app-guarantees-list',
   imports: [
@@ -54,14 +54,21 @@ export class GuaranteesList {
   projectId = input<number | null>(null);
   /** تأمينات عقد واحد: معه زر الإضافة وموقف التأمين النهائي */
   contract = input<SupervisionContract | null>(null);
+  /** التأمينات الأولية لعروض عملية تعاقد */
+  tenderId = input<number | null>(null);
+  /** تأمين عرض واحد: معه زر الإضافة وموقفه من المطلوب */
+  bid = input<GuaranteeBid | null>(null);
   heading = input('');
-  /** أُضيف تأمين أو تغيّر: موقف العقد من التأمين النهائي يُعاد حسابه */
+  /** أُضيف تأمين أو تغيّر: موقف العقد أو العرض من تأمينه يُعاد حسابه */
   changed = output<void>();
 
   kinds = this.lookups.enum('guaranteeKind');
   statuses = this.lookups.enum('guaranteeStatus');
   branches = orgBranches();
-  scoped = computed(() => !!(this.projectId() || this.contract()));
+  scoped = computed(() => !!(this.projectId() || this.contract() || this.tenderId() || this.bid()));
+  canAdd = computed(() => !!(this.contract()?.canAddGuarantee || this.bid()?.canAdd));
+  /** صاحب التأمين معروف من الصفحة، فلا يُعاد في كل سطر */
+  single = computed(() => !!(this.contract() || this.bid()));
   daysAr = daysAr;
 
   search = signal('');
@@ -82,15 +89,19 @@ export class GuaranteesList {
       ...this.filter(),
       projectId: this.projectId(),
       contractId: this.contract()?.id ?? null,
+      tenderId: this.tenderId(),
+      bidId: this.bid()?.id ?? null,
     }),
     fetch: (q) => this.service.guarantees(q),
     keys: () => {
-      const [project, contract] = [this.projectId(), this.contract()?.id];
-      return contract
-        ? [`SupervisionContract:${contract}`]
-        : project
-          ? [`SupervisionProject:${project}`]
-          : [];
+      const owners: [string, number | null | undefined][] = [
+        ['SupervisionContract', this.contract()?.id],
+        ['SupervisionBid', this.bid()?.id],
+        ['SupervisionTender', this.tenderId()],
+        ['SupervisionProject', this.projectId()],
+      ];
+      const owner = owners.find(([, id]) => id);
+      return owner ? [`${owner[0]}:${owner[1]}`] : [];
     },
   });
 

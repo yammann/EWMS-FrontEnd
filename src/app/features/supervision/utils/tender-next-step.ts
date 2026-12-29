@@ -4,7 +4,7 @@ import { SupervisionTender, TenderPath, TenderStatus } from '../data-access/supe
 import { bidsAr } from './counts';
 
 /** ما تنفّذه صفحة العملية نفسها: مباشرة أو في نافذة */
-export type TenderRun = 'approve' | 'announce' | 'extend';
+export type TenderRun = 'approve' | 'announce' | 'extend' | 'receive';
 type Step = NextStepView<TenderRun>;
 
 const time = (value: string | null) =>
@@ -33,6 +33,9 @@ function receivingStep(t: SupervisionTender, now: Date): Step {
     return {
       title: `استلام العروض حتى ${time(t.closesAt)}`,
       note: `المسجَّل ${bidsAr(t.bidsCount)}. تُفتح بعد انتهاء التقديم.`,
+      ...(t.canReceiveBids
+        ? { action: { label: 'تسجيل عرض', run: 'receive' } }
+        : { who: holder('تسجيل العروض') }),
     };
   if (!t.bidsCount)
     return {

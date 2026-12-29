@@ -19,6 +19,9 @@ import { StepTrack } from '../../components/common/step-track';
 import { SupervisionAttachments } from '../../components/common/supervision-attachments';
 import { SupervisionChip } from '../../components/common/supervision-chip';
 import { SupervisionTermsFacts } from '../../components/common/terms-facts';
+import { GuaranteesList } from '../../components/guarantees/guarantees-list';
+import { BidFormDialog } from '../../components/tenders/bid-form-dialog';
+import { BidsTable } from '../../components/tenders/bids-table';
 import { TenderAnnounceDialog } from '../../components/tenders/tender-announce-dialog';
 import { TenderExtendDialog } from '../../components/tenders/tender-extend-dialog';
 import { TenderSecretDialog } from '../../components/tenders/tender-secret-dialog';
@@ -28,6 +31,7 @@ import {
   TenderReasonAction,
 } from '../../data-access/supervision-tenders.service';
 import {
+  SupervisionBid,
   SupervisionOwner,
   SupervisionTender,
   SupervisionTenderItem,
@@ -67,6 +71,9 @@ type Reasoned = keyof typeof REASONS;
     AmountPipe,
     PercentPipe,
     QuantityPipe,
+    BidFormDialog,
+    BidsTable,
+    GuaranteesList,
     NextStepLine,
     PageTabs,
     StepTrack,
@@ -96,7 +103,7 @@ export class TenderPage {
   daysAr = daysAr;
   reasons = REASONS;
   /** النافذة المفتوحة */
-  dialog = signal<'announce' | 'extend' | 'secret' | null>(null);
+  dialog = signal<'announce' | 'extend' | 'secret' | 'receive' | null>(null);
   asking = signal<Reasoned | null>(null);
 
   page = new RecordPage<SupervisionTender>({
@@ -138,8 +145,14 @@ export class TenderPage {
     if (!t) return [];
     return [
       { id: 'data', label: 'البيانات' },
+      ...(t.opensAt
+        ? [{ id: 'bids', label: t.bidsCount ? `العروض (${t.bidsCount})` : 'العروض' }]
+        : []),
       { id: 'items', label: 'البنود' },
       ...(hasDocuments(t.path) ? [{ id: 'criteria', label: 'المعايير' }] : []),
+      ...(t.bidsCount && this.can().viewGuarantees
+        ? [{ id: 'guarantees', label: 'التأمينات الأولية' }]
+        : []),
       { id: 'attachments', label: 'المرفقات' },
     ];
   });
@@ -154,6 +167,12 @@ export class TenderPage {
   stepped(tender: SupervisionTender) {
     this.dialog.set(null);
     this.page.show(tender);
+  }
+
+  /** سُجّل عرض: تُفتح صفحته لتأمينه ومرفقاته */
+  received(bid: SupervisionBid) {
+    this.dialog.set(null);
+    this.router.navigate(['/supervision/bids', bid.id]);
   }
 
   private async approve() {

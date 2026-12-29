@@ -22,6 +22,11 @@ export function localDateInput(d: Date = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/** الوقت المحلي بصيغة <input type="datetime-local">: 2027-01-15T09:30 */
+export function localDateTimeInput(d: Date = new Date()): string {
+  return `${localDateInput(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
 /** يوم كامل بالميلي ثانية */
 export const DAY_MS = 86_400_000;
 

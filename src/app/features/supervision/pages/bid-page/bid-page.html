@@ -1,0 +1,75 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">الإشراف الهندسي / التعاقد / العروض</span>
+      <h1 class="title">
+        @if (page.record(); as r) { {{ r.bid.contractorName }} <app-supervision-chip kind="bid" [status]="r.bid.status" [name]="r.bid.statusName" /> }
+        @else { {{ page.loading() ? 'جارٍ التحميل…' : 'عرض' }} }
+      </h1>
+      <p class="muted">
+        @if (page.record(); as r) { العرض رقم {{ r.bid.sequence }} في
+          <a [routerLink]="['/supervision/tenders', r.tender.id]" [queryParams]="{ tab: 'bids' }"><span class="mono">{{ r.tender.number }}</span></a>، {{ r.tender.title }} }
+        @else { &nbsp; }
+      </p>
+    </div>
+    <div class="header-actions">
+      @if (page.record(); as r) {
+        @if (r.bid.canUndoWithdraw) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="undoWithdraw(r.bid)">تراجع عن الانسحاب</button> }
+        @if (r.bid.canWithdraw) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="page.actionError.set(''); withdrawing.set(true)">تسجيل انسحاب</button> }
+        @if (r.bid.canEdit) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="editing.set(true)"><app-action-icon kind="edit" /> تعديل</button> }
+      }
+    </div>
+  </header>
+
+  <app-alert [message]="page.error()" retryLabel="إعادة المحاولة" (retry)="page.load()" />
+  @if (!withdrawing()) { <app-alert [message]="page.actionError()" /> }
+
+  @if (page.record(); as r) {
+    @let b = r.bid;
+    @if (b.exclusionReason) {
+      <p class="alert alert-warning state-note" role="status"><app-icon name="info" [size]="16" /><span><strong>العرض {{ b.statusName }}.</strong> السبب: {{ b.exclusionReason }}</span></p>
+    }
+    @if (b.warnings.length) {
+      <ul class="warnings" aria-label="تنبيهات العرض">
+        @for (w of b.warnings; track w) { <li class="alert alert-warning state-note"><app-icon name="warning" [size]="16" /><span>{{ w }}</span></li> }
+      </ul>
+    }
+
+    <app-page-tabs [tabs]="tabs()" [active]="tab()" label="أقسام العرض" />
+
+    @switch (tab()) {
+      @case ('data') {
+        <section class="panel">
+          <div class="panel-heading"><h2>العرض</h2></div>
+          <dl class="facts">
+            <div><dt>المقاول</dt><dd>@if (can().viewContractors) { <a [routerLink]="['/supervision/contractors', b.contractorId]">{{ b.contractorName }}</a> } @else { {{ b.contractorName }} }@if (b.contractorCompany) { <span class="sub">{{ b.contractorCompany }}</span> }</dd></div>
+            <div><dt>وقت الاستلام</dt><dd>{{ b.receivedAt | date:'yyyy/MM/dd HH:mm' }}<span class="sub">سجّله {{ b.receivedByName }}</span></dd></div>
+            <div><dt>سلّمه</dt><dd>{{ b.deliveredBy || '—' }}</dd></div>
+            <div><dt>التأمين الأولي</dt><dd class="num">@if (b.guaranteeExempt) { معفى } @else if (r.tender.initialGuaranteeAmount || b.guaranteeHeld) { {{ b.guaranteeHeld | amount:r.tender.currency }}<span class="sub">من {{ r.tender.initialGuaranteeAmount | amount:r.tender.currency }} مطلوبة</span> } @else { غير مطلوب }</dd></div>
+            @if (b.docsScore !== null) { <div><dt>علامة الوثائق</dt><dd>{{ b.docsScore }}<span class="sub">حد النجاح {{ r.tender.docsPassScore }}</span></dd></div> }
+            @if (b.technicalScore !== null) { <div><dt>العلامة الفنية</dt><dd>{{ b.technicalScore }}<span class="sub">حد النجاح {{ r.tender.technicalPassScore }}</span></dd></div> }
+            @if (b.price !== null) { <div><dt>السعر</dt><dd class="num">{{ b.price | amount:r.tender.currency }}</dd></div> }
+            @if (b.durationDays !== null) { <div><dt>مدة التنفيذ</dt><dd>{{ daysAr(b.durationDays) }}</dd></div> }
+            @if (b.notes) { <div class="wide"><dt>ملاحظات الاستلام</dt><dd>{{ b.notes }}</dd></div> }
+            @if (b.offerNotes) { <div class="wide"><dt>شروط العارض</dt><dd>{{ b.offerNotes }}</dd></div> }
+          </dl>
+        </section>
+
+        @if (b.canDelete) {
+          <section class="panel danger-zone">
+            <p class="muted">يُحذف من السجل ما دام الاستلام مفتوحاً وبلا تأمين ولا مرفقات. ومن تراجع يُسجَّل انسحابه بسبب.</p>
+            <button class="btn btn-danger" type="button" [disabled]="!!page.pending()" (click)="remove(b)"><app-delete-action-content [busy]="page.pending() === 'delete'" /></button>
+          </section>
+        }
+      }
+      @case ('guarantees') { <app-guarantees-list heading="التأمين الأولي" [bid]="guarantee()" (changed)="page.load()" /> }
+      @case ('attachments') { <app-supervision-attachments [ownerType]="owner" [ownerId]="b.id" [canWrite]="b.canAttach" /> }
+    }
+
+    @if (editing()) { <app-bid-form-dialog [tender]="r.tender" [bid]="b" (saved)="edited()" (closed)="editing.set(false)" /> }
+    @if (withdrawing()) {
+      <app-reason-dialog heading="تسجيل انسحاب العرض" [subheading]="b.contractorName" hint="يخرج العرض من المنافسة. ويُتراجع عنه ما لم تفته مرحلة." confirmLabel="تسجيل الانسحاب" [busy]="page.pending() === 'withdraw'" [error]="page.actionError()"
+                         (submitted)="withdraw(b, $event)" (closed)="withdrawing.set(false)" />
+    }
+  } @else if (page.loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
+</div>

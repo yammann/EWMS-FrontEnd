@@ -91,6 +91,12 @@ export const SUPERVISION_ROUTES: Routes = [
           import('./pages/tender-form-page/tender-form-page').then((m) => m.TenderFormPage),
       },
       {
+        path: 'bids/:id',
+        canActivate: [permissionGuard],
+        data: { permission: AppPermission.ViewSupervisionTenders, back: '/supervision/tenders' },
+        loadComponent: () => import('./pages/bid-page/bid-page').then((m) => m.BidPage),
+      },
+      {
         path: 'contracts',
         canActivate: [permissionGuard],
         data: { anyPermission: SUPERVISION_CONTRACTS_PAGE },

@@ -90,6 +90,7 @@
           </section>
         }
       }
+      @case ('bids') { <app-bids-table [tender]="t" (add)="dialog.set('receive')" /> }
       @case ('items') {
         <section class="panel">
           <div class="panel-heading">
@@ -135,11 +136,13 @@
         @if (t.technicalWeightPercent !== null) { <p class="hint">الترتيب النهائي: {{ t.technicalWeightPercent | percent }} للعلامة الفنية، والباقي للسعر. وصفر في شرط لازم يستبعد العرض مهما بلغ مجموعه.</p> }
         @else { <p class="hint">صفر في شرط لازم يستبعد العرض مهما بلغ مجموعه.</p> }
       }
+      @case ('guarantees') { <app-guarantees-list heading="التأمينات الأولية" [tenderId]="t.id" (changed)="page.load()" /> }
       @case ('attachments') { <app-supervision-attachments [ownerType]="owner" [ownerId]="t.id" [canWrite]="t.canAttach" /> }
     }
     @switch (dialog()) {
       @case ('announce') { <app-tender-announce-dialog [tender]="t" (saved)="stepped($event)" (closed)="dialog.set(null)" /> }
       @case ('extend') { <app-tender-extend-dialog [tender]="t" (saved)="stepped($event)" (closed)="dialog.set(null)" /> }
+      @case ('receive') { <app-bid-form-dialog [tender]="t" (saved)="received($event)" (closed)="dialog.set(null)" /> }
       @case ('secret') { <app-tender-secret-dialog [tender]="t" (saved)="stepped($event)" (closed)="dialog.set(null)" /> }
     }
     @if (asking(); as action) {

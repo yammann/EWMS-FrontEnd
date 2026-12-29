@@ -17,7 +17,6 @@ import { trackRequest } from '@shared/ui/track-request';
 import { SupervisionTermsFields } from '../../components/common/terms-fields';
 import { BoqItemsPicker } from '../../components/contracts/boq-items-picker';
 import { SupervisionAccess } from '../../data-access/supervision-access';
-import { SupervisionContractorsService } from '../../data-access/supervision-contractors.service';
 import { SupervisionContractsService } from '../../data-access/supervision-contracts.service';
 import { SupervisionLookupsService } from '../../data-access/supervision-lookups.service';
 import { SupervisionProjectsService } from '../../data-access/supervision-projects.service';
@@ -29,6 +28,7 @@ import {
   SupervisionContractInput,
   SupervisionProject,
 } from '../../data-access/supervision.models';
+import { contractorPicker } from '../../utils/contractor-picker';
 import { PagedRows } from '../../utils/paged-rows';
 import { formReady } from '../../utils/reveal-invalid';
 import { AmountPipe, QuantityPipe } from '../../utils/supervision-format';
@@ -133,7 +133,6 @@ export class ContractFormPage {
   private service = inject(SupervisionContractsService);
   private projects = inject(SupervisionProjectsService);
   private settings = inject(SupervisionSettingsService);
-  private contractors = inject(SupervisionContractorsService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private toast = inject(ToastService);
@@ -201,20 +200,7 @@ export class ContractFormPage {
   );
   private fromProject = Number(this.route.snapshot.queryParamMap.get('project')) || 0;
 
-  findContractors = (term: string) =>
-    this.contractors.options(term).pipe(
-      map((list) =>
-        list.map((c) => ({
-          value: c.id,
-          label: c.companyName ? `${c.name} — ${c.companyName}` : c.name,
-          // المقاول المحفوظ يبقى ولو أُوقف بعد إضافته، والخادم يرفض اختيار غير المؤهل
-          disabled: !c.isEligible && c.id !== this.contract()?.contractorId,
-          hint: c.isEligible
-            ? c.warnings.join('، ') || null
-            : `${c.statusName}: ${c.statusReason ?? ''}`,
-        })),
-      ),
-    );
+  findContractors = contractorPicker(() => this.contract()?.contractorId);
   findProjects = (term: string) =>
     this.projects.list({ search: term || null }).pipe(
       map(({ items }) =>

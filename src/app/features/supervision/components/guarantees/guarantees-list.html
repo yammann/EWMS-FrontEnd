@@ -23,30 +23,32 @@
 <app-alert [message]="list.error()" retryLabel="إعادة المحاولة" (retry)="list.load()" />
 
 <section class="panel">
-  @if (heading() || contract()?.canAddGuarantee) {
+  @if (heading() || canAdd()) {
     <div class="panel-heading">
       <div><h2>{{ heading() }} @if (list.total()) { <span class="count">({{ list.total() }})</span> }</h2>
         @if (contract(); as c) {
           <p>التأمين النهائي:
             @if (c.finalGuaranteeExempt) { معفى }
             @else { المطلوب {{ c.finalGuaranteeRequired | amount:c.currency }}، والمحجوز <strong [class.late]="c.finalGuaranteeHeld < c.finalGuaranteeRequired">{{ c.finalGuaranteeHeld | amount:c.currency }}</strong> }</p>
+        } @else if (bid(); as b) {
+          <p>@if (b.exempt) { معفى من التأمين الأولي } @else if (b.required) { المطلوب {{ b.required | amount:b.currency }}، والمحجوز <strong [class.late]="b.held < b.required">{{ b.held | amount:b.currency }}</strong> } @else { لا تأمين أولي مطلوب في هذه العملية }</p>
         }</div>
-      @if (contract()?.canAddGuarantee) { <button type="button" class="btn" (click)="adding.set(true)">+ إضافة تأمين</button> }
+      @if (canAdd()) { <button type="button" class="btn" (click)="adding.set(true)">+ إضافة تأمين</button> }
     </div>
   }
   @if (list.loading() && !list.rows().length) { <app-empty-state>جارٍ التحميل…</app-empty-state> }
   @else if (!list.rows().length && !list.error()) {
     <app-empty-state><h3>{{ hasFilter() ? 'لا نتائج مطابقة' : 'لا تأمينات بعد' }}</h3>
-      <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : contract() ? 'أضف الكفالة أو الشيك أو الإيصال النقدي أو كتاب الإعفاء.' : 'تُضاف التأمينات من صفحة العقد، وتأمين العرض من صفحته.' }}</p></app-empty-state>
+      <p>{{ hasFilter() ? 'جرّب تعديل البحث أو الفلاتر.' : canAdd() ? 'أضف الكفالة أو الشيك أو الإيصال النقدي أو كتاب الإعفاء.' : tenderId() ? 'يُضاف التأمين الأولي من صفحة العرض.' : 'تُضاف التأمينات من صفحة العقد، وتأمين العرض من صفحته.' }}</p></app-empty-state>
   } @else if (list.rows().length) {
     <div class="table-wrap"><table>
-      <thead><tr><th>التأمين</th>@if (!contract()) { <th>العقد أو العرض</th> }<th>المبلغ</th><th>الإصدار</th><th>الانتهاء</th><th>الحالة</th></tr></thead>
+      <thead><tr><th>التأمين</th>@if (!single()) { <th>العقد أو العرض</th> }<th>المبلغ</th><th>الإصدار</th><th>الانتهاء</th><th>الحالة</th></tr></thead>
       <tbody>
         @for (g of list.rows(); track g.id) {
           <tr>
             <td><button type="button" class="link-btn" (click)="opened.set(g)">{{ g.kindName }}، {{ g.formName }}</button>
               <span class="sub">{{ g.number || 'بلا رقم' }}@if (g.bankName) {<span>، {{ g.bankName }}</span>}</span></td>
-            @if (!contract()) { <td class="wrap">{{ g.bidId ? 'عرض في ' + g.tenderNumber : g.contractNumber || g.contractTitle }}<span class="sub">{{ g.contractorName }}، {{ g.projectCode }}</span></td> }
+            @if (!single()) { <td class="wrap">{{ g.bidId ? 'عرض في ' + g.tenderNumber : g.contractNumber || g.contractTitle }}<span class="sub">{{ g.contractorName }}، {{ g.projectCode }}</span></td> }
             <td class="num nowrap">{{ g.amount | amount:g.currency }}</td>
             <td class="nowrap">{{ g.issueDate | date:'yyyy/MM/dd' }}</td>
             <td class="nowrap">{{ g.expiryDate ? (g.expiryDate | date:'yyyy/MM/dd') : '—' }}
@@ -62,7 +64,7 @@
   }
 </section>
 
-@if (adding()) { <app-guarantee-form-dialog [contract]="contract()" (saved)="saved($event)" (closed)="adding.set(false)" /> }
+@if (adding()) { <app-guarantee-form-dialog [contract]="contract()" [bid]="bid()" (saved)="saved($event)" (closed)="adding.set(false)" /> }
 @if (opened(); as g) {
   @if (editing()) { <app-guarantee-form-dialog [guarantee]="g" (saved)="saved($event)" (closed)="editing.set(false)" /> }
   @else if (deciding()) { <app-guarantee-decision-dialog [guarantee]="g" [status]="deciding()" (saved)="saved($event)" (closed)="deciding.set(0)" /> }
