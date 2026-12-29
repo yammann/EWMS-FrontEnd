@@ -292,6 +292,31 @@ describe('next step of a contract', () => {
     expect(on(5, { facts: facts(papers) }).who).toContain('إضافة وثيقة 45');
   });
 
+  it('waits for the closing record once it is out for signature, even with papers missing before it', () => {
+    const record = { documentsCount: 1, documentId: 34, signaturesCount: 11, signedCount: 6 };
+    const papers = (closing: object, survey: object = { canCreate: true }) =>
+      facts([
+        step(8, { done: true, status: 3, documentsCount: 1 }),
+        step(40, { done: true, status: 3, documentsCount: 1 }),
+        step(41, survey),
+        step(45, { ...record, ...closing }),
+      ]);
+    const signing = papers({ status: 2 });
+    expect(on(5, { facts: signing })).toMatchObject({
+      title: 'وثيقة 45: بانتظار التواقيع',
+      note: 'التواقيع 6 من 11، وتُؤرشف الوثيقة باكتمالها. وقبلها خطوات استلام لم تتم.',
+      action: { link: '/supervision/acceptances/34' },
+    });
+    const wheel = chainNodes(source({ contract: contract(5), facts: signing }));
+    expect(wheel.find((n) => n.key === 'provisional')!.state).toBe('محضره بانتظار التواقيع');
+    // لا نقص قبلها، فلا تنبيه
+    const whole = papers({ status: 2 }, { done: true, status: 3, documentsCount: 1 });
+    expect(on(5, { facts: whole }).note).not.toContain('لم تتم');
+    // مسودة المحضر أو رفضه لا يقدّمانه على ما قبله
+    expect(on(5, { facts: papers({ status: 1 }) }).title).toBe('أضف وثيقة 41');
+    expect(on(5, { facts: papers({ status: 4 }) }).title).toBe('أضف وثيقة 41');
+  });
+
   it('settles a terminated contract before the project closes', () => {
     const p = project({ contractsCount: 1 });
     const ended = { commencementDate: '2026-12-16' };

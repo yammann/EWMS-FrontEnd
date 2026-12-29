@@ -95,7 +95,10 @@ function unfinished(
   return { title: `أكمل ${name}`, note: 'مسودة لم تُؤرشف بعد، فلا أثر لها على العقد.', action };
 }
 
-/** أول خطوة استلام لم تتم من بين خطوتين (الأخيرة داخلة)، وما لا يمكن الآن يُتخطى */
+/**
+ * أول خطوة استلام لم تتم من بين خطوتين (الأخيرة داخلة)، وما لا يمكن الآن يُتخطى. فإن أُرسلت الوثيقة الخاتمة للتوقيع
+ * فهي المنتظَرة: باكتمال تواقيعها تُطوى المرحلة ولو نقصت وثيقة قبلها، والخادم ينبّه إلى النقص ولا يمنع.
+ */
 function acceptanceStep(
   c: SupervisionContract,
   facts: ContractFacts | null,
@@ -107,18 +110,25 @@ function acceptanceStep(
   const all = acceptanceSteps(facts.progress);
   const at = (kind: number | null) => all.findIndex((v) => v.step.kind === kind);
   const range = all.slice(at(after) + 1, at(target) + 1).filter((v) => v.state !== 'done');
-  const view: AcceptanceStepView | undefined =
-    range.find((v) => v.step.documentsCount || !v.blocked) ?? range.at(-1);
+  const due = range.find((v) => v.step.documentsCount || !v.blocked);
+  const last = range.at(-1);
+  const closing =
+    last?.step.kind === target && last.step.status === DocumentStatus.PendingSignatures;
+  const view: AcceptanceStepView | undefined = closing ? last : (due ?? last);
   if (!view) return null;
   const { step } = view;
-  if (step.status !== null)
-    return unfinished(step.kindName, {
+  if (step.status !== null) {
+    const waiting = unfinished(step.kindName, {
       id: step.documentId,
       kind: step.kind,
       status: step.status,
       signaturesCount: step.signaturesCount,
       signedCount: step.signedCount,
     });
+    return closing && due !== last
+      ? { ...waiting, note: `${waiting.note} وقبلها خطوات استلام لم تتم.` }
+      : waiting;
+  }
   if (view.blocked) return { title: step.kindName, note: `${view.blocked}.` };
   return {
     title: `أضف ${step.kindName}`,

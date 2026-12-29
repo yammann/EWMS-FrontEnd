@@ -1,4 +1,4 @@
-import { supervisionTest } from '../../testing/supervision-testing';
+import { paged, supervisionTest } from '../../testing/supervision-testing';
 import { SupervisionProjectPage } from './project-page';
 
 const PROJECT = {
@@ -59,6 +59,29 @@ describe('SupervisionProjectPage', () => {
     expect(text()).toContain('كفالات محجوزة (كفالتان)');
     expect(text()).toContain('بلا تحديث');
     expect(text()).toContain('إصدار أحدث: V2');
+  });
+
+  it('says why there is no single progress figure, and only then', () => {
+    const contract = (id: number, currency: number, progressPercent: number | null) => ({
+      ...{
+        id,
+        projectId: 1,
+        number: `${id}/ع`,
+        title: 'أعمال',
+        status: 4,
+        statusName: 'قيد التنفيذ',
+      },
+      ...{ currency, usdToSypRate: null, projectStatus: 1, items: [], warnings: [] },
+      followUp: { progressPercent, daysLeft: 10, delayDays: 0 },
+    });
+    const contracts = paged([contract(41, 1, 55), contract(42, 2, null)]);
+    const t = open({ followUp: { ...PROJECT.followUp, progressPercent: null } });
+    expect(t.text()).not.toContain('سعر صرف');
+    t.answer('SupervisionContracts/GetAll', contracts);
+    t.fixture.detectChanges();
+    t.answer('Supervision', paged([]));
+    t.fixture.detectChanges();
+    expect(t.text()).toContain('ولا سعر صرف في العقد 41/ع،');
   });
 
   it('suspends with a reason and the row version, then shows what the server returned', () => {

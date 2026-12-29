@@ -61,7 +61,7 @@ const orNull = <T>(source: Observable<T>) =>
     '../../../../shared/styles/list-tools.scss',
   ],
   styles: `
-    :host { display: block; }
+    :host { display: block; min-width: 0; }
     .which { display: flex; margin-top: 8px; }
     .which app-select { flex: 0 1 460px; min-width: 0; }
     .next { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px;

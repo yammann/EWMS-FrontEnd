@@ -3,6 +3,7 @@ import { StepNode, StepTone } from '@shared/ui/step-chain';
 import {
   ContractStatus,
   DocumentKind,
+  DocumentStatus,
   ProjectStatus,
   SupervisionAcceptanceProgress,
   SupervisionContract,
@@ -113,6 +114,10 @@ function contractNodes(c: SupervisionContract, facts: ContractFacts | null): Ste
   const reached = reachedBy(c);
   const minutes = (kind: number) =>
     day(facts?.progress?.steps.find((s) => s.kind === kind && s.done)?.documentDate);
+  const awaited = (kind: number) =>
+    facts?.progress?.steps.find((s) => s.kind === kind)?.status === DocumentStatus.PendingSignatures
+      ? 'محضره بانتظار التواقيع'
+      : 'بانتظار محضره';
   const field = [
     facts?.visits != null ? visitsAr(facts.visits) : '',
     facts?.surveys != null ? surveysAr(facts.surveys) : '',
@@ -132,8 +137,8 @@ function contractNodes(c: SupervisionContract, facts: ContractFacts | null): Ste
     'بانتظار أمرها',
     field.join('، ') || 'جارٍ',
     '',
-    'بانتظار محضره',
-    'بانتظار محضره',
+    awaited(DocumentKind.ProvisionalAcceptance),
+    awaited(DocumentKind.FinalAcceptance),
   ];
   return CONTRACT_STEPS.map((step, i): StepNode => {
     const tab = TABS[step.key];

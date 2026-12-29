@@ -46,7 +46,7 @@
         @if (p.contractsCount) {
           <section class="panel">
             <div class="panel-heading"><div><h2>سير التنفيذ</h2><p>من عقود المشروع الموقّعة، كل عقد بقدر قيمته.</p></div></div>
-            <app-progress-axis [progress]="p.followUp.progressPercent" [measured]="p.followUp.progressIsMeasured" />
+            <app-progress-axis [progress]="p.followUp.progressPercent" [measured]="p.followUp.progressIsMeasured" [missing]="missingProgress()" />
             <dl class="facts">
               <div><dt>العقود</dt><dd>{{ contractsAr(p.contractsCount) }}@if (p.openContractsCount) { <span class="sub">القائم منها: {{ p.openContractsCount }}</span> }</dd></div>
               <div><dt>المتأخرة عن مدتها</dt><dd [class.late]="p.followUp.delayedContracts">{{ contractsAr(p.followUp.delayedContracts) }}@if (p.followUp.delayedContracts) { <span class="sub">أكبر تأخير {{ daysAr(p.followUp.delayDays) }}</span> }</dd></div>

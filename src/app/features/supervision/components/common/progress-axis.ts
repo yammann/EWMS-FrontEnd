@@ -66,6 +66,8 @@ export class ProgressAxis {
   /** الإنجاز من محاضر حصر مؤرشفة (وإلا تقدير) */
   measured = input(false);
   compact = input(false, { transform: booleanAttribute });
+  /** لماذا لا نسبة إنجاز، حين لا نسبة */
+  missing = input('');
 
   protected done = computed(() => Math.round((this.progress() ?? 0) * 10) / 10);
   protected scale = computed(() => Math.max(100, this.elapsed() ?? 0, this.done()));
@@ -77,7 +79,8 @@ export class ProgressAxis {
   });
   protected note = computed(() => {
     const progress = this.progress();
-    if (progress === null) return this.elapsed() === null ? '' : 'لا نسبة إنجاز بعد';
+    if (progress === null)
+      return this.missing() || (this.elapsed() === null ? '' : 'لا نسبة إنجاز بعد');
     const source = this.measured() ? 'الإنجاز مقيس من محاضر الحصر' : 'الإنجاز تقديري';
     if (this.elapsed() === null) return source;
     const gap = this.gap();

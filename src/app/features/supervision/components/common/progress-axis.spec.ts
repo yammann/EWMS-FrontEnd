@@ -31,6 +31,11 @@ describe('ProgressAxis', () => {
     expect(text).toContain('—');
   });
 
+  it('says why there is no figure when it is told', () => {
+    expect(render({ progress: null, missing: 'ينقص سعر الصرف' }).text).toContain('ينقص سعر الصرف');
+    expect(render({ progress: 40, missing: 'ينقص سعر الصرف' }).text).not.toContain('سعر الصرف');
+  });
+
   it('keeps the time bar on the first day (0%)', () => {
     expect(render({ elapsed: 0, progress: null }).bars.length).toBe(2);
   });

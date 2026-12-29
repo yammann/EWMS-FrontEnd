@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AppPermission, SITE_PAGE_ACCESS } from '@core/constants/access';
 import { AuthService } from '@core/services/auth.service';
@@ -34,6 +34,7 @@ import {
 } from '../../data-access/supervision.models';
 import { contractsAr, guaranteesAr } from '../../utils/counts';
 import { PageTab, activeTab } from '../../utils/page-tabs';
+import { missingProgress } from '../../utils/project-progress';
 import { RecordPage } from '../../utils/record-page';
 
 interface StatusMove {
@@ -81,6 +82,7 @@ interface StatusMove {
     '../../../../shared/styles/list-tools.scss',
     '../../styles/supervision.scss',
   ],
+  styles: 'app-progress-axis { margin-bottom: 20px; }',
 })
 export class SupervisionProjectPage {
   private service = inject(SupervisionProjectsService);
@@ -120,6 +122,10 @@ export class SupervisionProjectPage {
     ];
   });
   tab = activeTab(this.tabs);
+
+  /** العقود تجلبها السلسلة فوق التبويبات، فلا تُطلب مرة ثانية */
+  private chain = viewChild(ProjectChain);
+  missingProgress = computed(() => missingProgress(this.chain()?.contracts() ?? []));
 
   moves = computed<StatusMove[]>(() => {
     const p = this.page.record();
