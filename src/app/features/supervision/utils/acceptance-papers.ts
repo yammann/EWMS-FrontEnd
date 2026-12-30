@@ -4,6 +4,7 @@ import {
   SupervisionAcceptance,
   SupervisionDocumentPrint,
   SupervisionEvaluation,
+  SupervisionEvaluationAxis,
   SupervisionInvestmentHandover,
   SupervisionMaterialReport,
   SupervisionPenalty,
@@ -14,20 +15,25 @@ import {
 import { contractLabel } from './contract-picker';
 import { NetPipe } from './net-adjustment';
 import {
+  COPIES,
   Paper,
+  PaperCheck,
   PaperField,
   PaperMember,
+  PaperTable,
   day,
   endOfWorksFields,
   field,
   period,
   projectFields,
+  put,
   summaryBlock,
+  toBranchHead,
   wide,
 } from './paper';
 import { amount, percent, quantity } from './supervision-format';
 
-/** أوراق وثائق الاستلام بخاناتها ونصوصها كما في نماذج الفرع (PC_01 إلى PC_06، وكتاب الغرامة، وبطاقة التقييم) */
+/** أوراق وثائق الاستلام بخاناتها ونصوصها كما في نماذج الفرع (PC_01 إلى PC_06)، ومعها كتاب الغرامة وبطاقة التقييم من نماذج قسم التعاقد */
 
 const INSPECTED =
   'قامت اللجنة بالكشف على أعمال المشروع والتحقق من حالة الأعمال المنفذة، وكانت نتيجة الكشف كما يلي:';
@@ -411,83 +417,106 @@ export function handoverPaper(
   };
 }
 
-/** كتاب الغرامة: على شكل نماذج الفرع إلى أن يصل نموذجه، وبلا مرجع قانوني */
+/** كتاب توصية تحديد غرامات التأخير بنص نموذجه، وبلا مرجع قانوني؛ ومعه مبلغ الغرامة وما حُسبت منه */
 export function penaltyPaper(p: SupervisionDocumentPrint, r: SupervisionPenalty): Paper {
   const c = p.document.contract;
+  const contractor = put(c?.contractorName);
+  const works = `مشروع ${put(p.document.projectName)}، موضوع العقد ${put(c && contractLabel(c))}`;
+  const money = (value: number) => put(amount(value, r.currency));
+  // عقد فُسخ قبل انتهاء أعماله: لا كتاب انتهاء له، وقد أُوقف فعلاً
+  const ended = !!p.endOfWorksNumber;
+  const basis = ended
+    ? `كتاب رقم ${put(p.endOfWorksNumber)} تاريخ ${put(day(p.endOfWorksDate))} الخاص بإنهاء أعمال `
+    : '';
+  const doubles = r.doublesEveryDays ? `، وتتضاعف كل ${daysAr(r.doublesEveryDays)}` : '';
+  const base =
+    r.statementsTotal === null
+      ? `قيمة العقد (${money(r.contractValue)})`
+      : `القيمة الأكبر بين قيمة العقد (${money(r.contractValue)}) والكشوف النهائية (${money(r.statementsTotal)})`;
   return {
-    title: 'كتاب غرامة تأخير',
-    fields: [
-      ...projectFields(p),
-      field('العقد', c ? contractLabel(c) : ''),
-      field('تاريخ العقد', day(c?.contractDate)),
-      field('تاريخ الانتهاء العقدي', day(r.delayFrom)),
-      field('آخر يوم في التأخير', day(r.delayTo)),
-    ],
+    title: 'كتاب توصية تحديد غرامات تأخير',
+    letter: { to: [toBranchHead(p)], copies: ['القسم المختص', ...COPIES, 'المالية'] },
+    fields: [],
     blocks: [
       {
-        text: 'تأخر المقاول عن الموعد التعاقدي لإنجاز أعمال العقد المبين أعلاه، وحُسبت غرامة التأخير كما يلي:',
-        table: {
-          head: ['البيان', 'القيمة'],
-          rows: [
-            ['الأيام التقويمية بين الموعدين', String(r.calendarDays)],
-            ['أيام الجمعة', String(r.fridayDays)],
-            ['الأيام المبررة', String(r.justifiedDays)],
-            ['أيام التأخير المحتسبة', String(r.effectiveDays)],
-            ['نسبة الغرامة عن اليوم الواحد', percent(r.dailyPercent, 4)],
-            ...(r.doublesEveryDays ? [['تتضاعف النسبة كل', daysAr(r.doublesEveryDays)]] : []),
-            ['سقف الغرامة', percent(r.capPercent)],
-            ['النسبة المطبقة', percent(r.appliedPercent, 4) + (r.isCapped ? ' (بلغت السقف)' : '')],
-            ['قيمة العقد', amount(r.contractValue, r.currency)],
-            ...(r.statementsTotal === null
-              ? []
-              : [['مجموع الكشوف النهائية', amount(r.statementsTotal, r.currency)]]),
-            ['المبلغ الذي تُحسب منه', amount(r.baseAmount, r.currency)],
-          ],
-          foot: ['مبلغ الغرامة', amount(r.amount, r.currency)],
-        },
+        text: `استناداً إلى ${basis}${works} المبرم مع المقاول ${contractor}، والذي حدد نسبة الحسم في غرامات التأخير ${put(percent(r.dailyPercent, 4))} عن كل يوم تأخير${doubles}:`,
+        bullets: [
+          `عدد أيام التأخير التقويمية: ${daysAr(r.calendarDays)}`,
+          `عدد أيام الجمعة: ${daysAr(r.fridayDays)}`,
+          `عدد الأيام المبررة: ${daysAr(r.justifiedDays)}`,
+          `عدد أيام التأخير الفعلية: ${daysAr(r.effectiveDays)}`,
+        ],
+      },
+      {
+        text: `يتم تحديد سقف الغرامات الجزائية للتأخير بـ ${put(percent(r.capPercent))} من القيمة الإجمالية للعقد.`,
+      },
+      {
+        text: `${ended ? 'ولعدم اتخاذنا أي إجراء بخصوص إيقاف العقد وتنفيذ الأعمال على نفقة المقاول، فعليه' : 'وعليه'} نوصي في قسم العقود باحتساب غرامة التأخير للمقاول ${contractor} عن ${works}، بنسبة ${put(percent(r.appliedPercent, 4))} من ${base}، أي مبلغ ${money(r.amount)}.`,
       },
       ...summaryBlock(p),
     ],
   };
 }
 
-/** بطاقة تقييم المقاول: على شكل نماذج الفرع إلى أن يصل نموذجها */
+/** محوران متجاوران كما في البطاقة، والأقصر منهما تُكمَّل أسطره فارغة */
+const axisPair = (axes: SupervisionEvaluationAxis[]): PaperTable => ({
+  paired: true,
+  head: axes.flatMap((a) => [`${a.number}- ${a.title}`, 'العلامة']),
+  rows: Array.from({ length: Math.max(...axes.map((a) => a.criteria.length)) }, (_, i) =>
+    axes.flatMap(({ criteria }) => [criteria[i]?.text ?? '', String(criteria[i]?.score ?? '')]),
+  ),
+  foot: axes.flatMap((a) => ['المجموع', String(a.total)]),
+});
+
+/** تصنيفات البطاقة وتوصياتها بنصها وترتيبها: رقم كل منها ترتيبه */
+const GRADES = [
+  'ممتاز (90% فأكثر)',
+  'جيد جداً (80% – 89%)',
+  'جيد (70% – 79%)',
+  'مقبول (60% – 69%)',
+  'ضعيف (دون 60%)',
+];
+const RECOMMENDATIONS = [
+  'الاستمرار بالتعاقد دون تحفظ',
+  'الاستمرار مع توجيه إنذار وتحسين أداء',
+  'تقليص حجم الأعمال',
+  'إيقاف التعاقد مستقبلاً',
+];
+const choices = (texts: readonly string[], chosen: number | null): PaperCheck[] =>
+  texts.map((text, i) => ({ text, checked: chosen === i + 1 }));
+
+/** بطاقة تقييم أداء المقاول في صفحة واحدة كنموذجها؛ يوقّعها المهندسان على الورق ورئيس الفرع في النظام */
 export function evaluationPaper(p: SupervisionDocumentPrint, r: SupervisionEvaluation): Paper {
   const c = p.document.contract;
+  const pairs = r.axes.flatMap((_, i) => (i % 2 ? [] : [r.axes.slice(i, i + 2)]));
   return {
-    title: 'بطاقة تقييم مقاول',
+    title: 'بطاقة تقييم أداء المقاول',
+    heading: ['إدارة الإنشاءات العسكرية', p.branchName, 'قسم التعاقد'],
     fields: [
-      ...projectFields(p),
+      field('اسم المقاول', c?.contractorName),
+      field('كود المشروع', p.document.projectCode),
       field('العقد', c ? contractLabel(c) : ''),
-      field('تاريخ التقييم', day(p.document.documentDate)),
+      field('مدة التنفيذ', period(c?.commencementDate, c?.actualEndDate ?? c?.plannedEndDate)),
       field('مهندس الموقع', r.siteEngineerName),
-      field('المهندس المشرف', r.supervisingEngineerName),
+      field('المهندس المشرف على القطاع', r.supervisingEngineerName),
     ],
     blocks: [
+      { text: 'بنود التقييم من 1 إلى 5 حيث: (1 ضعيف – 5 ممتاز)' },
+      ...pairs.map((axes) => ({ table: axisPair(axes) })),
       {
-        title: 'علامات البنود (من 5 لكل بند)',
-        table: {
-          head: ['م', 'البند', 'العلامة'],
-          rows: r.axes.flatMap((axis) => [
-            [`${axis.number}. ${axis.title} (${axis.total} من ${axis.maxTotal})`],
-            ...axis.criteria.map((x, i) => [
-              `${axis.number}-${i + 1}`,
-              x.text,
-              x.score === null ? '' : String(x.score),
-            ]),
-          ]),
-        },
-      },
-      {
-        title: 'النتيجة',
         fields: [
-          field('المجموع', `${r.total} من ${r.maxTotal}`),
-          field('النسبة', r.percent === null ? '' : percent(r.percent)),
-          field('التصنيف', r.gradeName),
-          field('التوصية بشأن التعاقد', r.recommendationName),
+          field('المجموع الكلي للنقاط', `${r.total} من ${r.maxTotal}`),
+          field('النسبة المئوية من 100%', r.percent === null ? '' : percent(r.percent)),
         ],
+        checks: choices(GRADES, r.grade),
+        columns: 5,
       },
+      { title: 'التوصيات', checks: choices(RECOMMENDATIONS, r.recommendation) },
       ...summaryBlock(p, 'ملاحظات'),
+    ],
+    outside: [
+      { label: 'مهندس الموقع', name: r.siteEngineerName ?? '' },
+      { label: 'المهندس المشرف', name: r.supervisingEngineerName ?? '' },
     ],
   };
 }

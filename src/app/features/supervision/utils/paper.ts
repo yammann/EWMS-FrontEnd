@@ -17,7 +17,16 @@ export interface PaperField {
 export interface PaperTable {
   head: string[];
   rows: string[][];
+  /** عنوان وقيمته آخر السطر، أو خلية لكل عمود */
   foot?: string[];
+  /** بند وعلامته، مرتين في السطر (بطاقة التقييم) */
+  paired?: boolean;
+}
+
+/** خيار في الورقة، وهل هو المختار */
+export interface PaperCheck {
+  text: string;
+  checked: boolean;
 }
 
 /** ملاحظة تُطبع صورها في ورقة تقرير الجودة */
@@ -27,12 +36,18 @@ export interface PaperPhotos {
   action: string;
 }
 
-/** قسم من الورقة: نص أو خانات أو جدول، أو مراجع تقرير الجودة وصوره */
+/** قسم من الورقة: نص أو نقاط أو خانات أو جدول أو خيارات، أو مراجع تقرير الجودة وصوره */
 export interface PaperBlock {
   title?: string;
   text?: string;
+  bullets?: string[];
+  /** نقاط مرقمة */
+  steps?: string[];
   fields?: PaperField[];
   table?: PaperTable;
+  checks?: PaperCheck[];
+  /** كم خياراً في السطر (2 ما لم يُذكر) */
+  columns?: number;
   references?: number[];
   photos?: PaperPhotos[];
 }
@@ -49,9 +64,21 @@ export interface PaperSigner {
 /** عضو لجنة: حسابه في النظام (null = من خارجه) واسمه ودوره */
 export type PaperMember = Pick<SupervisionCommitteeMember, 'userId' | 'name' | 'roleName'>;
 
+/** كتاب من قسم التعاقد: ترويسته بلغتين، وبعد عنوانه المخاطَب والتحية، وتاريخه فوق توقيع رئيس الفرع */
+export interface PaperLetter {
+  /** ما قبل التحية: المخاطَب، ثم الموضوع والمرجع إن وُجدا */
+  to: string[];
+  /** القسم الذي أصدره */
+  from?: string;
+  copies: string[];
+}
+
 /** ورقة وثيقة كما في نموذجها: كل نوع يملؤها من سجله، وصفحة الطباعة ترسمها كلها بالطريقة نفسها */
 export interface Paper {
   title: string;
+  letter?: PaperLetter;
+  /** أسطر الترويسة إن خالفت المعتاد (الدولة والفرع) */
+  heading?: string[];
   /** سطر يسبق بيانات المشروع */
   intro?: string;
   fields: PaperField[];
@@ -74,14 +101,25 @@ export const day = (value: string | null | undefined) => dayText(value, '');
 export const period = (from: string | null | undefined, to: string | null | undefined) =>
   from ? `من ${day(from)}${to ? ` إلى ${day(to)}` : ''}` : '';
 
+/**
+ * قيمة وسط جملة: معزولة الاتجاه (وإلا انقلب المبلغ أو الرقم بين الكلمات)، ولا ينكسر السطر عند شرطة رقمها. والفارغة
+ * نقاط تُملأ باليد
+ */
+export const put = (value: string | null | undefined) =>
+  value ? `\u2068${value.replaceAll('-', '-\u2060')}\u2069` : '……………';
+
+/** نسختا كل كتاب من قسم التعاقد */
+export const COPIES = ['الديوان والأرشيف', 'ديوان إدارة الإنشاءات العسكرية'];
+export const toBranchHead = (p: SupervisionDocumentPrint) => `إلى رئيس ${p.branchName}`;
+
+export const placeOf = (p: SupervisionDocumentPrint) =>
+  [p.governorateName, p.area, p.siteName].filter(Boolean).join('، ');
+
 /** بيانات المشروع في رأس الورقة، بترتيب النماذج */
 export const placeFields = (p: SupervisionDocumentPrint): PaperField[] => [
   field('رقم / كود المشروع', p.document.projectCode),
   field('اسم المشروع', p.document.projectName),
-  field(
-    'موقع المشروع / المحافظة',
-    [p.governorateName, p.area, p.siteName].filter(Boolean).join('، '),
-  ),
+  field('موقع المشروع / المحافظة', placeOf(p)),
   field('الجهة المنفذة للمشروع', p.executingBranchName),
   field('الجهة الفرعية', p.subOwnerName),
   field('الجهة المالكة للمشروع', p.ownerName),

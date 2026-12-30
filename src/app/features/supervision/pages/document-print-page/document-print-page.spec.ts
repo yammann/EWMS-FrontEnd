@@ -136,6 +136,11 @@ describe('DocumentPrintPage', () => {
     t.answer('SupervisionTenders/Get/5', tenderSample({ currency: 2 }));
     fixture.detectChanges();
     expect(text()).toContain('900 ل.س');
+    expect(el.querySelector('.head')!.textContent).toContain('Ministry of Defense');
+    expect(el.querySelector('.issued')!.textContent).toContain('1448/07/16');
+    // رئيس الفرع وحده تحت التاريخ
+    expect(el.querySelector('.closing .signers')!.textContent).toContain('رئيس الفرع');
+    expect(el.querySelectorAll('.signers')).toHaveLength(2);
     expect(
       [...el.querySelector('.signers')!.querySelectorAll('.name')].map((x) => x.textContent),
     ).toEqual(['رئيسة اللجنة', 'عضو من المالك', 'عضو متمم']);
@@ -151,7 +156,23 @@ describe('DocumentPrintPage', () => {
       .flush(null, { status: 403, statusText: 'Forbidden' });
     fixture.detectChanges();
     expect(el.querySelector('h1')!.textContent).toContain('إخطار بالترسية');
-    expect(text()).toContain('إلى السادة:');
-    expect(text()).not.toContain('المقاول');
+    expect(text()).toMatch(/السيد \/ السادة …/);
+    expect(text()).toContain('نسخة إلى:');
+    expect(el.querySelector('.grid')).toBeNull();
+  });
+
+  it('كتاب الترسية يُطبع بلا جدول النتائج لمن لا يرى محضر جلسته', () => {
+    const t = supervisionTest({ id: 63 });
+    const { fixture, el, text } = t.create(DocumentPrintPage);
+    const a = awardSample({}, { members: committeeMembers });
+    t.answer('SupervisionDocuments/Print/63', printFixture(a.document));
+    t.answer('SupervisionTenderAwards/Get/63', a);
+    t.http
+      .expectOne((r) => r.url.endsWith('SupervisionTenderSessions/Get/62'))
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+    fixture.detectChanges();
+    expect(text()).toContain('تم الاتفاق على الاعتماد على');
+    expect(el.querySelector('.lines')).toBeNull();
+    expect(el.querySelector('.signers .name')!.textContent).toBe('رئيسة اللجنة');
   });
 });

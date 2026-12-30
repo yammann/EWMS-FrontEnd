@@ -2,7 +2,7 @@ import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, catchError, map, of, switchMap } from 'rxjs';
-import { PRINT_HEADER } from '@core/constants/print';
+import { PRINT_HEADER, PRINT_LETTERHEAD } from '@core/constants/print';
 import { Alert } from '@shared/ui/alert';
 import { BackButton } from '@shared/ui/back-button';
 import { Icon } from '@shared/ui/icon';
@@ -30,6 +30,7 @@ import {
   SupervisionCommitteeMember,
   SupervisionDocumentPrint,
   SupervisionTender,
+  SupervisionTenderAward,
   SupervisionTenderSession,
 } from '../../data-access/supervision.models';
 import {
@@ -46,6 +47,8 @@ import {
 import { FindingPhotosList } from '../../utils/finding-photos-list';
 import {
   Paper,
+  PaperBlock,
+  PaperCheck,
   PaperMember,
   fieldRows,
   isUnsent,
@@ -91,9 +94,11 @@ export class DocumentPrintPage {
   private awards = inject(SupervisionTenderAwardsService);
   private id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
+  private references = inject(SupervisionLookupsService).enum('checkedReferences');
+
   header = PRINT_HEADER;
+  letterhead = PRINT_LETTERHEAD;
   rows = fieldRows;
-  references = inject(SupervisionLookupsService).enum('checkedReferences');
   photos = new FindingPhotosList();
   data = signal<{ print: SupervisionDocumentPrint; paper: Paper } | null>(null);
   loading = signal(false);
@@ -104,10 +109,13 @@ export class DocumentPrintPage {
     const d = this.data();
     return d ? memberSigners(d.print, d.paper.members ?? []) : [];
   });
-  signers = computed(() => {
+  private roles = computed(() => {
     const d = this.data();
     return d ? [...(d.paper.outside ?? []), ...roleSigners(d.print)] : [];
   });
+  /** آخر موقّعي الكتاب (رئيس الفرع) يوقّع تحت تاريخه */
+  signers = computed(() => this.roles().slice(0, this.data()?.paper.letter ? -1 : undefined));
+  lastSigner = computed(() => (this.data()?.paper.letter ? this.roles().slice(-1) : []));
   clearances = computed(
     () => this.data()?.print.signatures.filter((s) => s.signature.isClearance) ?? [],
   );
@@ -131,6 +139,11 @@ export class DocumentPrintPage {
 
   print() {
     window.print();
+  }
+
+  checksOf(b: PaperBlock): PaperCheck[] {
+    const all = b.references ? this.references() : [];
+    return b.checks ?? all.map((x) => ({ text: x.name, checked: b.references!.includes(x.value) }));
   }
 
   /** صورة ملاحظة يعرضها المتصفح (صور آيفون HEIC لا تُطبع) */
@@ -173,9 +186,7 @@ export class DocumentPrintPage {
       case DocumentKind.TenderSession:
         return this.sessions.get(id).pipe(switchMap((s) => this.minutes(print, s)));
       case DocumentKind.TenderAward:
-        return this.awards
-          .get(id)
-          .pipe(map((a) => awardPaper(print, a, signing(a.document.members))));
+        return this.awards.get(id).pipe(switchMap((a) => this.award(print, a)));
       case DocumentKind.AwardNotice:
         return this.notice(print);
       default:
@@ -183,11 +194,17 @@ export class DocumentPrintPage {
     }
   }
 
-  /** محضر الجلسة توقّعه لجنتها ومتمموها (أسماؤهم كلها فيه)، وعملة أسعاره من العملية */
+  /** محضر الجلسة توقّعه لجنتها ومتمموها (أسماؤهم كلها فيه)، وعملة أسعاره ورقم إعلانها من العملية */
   private minutes(print: SupervisionDocumentPrint, s: SupervisionTenderSession) {
     const members = signing(s.document.members);
-    return this.tender(print).pipe(
-      map((tender) => sessionMinutesPaper(print, s, members, tender?.currency ?? null)),
+    return this.tender(print).pipe(map((tender) => sessionMinutesPaper(print, s, members, tender)));
+  }
+
+  /** نتائج العروض في كتاب الترسية من محضر جلسته المالية */
+  private award(print: SupervisionDocumentPrint, a: SupervisionTenderAward): Observable<Paper> {
+    return this.sessions.get(a.sessionDocumentId).pipe(
+      catchError(() => of(null)),
+      map((session) => awardPaper(print, a, signing(a.document.members), session)),
     );
   }
 

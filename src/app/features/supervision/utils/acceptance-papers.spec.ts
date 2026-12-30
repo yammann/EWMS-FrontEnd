@@ -5,6 +5,7 @@ import {
 } from '../testing/acceptance-fixture';
 import { evaluationFixture } from '../testing/evaluation-fixture';
 import { handoverFixture } from '../testing/handover-fixture';
+import { paperText } from '../testing/paper-text';
 import { penaltyFixture } from '../testing/penalty-fixture';
 import { priceMatchFixture } from '../testing/price-match-fixture';
 import { printFixture, printSignature } from '../testing/print-fixture';
@@ -42,8 +43,6 @@ describe('أوراق وثائق الاستلام', () => {
       of(acceptanceFixture(), (p, r) => acceptancePaper(p, r, committeeMembers)),
       of(finalAcceptanceFixture(), (p, r) => acceptancePaper(p, r, committeeMembers)),
       of(handoverFixture(), handoverPaper),
-      of(penaltyFixture(), penaltyPaper),
-      of(evaluationFixture(), evaluationPaper),
       committeePaper(
         printFixture(acceptanceFixture({}, { kind: 40, members: committeeMembers }).document),
       ),
@@ -98,12 +97,52 @@ describe('أوراق وثائق الاستلام', () => {
     expect(last.outside).toEqual([]);
   });
 
-  it('كتاب الغرامة بأرقامه ومبلغه', () => {
+  it('كتاب الغرامة: أيامها ونسبتها ومبلغها بنص النموذج، وبلا مرجع قانوني', () => {
     const record = penaltyFixture();
-    const { rows, foot } = table(penaltyPaper(printFixture(record.document), record));
-    expect(rows).toContainEqual(['أيام التأخير المحتسبة', '81']);
-    expect(rows).toContainEqual(['النسبة المطبقة', '20% (بلغت السقف)']);
-    expect(foot).toEqual(['مبلغ الغرامة', '22,000 $']);
+    const paper = penaltyPaper(printFixture(record.document), record);
+    const text = paperText(paper);
+    expect(paper.letter!.to).toEqual(['إلى رئيس فرع الإشراف الهندسي']);
+    expect(paper.letter!.copies).toContain('المالية');
+    expect(text).toContain('كتاب رقم P06-26-0001 تاريخ 2026/12/01 الخاص بإنهاء أعمال مشروع');
+    expect(text).toContain('0.1% عن كل يوم تأخير، وتتضاعف كل 15 يوماً');
+    expect(paper.blocks[0].bullets!.map((x) => x.split(': ')[1])).toEqual([
+      '147 يوماً',
+      '21 يوماً',
+      '45 يوماً',
+      '81 يوماً',
+    ]);
+    expect(text).toContain('ولعدم اتخاذنا أي إجراء بخصوص إيقاف العقد');
+    expect(text).toContain(
+      'بنسبة 20% من القيمة الأكبر بين قيمة العقد (100,000 $) والكشوف النهائية (110,000 $)، أي مبلغ 22,000 $.',
+    );
+    expect(text).not.toMatch(/قانون|القرار|المادة/);
+  });
+
+  it('غرامة عقد بلا كتاب انتهاء (مفسوخ): لا تُنسب إلى كتاب، ولا يُقال إن العقد لم يُوقف', () => {
+    const record = penaltyFixture({ statementsTotal: null, doublesEveryDays: null });
+    const print = printFixture(record.document, { endOfWorksNumber: null, endOfWorksDate: null });
+    const text = paperText(penaltyPaper(print, record));
+    expect(text).toContain('استناداً إلى مشروع');
+    expect(text).not.toContain('إيقاف العقد');
+    expect(text).not.toContain('تتضاعف');
+    expect(text).toContain('من قيمة العقد (100,000 $)، أي');
+  });
+
+  it('بطاقة التقييم: كل محورين متجاوران بمجموعيهما، والتصنيف والتوصية بين خياراتهما', () => {
+    const record = evaluationFixture({ percent: 85, grade: 2, recommendation: 3 });
+    const paper = evaluationPaper(printFixture(record.document), record);
+    expect(value(paper, 'اسم المقاول')).toBe('شركة البناء');
+    const t = table(paper);
+    expect(t.head).toEqual(['1- جودة التنفيذ الفني', 'العلامة', '2- الملاءة المالية', 'العلامة']);
+    expect(t.rows.map((r) => [r[1], r[2], r[3]])).toEqual([
+      ['4', 'القدرة على تمويل الأعمال دون تعثر', ''],
+      ['5', '', ''],
+    ]);
+    expect(t.foot).toEqual(['المجموع', '9', 'المجموع', '0']);
+    const chosen = paper.blocks.flatMap((b) => b.checks ?? []).filter((x) => x.checked);
+    expect(chosen.map((x) => x.text)).toEqual(['جيد جداً (80% – 89%)', 'تقليص حجم الأعمال']);
+    expect(value(paper, 'النسبة المئوية من 100%')).toBe('85%');
+    expect(paper.outside!.map((x) => x.name)).toEqual(['مهندس الموقع', '']);
   });
 
   it('اللجنة: من وقّع في النظام بتوقيعه، وغيره مربع باسمه؛ والمخالصات ليست بين المناصب', () => {

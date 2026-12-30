@@ -1,42 +1,43 @@
 import { formatDate } from '@angular/common';
 import { daysAr } from '@core/utils/arabic-count';
+import { AR_WEEKDAYS, DAY_MS } from '@core/utils/format';
 import {
   BidStatus,
   DocumentKind,
   DocumentStatus,
   SupervisionBid,
   SupervisionDocumentPrint,
+  SupervisionTender,
   SupervisionTenderAward,
   SupervisionTenderPaper,
   SupervisionTenderSession,
+  TenderPath,
   TenderPhase,
 } from '../data-access/supervision.models';
 import {
+  COPIES,
   Paper,
-  PaperBlock,
-  PaperField,
+  PaperLetter,
   PaperMember,
   PaperTable,
   day,
   field,
-  placeFields,
+  placeOf,
+  put,
   summaryBlock,
-  wide,
+  toBranchHead,
 } from './paper';
-import { amount } from './supervision-format';
+import { amount, percent } from './supervision-format';
 
-/** أوراق التعاقد: قرارا لجنتي الفض ومحضر الجلسة وكتاب الترسية وإخطارها، على شكل نماذج الفرع إلى أن تصل نماذجها */
+/**
+ * أوراق التعاقد: قرارا لجنتي الفض، ثم محضر الجلسة وكتاب الترسية وإخطارها بنص نماذج قسم التعاقد. ما في النموذج ولا
+ * يسجّله النظام (تأشير رئيس اللجنة على العروض، والتحقق من نتائجها الحسابية) لا يُطبع: لا تقول الورقة ما لم يقرّ به أحد.
+ */
 
-const time = (value: string) => formatDate(value, 'yyyy/MM/dd HH:mm', 'en-US');
+const weekday = (value: string) =>
+  `يوم ال${AR_WEEKDAYS[new Date(value).getDay()]} ${put(day(value))}`;
 const named = (name: string, company: string | null) => (company ? `${name}، ${company}` : name);
-
-/** العملية ومشروعها في رأس الورقة، ولا مقاول قبل العقد */
-const tenderFields = (p: SupervisionDocumentPrint): PaperField[] => [
-  field('رقم عملية التعاقد', p.document.tender?.number),
-  field('أسلوب التعاقد', p.document.tender?.pathName),
-  wide('موضوع العملية', p.document.tender?.title),
-  ...placeFields(p),
-];
+const letter = (...to: string[]): PaperLetter => ({ to, from: 'قسم التعاقد', copies: COPIES });
 
 const DUTIES: Record<number, string> = {
   [DocumentKind.TechnicalOpeningCommittee]:
@@ -77,11 +78,12 @@ function resultIn(phase: number, b: SupervisionBid): [result: string, reason: st
   if (b.status === BidStatus.Received) return ['', ''];
   if (technical) {
     if (b.status === BidStatus.Qualified) return ['', ''];
-    return b.status === BidStatus.TechnicallyFailed ? ['راسب فنياً', reason] : ['ناجح فنياً', ''];
+    return b.status === BidStatus.TechnicallyFailed ? ['فشل', reason] : ['نجح', ''];
   }
   return b.status === BidStatus.Excluded ? ['مستبعد', reason] : ['مؤهل', ''];
 }
 
+/** عروض الجلسة: علاماتها ونتيجتها، أو أسعارها مرتبة في المالية؛ والرقم رقم العرض في سجل الاستلام */
 function bidsTable(s: SupervisionTenderSession, currency: number | null): PaperTable {
   const names = (b: SupervisionBid) => [
     String(b.sequence),
@@ -90,24 +92,28 @@ function bidsTable(s: SupervisionTenderSession, currency: number | null): PaperT
   if (s.phase !== TenderPhase.Financial) {
     const technical = s.phase === TenderPhase.Technical;
     return {
-      head: ['رقم العرض', 'المقاول', 'العلامة', 'النتيجة', 'السبب'],
-      rows: s.bids.map((b) => [
-        ...names(b),
-        String((technical ? b.technicalScore : b.docsScore) ?? ''),
-        ...resultIn(s.phase, b),
-      ]),
+      head: ['الرقم', 'العارض', technical ? 'الحالة الفنية' : 'الحالة', 'العلامة', 'ملاحظات'],
+      rows: s.bids.map((b) => {
+        const [result, reason] = resultIn(s.phase, b);
+        return [
+          ...names(b),
+          result,
+          String((technical ? b.technicalScore : b.docsScore) ?? ''),
+          reason,
+        ];
+      }),
     };
   }
   const weighted = s.bids.some((b) => b.finalPercent !== null);
   const last = Number.MAX_SAFE_INTEGER;
   return {
     head: [
-      'رقم العرض',
-      'المقاول',
-      'السعر',
-      'المدة',
+      'الرقم',
+      'اسم المقاول',
+      'السعر المقدم من قبله',
+      'المدة اللازمة للتنفيذ',
       ...(weighted ? ['الفني', 'المالي', 'النتيجة'] : []),
-      'الترتيب',
+      'ملاحظات',
     ],
     rows: [...s.bids]
       .sort((a, b) => (a.rank ?? last) - (b.rank ?? last))
@@ -118,85 +124,134 @@ function bidsTable(s: SupervisionTenderSession, currency: number | null): PaperT
         ...(weighted
           ? [b.technicalPercent, b.financialPercent, b.finalPercent].map((x) => String(x ?? ''))
           : []),
-        String(b.rank ?? ''),
+        b.offerNotes ?? '',
       ]),
   };
 }
 
-/** التوصية في محضر الجلسة المالية؛ فارغة ما لم تُكتب */
-function recommendation(s: SupervisionTenderSession): PaperBlock[] {
-  if (s.phase !== TenderPhase.Financial) return [];
-  const vote = s.isUnanimous === null ? '' : s.isUnanimous ? '، بالإجماع' : '، بالأغلبية';
-  const text = s.recommendedName
-    ? `توصي اللجنة بالترسية على ${s.recommendedName}${vote}.`
-    : s.document.summary
-      ? `توصي اللجنة بإعلان فشل العملية${vote}.`
-      : '';
-  return [{ title: 'توصية اللجنة', text }];
+/** ما أقرّت به اللجنة وما لم تقرّ به، وما يعرفه النظام من عملها */
+function findings(s: SupervisionTenderSession, tender: SupervisionTender | null): string[] {
+  const evaluated = s.bids.length > 0 && s.bids.every((b) => b.status !== BidStatus.Received);
+  return [
+    s.countMatches
+      ? 'تم التحقق من العروض المتقدمة ومطابقة عددها مع العدد المسجل في محضر الاستلام.'
+      : 'لم تقرّ اللجنة بمطابقة عدد العروض مع العدد المسجل في محضر الاستلام.',
+    s.noBanned
+      ? 'تم التحقق من عدم ورود أي من المتقدمين كمحرومين من التعاقد في وزارة الدفاع.'
+      : 'لم تقرّ اللجنة بخلو المتقدمين من المحرومين من التعاقد.',
+    s.noKinship
+      ? 'تم التحقق من عدم وجود أي صلة قرابة بين أي من أعضاء اللجنة وأي من المتقدمين.'
+      : 'لم تقرّ اللجنة بعدم وجود صلة قرابة بين أعضائها والمتقدمين.',
+    ...(s.phase === TenderPhase.Financial && tender?.hasSecretValue
+      ? ['تم استلام السعر المتوقع من قسم التسعير.']
+      : []),
+    ...(s.phase === TenderPhase.Documents && evaluated
+      ? [
+          'قامت اللجنة بالتحقق من اكتمال وثائق كل عارض واستيفائها للشروط المحددة في الدعوة للتعاقد، واستبعاد العروض غير المستوفية قبل الانتقال إلى المرحلة التالية.',
+        ]
+      : []),
+  ];
 }
 
-/** محضر جلسة فض؛ currency من العملية، وnull لمن لا يراها */
+/** التأمينات النهائية والتوصية في المحضر المالي؛ فارغة للكتابة باليد ما لم تُكتب */
+function recommendation(s: SupervisionTenderSession, tender: SupervisionTender | null): string[] {
+  const lowest = s.bids
+    .filter((b) => b.price !== null)
+    .reduce<SupervisionBid | null>((min, b) => (min && min.price! <= b.price! ? min : b), null);
+  const ratio = lowest?.percentOfSecret ?? null;
+  const guarantee =
+    tender && lowest
+      ? [
+          `تُحدَّد قيمة التأمينات النهائية للمشروع بنسبة ${put(percent(tender.terms.finalGuaranteePercent))} اعتماداً على العرض المالي للعارض الأقل (${put(amount(lowest.price, tender.currency))})${ratio === null ? '' : `، ونسبة سعره إلى السعر المتوقع من قسم التسعير ${put(percent(ratio))}`}.`,
+        ]
+      : [];
+  const vote =
+    s.isUnanimous === null ? '(بالإجماع / بالأغلبية)' : s.isUnanimous ? 'بالإجماع' : 'بالأغلبية';
+  const chosen = s.bids.find((b) => b.id === s.recommendedBidId);
+  const price = chosen?.price == null ? '' : amount(chosen.price, tender?.currency);
+  const duration = chosen?.durationDays == null ? '' : daysAr(chosen.durationDays);
+  const advice =
+    !s.recommendedName && s.document.summary
+      ? 'بإعلان فشل المناقصة'
+      : `بإرساء المشروع على العارض ${put(s.recommendedName)} بقيمة ${put(price)} ولمدة ${put(duration)}، مع استكمال التأمينات النهائية وإجراءات التعاقد وفق الأصول`;
+  return [...guarantee, `بناءً على نتائج العروض المتقدمة توصي اللجنة ${vote} ${advice}.`];
+}
+
+/** محضر جلسة فض: لكل مغلف محضره، فيأخذ من النموذج ما يخص مرحلته؛ tender = null لمن لا يرى العملية */
 export function sessionMinutesPaper(
   p: SupervisionDocumentPrint,
   s: SupervisionTenderSession,
   members: PaperMember[],
-  currency: number | null = null,
+  tender: SupervisionTender | null = null,
 ): Paper {
-  const yes = (value: boolean) => (value ? 'نعم' : 'لا');
+  const d = p.document;
+  const financial = s.phase === TenderPhase.Financial;
+  const observer = s.observerName ? `، وبحضور ${put(s.observerName)} بصفة مراقب` : '';
+  const names = members.map((m) => put(m.name)).join(' و');
   return {
-    title: `محضر جلسة فض العروض (${s.phaseName})`,
-    intro: `استناداً إلى قرار تشكيل اللجنة رقم ${s.committeeNumber} بتاريخ ${day(s.committeeDate)}، انعقدت الجلسة لعروض العملية المبينة أدناه:`,
-    fields: [
-      ...tenderFields(p),
-      field('وقت الجلسة', time(s.heldAt)),
-      field('مكانها', s.place),
-      ...(s.observerName ? [wide('المراقب', s.observerName)] : []),
-    ],
+    title: financial
+      ? 'تقرير فض عروض والتوصية بالترسية على مقاول'
+      : `تقرير فض عروض – ${s.phaseName}`,
+    letter: letter(toBranchHead(p)),
+    fields: [],
     blocks: [
       {
-        title: 'إقرارات اللجنة',
-        table: {
-          head: ['الإقرار', 'النتيجة'],
-          rows: [
-            ['عدد المغلفات يطابق سجل الاستلام', yes(s.countMatches)],
-            ['لا محروم من التعاقد بين العارضين', yes(s.noBanned)],
-            ['لا قرابة بين أعضاء اللجنة والعارضين', yes(s.noKinship)],
-          ],
-        },
+        text: 'بناءً على:',
+        steps: [
+          `كتاب التكليف (قرار تشكيل اللجنة) رقم ${put(s.committeeNumber)} تاريخ ${put(day(s.committeeDate))}`,
+          `أمر التنفيذ رقم ${put(p.executionOrderNumber)} تاريخ ${put(day(p.executionOrderDate))}`,
+          ...(d.tender?.path === TenderPath.Direct
+            ? []
+            : [`إعلان المناقصة (عرض السعر) رقم ${put(tender?.announcementNumber)}`]),
+        ],
       },
-      { title: 'نتائج العروض', table: bidsTable(s, currency) },
-      ...recommendation(s),
-      ...summaryBlock(p, 'ملخص المحضر'),
+      {
+        text: `اجتمعت اللجنة المكونة من ${names || put('')}${observer}، وذلك في ${weekday(s.heldAt)} الساعة ${put(formatDate(s.heldAt, 'HH:mm', 'en-US'))} في ${put(s.place)} من ${p.branchName}، لفض العروض المتقدمة لعملية التعاقد رقم ${put(d.tender?.number)} (${put(d.tender?.title)}) في مشروع ${put(d.projectName)}.`,
+        bullets: findings(s, tender),
+      },
+      {
+        text: financial
+          ? 'تم فض العروض المالية المقبولة، وكانت النتائج كالتالي:'
+          : 'وكانت النتائج كالتالي:',
+        table: bidsTable(s, tender?.currency ?? null),
+      },
+      ...(financial ? [{ bullets: recommendation(s, tender) }] : []),
+      ...summaryBlock(p, 'أسباب اللجنة وملاحظاتها'),
+      { text: `رفع التقرير إلى رئيس ${p.branchName}.` },
     ],
     members,
   };
 }
 
-const awardTerms = (a: SupervisionTenderAward): PaperField[] => [
-  field('قيمة الترسية', amount(a.value, a.currency)),
-  field('مدة التنفيذ', daysAr(a.durationDays)),
-];
-
-/** كتاب اعتماد الترسية، وتوقّعه لجنة جلسته المالية */
+/** كتاب اعتماد الترسية، وتوقّعه لجنة جلسته المالية؛ session = null لمن لا يرى محضرها، فيُطبع بلا جدول النتائج */
 export function awardPaper(
   p: SupervisionDocumentPrint,
   a: SupervisionTenderAward,
   members: PaperMember[],
+  session: SupervisionTenderSession | null,
 ): Paper {
-  const negotiated = a.offerPrice !== null && a.offerPrice !== a.value;
+  const d = p.document;
+  const negotiated =
+    a.offerPrice !== null && a.offerPrice !== a.value
+      ? ` (وسعر عرضه ${put(amount(a.offerPrice, a.currency))})`
+      : '';
+  const reserve = a.reserveName
+    ? `، وفي حال الاعتذار يتم الانتقال إلى المقاول التالي ${put(a.reserveName)}`
+    : '';
   return {
-    title: p.document.kindName,
-    intro: `استناداً إلى محضر الجلسة المالية رقم ${a.sessionNumber} المنعقدة في ${time(a.sessionHeldAt)}:`,
-    fields: tenderFields(p),
+    title: 'تقرير اعتماد عقد مقاول',
+    letter: letter(toBranchHead(p)),
+    fields: [],
     blocks: [
       {
-        text: 'تقرر اعتماد ترسية العملية المبينة أعلاه كما يلي:',
-        fields: [
-          wide('الفائز', named(a.winnerName, a.winnerCompany)),
-          ...awardTerms(a),
-          ...(negotiated ? [wide('سعر العرض كما قُدّم', amount(a.offerPrice, a.currency))] : []),
-          ...(a.reserveName ? [wide('الاحتياط إن اعتذر الفائز', a.reserveName)] : []),
-        ],
+        text: `بعد كتاب أمر التنفيذ رقم ${put(p.executionOrderNumber)} الخاص بأعمال ${put(d.tender?.title)} في (${put(placeOf(p))}) رقم مشروع / ${put(d.projectCode)} /`,
+      },
+      {
+        text: `تم اجتماع لجنة المناقصة ${weekday(a.sessionHeldAt)}، محضر رقم ${put(a.sessionNumber)}${session ? '، وكانت النتائج كالتالي:' : '.'}`,
+        ...(session ? { table: bidsTable(session, a.currency) } : {}),
+      },
+      {
+        text: `تم الاتفاق على الاعتماد على ${put(named(a.winnerName, a.winnerCompany))} بقيمة ${put(amount(a.value, a.currency))}${negotiated} ولمدة ${put(daysAr(a.durationDays))}${reserve}.`,
       },
       ...summaryBlock(
         p,
@@ -224,25 +279,48 @@ export function awardOfNotice(
   return before.length === 1 ? before[0].documentId : null;
 }
 
-/** إخطار الفائز بالترسية ومهلته؛ award = null لمن لا يرى العملية، فيُكتب الاسم باليد */
+/** «14 يوماً من تاريخ الكتاب (حتى 2027/02/05)» */
+function deadline({ document: d }: SupervisionDocumentPrint): string {
+  if (!d.validUntil) return `${put('')} من تاريخ الكتاب`;
+  const at = (value: string) => Date.parse(value.slice(0, 10));
+  const days = Math.round((at(d.validUntil) - at(d.documentDate)) / DAY_MS);
+  return `${put(daysAr(days))} من تاريخ الكتاب (حتى ${put(day(d.validUntil))})`;
+}
+
+/** إخطار الفائز بالترسية ومهلته؛ award = null لمن لا يرى العملية، فيُكتب الاسم والقيمة باليد */
 export function noticePaper(p: SupervisionDocumentPrint, a: SupervisionTenderAward | null): Paper {
+  const d = p.document;
+  const negotiated = a && a.offerPrice !== null && a.offerPrice !== a.value;
+  const reference = `كتاب اعتماد مقاول رقم ${put(a?.document.number)} تاريخ ${put(day(a?.document.documentDate))}`;
   return {
-    title: p.document.kindName,
-    intro: `إلى السادة: ${a ? named(a.winnerName, a.winnerCompany) : ''}`,
-    fields: tenderFields(p),
+    title: 'إخطار بالترسية والدعوة لاستكمال إجراءات التعاقد',
+    letter: letter(
+      `موجه لعناية: السيد / السادة ${put(a && named(a.winnerName, a.winnerCompany))}`,
+      'الموضوع: إخطار بترسية المشروع والدعوة لاستكمال إجراءات التعاقد',
+      `الاتفاقية المرجعية: ${reference}`,
+    ),
+    fields: [],
     blocks: [
       {
-        text: 'نحيطكم علماً بأنه تقررت ترسية العملية المبينة أعلاه عليكم وفق ما يلي:',
-        fields: [
-          field('كتاب اعتماد الترسية', a?.document.number),
-          field('تاريخه', day(a?.document.documentDate)),
-          ...(a ? awardTerms(a) : [field('قيمة الترسية', ''), field('مدة التنفيذ', '')]),
+        text: `يسرنا في قسم التعاقد في ${p.branchName} – إدارة الإنشاءات العسكرية، وبعد الانتهاء من إجراءات فض العروض المتقدمة لمشروع ${put(d.projectName)} (${put(d.tender?.title)})، أن نبلغكم بترسية المشروع على شركتكم وفقاً للعرض المتقدم من قبلكم${negotiated ? ' وما تم التفاوض عليه' : ''}، وذلك بالقيمة الإجمالية ${put(a && amount(a.value, a.currency))} والمدة التعاقدية ${put(a && daysAr(a.durationDays))}.`,
+      },
+      {
+        text: `يرجى مراجعة قسم التعاقد خلال مدة أقصاها ${deadline(p)} لاستكمال الإجراءات التالية:`,
+        steps: [
+          'تقديم التأمينات النهائية.',
+          'تقديم الوثائق النظامية المطلوبة.',
+          'توقيع العقد.',
+          'استكمال أي متطلبات أخرى نص عليها دفتر الشروط.',
         ],
       },
       {
-        text: `يُرجى مراجعتنا لاستكمال إجراءات التعاقد وتوقيع العقد في موعد أقصاه ${day(p.document.validUntil)}.`,
+        text: 'يعتبر هذا الكتاب إشعاراً رسمياً بالترسية، ولا يعد بحد ذاته أمراً بالمباشرة، إذ تصدر المباشرة بموجب أمر مستقل بعد استكمال جميع الإجراءات التعاقدية.',
+      },
+      {
+        text: 'وفي حال عدم استكمال الإجراءات ضمن المدة المحددة دون عذر تقبله الإدارة، تحتفظ إدارة الإنشاءات العسكرية بحقها في اتخاذ الإجراءات المنصوص عليها في العقد ودفتر الشروط، بما في ذلك مصادرة التأمينات الأولية والرجوع إلى العارض الاحتياط أو إعادة إجراءات التعاقد وفق الأصول.',
       },
       ...summaryBlock(p),
+      { text: 'وتفضلوا بقبول فائق الاحترام.' },
     ],
   };
 }

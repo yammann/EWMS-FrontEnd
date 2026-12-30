@@ -36,11 +36,95 @@
 }
 .checks {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(var(--columns, 2), 1fr);
   gap: 4px 16px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.points {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0;
+  padding-inline-start: 24px;
+}
+ul.points {
+  list-style: square;
+}
+
+/* بطاقة التقييم: محوران متجاوران، والبطاقة كلها في صفحة واحدة */
+.sheet .paired {
+  margin-top: -1px;
+  line-height: 1.35;
+  th,
+  td {
+    height: auto;
+    padding: 1px 6px;
+    font-size: var(--text-sm);
+  }
+  th:nth-child(even),
+  td:nth-child(even) {
+    width: 9%;
+    text-align: center;
+  }
+}
+
+/* كتب قسم التعاقد: إطار مزدوج، وجداولها بلا تلوين، وتواقيعها بلا مربعات */
+.letter {
+  padding: 6mm 9mm;
+  border: 4px double #000;
+  font-size: var(--text-md);
+  line-height: 1.65;
+  .head {
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--ink);
+  }
+  .lines th {
+    background: none;
+    color: inherit;
+  }
+  .greeting {
+    text-align: center;
+  }
+  .signers {
+    grid-template-columns: repeat(auto-fit, minmax(42mm, 50mm));
+    justify-content: space-between;
+  }
+  .signers:has(> :only-child) {
+    justify-content: end;
+  }
+  .signers div {
+    border: 0;
+  }
+}
+.issue {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0;
+}
+.issued {
+  margin: 16px 0 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+  break-before: avoid;
+}
+.closing {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  break-inside: avoid;
+  break-before: avoid;
+  .signers {
+    flex: 0 0 50mm;
+  }
+}
+.copies {
+  font-size: var(--text-sm);
+  ul {
+    margin: 0;
+    padding-inline-start: 16px;
+    list-style: '- ';
+  }
 }
 .sr-only {
   position: absolute;
@@ -70,6 +154,12 @@ figure {
   font-size: var(--text-sm);
 }
 @media print {
+  .sheet.letter {
+    min-height: 278mm;
+    padding: 4mm 7mm;
+    border: 4px double #000;
+    box-decoration-break: clone;
+  }
   .sheet .lines .group th,
   .sheet .lines tfoot th,
   .sheet .lines tfoot td {
