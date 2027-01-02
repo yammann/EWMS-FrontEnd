@@ -95,6 +95,8 @@ export const dashboardSample = (
       releasableAmount: 1500,
     },
   ],
+  changeLimits: [],
+  changeLimitsTotal: 0,
   ...changes,
 });
 

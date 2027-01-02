@@ -105,6 +105,16 @@ describe('notificationRoute for studies', () => {
     );
   });
 
+  it('أمر معتمد ينتظر ملحقه: تبويب أوامر التغيير لا الاستلام', () => {
+    const notice = {
+      ...note('SupervisionContract', 5, 'SupervisionNextStep'),
+      title: 'أمر تغيير ينتظر ملحق العقد',
+    };
+    expect(notificationRoute(notice, false, () => true)).toBe(
+      '/supervision/contracts/5?tab=changes',
+    );
+  });
+
   it('sends a department that cannot see contracts to the acceptance steps alone', () => {
     const route = (...held: string[]) =>
       notificationRoute(note('SupervisionContract', 5, 'SupervisionNextStep'), false, (p) =>
@@ -112,6 +122,8 @@ describe('notificationRoute for studies', () => {
       );
     expect(route('ViewSupervisionContracts')).toBe('/supervision/contracts/5?tab=acceptance');
     expect(route('ViewSupervisionPriceMatches')).toBe('/supervision/contracts/5/acceptance');
-    expect(route('SignSupervisionAsFinance')).toBe('/notifications');
+    // من يوقّع يرى خطوات الاستلام أيضاً
+    expect(route('SignSupervisionAsFinance')).toBe('/supervision/contracts/5/acceptance');
+    expect(route('ViewSupervisionProjects')).toBe('/notifications');
   });
 });

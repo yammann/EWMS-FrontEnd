@@ -196,7 +196,8 @@ export class SupervisionProjectPage {
       p.openContractsCount ? `عقود لم ينتهِ أمرها (${contractsAr(p.openContractsCount)})` : '',
       p.heldGuaranteesCount ? `كفالات محجوزة (${guaranteesAr(p.heldGuaranteesCount)})` : '',
     ].filter(Boolean);
-    return held.length ? `لا يُكمل المشروع وفيه ${held.join(' و')}.` : '';
+    if (held.length) return `لا يُكمل المشروع وفيه ${held.join(' و')}.`;
+    return p.executedContractsCount === 0 ? 'يُكمَل المشروع بعد استلام عقد نهائياً أو فسخه.' : '';
   });
 
   saved(project: SupervisionProject) {

@@ -26,7 +26,7 @@
       <tr><th>الموقع</th><td>{{ place() }}</td><th>طبيعة المشروع</th><td>{{ s.workTypeName }}</td></tr>
       <tr><th>العقد</th><td>{{ c?.number }}{{ c?.number ? '، ' : '' }}{{ c?.title }}</td><th>المقاول</th><td>{{ c?.contractorName }}</td></tr>
       <tr><th>المباشرة</th><td>{{ c?.commencementDate ? (c?.commencementDate | date:'yyyy/MM/dd') : 'لم يباشَر' }}</td><th>الانتهاء العقدي</th><td>{{ c?.plannedEndDate | date:'yyyy/MM/dd' }}</td></tr>
-      <tr><th>المدة العقدية</th><td>{{ daysAr(c?.durationDays ?? 0) }}</td><th>المنقضي منها</th><td>{{ s.elapsedPercent === null ? '' : percent(s.elapsedPercent) }}</td></tr>
+      <tr><th>المدة العقدية</th><td>{{ daysAr(c?.currentDurationDays ?? 0) }}</td><th>المنقضي منها</th><td>{{ s.elapsedPercent === null ? '' : percent(s.elapsedPercent) }}</td></tr>
       <tr><th>نوع الزيارة</th><td>{{ s.visitTypeName }}</td><th>الزيارة السابقة</th><td>{{ s.previousVisitAt | date:'yyyy/MM/dd' }}</td></tr>
       @if (d.summary) { <tr><th>الغرض منها</th><td colspan="3" class="pre">{{ d.summary }}</td></tr> }
       <tr><th>ممثل المقاول</th><td></td><th>مهندس الموقع</th><td></td></tr>

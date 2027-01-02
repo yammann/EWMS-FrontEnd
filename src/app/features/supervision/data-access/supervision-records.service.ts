@@ -70,6 +70,12 @@ export class SupervisionRecordsService {
       `${LOGS}/ByProject/${projectId}` + query({ page, pageSize }),
     );
   }
+  /** يلزم معها حق عرض الوثيقة نفسها */
+  documentLog(documentId: number, page: number, pageSize: number) {
+    return this.api.get<PagedResult<SupervisionActivityLog>>(
+      `${LOGS}/ByDocument/${documentId}` + query({ page, pageSize }),
+    );
+  }
   contractorLog(contractorId: number, page: number, pageSize: number) {
     return this.api.get<PagedResult<SupervisionActivityLog>>(
       `${LOGS}/ByContractor/${contractorId}` + query({ page, pageSize }),

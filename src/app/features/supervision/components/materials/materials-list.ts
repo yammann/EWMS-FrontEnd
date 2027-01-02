@@ -13,7 +13,7 @@ import {
   SupervisionContract,
   SupervisionMaterialReport,
 } from '../../data-access/supervision.models';
-import { documentLink, takesDocuments } from '../../utils/document-kinds';
+import { documentLink } from '../../utils/document-kinds';
 import { orgBranches } from '../../utils/org-branches';
 import { PagedList } from '../../utils/paged-list';
 import { AmountPipe } from '../../utils/supervision-format';
@@ -63,10 +63,7 @@ export class MaterialsList {
   link = documentLink;
   readonly match = DocumentKind.MaterialMatch;
   adding = signal(false);
-  canAdd = computed(() => {
-    const contract = this.contract();
-    return !!contract && this.can().createMaterials && takesDocuments(contract);
-  });
+  canAdd = computed(() => !!this.contract()?.canAddMaterialReport);
 
   search = signal('');
   kind = signal(0);

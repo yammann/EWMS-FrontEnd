@@ -1,6 +1,6 @@
 import { localDateInput, localDateTimeInput } from '@core/utils/format';
 import { SupervisionTender } from '../../data-access/supervision.models';
-import { paged, supervisionTest } from '../../testing/supervision-testing';
+import { supervisionTest } from '../../testing/supervision-testing';
 import { bidSample, sessionSample, tenderSample } from '../../testing/tender-samples';
 import { personForm } from '../../utils/people-form';
 import { SessionFormDialog } from './session-form-dialog';
@@ -13,7 +13,10 @@ describe('SessionFormDialog', () => {
     const t = supervisionTest();
     const view = t.create(SessionFormDialog, { ...inputs });
     t.answer('SupervisionLookups/Employees', []);
-    t.answer('SupervisionDocuments/GetAll', paged([], validCommittees));
+    t.answer(
+      'SupervisionTenderSessions/Committees/5',
+      validCommittees ? [{ id: 60, number: 'TOC-26-0001', isDefault: true }] : [],
+    );
     view.fixture.detectChanges();
     return { ...t, ...view };
   }
@@ -36,6 +39,18 @@ describe('SessionFormDialog', () => {
       recommendedBidId: null,
       isUnanimous: null,
       members: [{ userId: 51, role: 4, jobTitle: null }],
+    });
+  });
+
+  it('إقرارا المالية بنعم ولا، ويُرسلان دائماً؛ وغير المالية بلاهما', () => {
+    const { c, sent, fixture, text } = add({ status: 7, canAddSession: 3 });
+    fixture.detectChanges();
+    expect(text()).toContain('تحققت اللجنة من النتائج الحسابية');
+    c.form.patchValue({ heldAt: HELD, openedInOrder: false });
+    c.save();
+    expect(sent('POST', 'SupervisionTenderSessions/Create').request.body).toMatchObject({
+      openedInOrder: false,
+      pricesVerified: null,
     });
   });
 

@@ -14,6 +14,11 @@ import {
 } from './supervision-acceptances.service';
 import { SupervisionApprovalsService } from './supervision-approvals.service';
 import { SupervisionBoqsService } from './supervision-boqs.service';
+import {
+  SupervisionAnnexesService,
+  SupervisionChangesService,
+  SupervisionWarningsService,
+} from './supervision-changes.service';
 import { SupervisionContractorsService } from './supervision-contractors.service';
 import { SupervisionContractsService } from './supervision-contracts.service';
 import { SupervisionDocumentsService } from './supervision-documents.service';
@@ -33,6 +38,8 @@ import {
 } from './supervision-tenders.service';
 import { SupervisionVisitsService } from './supervision-visits.service';
 import {
+  SupervisionContractAnnexInput,
+  SupervisionContractChangeInput,
   SupervisionContractInput,
   SupervisionOwner,
   SupervisionTenderInput,
@@ -249,18 +256,45 @@ describe('Engineering supervision API contract', () => {
     sends(
       TestBed.inject(SupervisionPenaltiesService).calculate({
         contractId: 4,
-        justifiedDays: 45,
         statementsTotal: null,
         delayTo: null,
       }),
       'GET',
-      'SupervisionPenalties/Calculate?contractId=4&justifiedDays=45',
+      'SupervisionPenalties/Calculate?contractId=4',
     );
     sends(
       TestBed.inject(SupervisionEvaluationsService).criteria(),
       'GET',
       'SupervisionEvaluations/Criteria',
     );
+  });
+
+  it('change orders, annexes and contractor warnings', () => {
+    const changes = TestBed.inject(SupervisionChangesService);
+    const body = { contractId: 4 } as SupervisionContractChangeInput;
+    sends(
+      changes.list({ contractId: 4, status: 3 }),
+      'GET',
+      'SupervisionContractChanges/GetAll?contractId=4&status=3',
+    );
+    sends(changes.get(20), 'GET', 'SupervisionContractChanges/Get/20');
+    sends(changes.form(4), 'GET', 'SupervisionContractChanges/Form/4');
+    sends(changes.preview(body), 'POST', 'SupervisionContractChanges/Preview', body);
+    sends(changes.create(body), 'POST', 'SupervisionContractChanges/Create', body);
+    sends(changes.update(20, body), 'PUT', 'SupervisionContractChanges/Update/20', body);
+    sends(changes.remove(20), 'DELETE', 'SupervisionContractChanges/Delete/20');
+
+    const annexes = TestBed.inject(SupervisionAnnexesService);
+    const annex = { changeId: 20 } as SupervisionContractAnnexInput;
+    sends(annexes.get(21), 'GET', 'SupervisionContractChanges/Annexes/Get/21');
+    sends(annexes.create(annex), 'POST', 'SupervisionContractChanges/Annexes/Create', annex);
+    sends(annexes.update(21, annex), 'PUT', 'SupervisionContractChanges/Annexes/Update/21', annex);
+    sends(annexes.remove(21), 'DELETE', 'SupervisionContractChanges/Annexes/Delete/21');
+
+    const warnings = TestBed.inject(SupervisionWarningsService);
+    sends(warnings.list({ contractorId: 9 }), 'GET', 'SupervisionWarnings/GetAll?contractorId=9');
+    sends(warnings.get(22), 'GET', 'SupervisionWarnings/Get/22');
+    sends(warnings.remove(22), 'DELETE', 'SupervisionWarnings/Delete/22');
   });
 
   it('tenders: request, announcement, steps, and what follows the award', () => {
@@ -289,7 +323,10 @@ describe('Engineering supervision API contract', () => {
       value: null,
     });
     sends(s.retender(3, 'v1'), 'POST', 'SupervisionTenders/Retender/3', version);
-    sends(s.createContract(3, 'v1'), 'POST', 'SupervisionTenders/CreateContract/3', version);
+    sends(s.createContract(3, 'v1'), 'POST', 'SupervisionTenders/CreateContract/3', {
+      ...version,
+      usdToSypRate: null,
+    });
     s.exportItems(3).subscribe();
     http.expectOne('/api/SupervisionTenders/ExportItems/3').flush(new Blob());
   });

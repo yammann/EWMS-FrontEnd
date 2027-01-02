@@ -6,6 +6,7 @@ import {
   SupervisionAcceptance,
   SupervisionAcceptanceInput,
   SupervisionAcceptanceProgress,
+  SupervisionDocumentPick,
   SupervisionEvaluation,
   SupervisionEvaluationAxis,
   SupervisionEvaluationInput,
@@ -29,6 +30,13 @@ export class SupervisionAcceptancesService extends SupervisionKindService<
   SupervisionAcceptanceInput
 > {
   protected readonly base = '/SupervisionAcceptances';
+
+  /** قرارات لجنة محضر من هذا النوع (45 أو 48) في العقد */
+  committees(contractId: number, kind: number) {
+    return this.api.get<SupervisionDocumentPick[]>(
+      `${this.base}/Committees/${contractId}` + query({ kind }),
+    );
+  }
 
   /** من كتاب انتهاء الأعمال إلى تقييم المقاول، وما يمنع كل خطوة */
   progress(contractId: number) {

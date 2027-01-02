@@ -32,6 +32,7 @@ import { contractorPicker } from '../../utils/contractor-picker';
 import { lineTotal } from '../../utils/line-total';
 import { PagedRows } from '../../utils/paged-rows';
 import { formReady } from '../../utils/reveal-invalid';
+import { isProjectOpen } from '../../utils/document-kinds';
 import { AmountPipe, projectLabel, QuantityPipe } from '../../utils/supervision-format';
 import { termsForm, termsValue } from '../../utils/terms-form';
 
@@ -204,13 +205,13 @@ export class ContractFormPage {
   findContractors = contractorPicker(() => this.contract()?.contractorId);
   projectLabel = projectLabel;
   findProjects = (term: string) =>
-    this.projects.list({ search: term || null }).pipe(
-      map(({ items }) =>
+    this.projects.options(term || null).pipe(
+      map((items) =>
         items.map((p) => ({
           value: p.id,
           label: projectLabel(p),
-          disabled: !p.canAddContract,
-          hint: p.canAddContract ? null : `المشروع ${p.statusName}`,
+          disabled: !isProjectOpen(p.status),
+          hint: isProjectOpen(p.status) ? null : `المشروع ${p.statusName}`,
         })),
       ),
     );

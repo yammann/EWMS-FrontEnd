@@ -15,6 +15,16 @@
         @for (x of branches(); track x.id) { <option [value]="x.id">{{ x.name }}</option> }
       </app-select>
     }
+    <app-select [value]="currency()" #c (change)="currency.set(+c.value)" aria-label="العملة">
+      <option value="0">كل العملات</option>
+      @for (x of currencies(); track x.value) { <option [value]="x.value">{{ x.name }}</option> }
+    </app-select>
+    <app-select [value]="state()" #t (change)="state.set(t.value)" aria-label="موقف المحجوزة">
+      <option value="">كل المواقف</option>
+      <option value="releasable">لم تعد لازمة</option>
+      <option value="expired">انتهت وما زالت لازمة</option>
+      <option value="expiring">تنتهي قريباً وما زالت لازمة</option>
+    </app-select>
     <label class="inline-field" title="المحجوزة التي تنتهي خلال 30 يوماً، والمنتهية"><input #e type="checkbox" [checked]="soon()" (change)="soon.set(e.checked)"> قرب الانتهاء</label>
     @if (hasFilter()) { <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">مسح الفلاتر</button> }
   </div></div>

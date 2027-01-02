@@ -13,6 +13,9 @@ export interface SupervisionDocumentContract {
   contractDate: string | null;
   certifiedDate: string | null;
   durationDays: number;
+  /** تمديد أوامر التغيير المعتمدة، والمدة بعده */
+  extensionDays: number;
+  currentDurationDays: number;
   commencementDate: string | null;
   /** المباشرة + المدة */
   plannedEndDate: string | null;
@@ -34,6 +37,20 @@ export interface SupervisionCommitteeMember {
 }
 
 /** عملية التعاقد التي تخصها وثيقة */
+/** ما يُطبع من كتاب الترسية على إخطاره، ولو لم يملك قارئه عرض العمليات */
+export interface SupervisionDocumentAward {
+  documentId: number;
+  /** رقم ورقته، وإلا رقم النظام */
+  number: string;
+  documentDate: string;
+  winnerName: string;
+  winnerCompany: string | null;
+  value: number;
+  currency: number;
+  currencyName: string;
+  durationDays: number;
+}
+
 export interface SupervisionDocumentTender {
   id: number;
   number: string;
@@ -42,6 +59,8 @@ export interface SupervisionDocumentTender {
   pathName: string;
   status: number;
   statusName: string;
+  /** للإخطار بالترسية وحده: كتاب الترسية الذي يخطر به؛ null لبقية الأنواع */
+  award: SupervisionDocumentAward | null;
   /** لمحضر الجلسة: 1 الوثائق، 2 الفني، 3 المالي */
   phase: number | null;
   phaseName: string | null;
@@ -88,6 +107,23 @@ export interface SupervisionSignature {
 }
 
 /** رأس الوثيقة، وهو واحد لكل الأنواع: قائمة الوثائق وتفاصيل الأنواع البسيطة تعيده وحده، والزيارة ومحضر الحصر ومطابقة المواد تعيده في حقلها document ومعه تفاصيلها. */
+/** وثيقة في قائمة اختيار نموذج وثيقة أخرى: ما يعرّفها فقط، لمن يُعدّ الوثيقة ولو لم يعرض ما تُبنى عليه */
+export interface SupervisionDocumentPick {
+  id: number;
+  number: string;
+  kind: number;
+  kindName: string;
+  documentDate: string;
+  status: number;
+  statusName: string;
+  periodFrom: string | null;
+  periodTo: string | null;
+  isFinal: boolean | null;
+  validUntil: string | null;
+  /** ما يأخذه الخادم إن أُرسل الحقل فارغاً */
+  isDefault: boolean;
+}
+
 export interface SupervisionDocument {
   id: number;
   /** بيانات المشروع فارغة لقراري لجنتي الفض (60 و61): يغطيان كل عمليات الفرع */
@@ -172,6 +208,7 @@ export interface SupervisionDocumentFilter {
   branchId?: number | null;
   projectId?: number | null;
   contractId?: number | null;
+  contractorId?: number | null;
   tenderId?: number | null;
   kind?: number | null;
   status?: number | null;

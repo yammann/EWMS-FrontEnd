@@ -15,14 +15,14 @@ describe('PenaltyFormDialog', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it('تغيير الأيام المبررة أو الكشوف يعيد الحساب في الخادم', () => {
+  it('تغيير الكشوف يعيد الحساب في الخادم، والأيام المبررة من أوامر التغيير', () => {
     const t = supervisionTest();
     const { c } = t.create(PenaltyFormDialog, { contract });
     t.answer(CALCULATE, { ...penaltyCalculation, justifiedDays: 0, effectiveDays: 126 });
-    c.form.patchValue({ justifiedDays: 45, statementsTotal: 110_000 });
+    c.form.patchValue({ statementsTotal: 110_000 });
     vi.advanceTimersByTime(300);
     const { request } = t.http.expectOne((r) => r.url.includes(CALCULATE));
-    expect(request.urlWithParams).toContain('justifiedDays=45');
+    expect(request.urlWithParams).not.toContain('justifiedDays');
     expect(request.urlWithParams).toContain('statementsTotal=110000');
     expect(request.urlWithParams).not.toContain('delayTo');
     expect(c.calculating()).toBe(true);
@@ -44,7 +44,6 @@ describe('PenaltyFormDialog', () => {
     c.save();
     expect(t.sent('POST', 'SupervisionPenalties/Create').request.body).toEqual({
       contractId: 12,
-      justifiedDays: 0,
       statementsTotal: null,
       delayTo: null,
       paperNumber: null,
@@ -96,7 +95,6 @@ describe('PenaltyFormDialog', () => {
     c.save();
     expect(t.sent('PUT', 'SupervisionPenalties/Update/23').request.body).toMatchObject({
       delayTo: '2026-12-01',
-      justifiedDays: 45,
       statementsTotal: 110_000,
       rowVersion: 'v1',
     });

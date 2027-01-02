@@ -7,3 +7,5 @@ export * from './models/tenders.models';
 export * from './models/documents.models';
 export * from './models/acceptance.models';
 export * from './models/monitoring.models';
+export * from './models/change-limit.models';
+export * from './models/changes.models';

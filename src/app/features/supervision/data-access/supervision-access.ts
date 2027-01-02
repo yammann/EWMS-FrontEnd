@@ -70,6 +70,9 @@ export class SupervisionAccess {
       /** المحضران والتسليم للاستثمار */
       viewAcceptances: has(AppPermission.ViewSupervisionAcceptances),
       createAcceptance: has(AppPermission.CreateSupervisionAcceptance),
+      viewChanges: has(AppPermission.ViewSupervisionContractChanges),
+      viewWarnings: has(AppPermission.ViewSupervisionWarnings),
+      createWarning: has(AppPermission.CreateSupervisionWarning),
       viewPenalties: has(AppPermission.ViewSupervisionPenalties),
       createPenalty: has(AppPermission.CreateSupervisionPenalty),
       viewEvaluations: has(AppPermission.ViewSupervisionEvaluations),

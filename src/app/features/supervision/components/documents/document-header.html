@@ -56,6 +56,8 @@
   </ul>
 }
 
+@if (can().viewLog) { <app-supervision-activity owner="document" [ownerId]="d.id" /> }
+
 @if (returning()) {
   <app-reason-dialog [heading]="signing() ? 'سحب من التوقيع' : 'إعادة إلى مسودة'" [subheading]="d.number" [hint]="undoHint()" [confirmLabel]="signing() ? 'سحب' : 'إعادة إلى مسودة'" [busy]="busy()" [error]="error()" (submitted)="returnToDraft($event)" (closed)="returning.set(false)" />
 }

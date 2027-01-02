@@ -18,7 +18,6 @@ import { FormActions } from '@shared/ui/form-actions';
 import { Modal } from '@shared/ui/modal';
 import { ToastService } from '@shared/ui/toast.service';
 import { trackRequest } from '@shared/ui/track-request';
-import { SupervisionAccess } from '../../data-access/supervision-access';
 import { SupervisionTendersService } from '../../data-access/supervision-tenders.service';
 import { SupervisionTender } from '../../data-access/supervision.models';
 import { formReady } from '../../utils/reveal-invalid';
@@ -52,6 +51,8 @@ import { hasDocuments } from '../../utils/tender-steps';
               @if (c.closesAt.touched && c.closesAt.invalid) { <small class="form-error">أدخل التاريخ والساعة</small> }
               @else if (backwards()) { <small class="form-error">نهاية التقديم بعد بدايته</small> }
               @else if (minDays()) { <small class="hint">أقل مدة بلا سبب: {{ daysAr(minDays()!) }}.</small> }</label>
+            <label class="form-field full"><span class="form-label">جهة الاستفسار ورقمها <small class="hint">(اختياري)</small></span>
+              <input autocomplete="off" formControlName="inquiryContact" maxlength="200"></label>
           </div>
           @if (askReason()) {
             <label class="form-field"><span class="form-label">سبب تقصير المدة @if (minDays() === null) { <small class="hint">(إن كانت أقصر من المعتاد)</small> }</span>
@@ -67,7 +68,6 @@ import { hasDocuments } from '../../utils/tender-steps';
 export class TenderAnnounceDialog implements OnInit {
   private service = inject(SupervisionTendersService);
   private toast = inject(ToastService);
-  private can = inject(SupervisionAccess).can;
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   tender = input.required<SupervisionTender>();
@@ -80,14 +80,15 @@ export class TenderAnnounceDialog implements OnInit {
   form = inject(FormBuilder).nonNullable.group({
     announcementNumber: '',
     receivingPlace: '',
+    inquiryContact: '',
     opensAt: ['', Validators.required],
     closesAt: ['', Validators.required],
     shortPeriodReason: '',
   });
   value = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
 
-  /** أقل مدة إعلان في إعدادات الفرع؛ null = لا يقرؤها هذا المستخدم، ويقولها الخادم إن رفض */
-  minDays = signal<number | null>(null);
+  /** أقل مدة إعلان في إعدادات الفرع، من تفاصيل العملية */
+  minDays = computed(() => this.tender().minAnnouncementDays);
   backwards = computed(() => {
     const { opensAt, closesAt } = this.value();
     return !!opensAt && !!closesAt && closesAt <= opensAt;
@@ -105,12 +106,7 @@ export class TenderAnnounceDialog implements OnInit {
   );
 
   ngOnInit() {
-    const { projectId, path } = this.tender();
-    if (hasDocuments(path) && (this.can().createTender || this.can().editTender))
-      this.service.defaults(projectId, path).subscribe({
-        next: (d) => this.minDays.set(d.minAnnouncementDays),
-        error: () => this.minDays.set(null),
-      });
+    this.form.controls.inquiryContact.reset(this.tender().inquiryContact ?? '');
   }
 
   save() {
@@ -124,6 +120,7 @@ export class TenderAnnounceDialog implements OnInit {
       opensAt: v.opensAt,
       closesAt: v.closesAt,
       receivingPlace: text(v.receivingPlace),
+      inquiryContact: v.inquiryContact.trim(),
       shortPeriodReason: this.askReason() ? text(v.shortPeriodReason) : null,
       rowVersion,
     });

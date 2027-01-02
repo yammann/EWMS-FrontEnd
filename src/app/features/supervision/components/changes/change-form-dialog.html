@@ -1,0 +1,131 @@
+<app-modal size="lg" [heading]="change() ? 'تعديل أمر التغيير' : 'أمر تغيير'" [subheading]="change()?.document?.number ?? (contract() ? contractLabel(contract()!) : '')" [busy]="saving()" (closed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="modal-body form-stack">
+      <app-alert [message]="error()" />
+      <section class="form-section">
+        <h3>الأمر</h3>
+        <div class="form-grid-2">
+          @if (!change() && !contract()) {
+            <label class="form-field full"><span class="form-label">العقد</span>
+              <app-select formControlName="contractId" [searchWith]="contracts.search" placeholder="ابحث برقم العقد أو موضوعه أو المشروع" />
+              @if (shown('contractId')) { <small class="form-error">اختر العقد</small> }</label>
+          }
+          <label class="form-field"><span class="form-label">تاريخ الأمر</span><app-date-input formControlName="documentDate" [max]="today" />
+            @if (shown('documentDate')) { <small class="form-error">أدخل تاريخ الأمر</small> }</label>
+          <label class="form-field"><span class="form-label">الرقم على الورقة <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="paperNumber" maxlength="50" dir="auto"></label>
+          <label class="form-field"><span class="form-label">جهة الطلب</span>
+            <app-select formControlName="requestedBy" placeholder="من طلب التغيير">@for (r of requesters(); track r.value) { <option [ngValue]="r.value">{{ r.name }}</option> }</app-select>
+            @if (shown('requestedBy')) { <small class="form-error">اختر جهة الطلب</small> }</label>
+          <label class="form-field full"><span class="form-label">السبب</span><textarea rows="2" formControlName="reason" maxlength="1000"></textarea>
+            @if (shown('reason')) { <small class="form-error">اكتب سبب التغيير</small> }</label>
+        </div>
+      </section>
+
+      <app-alert [message]="loadError()" retryLabel="إعادة المحاولة" (retry)="retry()" />
+      @if (loading()) { <p class="muted" role="status">جارٍ تحميل العقد…</p> }
+      @if (data(); as d) {
+        @if (!d.onlyJustifiedDays) {
+          <section class="form-section">
+            <h3>{{ d.isLumpSum ? 'مبلغ التغيير' : 'البنود' }}</h3>
+            @if (d.isLumpSum) {
+              <label class="form-field"><span class="form-label">مبلغ التغيير بعملة العقد <small class="hint">(سالب = نقص)</small></span><input autocomplete="off" type="number" step="any" formControlName="valueChange">
+                <small class="hint">قيمة العقد الآن {{ d.currentValue | amount: d.currency }}.</small></label>
+            } @else {
+              @if (d.items.length > 8) { <input autocomplete="off" #f type="search" dir="auto" placeholder="ابحث بالكود أو الوصف…" aria-label="بحث في بنود العقد" (input)="find.set(f.value)"> }
+              <div class="table-wrap lines" formArrayName="items"><table>
+                <thead><tr><th>البند</th><th>الوحدة</th><th>الكمية الآن</th><th>السعر</th><th>الزيادة (+) أو النقص (−)</th></tr></thead>
+                <tbody>
+                  @for (r of rows(); track r.item.id) {
+                    <tr>
+                      <td class="wrap"><span class="mono">{{ r.item.code }}</span> {{ r.item.description }}</td>
+                      <td>{{ r.item.unit }}</td>
+                      <td class="num">{{ r.item.currentQuantity | quantity }}</td>
+                      <td class="num nowrap">{{ r.item.unitPrice | amount: d.currency }}</td>
+                      <td><input autocomplete="off" type="number" step="any" [formControlName]="r.index" [attr.aria-label]="'تغيير كمية ' + r.item.code"></td>
+                    </tr>
+                  }
+                </tbody>
+              </table></div>
+
+              <div formArrayName="added" class="form-stack">
+                @for (line of form.controls.added.controls; track line; let i = $index) {
+                  <div class="added" [formGroupName]="i">
+                    <div class="added-head"><strong>بند جديد@if (line.controls.boqItemId.value) {<span>: {{ line.controls.code.value }} {{ line.controls.description.value }} ({{ line.controls.unit.value }})</span>}</strong>
+                      <button type="button" class="link-btn" (click)="removeAdded(i)">إزالة</button></div>
+                    @if (!line.controls.boqItemId.value) {
+                      <div class="form-grid-3">
+                        <label class="form-field"><span class="form-label">الكود</span><input autocomplete="off" formControlName="code" maxlength="50" dir="auto"></label>
+                        <label class="form-field"><span class="form-label">الوصف</span><input autocomplete="off" formControlName="description" maxlength="500" dir="auto"></label>
+                        <label class="form-field"><span class="form-label">الوحدة</span><input autocomplete="off" formControlName="unit" maxlength="30" dir="auto"></label>
+                      </div>
+                    }
+                    <div class="form-grid-3">
+                      <label class="form-field"><span class="form-label">الكمية</span><input autocomplete="off" type="number" min="0" step="any" formControlName="quantityChange">
+                        @if (line.controls.quantityChange.touched && line.controls.quantityChange.invalid) { <small class="form-error">كمية موجبة بثلاث منازل على الأكثر</small> }</label>
+                      <label class="form-field"><span class="form-label">سعر الوحدة</span><input autocomplete="off" type="number" min="0" step="any" formControlName="unitPrice">
+                        @if (line.controls.unitPrice.touched && line.controls.unitPrice.invalid) { <small class="form-error">سعر أكبر من صفر</small> }</label>
+                      <label class="form-field"><span class="form-label">تعليل السعر</span><input autocomplete="off" formControlName="priceReason" maxlength="500" dir="auto">
+                        @if (line.controls.priceReason.touched && line.controls.priceReason.invalid) { <small class="form-error">اكتب من أين السعر</small> }</label>
+                    </div>
+                  </div>
+                }
+              </div>
+              <div class="tools">
+                @if (boqChoices().length) {
+                  <app-select value="0" #b (change)="addBoq(+b.value); b.value = '0'" aria-label="بند من جدول الكميات">
+                    <option value="0">+ بند من جدول الكميات</option>
+                    @for (x of boqChoices(); track x.id) { <option [value]="x.id">{{ x.code }} — {{ x.description }}</option> }
+                  </app-select>
+                }
+                <button type="button" class="btn btn-ghost btn-sm" (click)="addManual()">+ بند يُكتب باليد</button>
+              </div>
+            }
+          </section>
+        }
+
+        <section class="form-section">
+          <h3>المدة</h3>
+          @if (d.onlyJustifiedDays) { <p class="hint">العقد مفسوخ: لا بنود ولا تمديد، وتُسجَّل الأيام المبررة وحدها.</p> }
+          <div class="form-grid-2">
+            <label class="form-field"><span class="form-label">الأثر على المدة</span>
+              <app-select formControlName="effect">
+                @if (!d.onlyJustifiedDays) { <option value="none">بلا أثر</option><option value="extend">تمديد المدة (أو تقصيرها)</option> }
+                <option value="justify">أيام تأخير مبررة</option>
+              </app-select></label>
+            @if (form.controls.effect.value !== 'none') {
+              <label class="form-field"><span class="form-label">عدد الأيام</span><input autocomplete="off" type="number" formControlName="days">
+                <small class="hint">{{ form.controls.effect.value === 'extend' ? 'أيام تقويمية تمدّد تاريخ الإنجاز؛ السالب تقصير.' : 'عدا الجمعة؛ لا تمدّد العقد وتُطرح من أيام الغرامة.' }}</small></label>
+            }
+          </div>
+        </section>
+
+        @if (previewError()) { <app-alert [message]="previewError()" /> }
+        @else if (preview(); as p) {
+          <section class="form-section" [class.stale]="previewing()" [attr.aria-busy]="previewing()">
+            <h3>بعد هذا الأمر</h3>
+            <dl class="facts">
+              <div><dt>قيمة العقد</dt><dd class="num">{{ p.valueBefore | amount: p.currency }} ← {{ p.valueAfter | amount: p.currency }}</dd></div>
+              <div><dt>المدة</dt><dd>{{ daysAr(p.durationBefore) }} ← {{ daysAr(p.durationAfter) }}</dd></div>
+            </dl>
+            <app-change-limit-bars [limit]="p.limit" [currency]="p.currency" />
+            @if (p.problem) { <app-alert [message]="p.problem" /> }
+            @for (w of p.warnings; track w) { <p class="alert alert-warning" role="status">{{ w }}</p> }
+            @if (p.needsJustification) { <p class="hint">يلزمه رفع الدراسة التبريرية في صفحة الأمر قبل إرساله.</p> }
+          </section>
+        }
+
+        @if (exceptional()) {
+          <section class="form-section">
+            <h3>القرار الاستثنائي</h3>
+            <div class="form-grid-2">
+              <label class="form-field"><span class="form-label">رقم القرار وتاريخه</span><input autocomplete="off" formControlName="exceptionalDecision" maxlength="200" dir="auto"></label>
+              <label class="form-field"><span class="form-label">تعليله</span><input autocomplete="off" formControlName="exceptionalReason" maxlength="1000" dir="auto"></label>
+            </div>
+          </section>
+        }
+      }
+      <label class="form-field"><span class="form-label">ملاحظات <small class="hint">(اختياري)</small></span><textarea rows="2" formControlName="summary" maxlength="2000"></textarea></label>
+    </div>
+    <app-form-actions [busy]="saving()" [label]="change() ? 'حفظ' : 'حفظ ومتابعة'" (dismissed)="closed.emit()" />
+  </form>
+</app-modal>

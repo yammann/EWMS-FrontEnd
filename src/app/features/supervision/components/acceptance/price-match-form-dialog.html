@@ -13,7 +13,7 @@
           <label class="form-field"><span class="form-label">الرقم على الورقة <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="paperNumber" maxlength="50" dir="auto"></label>
           <label class="form-field"><span class="form-label">تاريخ التقرير</span><app-date-input formControlName="documentDate" [max]="today" />
             @if (shown('documentDate')) { <small class="form-error">أدخل تاريخ التقرير</small> }</label>
-          @if (can().viewQuantities && form.controls.contractId.value) {
+          @if (form.controls.contractId.value) {
             <label class="form-field full"><span class="form-label">تقرير الكميات المعتمد @if (!match()) { <small class="hint">(اختياري)</small> }</span>
               @if (match()) { <app-select formControlName="quantityReportId" [searchWith]="findReports" [selectedLabel]="match()!.quantityReportNumber" placeholder="ابحث برقم المحضر" /> }
               @else {

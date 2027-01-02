@@ -7,6 +7,10 @@
   padding: 0;
   border: 0;
 }
+.question {
+  flex: 1 1 260px;
+  align-self: center;
+}
 .choice {
   display: inline-flex;
   align-items: center;

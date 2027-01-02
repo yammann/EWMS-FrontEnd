@@ -51,6 +51,10 @@ export class SupervisionContractsService {
   sign(id: number, body: SupervisionContractSignInput) {
     return this.api.put<SupervisionContract>(`${CONTRACTS}/Sign/${id}`, body);
   }
+  /** عقد بالدولار: قبل التوقيع وبعده (canSetExchangeRate) */
+  setExchangeRate(id: number, body: { usdToSypRate: number; rowVersion: string }) {
+    return this.api.put<SupervisionContract>(`${CONTRACTS}/ExchangeRate/${id}`, body);
+  }
   certify(id: number, body: SupervisionContractCertifyInput) {
     return this.api.put<SupervisionContract>(`${CONTRACTS}/Certify/${id}`, body);
   }

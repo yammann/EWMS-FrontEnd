@@ -118,14 +118,15 @@ export class DocumentFormDialog implements OnInit {
   today = localDateInput();
   sources = this.lookups.enum('documentSource');
   private allKinds = this.lookups.enum('documentKind');
-  /** ما يكفيه رأسه. إخطار الترسية من صفحة عمليته وحدها. وفي صفحة عقد لا يُعرض قرار لجنة لا تناسبه حالة العقد، ولا قرار لجنة فض في صفحة مشروع أو عقد */
+  /** ما يكفيه رأسه. إخطار الترسية من صفحة عمليته وحدها. وفي صفحة عقد ما يقبله الآن (addableDocumentKinds)، ولا قرار لجنة فض في صفحة مشروع أو عقد */
   kinds = computed(() => {
     const contract = this.contract();
     return this.allKinds().filter(
       (k) =>
         GENERAL_KINDS.includes(k.value) &&
         k.value !== DocumentKind.AwardNotice &&
-        (!contract || !ACCEPTANCE_COMMITTEES.includes(k.value) || takesKind(contract, k.value)) &&
+        // عند التعديل النوع ثابت، فلا يُصفّى
+        (!contract || !!this.doc() || contract.addableDocumentKinds.includes(k.value)) &&
         (!(contract || this.project()) || !OPENING_COMMITTEES.includes(k.value)),
     );
   });
@@ -188,9 +189,9 @@ export class DocumentFormDialog implements OnInit {
   /** فرع كل مشروع ظهر في البحث: منه موظفو نظرة المؤسسة */
   private branches = new Map<number, number>();
   findProjects: SelectSearch = (term) =>
-    this.projects.list({ search: term || null }).pipe(
-      tap(({ items }) => items.forEach((p) => this.branches.set(p.id, p.branchId))),
-      map(({ items }) =>
+    this.projects.options(term || null).pipe(
+      tap((items) => items.forEach((p) => this.branches.set(p.id, p.branchId))),
+      map((items) =>
         items.map((p) => ({
           value: p.id,
           label: projectLabel(p),

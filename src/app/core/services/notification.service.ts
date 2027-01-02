@@ -396,7 +396,11 @@ export function notificationRoute(
       !hasPermission(AppPermission.ViewSupervisionTenders)
     )
       return '/notifications';
-    const tab = SUPERVISION_TABS[n.type];
+    // «خطوة تالية» لأكثر من شيء، ومنها أمر معتمد ينتظر ملحقه: وجهته تبويب الأوامر لا الاستلام
+    const tab =
+      n.type === 'SupervisionNextStep' && n.title?.includes('ملحق')
+        ? 'changes'
+        : SUPERVISION_TABS[n.type];
     return `${supervision}/${n.relatedEntityId}${tab ? `?tab=${tab}` : ''}`;
   }
   if (n.relatedEntityType === 'ToDoList' && n.relatedEntityId)

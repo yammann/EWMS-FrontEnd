@@ -30,7 +30,7 @@ import {
 } from '../../data-access/supervision.models';
 import { ContractPicker, ContractRef, contractLabel } from '../../utils/contract-picker';
 import { MAX_PEOPLE, PersonForm, peopleValue, personForm } from '../../utils/people-form';
-import { quantityReportSearch } from '../../utils/quantity-report-search';
+import { documentPickSearch } from '../../utils/document-pick';
 import { formReady } from '../../utils/reveal-invalid';
 import { PeopleFields } from '../documents/people-fields';
 
@@ -104,7 +104,9 @@ export class MaterialFormDialog implements OnInit {
   });
 
   /** محاضر حصر العقد نفسه */
-  findReports = quantityReportSearch(this.service, () => this.form.controls.contractId.value);
+  findReports = documentPickSearch(() =>
+    this.service.quantityPick(this.form.controls.contractId.value),
+  );
 
   constructor() {
     const c = this.form.controls;

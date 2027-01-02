@@ -38,6 +38,8 @@ const SUPERVISION_KINDS: Record<string, Kind> = {
   SupervisionWarrantyEnding: { icon: 'shield', tone: 'orange' },
   SupervisionTenderStep: { icon: 'forward', tone: 'blue' },
   SupervisionTenderAlert: { icon: 'hourglass', tone: 'orange' },
+  SupervisionContractStep: { icon: 'timer', tone: 'orange' },
+  SupervisionContractorWarning: { icon: 'warning', tone: 'orange' },
 };
 
 /** أيقونة ولون الإشعار حسب نوعه */

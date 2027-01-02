@@ -86,6 +86,8 @@ export const tenderForm = () =>
     ]),
     offerValidityDays: whole(0, 365),
     paymentTerms: text(1000),
+    scope: text(2000),
+    inquiryContact: text(200),
     docsPassScore: score(MAX_SCORE),
     technicalPassScore: score(MAX_SCORE),
     technicalWeightPercent: score(100),

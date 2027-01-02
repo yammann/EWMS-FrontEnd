@@ -14,6 +14,7 @@ const CONTRACT = {
   number: '15',
   title: 'الأعمال المدنية',
   status: 3,
+  addableDocumentKinds: [1, 3, 12],
 } as unknown as SupervisionContract;
 const LISTS = {
   documentKind: [
@@ -204,14 +205,15 @@ describe('DocumentFormDialog', () => {
   });
 
   it('قرار اللجنة لا يُعرض لعقد لا تناسبه حالته', () => {
-    const kinds = (status: number) => {
-      const { c } = open({ contract: { ...CONTRACT, status, projectStatus: 1 } });
+    // الأنواع المتاحة لهذا العقد يحسبها الخادم من حالته
+    const kinds = (addableDocumentKinds: number[]) => {
+      const { c } = open({ contract: { ...CONTRACT, addableDocumentKinds } });
       const values = c.kinds().map((k) => k.value);
       TestBed.resetTestingModule();
       return values;
     };
-    expect(kinds(4)).not.toContain(40);
-    expect(kinds(5)).toContain(40);
+    expect(kinds([3, 12])).not.toContain(40);
+    expect(kinds([12, 40])).toContain(40);
   });
 
   it('ورق الأرشيف يلزمه ملخص غير فارغ', () => {

@@ -15,7 +15,7 @@ import {
   SupervisionDocument,
   SupervisionProject,
 } from '../../data-access/supervision.models';
-import { documentLink, isProjectOpen, takesDocuments } from '../../utils/document-kinds';
+import { documentLink } from '../../utils/document-kinds';
 import { orgBranches } from '../../utils/org-branches';
 import { PagedList } from '../../utils/paged-list';
 import { SupervisionChip } from '../common/supervision-chip';
@@ -70,12 +70,7 @@ export class DocumentsList {
   signing = DocumentStatus.PendingSignatures;
   scoped = computed(() => !!(this.project() || this.contract()));
   adding = signal(false);
-  canAdd = computed(() => {
-    const [project, contract] = [this.project(), this.contract()];
-    if (!this.can().createDocument) return false;
-    if (contract) return takesDocuments(contract);
-    return !!project && isProjectOpen(project.status);
-  });
+  canAdd = computed(() => !!(this.contract() ?? this.project())?.canAddDocument);
 
   search = signal('');
   kind = signal(0);

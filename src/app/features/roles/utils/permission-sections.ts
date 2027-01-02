@@ -338,6 +338,26 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
         ],
       },
       {
+        key: 'supervision-changes',
+        title: 'أوامر التغيير وملاحق العقود',
+        names: [
+          'ViewSupervisionContractChanges',
+          'CreateSupervisionContractChange',
+          'EditSupervisionContractChange',
+          'DeleteSupervisionContractChange',
+        ],
+      },
+      {
+        key: 'supervision-warnings',
+        title: 'إنذارات المقاولين',
+        names: [
+          'ViewSupervisionWarnings',
+          'CreateSupervisionWarning',
+          'EditSupervisionWarning',
+          'DeleteSupervisionWarning',
+        ],
+      },
+      {
         key: 'supervision-guarantees',
         title: 'تأمينات العقود وكفالاتها',
         names: [
@@ -664,6 +684,8 @@ export const PERMISSION_SECTIONS: PermissionSectionDef[] = [
           'ExportSupervisionProjectsReport',
           'ExportSupervisionVisitsReport',
           'ExportSupervisionFindingsReport',
+          'ExportSupervisionChangesReport',
+          'ExportSupervisionWarningsReport',
         ],
       },
       {

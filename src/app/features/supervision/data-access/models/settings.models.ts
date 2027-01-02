@@ -1,3 +1,5 @@
+import { SupervisionContractorWarnings } from './change-limit.models';
+
 /** فرع الإشراف الهندسي — الشروط والمهل، الأفرع التنفيذية، والمقاولون (نسخة من DTOs الباكاند EngineeringSupervision) */
 
 /** الشروط المالية والمدد (النسب مئوية: 1 = ‎1%). الشكل نفسه في إعدادات الفرع وفي العقد، إدخالاً وعرضاً. penaltyDoublesEveryDays فارغ = لا تتضاعف الغرامة؛ maxDelayDays فارغ = بلا حد. */
@@ -40,6 +42,8 @@ export interface SupervisionSettings {
   staleProjectDays: number;
   /** مهلة إدخال نتائج الزيارة بعد العودة، ثم يُذكَّر بها */
   visitEntryDays: number;
+  /** مهلة بدء المقاول بالعمل بعد المباشرة */
+  contractorStartDays: number;
   guaranteeFirstAlertDays: number;
   guaranteeSecondAlertDays: number;
   contracting: SupervisionContractingSettings;
@@ -55,6 +59,7 @@ export interface SupervisionSettingsInput {
   terms: SupervisionTerms;
   staleProjectDays: number;
   visitEntryDays: number;
+  contractorStartDays: number;
   guaranteeFirstAlertDays: number;
   guaranteeSecondAlertDays: number;
   /** فارغ = تبقى كما هي */
@@ -90,6 +95,8 @@ export interface SupervisionContractor {
   kindName: string;
   name: string;
   companyName: string | null;
+  /** إنذاراته المعتمدة من كل الأفرع، لمن يملك عرض الإنذارات؛ null = لا إنذار أو لا صلاحية */
+  warningLetters: SupervisionContractorWarnings | null;
   nationalId: string | null;
   phone: string | null;
   address: string | null;
@@ -139,6 +146,8 @@ export interface SupervisionContractorBrief {
   id: number;
   name: string;
   companyName: string | null;
+  /** إنذاراته المعتمدة من كل الأفرع، لمن يملك عرض الإنذارات؛ null = لا إنذار أو لا صلاحية */
+  warningLetters: SupervisionContractorWarnings | null;
   kind: number;
   kindName: string;
   status: number;

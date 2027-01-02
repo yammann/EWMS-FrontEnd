@@ -30,7 +30,7 @@ const SIGNATURES = [
 ];
 
 describe('SignaturesPanel', () => {
-  function open(over: Partial<SupervisionDocument> = {}, image: string | null = 'data:x') {
+  function open(over: Partial<SupervisionDocument> = {}, hasSignature = true) {
     const t = supervisionTest();
     const doc = {
       status: 2,
@@ -41,7 +41,7 @@ describe('SignaturesPanel', () => {
       ...over,
     };
     const view = t.create(SignaturesPanel, { doc });
-    t.answer('Auth/Signature', { image });
+    t.answer('Auth/Me', { hasSignature });
     view.fixture.detectChanges();
     const states = () => [...view.el.querySelectorAll('.steps > li')].map((li) => li.className);
     return { ...t, ...view, states };
@@ -109,7 +109,7 @@ describe('SignaturesPanel', () => {
   });
 
   it('من لا توقيع محفوظ له يُنبَّه قبل قراره', () => {
-    expect(open({}, null).text()).toContain('لا توقيع محفوظ لك');
+    expect(open({}, false).text()).toContain('لا توقيع محفوظ لك');
   });
 
   it('المرفوضة: تقف عند خطوة الرفض، بلا نموذج قرار', () => {

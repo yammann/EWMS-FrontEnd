@@ -28,6 +28,7 @@ import { BidFormDialog } from '../../components/tenders/bid-form-dialog';
 import { BidsTable } from '../../components/tenders/bids-table';
 import { ComplaintsList } from '../../components/tenders/complaints-list';
 import { SessionFormDialog } from '../../components/tenders/session-form-dialog';
+import { ExchangeRateDialog } from '../../components/contracts/exchange-rate-dialog';
 import { TenderAnnounceDialog } from '../../components/tenders/tender-announce-dialog';
 import { TenderExtendDialog } from '../../components/tenders/tender-extend-dialog';
 import { TenderPapers } from '../../components/tenders/tender-papers';
@@ -39,6 +40,7 @@ import {
   TenderReasonAction,
 } from '../../data-access/supervision-tenders.service';
 import {
+  Currency,
   DocumentKind,
   SupervisionBid,
   SupervisionDocument,
@@ -142,6 +144,7 @@ const STEPS = {
     SupervisionChip,
     SupervisionTermsFacts,
     TenderAnnounceDialog,
+    ExchangeRateDialog,
     TenderExtendDialog,
     TenderPapers,
     TenderSecretDialog,
@@ -272,9 +275,26 @@ export class TenderPage {
       );
   }
 
+  /** عملية بالدولار: نافذة بسعر الصرف بدل سؤال التأكيد */
+  rating = signal(false);
+
+  contractWithRate(t: SupervisionTender, rate: number | null) {
+    this.page.act(
+      'contract',
+      this.service.createContract(t.id, t.rowVersion, rate),
+      'أُنشئ العقد قيد الإعداد',
+      (contract) => this.router.navigate(['/supervision/contracts', contract.id]),
+    );
+  }
+
   private async createContract() {
     const t = this.page.record();
     if (!t) return;
+    if (t.currency === Currency.Usd) {
+      this.page.actionError.set('');
+      this.rating.set(true);
+      return;
+    }
     const sure = await this.confirm.ask(
       `يُنشأ عقد قيد الإعداد مع ${t.winnerName} بشروط العملية وأسعار عرضه، وتُراجَع بياناته قبل توقيعه. إنشاء العقد؟`,
       'إنشاء العقد',

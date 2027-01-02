@@ -13,7 +13,7 @@ import {
   SupervisionContract,
   SupervisionQuantityReport,
 } from '../../data-access/supervision.models';
-import { documentLink, takesDocuments } from '../../utils/document-kinds';
+import { documentLink } from '../../utils/document-kinds';
 import { orgBranches } from '../../utils/org-branches';
 import { PagedList } from '../../utils/paged-list';
 import { PercentPipe } from '../../utils/supervision-format';
@@ -63,10 +63,7 @@ export class QuantitiesList {
   link = documentLink;
   readonly survey = DocumentKind.QuantitySurvey;
   adding = signal(false);
-  canAdd = computed(() => {
-    const contract = this.contract();
-    return !!contract && this.can().createQuantities && takesDocuments(contract);
-  });
+  canAdd = computed(() => !!this.contract()?.canAddQuantityReport);
 
   search = signal('');
   kind = signal(0);

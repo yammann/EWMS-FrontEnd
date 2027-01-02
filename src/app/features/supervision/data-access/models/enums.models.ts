@@ -2,6 +2,8 @@
 
 /** مفاتيح القوائم الثابتة في SupervisionLookups/Enums */
 export type SupervisionEnumKey =
+  | 'changeRequester'
+  | 'warningReason'
   | 'projectStatus'
   | 'workType'
   | 'currency'
@@ -81,7 +83,13 @@ export const SupervisionOwner = {
 } as const;
 export type SupervisionOwner = (typeof SupervisionOwner)[keyof typeof SupervisionOwner];
 
-export const AttachmentKind = { SignedScan: 1, FieldPhoto: 2, Letter: 3, Other: 4 } as const;
+export const AttachmentKind = {
+  SignedScan: 1,
+  FieldPhoto: 2,
+  Letter: 3,
+  Other: 4,
+  Justification: 5,
+} as const;
 
 /** 6 غير مستعمل في الباكاند (محجوز). من 23 فما فوق وثائق الاستلام والتعاقد: تُوقَّع إلكترونياً */
 export const DocumentKind = {
@@ -96,6 +104,9 @@ export const DocumentKind = {
   DailyReport: 10,
   MeetingMinutes: 11,
   OtherPaper: 12,
+  ContractChange: 20,
+  ContractAnnex: 21,
+  ContractorWarning: 22,
   Penalty: 23,
   Evaluation: 24,
   ProvisionalCommittee: 40,

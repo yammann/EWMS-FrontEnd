@@ -131,9 +131,10 @@ describe('DocumentPrintPage', () => {
       { phase: 3, phaseName: 'المالي', bids: [bidSample({ price: 900, rank: 1 })] },
       { members: [...committeeMembers, organizer, added] },
     );
+    s.currency = 2;
     t.answer('SupervisionDocuments/Print/62', printFixture(s.document));
     t.answer('SupervisionTenderSessions/Get/62', s);
-    t.answer('SupervisionTenders/Get/5', tenderSample({ currency: 2 }));
+    t.answer('SupervisionTenders/Get/5', tenderSample());
     fixture.detectChanges();
     expect(text()).toContain('900 ل.س');
     expect(el.querySelector('.head')!.textContent).toContain('Ministry of Defense');
@@ -151,9 +152,6 @@ describe('DocumentPrintPage', () => {
     const { fixture, el, text } = t.create(DocumentPrintPage);
     const { document } = awardSample({}, { id: 64, kind: 64, kindName: 'إخطار بالترسية' });
     t.answer('SupervisionDocuments/Print/64', printFixture(document));
-    t.http
-      .expectOne((r) => r.url.endsWith('SupervisionTenders/Get/5'))
-      .flush(null, { status: 403, statusText: 'Forbidden' });
     fixture.detectChanges();
     expect(el.querySelector('h1')!.textContent).toContain('إخطار بالترسية');
     expect(text()).toMatch(/السيد \/ السادة …/);

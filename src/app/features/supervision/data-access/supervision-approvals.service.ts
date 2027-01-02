@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { query } from '@core/http/query';
+import { User } from '@core/models/ewms.models';
 import { PagedResult } from '@core/models/paged-result.model';
 import { ApiService } from '@core/services/api.service';
 import {
@@ -19,9 +20,9 @@ export class SupervisionApprovalsService {
       '/SupervisionApprovals/Pending' + query(filter),
     );
   }
-  /** صورة توقيعي المحفوظة (ManageMySignature)؛ null = لم أحفظ توقيعاً */
-  savedSignature() {
-    return this.api.get<{ image: string | null }>('/Auth/Signature');
+  /** حسابي، ومنه هل حفظت توقيعاً؛ متاح لكل مستخدم */
+  me() {
+    return this.api.get<User>('/Auth/Me');
   }
   decide(signatureId: number, body: SupervisionDecisionInput) {
     return this.api.put<SupervisionDocument>(`/SupervisionApprovals/Decide/${signatureId}`, body);

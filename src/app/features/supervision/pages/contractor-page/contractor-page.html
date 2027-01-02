@@ -46,6 +46,10 @@
         @if (c.rating; as r) {
           <div><dt>التقييم</dt><dd>{{ r.averageGradeName }} <span class="num">({{ r.averagePercent | percent:1 }})</span><span class="sub">من {{ cardsAr(r.count) }}. آخرها {{ r.lastDate | date:'yyyy/MM/dd' }}: {{ r.lastGradeName }}، والتوصية {{ r.lastRecommendationName }}</span></dd></div>
         }
+        @if (c.warningLetters; as w) {
+          <div><dt>الإنذارات (كل الأفرع)</dt><dd class="num">{{ w.count }}<span class="sub">آخرها {{ w.lastDate | date:'yyyy/MM/dd' }}: {{ w.lastReasonName }}</span>
+            @for (r of w.reasons; track r.reason) { <span class="sub">{{ r.reasonName }}: {{ r.count }}</span> }</dd></div>
+        }
         <div><dt>العنوان</dt><dd>{{ c.address || '—' }}</dd></div>
         @if (c.notes) { <div class="wide"><dt>ملاحظات</dt><dd>{{ c.notes }}</dd></div> }
       </dl>
@@ -53,6 +57,12 @@
     </section>
 
     @if (can().viewContracts && c.contractsCount) { <app-contracts-list [heading]="can().orgWide ? 'عقوده' : 'عقوده في فرعي'" [contractorId]="c.id" /> }
+    @if (can().viewWarnings && c.warningLetters) {
+      <section class="warnings-section">
+        <h2>{{ can().orgWide ? 'إنذاراته' : 'إنذاراته في فرعي' }}</h2>
+        <app-warnings-list [contractorId]="c.id" />
+      </section>
+    }
     <app-supervision-attachments [ownerType]="owner" [ownerId]="c.id" [canWrite]="c.canEdit" />
     @if (can().viewLog) { <app-supervision-activity owner="contractor" [ownerId]="c.id" /> }
 

@@ -33,6 +33,7 @@ import {
 } from '../../data-access/supervision.models';
 import { PagedRows } from '../../utils/paged-rows';
 import { formReady } from '../../utils/reveal-invalid';
+import { isProjectOpen } from '../../utils/document-kinds';
 import { projectLabel, QuantityPipe } from '../../utils/supervision-format';
 import { CriterionForm, criterionForm, tenderForm, tenderItemForm } from '../../utils/tender-form';
 import { hasDocuments, hasTechnical } from '../../utils/tender-steps';
@@ -140,13 +141,13 @@ export class TenderFormPage {
 
   projectLabel = projectLabel;
   findProjects = (term: string) =>
-    this.projects.list({ search: term || null }).pipe(
-      map(({ items }) =>
+    this.projects.options(term || null).pipe(
+      map((items) =>
         items.map((p) => ({
           value: p.id,
           label: projectLabel(p),
-          disabled: !p.canAddTender,
-          hint: p.canAddTender ? null : `المشروع ${p.statusName}`,
+          disabled: !isProjectOpen(p.status),
+          hint: isProjectOpen(p.status) ? null : `المشروع ${p.statusName}`,
         })),
       ),
     );
@@ -255,6 +256,8 @@ export class TenderFormPage {
       offerValidityDays: v.offerValidityDays,
       terms: termsValue(this.form.controls.terms),
       paymentTerms: text(v.paymentTerms),
+      scope: text(v.scope),
+      inquiryContact: text(v.inquiryContact),
       docsPassScore: documented ? v.docsPassScore : null,
       technicalPassScore: technical ? v.technicalPassScore : null,
       technicalWeightPercent: technical ? v.technicalWeightPercent : null,
@@ -285,6 +288,8 @@ export class TenderFormPage {
       initialGuaranteeAmount: t.initialGuaranteeAmount,
       offerValidityDays: t.offerValidityDays,
       paymentTerms: t.paymentTerms ?? '',
+      scope: t.scope ?? '',
+      inquiryContact: t.inquiryContact ?? '',
       docsPassScore: hasDocuments(t.path) ? t.docsPassScore : null,
       technicalPassScore: t.technicalPassScore,
       technicalWeightPercent: t.technicalWeightPercent,

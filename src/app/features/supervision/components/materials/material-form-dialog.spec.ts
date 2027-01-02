@@ -42,9 +42,6 @@ describe('MaterialFormDialog', () => {
     const { create, http } = supervisionTest();
     const { c } = create(MaterialFormDialog, { report: materialFixture() });
     c.findReports('P04').subscribe();
-    const url = http.expectOne((r) => r.url.startsWith('/api/SupervisionQuantityReports/GetAll'))
-      .request.urlWithParams;
-    expect(url).toContain('contractId=12');
-    expect(url).toContain('search=P04');
+    http.expectOne('/api/SupervisionQuantityReports/Pick/12');
   });
 });

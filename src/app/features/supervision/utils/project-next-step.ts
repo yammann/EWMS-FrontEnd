@@ -207,6 +207,13 @@ function closingStep(source: NextSource): NextStep {
         ? { action: { label: 'الكفالات', ...projectPage(p, 'guarantees') } }
         : { who: holder('البتّ في الكفالات') }),
     };
+  // عقوده كلها ملغاة: لا يُكمَل مشروع لم يُنفَّذ فيه عقد
+  if (p.executedContractsCount === 0)
+    return newContract(
+      p,
+      'أضف عقداً للمشروع',
+      'لا يُكمَل المشروع قبل استلام عقد نهائياً أو فسخه. وإن لم يُنفَّذ فيه عقد فيُلغى.',
+    );
   if (p.status === ProjectStatus.Suspended)
     return { title: 'المشروع معلّق', note: 'يُستأنف أولاً، ثم يُكمل.' };
   return {

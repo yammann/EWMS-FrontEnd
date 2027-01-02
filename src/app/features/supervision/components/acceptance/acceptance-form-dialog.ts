@@ -10,25 +10,25 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { map, merge } from 'rxjs';
+import { merge } from 'rxjs';
 import { monthsAr } from '@core/utils/arabic-count';
-import { dayText, localDateInput } from '@core/utils/format';
+import { localDateInput } from '@core/utils/format';
 import { Alert } from '@shared/ui/alert';
 import { DateInput } from '@shared/ui/date-input';
 import { FormActions } from '@shared/ui/form-actions';
 import { Modal } from '@shared/ui/modal';
-import { SearchSelect, SelectOption, SelectSearch } from '@shared/ui/search-select';
+import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { ToastService } from '@shared/ui/toast.service';
 import { trackRequest } from '@shared/ui/track-request';
 import { SupervisionAcceptancesService } from '../../data-access/supervision-acceptances.service';
 import { SupervisionAccess } from '../../data-access/supervision-access';
-import { SupervisionDocumentsService } from '../../data-access/supervision-documents.service';
 import { SupervisionLookupsService } from '../../data-access/supervision-lookups.service';
 import {
   AcceptanceResult,
   DocumentKind,
   SupervisionAcceptance,
 } from '../../data-access/supervision.models';
+import { documentPickSearch } from '../../utils/document-pick';
 import { addMonths } from '../../utils/add-months';
 import { ContractPicker, ContractRef, contractLabel } from '../../utils/contract-picker';
 import { ACCEPTANCE_KINDS, takesKind } from '../../utils/document-kinds';
@@ -50,7 +50,6 @@ import { formReady } from '../../utils/reveal-invalid';
 })
 export class AcceptanceFormDialog implements OnInit {
   private service = inject(SupervisionAcceptancesService);
-  private documents = inject(SupervisionDocumentsService);
   private lookups = inject(SupervisionLookupsService);
   private toast = inject(ToastService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -107,22 +106,12 @@ export class AcceptanceFormDialog implements OnInit {
   });
 
   /** قرارات تشكيل لجنة هذا النوع على العقد نفسه */
-  findCommittees: SelectSearch = (term) =>
-    this.documents
-      .list({
-        search: term || null,
-        contractId: this.form.controls.contractId.value,
-        kind: this.final() ? DocumentKind.FinalCommittee : DocumentKind.ProvisionalCommittee,
-      })
-      .pipe(
-        map(({ items }) =>
-          items.map((d) => ({
-            value: d.id,
-            label: d.number,
-            hint: `${dayText(d.documentDate)}، ${d.statusName}`,
-          })),
-        ),
-      );
+  findCommittees = documentPickSearch(() =>
+    this.service.committees(
+      this.form.controls.contractId.value,
+      this.final() ? DocumentKind.FinalAcceptance : DocumentKind.ProvisionalAcceptance,
+    ),
+  );
 
   constructor() {
     const c = this.form.controls;

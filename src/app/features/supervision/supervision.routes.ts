@@ -24,6 +24,19 @@ export const SUPERVISION_PRINT_ROUTES: Routes = [
       import('./pages/visit-print-page/visit-print-page').then((m) => m.VisitPrintPage),
   },
   {
+    path: 'supervision/tenders/announcement/:id',
+    canActivate: [permissionGuard],
+    data: {
+      permission: AppPermission.ViewSupervisionTenders,
+      back: '/supervision/tenders',
+      noPreload: true,
+    },
+    loadComponent: () =>
+      import('./pages/announcement-print-page/announcement-print-page').then(
+        (m) => m.AnnouncementPrintPage,
+      ),
+  },
+  {
     path: 'supervision/print/:id',
     canActivate: [permissionGuard],
     data: {
@@ -316,6 +329,33 @@ export const SUPERVISION_ROUTES: Routes = [
           back: '/supervision/acceptances',
         },
         loadComponent: () => import('./pages/penalty-page/penalty-page').then((m) => m.PenaltyPage),
+      },
+      {
+        path: 'contract-changes/:id',
+        canActivate: [permissionGuard],
+        data: {
+          anyPermission: [AppPermission.ViewSupervisionContractChanges, ...SUPERVISION_SIGN],
+          back: '/supervision/contracts',
+        },
+        loadComponent: () => import('./pages/change-page/change-page').then((m) => m.ChangePage),
+      },
+      {
+        path: 'contract-annexes/:id',
+        canActivate: [permissionGuard],
+        data: {
+          anyPermission: [AppPermission.ViewSupervisionContractChanges, ...SUPERVISION_SIGN],
+          back: '/supervision/contracts',
+        },
+        loadComponent: () => import('./pages/annex-page/annex-page').then((m) => m.AnnexPage),
+      },
+      {
+        path: 'warnings/:id',
+        canActivate: [permissionGuard],
+        data: {
+          anyPermission: [AppPermission.ViewSupervisionWarnings, ...SUPERVISION_SIGN],
+          back: '/supervision/contracts',
+        },
+        loadComponent: () => import('./pages/warning-page/warning-page').then((m) => m.WarningPage),
       },
       {
         path: 'approvals',

@@ -67,6 +67,8 @@ export interface SupervisionProject {
   openTendersCount: number;
   /** كفالات محجوزة لم يُقرَّر أمرها، ومنها تأمينات عروض التعاقد (تمنع الإكمال) */
   heldGuaranteesCount: number;
+  /** عقود مستلمة نهائياً أو مفسوخة: لا يُكمَل المشروع بلا واحد منها */
+  executedContractsCount: number;
   /** رقم نسخة جدول الكميات المعمول بها؛ null = لا جدول */
   currentBoqId: number | null;
   currentBoqVersion: number | null;
@@ -89,6 +91,18 @@ export interface SupervisionProject {
   canImportBoq: boolean;
   canAddContract: boolean;
   canAddTender: boolean;
+  /** وثيقة للمشروع كله أو لأحد عقوده */
+  canAddDocument: boolean;
+}
+
+/** مشروع في قائمة اختيار أو فلتر (Options): أول 50 بالكود، والبحث في الخادم */
+export interface SupervisionProjectOption {
+  id: number;
+  code: string;
+  name: string;
+  branchId: number;
+  status: number;
+  statusName: string;
 }
 
 export interface SupervisionProjectFilter {

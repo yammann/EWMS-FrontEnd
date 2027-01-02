@@ -33,6 +33,11 @@
               <input autocomplete="off" type="number" min="1" max="3650" formControlName="maxDurationDays">
               @if (shown(c.maxDurationDays)) { <small class="form-error">عدد أيام صحيح بين 1 و3650</small> }
               @else { <small class="hint">يُنبَّه إلى كل عرض مدته أطول منها.</small> }</label>
+            <label class="form-field full"><span class="form-label">نطاق الأعمال <small class="hint">(اختياري)</small></span>
+              <textarea rows="3" formControlName="scope" maxlength="2000"></textarea>
+              <small class="hint">يُطبع في الإعلان، ويُنسخ إلى العقد.</small></label>
+            <label class="form-field full"><span class="form-label">جهة الاستفسار ورقمها <small class="hint">(اختياري)</small></span>
+              <input autocomplete="off" formControlName="inquiryContact" maxlength="200"></label>
             <label class="form-field full"><span class="form-label">المبررات @if (documented()) { <small class="hint">(اختياري)</small> }</span>
               <textarea rows="3" formControlName="justification" maxlength="2000"></textarea>
               @if (!documented()) { <small class="hint">مبرر الشراء المباشر أو سند التراضي. لا يُعتمد الطلب بلا مبرر.</small> }</label>

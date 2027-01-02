@@ -16,6 +16,11 @@ import {
   SupervisionPriceMatchesService,
   SupervisionQualityService,
 } from '../../data-access/supervision-acceptances.service';
+import {
+  SupervisionAnnexesService,
+  SupervisionChangesService,
+  SupervisionWarningsService,
+} from '../../data-access/supervision-changes.service';
 import { SupervisionDocumentsService } from '../../data-access/supervision-documents.service';
 import { SupervisionLookupsService } from '../../data-access/supervision-lookups.service';
 import { SupervisionReportsService } from '../../data-access/supervision-reports.service';
@@ -44,6 +49,7 @@ import {
   qualityPaper,
   surveyPaper,
 } from '../../utils/acceptance-papers';
+import { annexPaper, changePaper, warningPaper } from '../../utils/change-papers';
 import { FindingPhotosList } from '../../utils/finding-photos-list';
 import {
   Paper,
@@ -58,7 +64,6 @@ import {
 } from '../../utils/paper';
 import { AmountPipe } from '../../utils/supervision-format';
 import {
-  awardOfNotice,
   awardPaper,
   noticePaper,
   openingCommitteePaper,
@@ -89,6 +94,9 @@ export class DocumentPrintPage {
   private handovers = inject(SupervisionHandoversService);
   private penalties = inject(SupervisionPenaltiesService);
   private evaluations = inject(SupervisionEvaluationsService);
+  private changes = inject(SupervisionChangesService);
+  private annexes = inject(SupervisionAnnexesService);
+  private warnings = inject(SupervisionWarningsService);
   private tenders = inject(SupervisionTendersService);
   private sessions = inject(SupervisionTenderSessionsService);
   private awards = inject(SupervisionTenderAwardsService);
@@ -176,6 +184,12 @@ export class DocumentPrintPage {
           );
       case DocumentKind.InvestmentHandover:
         return this.handovers.get(id).pipe(map((r) => handoverPaper(print, r)));
+      case DocumentKind.ContractChange:
+        return this.changes.get(id).pipe(map((r) => changePaper(print, r)));
+      case DocumentKind.ContractAnnex:
+        return this.annexes.get(id).pipe(map((r) => annexPaper(print, r)));
+      case DocumentKind.ContractorWarning:
+        return this.warnings.get(id).pipe(map((r) => warningPaper(print, r)));
       case DocumentKind.Penalty:
         return this.penalties.get(id).pipe(map((r) => penaltyPaper(print, r)));
       case DocumentKind.Evaluation:
@@ -208,14 +222,13 @@ export class DocumentPrintPage {
     );
   }
 
-  /** الفائز وقيمة ترسيته من كتاب الترسية الذي يخطر به */
+  /** الفائز وقيمته مع الوثيقة؛ وسعر عرضه من كتاب الترسية لمن يراه، فيُذكر ما تم التفاوض عليه */
   private notice(print: SupervisionDocumentPrint): Observable<Paper> {
-    return this.tender(print).pipe(
-      switchMap((tender) => {
-        const award = tender && awardOfNotice(print, tender.papers);
-        return award ? this.awards.get(award).pipe(catchError(() => of(null))) : of(null);
-      }),
-      map((award) => noticePaper(print, award)),
+    const award = print.document.tender?.award;
+    if (!award) return of(noticePaper(print));
+    return this.awards.get(award.documentId).pipe(
+      map((a) => noticePaper(print, a.offerPrice !== null && a.offerPrice !== a.value)),
+      catchError(() => of(noticePaper(print))),
     );
   }
 

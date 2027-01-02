@@ -1,3 +1,4 @@
+import { SupervisionChangeLimit, SupervisionWarningSuggestion } from './change-limit.models';
 import { SupervisionTerms } from './settings.models';
 
 /** فرع الإشراف الهندسي — العقود وبنودها ومتابعتها، والكفالات (نسخة من DTOs الباكاند EngineeringSupervision) */
@@ -45,6 +46,9 @@ export interface SupervisionContractItem {
   quantity: number;
   unitPrice: number;
   total: number;
+  /** زيادة أوامر التغيير المعتمدة ونقصها؛ وtotal من الكمية الآن. بند أضافه أمر: quantity = 0 */
+  quantityChange: number;
+  currentQuantity: number;
   /** كمية البند في الجدول، وما تعاقدت عليه منه عقود أخرى في المشروع */
   boqQuantity: number | null;
   otherContractsQuantity: number | null;
@@ -75,8 +79,21 @@ export interface SupervisionContract {
   currency: number;
   currencyName: string;
   usdToSypRate: number | null;
-  /** القيمة الأصلية */
+  /** القيمة والمدة الأصليتان دائماً؛ والمعمول بهما current… */
   value: number;
+  /** أثر أوامر التغيير المعتمدة */
+  changesValue: number;
+  currentValue: number;
+  extensionDays: number;
+  currentDurationDays: number;
+  justifiedDays: number;
+  /** الإنجاز بالمدة الأصلية؛ وplannedEndDate بعد التمديد */
+  originalEndDate: string | null;
+  changeLimit: SupervisionChangeLimit;
+  canAddChange: boolean;
+  canAddWarning: boolean;
+  /** لمن يملك إضافة الإنذارات */
+  suggestedWarnings: SupervisionWarningSuggestion[];
   contractDate: string | null;
   certifiedDate: string | null;
   durationDays: number;
@@ -121,6 +138,15 @@ export interface SupervisionContract {
   canCancel: boolean;
   canTerminate: boolean;
   canAddGuarantee: boolean;
+  /** عقد بالدولار غير مفسوخ ولا ملغى ومشروعه مفتوح: سعر صرفه يُكتب قبل التوقيع وبعده */
+  canSetExchangeRate: boolean;
+  /** أعلام الإضافة من الصلاحية وحالة المشروع ومرحلة العقد معاً */
+  canAddDocument: boolean;
+  /** أنواع الوثائق العامة التي يقبلها هذا العقد الآن */
+  addableDocumentKinds: number[];
+  canAddVisit: boolean;
+  canAddQuantityReport: boolean;
+  canAddMaterialReport: boolean;
 }
 
 export interface SupervisionContractFilter {
@@ -252,6 +278,11 @@ export interface SupervisionGuaranteeFilter {
   bidId?: number | null;
   /** المحجوزة التي تنتهي خلال هذا العدد من الأيام (والمنتهية) */
   expiringWithinDays?: number | null;
+  currency?: number | null;
+  /** للمحجوزة: انتهت الحاجة إليها (عقد مستلم نهائياً، أو عرض خرج من المنافسة) */
+  releasable?: boolean | null;
+  /** للمحجوزة: انتهت مدتها */
+  expired?: boolean | null;
   page?: number | null;
   pageSize?: number | null;
 }

@@ -18,12 +18,18 @@ import { PageTabs } from '../../components/common/page-tabs';
 import { ProgressAxis } from '../../components/common/progress-axis';
 import { ProjectChain } from '../../components/common/project-chain';
 import { AcceptanceSteps } from '../../components/acceptance/acceptance-steps';
+import { ChangeFormDialog } from '../../components/changes/change-form-dialog';
+import { ChangesList } from '../../components/changes/changes-list';
+import { ChangeLimitBars } from '../../components/changes/limit-bars';
+import { WarningFormDialog } from '../../components/changes/warning-form-dialog';
+import { WarningsList } from '../../components/changes/warnings-list';
 import { SupervisionAttachments } from '../../components/common/supervision-attachments';
 import { SupervisionChip } from '../../components/common/supervision-chip';
 import { SupervisionTermsFacts } from '../../components/common/terms-facts';
 import { ContractChecklist } from '../../components/contracts/contract-checklist';
 import { ContractDateDialog } from '../../components/contracts/contract-date-dialog';
 import { DocumentFormDialog } from '../../components/documents/document-form-dialog';
+import { ExchangeRateDialog } from '../../components/contracts/exchange-rate-dialog';
 import { DocumentsList } from '../../components/documents/documents-list';
 import { FindingsList } from '../../components/findings/findings-list';
 import { GuaranteesList } from '../../components/guarantees/guarantees-list';
@@ -97,10 +103,16 @@ const REASONS: Record<
     AmountPipe,
     QuantityPipe,
     AcceptanceSteps,
+    ChangeFormDialog,
+    ChangeLimitBars,
+    ChangesList,
+    WarningFormDialog,
+    WarningsList,
     ContractChecklist,
     ContractDateDialog,
     DocumentFormDialog,
     DocumentsList,
+    ExchangeRateDialog,
     FindingsList,
     MaterialsList,
     QuantitiesList,
@@ -145,9 +157,13 @@ export class ContractPage {
   dating = signal<'sign' | 'certify' | null>(null);
   asking = signal<ContractReasonAction | null>(null);
   importing = signal(false);
+  rating = signal(false);
   /** إضافة أمر المباشرة من سطر «الخطوة التالية» */
   commencing = signal(false);
   readonly commencement = DocumentKind.Commencement;
+  /** أمر تغيير أو إنذار من رأس الصفحة */
+  adding = signal<'change' | 'warning' | null>(null);
+  presetReason = signal(0);
 
   page = new RecordPage<SupervisionContract>({
     fetch: (id) => this.service.get(id),
@@ -168,6 +184,8 @@ export class ContractPage {
           ...(this.can().viewQuantities ? [{ id: 'quantities', label: 'الكميات المنفذة' }] : []),
           ...(this.can().viewMaterials ? [{ id: 'materials', label: 'مطابقة المواد' }] : []),
           ...(this.can().viewDocuments ? [{ id: 'documents', label: 'الوثائق' }] : []),
+          ...(this.can().viewChanges ? [{ id: 'changes', label: 'أوامر التغيير' }] : []),
+          ...(this.can().viewWarnings ? [{ id: 'warnings', label: 'الإنذارات' }] : []),
           ...(takesAcceptance(this.page.record()!)
             ? [{ id: 'acceptance', label: 'الاستلام' }]
             : []),
@@ -182,7 +200,7 @@ export class ContractPage {
   over(item: SupervisionContractItem) {
     return (
       item.boqQuantity !== null &&
-      item.quantity + (item.otherContractsQuantity ?? 0) > item.boqQuantity
+      item.currentQuantity + (item.otherContractsQuantity ?? 0) > item.boqQuantity
     );
   }
 
@@ -197,9 +215,37 @@ export class ContractPage {
     void this.router.navigate(documentLink(doc));
   }
 
+  warn(reason: number) {
+    this.presetReason.set(reason);
+    this.adding.set('warning');
+  }
+
+  added(doc: SupervisionDocument) {
+    this.adding.set(null);
+    void this.router.navigate(documentLink(doc));
+  }
+
   dated(contract: SupervisionContract) {
     this.dating.set(null);
     this.page.show(contract);
+  }
+
+  openRate() {
+    this.page.actionError.set('');
+    this.rating.set(true);
+  }
+
+  saveRate(c: SupervisionContract, rate: number | null) {
+    if (rate === null) return;
+    this.page.act(
+      'rate',
+      this.service.setExchangeRate(c.id, { usdToSypRate: rate, rowVersion: c.rowVersion }),
+      'حُفظ سعر الصرف',
+      (contract) => {
+        this.rating.set(false);
+        this.page.show(contract);
+      },
+    );
   }
 
   ask(action: ContractReasonAction) {

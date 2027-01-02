@@ -1,3 +1,5 @@
+import { SupervisionContractLimit } from './change-limit.models';
+
 /** فرع الإشراف الهندسي — متابعة التعاقد: اللوحة، والمعاملات المنتظرة، والمؤشرات (نسخة من DTOs الباكاند EngineeringSupervision) */
 
 export interface SupervisionStageCount {
@@ -128,6 +130,9 @@ export interface SupervisionContractingDashboard {
   deadlinesTotal: number;
   overdueDeadlines: number;
   guarantees: SupervisionGuaranteeSummary[];
+  /** خمسون على الأكثر */
+  changeLimits: SupervisionContractLimit[];
+  changeLimitsTotal: number;
 }
 
 export interface SupervisionIndicatorItem {

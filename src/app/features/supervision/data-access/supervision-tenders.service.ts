@@ -28,6 +28,7 @@ import {
   SupervisionTenderSecretValueInput,
   SupervisionTenderSession,
   SupervisionTenderSessionInput,
+  SupervisionDocumentPick,
 } from './supervision.models';
 
 const TENDERS = '/SupervisionTenders';
@@ -84,8 +85,11 @@ export class SupervisionTendersService {
     return this.api.post<SupervisionTender>(`${TENDERS}/Retender/${id}`, { rowVersion });
   }
   /** يعيد العقد، قيد الإعداد */
-  createContract(id: number, rowVersion: string) {
-    return this.api.post<SupervisionContract>(`${TENDERS}/CreateContract/${id}`, { rowVersion });
+  createContract(id: number, rowVersion: string, usdToSypRate: number | null = null) {
+    return this.api.post<SupervisionContract>(`${TENDERS}/CreateContract/${id}`, {
+      rowVersion,
+      usdToSypRate,
+    });
   }
   /** ملف البنود المطروحة: للمقاولين، ولاستيراد الأسعار بعد تعبئته */
   exportItems(id: number) {
@@ -134,6 +138,11 @@ export class SupervisionTenderSessionsService extends SupervisionKindService<
   SupervisionTenderSessionInput
 > {
   protected readonly base = '/SupervisionTenderSessions';
+
+  /** قرارات لجنة مرحلة العملية الجارية؛ الافتراضي منها ما يسري اليوم */
+  committees(tenderId: number) {
+    return this.api.get<SupervisionDocumentPick[]>(`${this.base}/Committees/${tenderId}`);
+  }
 }
 
 /** كتب اعتماد الترسية (63) */

@@ -68,6 +68,26 @@
     } @else { <app-empty-state>لا مواعيد فائتة ولا قادمة خلال هذه المدة.</app-empty-state> }
   </section>
 
+  @if (d.changeLimits.length) {
+    <section class="panel">
+      <div class="panel-heading"><div><h2>عقود بلغت حد أوامر التغيير أو اقتربت منه <span class="count">({{ d.changeLimitsTotal }})</span></h2>
+        <p>العقود القائمة.@if (d.changeLimitsTotal > d.changeLimits.length) {<span> تُعرض أول {{ d.changeLimits.length }}.</span>}</p></div></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>العقد</th><th>المشروع</th><th>القيمة الأصلية</th><th>ما بلغه</th></tr></thead>
+        <tbody>
+          @for (x of d.changeLimits; track x.contractId) {
+            <tr>
+              <td class="wrap">@if (can().viewContracts) { <a class="number" [routerLink]="['/supervision/contracts', x.contractId]">{{ x.contractNumber || x.contractTitle }}</a> } @else { <span class="cell-strong">{{ x.contractNumber || x.contractTitle }}</span> }<span class="sub">{{ x.contractorName }}</span></td>
+              <td class="wrap">{{ x.projectName }}<span class="sub mono">{{ x.projectCode }}</span></td>
+              <td class="num nowrap">{{ x.value | amount }}<span class="sub">{{ x.currencyName }}</span></td>
+              <td class="wrap"><span [class.late]="x.limit.isOver" [class.soon]="!x.limit.isOver">{{ x.notice }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table></div>
+    </section>
+  }
+
   <section class="panel">
     <div class="panel-heading"><div><h2>التأمينات المحجوزة</h2><p>كل عملة في سطرها.</p></div></div>
     @if (guarantees().length) {
@@ -79,7 +99,7 @@
               <td>@if (can().viewGuarantees) { <a class="number" routerLink="/supervision/contracts" [queryParams]="g.query">{{ g.kindName }}</a> } @else { <span class="cell-strong">{{ g.kindName }}</span> }
                 <span class="sub">{{ g.currencyName }}</span></td>
               @for (a of g.amounts; track a.key) {
-                <td class="num nowrap">@if (a.count) { <strong [class]="a.tone">{{ a.count }}</strong><span class="sub">{{ a.amount | amount:g.currency }}</span> } @else { <span class="muted">—</span> }</td>
+                <td class="num nowrap">@if (a.count) { @if (can().viewGuarantees) { <a class="number" routerLink="/supervision/contracts" [queryParams]="a.query"><strong [class]="a.tone">{{ a.count }}</strong></a> } @else { <strong [class]="a.tone">{{ a.count }}</strong> }<span class="sub">{{ a.amount | amount:g.currency }}</span> } @else { <span class="muted">—</span> }</td>
               }
             </tr>
           }

@@ -65,6 +65,12 @@ export interface SupervisionPrintSignature {
 
 /** ما تشترك فيه مطبوعات الإشراف كلها؛ وتفاصيل النوع من صفحته */
 export interface SupervisionDocumentPrint {
+  /** مرحلة العقد يوم تاريخ الوثيقة لا اليوم؛ null لوثيقة بلا عقد */
+  contractStatusAtDate: number | null;
+  contractStatusAtDateName: string | null;
+  /** مدة العقد وإنجازه في تاريخ الوثيقة، بلا تمديد جاء بعدها */
+  durationDaysAtDate: number | null;
+  plannedEndAtDate: string | null;
   document: SupervisionDocument;
   /** فرع الإشراف في الترويسة */
   branchName: string;
@@ -248,8 +254,6 @@ export interface SupervisionPenalty extends SupervisionPenaltyCalculation {
 
 export interface SupervisionPenaltyTerms {
   contractId: number;
-  /** أيام مبررة عدا أيام الجمعة */
-  justifiedDays: number;
   /** مجموع الكشوف النهائية بعملة العقد إن عُرف */
   statementsTotal?: number | null;
   /** لعقد مفسوخ لم يُسجَّل انتهاء أعماله وحده */

@@ -109,7 +109,7 @@ describe('regional study track', () => {
     expect(dialog.form.controls.competentDepartmentId.value).toBe(5);
     expect(dialog.managers().map((m) => m.id)).toEqual([21]);
     expect(dialog.form.controls.projectManagerUserId.value).toBe(21);
-    dialog.form.controls.studyDeadline.setValue('2026-12-31');
+    dialog.form.controls.studyDeadline.setValue('2099-12-31');
     dialog.save();
     const service = TestBed.inject(StudyDocumentsService) as unknown as {
       create: ReturnType<typeof vi.fn>;

@@ -10,18 +10,16 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { map } from 'rxjs';
 import { orEmpty } from '@core/http/or-empty';
-import { dayText, localDateInput, localDateTimeInput } from '@core/utils/format';
+import { localDateInput, localDateTimeInput } from '@core/utils/format';
 import { Alert } from '@shared/ui/alert';
 import { DateInput } from '@shared/ui/date-input';
 import { FormActions } from '@shared/ui/form-actions';
 import { Modal } from '@shared/ui/modal';
-import { SearchSelect, SelectOption, SelectSearch } from '@shared/ui/search-select';
+import { SearchSelect, SelectOption } from '@shared/ui/search-select';
 import { ToastService } from '@shared/ui/toast.service';
 import { trackRequest } from '@shared/ui/track-request';
 import { SupervisionAccess } from '../../data-access/supervision-access';
-import { SupervisionDocumentsService } from '../../data-access/supervision-documents.service';
 import { SupervisionLookupsService } from '../../data-access/supervision-lookups.service';
 import { SupervisionTenderSessionsService } from '../../data-access/supervision-tenders.service';
 import {
@@ -32,6 +30,7 @@ import {
   SupervisionTenderSession,
   TenderPhase,
 } from '../../data-access/supervision.models';
+import { documentPickSearch } from '../../utils/document-pick';
 import { MAX_MEMBERS, PersonForm, memberForm, membersValue } from '../../utils/people-form';
 import { formReady } from '../../utils/reveal-invalid';
 import { AmountPipe } from '../../utils/supervision-format';
@@ -68,7 +67,6 @@ const FAILURE = -1;
 })
 export class SessionFormDialog implements OnInit {
   private service = inject(SupervisionTenderSessionsService);
-  private documents = inject(SupervisionDocumentsService);
   private lookups = inject(SupervisionLookupsService);
   private toast = inject(ToastService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -87,6 +85,13 @@ export class SessionFormDialog implements OnInit {
   readonly complementary = [CommitteeRole.Complementary];
   readonly undecided = UNDECIDED;
   readonly failure = FAILURE;
+  readonly questions = [
+    {
+      name: 'openedInOrder',
+      label: 'فُضّت العروض المالية بالتسلسل وأشّر رئيس اللجنة على المفتوح منها',
+    },
+    { name: 'pricesVerified', label: 'تحققت اللجنة من النتائج الحسابية' },
+  ] as const;
   today = localDateInput();
   now = localDateTimeInput();
 
@@ -132,6 +137,9 @@ export class SessionFormDialog implements OnInit {
     countMatches: new FormControl(false, { nonNullable: true }),
     noBanned: new FormControl(false, { nonNullable: true }),
     noKinship: new FormControl(false, { nonNullable: true }),
+    /** null = لم تُجب اللجنة بعد: لا يمنع الإرسال */
+    openedInOrder: new FormControl<boolean | null>(null),
+    pricesVerified: new FormControl<boolean | null>(null),
     recommended: new FormControl(UNDECIDED, { nonNullable: true }),
     isUnanimous: new FormControl<boolean | null>(null),
     summary: new FormControl('', { nonNullable: true }),
@@ -145,24 +153,19 @@ export class SessionFormDialog implements OnInit {
       failure: this.financial() && v.recommended === FAILURE,
       recommended: this.financial() && v.recommended > 0,
       unanimous: v.isUnanimous,
-      declared: v.countMatches && v.noBanned && v.noKinship,
+      openedInOrder: v.openedInOrder,
+      pricesVerified: v.pricesVerified,
+      declared:
+        v.countMatches &&
+        v.noBanned &&
+        v.noKinship &&
+        (!this.financial() || (v.openedInOrder !== false && v.pricesVerified !== false)),
       late: !!v.heldAt && !!v.documentDate && v.documentDate < v.heldAt.slice(0, 10),
     };
   });
 
   /** قرارات لجنة هذه المرحلة في الفرع */
-  findCommittees: SelectSearch = (term) =>
-    this.documents
-      .list({ search: term || null, kind: this.committeeKind(), branchId: this.branchId() })
-      .pipe(
-        map(({ items }) =>
-          items.map((d) => ({
-            value: d.id,
-            label: d.number,
-            hint: `${d.statusName}، من ${dayText(d.documentDate)}${d.validUntil ? ` إلى ${dayText(d.validUntil)}` : ''}`,
-          })),
-        ),
-      );
+  findCommittees = documentPickSearch(() => this.service.committees(this.tenderId()));
 
   constructor() {
     const { recommended, summary } = this.form.controls;
@@ -188,6 +191,8 @@ export class SessionFormDialog implements OnInit {
         countMatches: s.countMatches,
         noBanned: s.noBanned,
         noKinship: s.noKinship,
+        openedInOrder: s.openedInOrder,
+        pricesVerified: s.pricesVerified,
         recommended: s.recommendedBidId ?? (this.financial() && d.summary ? FAILURE : UNDECIDED),
         isUnanimous: s.isUnanimous,
         summary: d.summary ?? '',
@@ -216,7 +221,7 @@ export class SessionFormDialog implements OnInit {
     const text = (value: string) => value.trim() || null;
     const financial = this.financial();
     const body = {
-      tenderId: s?.document.tender?.id ?? this.tender()!.id,
+      tenderId: this.tenderId(),
       paperNumber: text(v.paperNumber),
       documentDate: v.documentDate,
       summary: text(v.summary),
@@ -227,6 +232,8 @@ export class SessionFormDialog implements OnInit {
       countMatches: v.countMatches,
       noBanned: v.noBanned,
       noKinship: v.noKinship,
+      openedInOrder: financial ? v.openedInOrder : null,
+      pricesVerified: financial ? v.pricesVerified : null,
       recommendedBidId: financial && v.recommended > 0 ? v.recommended : null,
       isUnanimous: financial && v.recommended !== UNDECIDED ? v.isUnanimous : null,
       members: membersValue(this.form.controls.members),
@@ -240,18 +247,15 @@ export class SessionFormDialog implements OnInit {
   }
 
   private checkCommittee() {
-    if (!this.can().viewDocuments) return;
-    this.documents
-      .list({
-        kind: this.committeeKind(),
-        branchId: this.branchId(),
-        validNow: true,
-        pageSize: 1,
-      })
-      .subscribe({
-        next: ({ totalCount }) => this.noCommittee.set(!totalCount),
-        // يقولها الخادم عند الحفظ
-        error: () => undefined,
-      });
+    this.service.committees(this.tenderId()).subscribe({
+      // الافتراضي منها ما يسري اليوم
+      next: (list) => this.noCommittee.set(!list.some((d) => d.isDefault)),
+      // يقولها الخادم عند الحفظ
+      error: () => undefined,
+    });
+  }
+
+  private tenderId() {
+    return this.session()?.document.tender?.id ?? this.tender()!.id;
   }
 }

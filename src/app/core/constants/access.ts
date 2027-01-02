@@ -352,6 +352,14 @@ export const AppPermission = {
   EditSupervisionAcceptance: 'EditSupervisionAcceptance',
   DeleteSupervisionAcceptance: 'DeleteSupervisionAcceptance',
   // غرامات التأخير
+  ViewSupervisionContractChanges: 'ViewSupervisionContractChanges',
+  CreateSupervisionContractChange: 'CreateSupervisionContractChange',
+  EditSupervisionContractChange: 'EditSupervisionContractChange',
+  DeleteSupervisionContractChange: 'DeleteSupervisionContractChange',
+  ViewSupervisionWarnings: 'ViewSupervisionWarnings',
+  CreateSupervisionWarning: 'CreateSupervisionWarning',
+  EditSupervisionWarning: 'EditSupervisionWarning',
+  DeleteSupervisionWarning: 'DeleteSupervisionWarning',
   ViewSupervisionPenalties: 'ViewSupervisionPenalties',
   CreateSupervisionPenalty: 'CreateSupervisionPenalty',
   EditSupervisionPenalty: 'EditSupervisionPenalty',
@@ -402,6 +410,8 @@ export const AppPermission = {
   ExportSupervisionProjectsReport: 'ExportSupervisionProjectsReport',
   ExportSupervisionVisitsReport: 'ExportSupervisionVisitsReport',
   ExportSupervisionFindingsReport: 'ExportSupervisionFindingsReport',
+  ExportSupervisionChangesReport: 'ExportSupervisionChangesReport',
+  ExportSupervisionWarningsReport: 'ExportSupervisionWarningsReport',
 } as const;
 
 export type AppPermissionName = (typeof AppPermission)[keyof typeof AppPermission];
@@ -545,6 +555,8 @@ export const REPORT_ACCESS: readonly AppPermissionName[] = [
   AppPermission.ExportSupervisionProjectsReport,
   AppPermission.ExportSupervisionVisitsReport,
   AppPermission.ExportSupervisionFindingsReport,
+  AppPermission.ExportSupervisionChangesReport,
+  AppPermission.ExportSupervisionWarningsReport,
 ];
 /** إعدادات الدراسات (أفرع الدراسات والمرفقات والاختصاصات والجهات المستفيدة): لمن يدير القوائم — العرض وحده للنماذج */
 export const MANAGE_STUDY_LOOKUPS: readonly AppPermissionName[] = [
@@ -612,6 +624,8 @@ export const SUPERVISION_PROJECTS_PAGE: readonly AppPermissionName[] = [
 ];
 /** صفحة «العقود» بتبويبيها: العقود، والكفالات */
 export const SUPERVISION_CONTRACTS_PAGE: readonly AppPermissionName[] = [
+  AppPermission.ViewSupervisionContractChanges,
+  AppPermission.ViewSupervisionWarnings,
   AppPermission.ViewSupervisionContracts,
   AppPermission.ViewSupervisionGuarantees,
 ];
@@ -622,6 +636,8 @@ export const SUPERVISION_VISITS_VIEW: readonly AppPermissionName[] = [
 ];
 /** ملف الوثائق: كل نوع بصلاحية عرضه (سياسة AnySupervisionDocumentView) */
 export const SUPERVISION_DOCUMENTS_VIEW: readonly AppPermissionName[] = [
+  AppPermission.ViewSupervisionContractChanges,
+  AppPermission.ViewSupervisionWarnings,
   AppPermission.ViewSupervisionDocuments,
   AppPermission.ViewSupervisionVisits,
   AppPermission.ViewSupervisionQuantities,
@@ -658,9 +674,11 @@ export const SUPERVISION_DOCUMENT_READ: readonly AppPermissionName[] = [
   ...SUPERVISION_DOCUMENTS_VIEW,
   ...SUPERVISION_SIGN,
 ];
-/** خطوات استلام عقد: لمن يرى العقد أو أي وثيقة منها (سياسة AnySupervisionAcceptanceProgress) */
+/** خطوات استلام عقد: كل من يصله إشعار وجهته العقد (سياسة AnySupervisionAcceptanceProgress) */
 export const SUPERVISION_ACCEPTANCE_PROGRESS: readonly AppPermissionName[] = [
   AppPermission.ViewSupervisionContracts,
+  AppPermission.ViewSupervisionContractChanges,
+  AppPermission.ViewSupervisionWarnings,
   AppPermission.ViewSupervisionDocuments,
   AppPermission.ViewSupervisionQuantities,
   AppPermission.ViewSupervisionMaterials,
@@ -669,6 +687,21 @@ export const SUPERVISION_ACCEPTANCE_PROGRESS: readonly AppPermissionName[] = [
   AppPermission.ViewSupervisionAcceptances,
   AppPermission.ViewSupervisionPenalties,
   AppPermission.ViewSupervisionEvaluations,
+  AppPermission.CreateSupervisionDocument,
+  AppPermission.CreateSupervisionQuantityReport,
+  AppPermission.CreateSupervisionMaterialReport,
+  AppPermission.CreateSupervisionQualityReport,
+  AppPermission.CreateSupervisionPriceMatch,
+  AppPermission.CreateSupervisionAcceptance,
+  AppPermission.CreateSupervisionPenalty,
+  AppPermission.CreateSupervisionEvaluation,
+  AppPermission.CreateSupervisionContractChange,
+  AppPermission.CreateSupervisionWarning,
+  AppPermission.EditSupervisionContract,
+  AppPermission.EditSupervisionVisit,
+  AppPermission.DecideSupervisionGuarantee,
+  AppPermission.ChangeSupervisionContractorStatus,
+  ...SUPERVISION_SIGN,
 ];
 /** إعدادات الإشراف بتبويبيها: الشروط والمهل، والأفرع التنفيذية */
 export const SUPERVISION_SETTINGS_PAGE: readonly AppPermissionName[] = [
@@ -682,5 +715,7 @@ export const SUPERVISION_ANY_VIEW: readonly AppPermissionName[] = [
   AppPermission.ViewSupervisionContractors,
   AppPermission.ViewSupervisionGuarantees,
   AppPermission.EnterSupervisionVisitResults,
+  AppPermission.ViewSupervisionContractingDashboard,
+  AppPermission.ViewSupervisionIndicators,
   ...SUPERVISION_DOCUMENT_READ,
 ];

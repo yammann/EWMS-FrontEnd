@@ -9,8 +9,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { AppPermission } from '@core/constants/access';
-import { AuthService } from '@core/services/auth.service';
 import { countAr } from '@core/utils/arabic-count';
 import { Icon } from '@shared/ui/icon';
 import { SupervisionApprovalsService } from '../../data-access/supervision-approvals.service';
@@ -85,7 +83,6 @@ const MAX_HOLDERS = 3;
 })
 export class SignaturesPanel {
   private service = inject(SupervisionApprovalsService);
-  private auth = inject(AuthService);
 
   doc = input.required<SupervisionDocument>();
   /** بعد حفظ قراري: التوقيع الذي قرّرت عليه */
@@ -103,12 +100,12 @@ export class SignaturesPanel {
   savedSignature = signal<boolean | null>(null);
 
   constructor() {
-    // من لا يملك «توقيعي المحفوظ» لا يُعرف حاله، فلا يُقال له شيء
+    // تنبيه لا يمنع التوقيع: من لا توقيع محفوظاً له يبقى مربعه فارغاً في الورقة
     effect(() => {
-      if (!this.mine() || !this.auth.hasPermission(AppPermission.ManageMySignature)) return;
+      if (!this.mine()) return;
       untracked(() =>
-        this.service.savedSignature().subscribe({
-          next: ({ image }) => this.savedSignature.set(!!image),
+        this.service.me().subscribe({
+          next: ({ hasSignature }) => this.savedSignature.set(hasSignature ?? null),
           error: () => undefined,
         }),
       );

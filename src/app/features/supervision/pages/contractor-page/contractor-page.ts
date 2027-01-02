@@ -9,6 +9,7 @@ import { ConfirmService } from '@shared/ui/confirm.service';
 import { DeleteActionContent } from '@shared/ui/delete-action-content';
 import { EmptyState } from '@shared/ui/empty-state';
 import { Icon } from '@shared/ui/icon';
+import { WarningsList } from '../../components/changes/warnings-list';
 import { SupervisionActivity } from '../../components/common/supervision-activity';
 import { SupervisionAttachments } from '../../components/common/supervision-attachments';
 import { SupervisionChip } from '../../components/common/supervision-chip';
@@ -53,6 +54,7 @@ const cardsAr = (n: number) =>
     ContractorFormDialog,
     ContractorStatusDialog,
     ContractsList,
+    WarningsList,
   ],
   templateUrl: './contractor-page.html',
   styleUrls: [

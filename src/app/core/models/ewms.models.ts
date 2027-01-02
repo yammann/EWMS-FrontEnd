@@ -81,4 +81,6 @@ export interface User {
   /** الدخول موقوف مؤقتاً حتى (UTC) بعد محاولات خاطئة متكررة — null إن لم يكن مقفلاً الآن */
   lockedUntil?: string | null;
   createdAt: string;
+  /** له توقيع محفوظ؛ يعيده Auth/Me وحده */
+  hasSignature?: boolean | null;
 }

@@ -45,7 +45,7 @@
               @if (c.contractDate) { <span class="sub">وُقّع {{ c.contractDate | date:'yyyy/MM/dd' }}</span> }</td>
             @if (!projectId()) { <td class="wrap">{{ c.projectName }}<span class="sub mono">{{ c.projectCode }}</span></td> }
             @if (!contractorId()) { <td class="wrap">{{ c.contractorName }}@if (c.contractorCompany) { <span class="sub">{{ c.contractorCompany }}</span> }</td> }
-            <td class="num nowrap">{{ c.value | amount:c.currency }}</td>
+            <td class="num nowrap">{{ c.currentValue | amount:c.currency }}</td>
             <td>
               @if (c.commencementDate) {
                 <app-progress-axis compact [elapsed]="c.followUp.elapsedPercent" [progress]="c.followUp.progressPercent" [measured]="c.followUp.progressIsMeasured" />

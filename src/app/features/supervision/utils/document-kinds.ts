@@ -60,6 +60,9 @@ const PAGES: Record<number, string> = {
   [DocumentKind.MaterialMatch]: '/supervision/materials',
   [DocumentKind.QualityReport]: '/supervision/quality-reports',
   [DocumentKind.PriceMatch]: '/supervision/price-matches',
+  [DocumentKind.ContractChange]: '/supervision/contract-changes',
+  [DocumentKind.ContractAnnex]: '/supervision/contract-annexes',
+  [DocumentKind.ContractorWarning]: '/supervision/warnings',
   [DocumentKind.Penalty]: '/supervision/penalties',
   [DocumentKind.InvestmentHandover]: '/supervision/investment-handovers',
   [DocumentKind.Evaluation]: '/supervision/evaluations',
@@ -80,8 +83,8 @@ export const isProjectOpen = (status: number) =>
   status === ProjectStatus.Running || status === ProjectStatus.Suspended;
 
 /**
- * العقد يقبل وثائق ميدانية: موقّع (ولو انتهى أمره) ومشروعه مفتوح. محسوبة هنا لأن الخادم لا يعيد بعدُ علماً لها
- * (canAddDocument وأخواته مطلوبة منه).
+ * العقد يقبل وثائق ميدانية: موقّع (ولو انتهى أمره) ومشروعه مفتوح. لتعطيل ما لا يقبل في قائمة اختيار العقد؛
+ * أما أزرار الإضافة فمن أعلام الخادم (canAddDocument وأخواته).
  */
 export const takesDocuments = (contract: Pick<SupervisionContract, 'status' | 'projectStatus'>) =>
   isProjectOpen(contract.projectStatus) &&
@@ -92,6 +95,15 @@ const { WorksEnded, ProvisionallyAccepted, FinallyAccepted, Running, Terminated 
 const SETTLING = [WorksEnded, ProvisionallyAccepted, Terminated];
 /** حالات العقد التي تُضاف فيها كل وثيقة استلام (SupervisionDocumentRules.StageProblem في الخادم، وله الكلمة الأخيرة) */
 const STAGES: Record<number, readonly number[]> = {
+  // المفسوخ تُسجَّل له أيامه المبررة وحدها
+  [DocumentKind.ContractChange]: [Running, WorksEnded, Terminated],
+  [DocumentKind.ContractorWarning]: [
+    ContractStatus.AwaitingCertification,
+    ContractStatus.AwaitingCommencement,
+    Running,
+    WorksEnded,
+    ProvisionallyAccepted,
+  ],
   [DocumentKind.ProvisionalCommittee]: [WorksEnded],
   [DocumentKind.ProvisionalAcceptance]: [WorksEnded],
   [DocumentKind.QualityReport]: SETTLING,

@@ -1,3 +1,5 @@
+import { AppPermission } from '@core/constants/access';
+import { AuthService } from '@core/services/auth.service';
 import { Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -47,7 +49,7 @@ const CHOICES = [
       <div class="foot">
         <button type="submit" class="btn" [class.btn-danger]="decision() === rejected" appAction="save" [busy]="saving()" busyLabel="جارٍ الحفظ…">{{ decision() === rejected ? 'رفض الوثيقة' : 'توقيع' }}</button>
         @if (decision() === rejected) { <small class="hint">يتوقف التوقيع وتعود الوثيقة إلى من أعدّها.</small> }
-        @else if (savedSignature() === false) { <small class="hint">لا توقيع محفوظ لك، فيبقى مربعك فارغاً في الورقة المطبوعة. <a routerLink="/profile">أضف توقيعك</a></small> }
+        @else if (savedSignature() === false) { <small class="hint">لا توقيع محفوظ لك، فيبقى مربعك فارغاً في الورقة المطبوعة. @if (canManageSignature) { <a routerLink="/profile">أضف توقيعك</a> }</small> }
         @else { <small class="hint">يُحفظ مع القرار اسمك وتوقيعك الحالي.</small> }
       </div>
     </form>`,
@@ -67,10 +69,11 @@ export class DecisionForm {
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   signature = input.required<SupervisionSignature>();
-  /** null = غير معروف (لا يملك صلاحية توقيعه المحفوظ) */
+  /** null = لم يُعرف بعد */
   savedSignature = input<boolean | null>(null);
   decided = output<SupervisionDocument>();
 
+  readonly canManageSignature = inject(AuthService).hasPermission(AppPermission.ManageMySignature);
   readonly choices = CHOICES;
   readonly rejected = Decision.Rejected;
   saving = signal(false);

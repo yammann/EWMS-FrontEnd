@@ -39,20 +39,15 @@ const INSPECTED =
   'قامت اللجنة بالكشف على أعمال المشروع والتحقق من حالة الأعمال المنفذة، وكانت نتيجة الكشف كما يلي:';
 const net = new NetPipe();
 
-/** مرحلة العقد يوم الوثيقة: حالة اليوم تتقدم بعدها، فمن بعد كتاب الانتهاء «انتهت الأعمال» أياً كان ما تلاها */
-const stageThen = ({ document: d, endOfWorksDate }: SupervisionDocumentPrint) =>
-  endOfWorksDate && day(d.documentDate) >= day(endOfWorksDate)
-    ? 'انتهت الأعمال'
-    : d.contract?.statusName;
-
 /** تاريخا المباشرة والانتهاء والمدة ومرحلة العقد */
 const scheduleFields = (p: SupervisionDocumentPrint): PaperField[] => {
   const c = p.document.contract;
   return [
     field('تاريخ المباشرة بالأعمال', day(c?.commencementDate)),
-    field('المدة العقدية للمشروع', c ? daysAr(c.durationDays) : ''),
-    field('تاريخ الانتهاء العقدي للمشروع', day(c?.plannedEndDate)),
-    field('مرحلة المشروع', stageThen(p)),
+    // كما كانت يوم الوثيقة: تمديدٌ جاء بعدها لا يغيّر ورقتها
+    field('المدة العقدية للمشروع', c ? daysAr(p.durationDaysAtDate ?? c.currentDurationDays) : ''),
+    field('تاريخ الانتهاء العقدي للمشروع', day(p.plannedEndAtDate ?? c?.plannedEndDate)),
+    field('مرحلة المشروع', p.contractStatusAtDateName),
   ];
 };
 
@@ -496,7 +491,10 @@ export function evaluationPaper(p: SupervisionDocumentPrint, r: SupervisionEvalu
       field('اسم المقاول', c?.contractorName),
       field('كود المشروع', p.document.projectCode),
       field('العقد', c ? contractLabel(c) : ''),
-      field('مدة التنفيذ', period(c?.commencementDate, c?.actualEndDate ?? c?.plannedEndDate)),
+      field(
+        'مدة التنفيذ',
+        period(c?.commencementDate, c?.actualEndDate ?? p.plannedEndAtDate ?? c?.plannedEndDate),
+      ),
       field('مهندس الموقع', r.siteEngineerName),
       field('المهندس المشرف على القطاع', r.supervisingEngineerName),
     ],

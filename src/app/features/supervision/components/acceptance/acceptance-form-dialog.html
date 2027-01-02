@@ -17,7 +17,7 @@
           <label class="form-field"><span class="form-label">الرقم على الورقة <small class="hint">(اختياري)</small></span><input autocomplete="off" formControlName="paperNumber" maxlength="50" dir="auto"></label>
           <label class="form-field"><span class="form-label">تاريخ المحضر</span><app-date-input formControlName="documentDate" [max]="today" />
             @if (shown('documentDate')) { <small class="form-error">أدخل تاريخ المحضر</small> }</label>
-          @if (can().viewDocuments && form.controls.contractId.value) {
+          @if (form.controls.contractId.value) {
             <label class="form-field full"><span class="form-label">قرار تشكيل اللجنة @if (!record()) { <small class="hint">(اختياري)</small> }</span>
               @if (record()) { <app-select formControlName="committeeDocumentId" [searchWith]="findCommittees" [selectedLabel]="record()!.committeeNumber" placeholder="ابحث برقم القرار" /> }
               @else { <app-select formControlName="committeeDocumentId" [searchWith]="findCommittees" emptyOption="آخر قرار للعقد" [emptyValue]="null" placeholder="ابحث برقم القرار" /> }

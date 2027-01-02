@@ -19,8 +19,15 @@ export class AcceptanceList<T extends { document: SupervisionDocument }> {
   readonly hasFilter = computed(() => Object.values(this.filter()).some((v) => v !== null));
   readonly list: PagedList<T>;
 
-  constructor(service: Pick<SupervisionKindService<T, never>, 'list'>) {
-    this.list = new PagedList<T>({ filter: this.filter, fetch: (q) => service.list(q) });
+  /** `scope` = ما يحصر القائمة من خارج فلاترها (عقد صفحته)، ولا يمسحه «مسح الفلاتر» */
+  constructor(
+    service: Pick<SupervisionKindService<T, never>, 'list'>,
+    scope: () => object = () => ({}),
+  ) {
+    this.list = new PagedList<T>({
+      filter: () => ({ ...this.filter(), ...scope() }),
+      fetch: (q) => service.list(q),
+    });
   }
 
   clear() {

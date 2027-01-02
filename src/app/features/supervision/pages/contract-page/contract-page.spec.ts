@@ -24,7 +24,23 @@ const CONTRACT = {
   closingReason: null,
   currency: 1,
   value: 150,
+  changesValue: 0,
+  currentValue: 150,
   durationDays: 90,
+  extensionDays: 0,
+  currentDurationDays: 90,
+  justifiedDays: 0,
+  changeLimit: {
+    limitPercent: 25,
+    limitValue: 37.5,
+    increases: 0,
+    increasePercent: 0,
+    decreases: 0,
+    decreasePercent: 0,
+    isNear: false,
+    isOver: false,
+  },
+  suggestedWarnings: [] as object[],
   contractDate: null,
   certifiedDate: null,
   commencementDate: null,
@@ -47,6 +63,8 @@ const CONTRACT = {
       description: 'كابل',
       unit: 'م',
       quantity: 30,
+      quantityChange: 0,
+      currentQuantity: 30,
       unitPrice: 5,
       total: 150,
       boqQuantity: 40,
@@ -76,6 +94,20 @@ describe('ContractPage', () => {
     expect(text()).toContain('أكبر من كمية جدول الكميات: 1');
     expect(text()).toContain('معفى');
     expect(el.querySelector('td.num.late')!.textContent).toContain('30');
+  });
+
+  it('بعد أوامر التغيير: المعمول به مع الأصلي بجانبه، والإنذار المقترح بزرّه', () => {
+    const { text, button } = open({
+      changesValue: 30,
+      currentValue: 180,
+      extensionDays: 10,
+      currentDurationDays: 100,
+      suggestedWarnings: [{ reason: 1, reasonName: 'تأخر في التنفيذ', why: 'فاتت مدته' }],
+    });
+    expect(text()).toContain('180');
+    expect(text()).toContain('الأصلية 150');
+    expect(text()).toContain('الأصلية 90 يوماً');
+    expect(button('إعداد إنذار')).toBeDefined();
   });
 
   it('records signing with its number and date', () => {

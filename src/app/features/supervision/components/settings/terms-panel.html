@@ -38,6 +38,11 @@
             @if (form.controls.visitEntryDays.touched && form.controls.visitEntryDays.invalid) { <small class="form-error">عدد أيام صحيح بين 1 و60</small> }
             @else { <small class="hint">بعدها يُذكَّر المهندس بإدخالها.</small> }
           </label>
+          <label class="form-field"><span class="form-label">مهلة بدء المقاول بعد المباشرة (يوم)</span>
+            <input autocomplete="off" type="number" min="1" max="90" formControlName="contractorStartDays">
+            @if (form.controls.contractorStartDays.touched && form.controls.contractorStartDays.invalid) { <small class="form-error">عدد أيام صحيح بين 1 و90</small> }
+            @else { <small class="hint">يُنبَّه متابع المشروع قبل انتهائها إن لم يظهر عمل.</small> }
+          </label>
           <label class="form-field"><span class="form-label">التنبيه الأول قبل انتهاء الكفالة (يوم)</span>
             <input autocomplete="off" type="number" min="1" max="365" formControlName="guaranteeFirstAlertDays">
             @if (form.controls.guaranteeFirstAlertDays.touched && form.controls.guaranteeFirstAlertDays.invalid) { <small class="form-error">عدد أيام صحيح بين 1 و365</small> }

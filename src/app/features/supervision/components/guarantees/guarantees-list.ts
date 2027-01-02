@@ -88,6 +88,12 @@ export class GuaranteesList {
   kind = signal(0);
   branchId = signal(0);
   soon = signal(false);
+  currency = signal(0);
+  /** قسم من المحجوزة كما تعدّه اللوحة؛ فارغ = الكل */
+  state = signal('');
+  /** مدى «تنتهي قريباً» الآتي من اللوحة؛ 0 = المعتاد */
+  days = signal(0);
+  currencies = this.lookups.enum('currency');
   /** التأمين المفتوح من الرابط (?guarantee=، من مواعيد المتابعة): لا صفحة له، فتُفتح نافذته فوق القائمة */
   private linked = signal(0);
   private url = new UrlFilters(
@@ -97,6 +103,9 @@ export class GuaranteesList {
       kind: this.kind,
       branch: this.branchId,
       soon: this.soon,
+      currency: this.currency,
+      state: this.state,
+      days: this.days,
       guarantee: this.linked,
     },
     () => !this.scoped(),
@@ -106,8 +115,24 @@ export class GuaranteesList {
     status: this.status() || null,
     kind: this.kind() || null,
     branchId: this.branchId() || null,
-    expiringWithinDays: this.soon() ? SOON_DAYS : null,
+    currency: this.currency() || null,
+    ...this.stateFilter(),
   }));
+
+  /** الأقسام الثلاثة لا تتقاطع، فيفتح كل رقم في اللوحة قائمةً بعدده */
+  private stateFilter() {
+    const within = this.soon() ? SOON_DAYS : null;
+    switch (this.state()) {
+      case 'releasable':
+        return { releasable: true, expired: null, expiringWithinDays: within };
+      case 'expired':
+        return { releasable: false, expired: true, expiringWithinDays: within };
+      case 'expiring':
+        return { releasable: false, expired: false, expiringWithinDays: this.days() || SOON_DAYS };
+      default:
+        return { releasable: null, expired: null, expiringWithinDays: within };
+    }
+  }
   hasFilter = computed(() => Object.values(this.filter()).some((v) => v !== null));
   list = new PagedList<SupervisionGuarantee>({
     filter: () => ({

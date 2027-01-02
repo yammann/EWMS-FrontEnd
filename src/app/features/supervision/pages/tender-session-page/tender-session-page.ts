@@ -39,6 +39,11 @@ export class TenderSessionPage {
           { label: 'عدد المغلفات يطابق سجل الاستلام', yes: s.countMatches },
           { label: 'لا محروم من التعاقد بين العارضين', yes: s.noBanned },
           { label: 'لا قرابة بين أعضاء اللجنة والعارضين', yes: s.noKinship },
+          // ما لم تُسأل عنه اللجنة لا يظهر
+          ...[
+            { label: 'فُضّت العروض بالتسلسل وأشّر رئيس اللجنة عليها', yes: s.openedInOrder },
+            { label: 'تحققت اللجنة من النتائج الحسابية', yes: s.pricesVerified },
+          ].filter((x): x is { label: string; yes: boolean } => x.yes != null),
         ]
       : [];
   });

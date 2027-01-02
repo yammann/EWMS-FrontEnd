@@ -46,7 +46,7 @@ class PickFilter {
   }
 }
 
-/** كل المشاريع، ومنها ما انتهى */
+/** كل المشاريع، ومنها ما انتهى. يظهر لصاحب اللوحة أو المؤشرات وحدها أيضاً */
 export function projectFilter() {
   const service = inject(SupervisionProjectsService);
   const can = inject(SupervisionAccess).can;
@@ -55,9 +55,17 @@ export function projectFilter() {
     name: projectLabel(p),
   });
   return new PickFilter(
-    (term) => service.list({ search: term || null }).pipe(map((r) => r.items.map(named))),
-    (id) => service.get(id).pipe(map(named)),
-    () => can().viewProjects,
+    (term) => service.options(term || null).pipe(map((list) => list.map(named))),
+    // رقم آتٍ من الرابط: من يرى المشاريع يقرأ اسمه، وغيره من أول القائمة إن كان فيها
+    (id) =>
+      can().viewProjects
+        ? service.get(id).pipe(map(named))
+        : service
+            .options()
+            .pipe(
+              map((list) => list.map(named).find((p) => p.id === id) ?? { id, name: `رقم ${id}` }),
+            ),
+    () => can().viewProjects || can().viewDashboard || can().viewIndicators,
   );
 }
 

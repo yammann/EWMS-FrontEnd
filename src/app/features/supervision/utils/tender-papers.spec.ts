@@ -2,16 +2,9 @@ import { SupervisionDocument, SupervisionDocumentPrint } from '../data-access/su
 import { committeeMembers } from '../testing/acceptance-fixture';
 import { paperText } from '../testing/paper-text';
 import { printFixture } from '../testing/print-fixture';
-import {
-  awardSample,
-  bidSample,
-  paperSample,
-  sessionSample,
-  tenderSample,
-} from '../testing/tender-samples';
+import { awardSample, bidSample, sessionSample, tenderSample } from '../testing/tender-samples';
 import { Paper } from './paper';
 import {
-  awardOfNotice,
   awardPaper,
   noticePaper,
   openingCommitteePaper,
@@ -20,6 +13,18 @@ import {
 
 const bidsTable = (paper: Paper) => paper.blocks.find((b) => b.table)!.table!;
 /** إخطار كما يعيده الخادم للطباعة */
+const AWARD = {
+  documentId: 63,
+  number: 'TA-27-0001',
+  documentDate: '2027-01-20T00:00:00',
+  winnerName: 'شركة باء',
+  winnerCompany: null,
+  value: 800,
+  currency: 1,
+  currencyName: 'دولار',
+  durationDays: 60,
+};
+
 const notice = (document: object, awardDeadline: string | null = null) => {
   const base = awardSample({}, { id: 64, kind: 64, kindName: 'إخطار بالترسية' }).document;
   const print = printFixture(base);
@@ -29,7 +34,7 @@ const notice = (document: object, awardDeadline: string | null = null) => {
       ...print.document,
       documentDate: '2027-01-22T00:00:00',
       validUntil: '2027-02-05T00:00:00',
-      tender: { ...base.tender!, awardDeadline },
+      tender: { ...base.tender!, awardDeadline, award: AWARD },
       ...document,
     },
   } as SupervisionDocumentPrint;
@@ -167,29 +172,16 @@ describe('أوراق التعاقد', () => {
     expect(paperText(plain)).not.toContain('كالتالي');
   });
 
-  it('الإخطار باسم الفائز ومهلته، وبخانات فارغة لمن لا يرى الترسية', () => {
-    const text = paperText(noticePaper(notice({}), awardSample()));
+  it('الإخطار بكتاب ترسيته المرافق للوثيقة ومهلته، وبخانات فارغة إن غاب', () => {
+    const text = paperText(noticePaper(notice({})));
     expect(text).toContain('موجه لعناية: السيد / السادة شركة باء');
     expect(text).toContain('كتاب اعتماد مقاول رقم TA-27-0001');
     expect(text).toContain('بالقيمة الإجمالية 800 $ والمدة التعاقدية 60 يوماً');
     expect(text).toContain('أقصاها 14 يوماً من تاريخ الكتاب (حتى 2027/02/05)');
     expect(text).not.toContain('التفاوض');
-    const blank = paperText(noticePaper(notice({}), null));
+    expect(paperText(noticePaper(notice({}), true))).toContain('وما تم التفاوض عليه');
+    const blank = paperText(noticePaper(notice({ tender: null })));
     expect(blank).toMatch(/السادة …+\n/);
     expect(blank).toMatch(/بالقيمة الإجمالية …+ والمدة التعاقدية …+\./);
-  });
-
-  it('إخطار فائز انسحب لا يُطبع باسم من جاء بعده', () => {
-    const award = (documentId: number, documentDate: string) =>
-      paperSample(63, { documentId, documentDate });
-    const papers = [award(70, '2027-02-10T00:00:00'), award(63, '2027-01-20T00:00:00')];
-    expect(awardOfNotice(notice({}), papers)).toBe(70);
-    expect(awardOfNotice(notice({ status: 3 }, '2027-02-05T00:00:00'), papers)).toBe(70);
-    expect(awardOfNotice(notice({ status: 3 }), papers)).toBe(63);
-    // كتابان قبله: لا يُجزم بصاحبه
-    expect(
-      awardOfNotice(notice({ status: 3, documentDate: '2027-02-10T00:00:00' }), papers),
-    ).toBeNull();
-    expect(awardOfNotice(notice({}), [])).toBeNull();
   });
 });

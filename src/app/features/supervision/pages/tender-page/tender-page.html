@@ -67,7 +67,8 @@
         }
         @if (t.opensAt) {
           <section class="panel">
-            <div class="panel-heading"><h2>الإعلان والتقديم</h2></div>
+            <div class="panel-heading"><h2>الإعلان والتقديم</h2>
+              <a class="btn btn-ghost" [routerLink]="['/supervision/tenders/announcement', t.id]"><app-icon name="printer" [size]="16" /> طباعة الإعلان</a></div>
             <dl class="facts">
               <div><dt>رقم الإعلان</dt><dd>{{ t.announcementNumber || '—' }}</dd></div>
               <div><dt>بداية التقديم</dt><dd>{{ t.opensAt | date:'yyyy/MM/dd HH:mm' }}</dd></div>
@@ -82,6 +83,7 @@
           <div class="panel-heading"><h2>الطلب</h2></div>
           <dl class="facts">
             <div><dt>الجهة الطالبة</dt><dd>{{ t.requestingParty }}</dd></div>
+            @if (t.inquiryContact) { <div><dt>جهة الاستفسار</dt><dd>{{ t.inquiryContact }}</dd></div> }
             <div><dt>بند الموازنة</dt><dd>{{ t.budgetLine || '—' }}</dd></div>
             <div><dt>حجز الاعتماد</dt><dd>{{ t.reservationNumber || '—' }}@if (t.reservedAmount !== null) { <span class="sub num">{{ t.reservedAmount | amount:t.currency }}</span> }</dd></div>
             <div><dt>العملة</dt><dd>{{ t.currencyName }}</dd></div>
@@ -90,6 +92,7 @@
             <div><dt>التأمين الأولي</dt><dd class="num">@if (t.initialGuaranteeAmount) { {{ t.initialGuaranteeAmount | amount:t.currency }} } @else { بلا تأمين }</dd></div>
             @if (can().viewPrices) { <div><dt>الكلفة التقديرية</dt><dd class="num">{{ t.estimatedValue | amount:t.currency }}</dd></div> }
             @if (t.secretValue !== null || t.hasSecretValue || t.canSetSecretValue) { <div><dt>السعر السري</dt><dd class="num">{{ t.secretValue !== null ? (t.secretValue | amount:t.currency) : t.hasSecretValue ? 'مسجَّل' : 'لم يُحدَّد' }}</dd></div> }
+            @if (t.scope) { <div class="wide"><dt>نطاق الأعمال</dt><dd>{{ t.scope }}</dd></div> }
             @if (t.justification) { <div class="wide"><dt>المبررات</dt><dd>{{ t.justification }}</dd></div> }
             @if (t.paymentTerms) { <div class="wide"><dt>شروط الدفع</dt><dd>{{ t.paymentTerms }}</dd></div> }
           </dl>
@@ -179,3 +182,7 @@
     }
   } @else if (page.loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
 </div>
+
+@if (rating() && page.record(); as t) {
+  <app-exchange-rate-dialog heading="إنشاء العقد" [subheading]="t.title" action="إنشاء العقد" [note]="'يُنشأ عقد قيد الإعداد مع ' + t.winnerName + ' بشروط العملية وأسعار عرضه، وتُراجَع بياناته قبل توقيعه. وما لا يُكتب من سعر الصرف هنا يُكتب لاحقاً من صفحة العقد.'" [busy]="page.pending() === 'contract'" [error]="page.actionError()" (confirmed)="contractWithRate(t, $event)" (closed)="rating.set(false)" />
+}

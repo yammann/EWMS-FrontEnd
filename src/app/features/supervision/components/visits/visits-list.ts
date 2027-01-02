@@ -15,7 +15,6 @@ import {
   SupervisionVisit,
   VisitState,
 } from '../../data-access/supervision.models';
-import { takesDocuments } from '../../utils/document-kinds';
 import { orgBranches } from '../../utils/org-branches';
 import { PagedList } from '../../utils/paged-list';
 import { SupervisionChip } from '../common/supervision-chip';
@@ -68,10 +67,7 @@ export class VisitsList {
   branches = orgBranches();
   scoped = computed(() => !!(this.project() || this.contract()));
   adding = signal(false);
-  canAdd = computed(() => {
-    const contract = this.contract();
-    return !!contract && this.can().createVisit && takesDocuments(contract);
-  });
+  canAdd = computed(() => !!this.contract()?.canAddVisit);
 
   /** «زياراتي» لمن يرى زيارات غيره */
   quicks = computed<{ id: Quick; label: string }[]>(() => [

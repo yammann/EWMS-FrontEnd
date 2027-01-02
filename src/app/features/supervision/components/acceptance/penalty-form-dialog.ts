@@ -23,7 +23,7 @@ import { formReady } from '../../utils/reveal-invalid';
 import { PenaltyCalculation } from './penalty-calculation';
 
 /**
- * كتاب غرامة التأخير: يُكتب ما لا يعرفه النظام (الأيام المبررة ومجموع الكشوف)، والأيام والنسبة والمبلغ يحسبها الخادم
+ * كتاب غرامة التأخير: يُكتب ما لا يعرفه النظام (مجموع الكشوف، والأيام المبررة من أوامر التغيير المعتمدة)، والأيام والنسبة والمبلغ يحسبها الخادم
  * أثناء الكتابة. عقد مفسوخ لم يُسجَّل انتهاء أعماله يُكتب له آخر يوم في التأخير.
  */
 @Component({
@@ -75,12 +75,6 @@ export class PenaltyFormDialog implements OnInit {
     paperNumber: new FormControl('', { nonNullable: true }),
     documentDate: new FormControl('', { nonNullable: true, validators: Validators.required }),
     delayTo: new FormControl('', { nonNullable: true }),
-    justifiedDays: new FormControl<number | null>(0, [
-      Validators.required,
-      Validators.min(0),
-      Validators.max(10_000),
-      maxDecimals(0),
-    ]),
     statementsTotal: new FormControl<number | null>(null, [
       Validators.min(0.01),
       Validators.max(999_999_999_999),
@@ -108,7 +102,6 @@ export class PenaltyFormDialog implements OnInit {
         paperNumber: p?.document.paperNumber ?? '',
         documentDate: p?.document.documentDate.slice(0, 10) ?? '',
         delayTo: p?.delayTo.slice(0, 10) ?? '',
-        justifiedDays: p?.justifiedDays ?? 0,
         statementsTotal: p?.statementsTotal ?? null,
         summary: p?.document.summary ?? '',
       },
@@ -119,7 +112,7 @@ export class PenaltyFormDialog implements OnInit {
     else this.calculate();
   }
 
-  shown(name: 'contractId' | 'documentDate' | 'delayTo' | 'justifiedDays' | 'statementsTotal') {
+  shown(name: 'contractId' | 'documentDate' | 'delayTo' | 'statementsTotal') {
     const control = this.form.controls[name];
     return control.touched && control.invalid;
   }
@@ -153,7 +146,6 @@ export class PenaltyFormDialog implements OnInit {
     const v = this.form.getRawValue();
     return {
       contractId: v.contractId,
-      justifiedDays: v.justifiedDays ?? 0,
       statementsTotal: v.statementsTotal,
       delayTo: this.needsEnd() ? v.delayTo : null,
     };
@@ -163,8 +155,7 @@ export class PenaltyFormDialog implements OnInit {
   private asked = '';
   private calculate() {
     const c = this.form.controls;
-    if ([c.contractId, c.delayTo, c.justifiedDays, c.statementsTotal].some((x) => x.invalid))
-      return;
+    if ([c.contractId, c.delayTo, c.statementsTotal].some((x) => x.invalid)) return;
     const terms = this.terms();
     const key = JSON.stringify(terms);
     if (key === this.asked) return;

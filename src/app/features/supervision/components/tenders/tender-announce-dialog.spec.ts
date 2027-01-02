@@ -5,8 +5,11 @@ import { TenderAnnounceDialog } from './tender-announce-dialog';
 describe('TenderAnnounceDialog', () => {
   function open(path = 2, permissions?: string[]) {
     const t = supervisionTest({ permissions });
-    const view = t.create(TenderAnnounceDialog, { tender: tenderSample({ status: 2, path }) });
-    t.answer('SupervisionTenders/Defaults', { minAnnouncementDays: 15 });
+    // الحد الأدنى يأتي مع العملية، ويكفي المعلنَ وحده
+    const minAnnouncementDays = path === 1 ? null : 15;
+    const view = t.create(TenderAnnounceDialog, {
+      tender: tenderSample({ status: 2, path, minAnnouncementDays }),
+    });
     view.fixture.detectChanges();
     return { ...t, ...view };
   }
@@ -28,15 +31,16 @@ describe('TenderAnnounceDialog', () => {
     });
   });
 
-  it('lets an announcer who cannot read the minimum write the reason, and shows the server answer', () => {
+  it('gives an announcer who reads no settings the minimum of the tender, and shows the server answer', () => {
     const { c, http, sent, text, fixture } = open(2, ['AnnounceSupervisionTender']);
     http.expectNone((r) => r.url.includes('Defaults'));
-    expect(text()).toContain('إن كانت أقصر من المعتاد');
     c.form.patchValue({
       opensAt: '2027-01-01T09:00',
       closesAt: '2027-01-05T12:00',
       shortPeriodReason: ' حاجة عاجلة ',
     });
+    fixture.detectChanges();
+    expect(text()).toContain('أقل مدة بلا سبب');
     c.save();
     const request = sent('PUT', 'SupervisionTenders/Announce/5');
     expect(request.request.body.shortPeriodReason).toBe('حاجة عاجلة');

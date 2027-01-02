@@ -10,6 +10,7 @@ import {
   SupervisionProject,
   SupervisionProjectFilter,
   SupervisionProjectInput,
+  SupervisionProjectOption,
   SupervisionProjectStatusInput,
   SupervisionReadyStudy,
   SupervisionReadyStudyFilter,
@@ -32,6 +33,12 @@ export class SupervisionProjectsService {
   }
   list(filter: SupervisionProjectFilter = {}) {
     return this.api.get<PagedResult<SupervisionProject>>(`${BASE}/GetAll` + query(filter));
+  }
+  /** لكل قائمة اختيار مشروع: يفتحه من لا يرى صفحة المشاريع أيضاً */
+  options(search: string | null = null, branchId: number | null = null) {
+    return this.api.get<SupervisionProjectOption[]>(
+      `${BASE}/Options` + query({ search, branchId }),
+    );
   }
   get(id: number) {
     return this.api.get<SupervisionProject>(`${BASE}/Get/${id}`);

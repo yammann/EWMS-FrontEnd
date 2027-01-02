@@ -10,15 +10,10 @@ import { SearchSelect } from '@shared/ui/search-select';
 import { ToastService } from '@shared/ui/toast.service';
 import { trackRequest } from '@shared/ui/track-request';
 import { SupervisionPriceMatchesService } from '../../data-access/supervision-acceptances.service';
-import { SupervisionAccess } from '../../data-access/supervision-access';
 import { SupervisionReportsService } from '../../data-access/supervision-reports.service';
-import {
-  DocumentKind,
-  DocumentStatus,
-  SupervisionPriceMatch,
-} from '../../data-access/supervision.models';
+import { DocumentKind, SupervisionPriceMatch } from '../../data-access/supervision.models';
 import { ContractPicker, ContractRef, contractLabel } from '../../utils/contract-picker';
-import { quantityReportSearch } from '../../utils/quantity-report-search';
+import { documentPickSearch } from '../../utils/document-pick';
 import { formReady } from '../../utils/reveal-invalid';
 
 /** بيانات مطابقة الكميات والكشوف PC_04_01 ومراجعها. كميات الكشوف تُدخل بعدها في شبكتها أو من Excel. */
@@ -42,7 +37,6 @@ export class PriceMatchFormDialog implements OnInit {
   saved = output<SupervisionPriceMatch>();
   closed = output<void>();
 
-  can = inject(SupervisionAccess).can;
   contractLabel = contractLabel;
   today = localDateInput();
   contracts = new ContractPicker(
@@ -68,10 +62,9 @@ export class PriceMatchFormDialog implements OnInit {
     summary: new FormControl('', { nonNullable: true }),
   });
   /** ما يُطابَق عليه: محاضر العقد المؤرشفة وحدها */
-  findReports = quantityReportSearch(
-    inject(SupervisionReportsService),
-    () => this.form.controls.contractId.value,
-    DocumentStatus.Archived,
+  private reports = inject(SupervisionReportsService);
+  findReports = documentPickSearch(() =>
+    this.reports.quantityPick(this.form.controls.contractId.value),
   );
 
   ngOnInit() {

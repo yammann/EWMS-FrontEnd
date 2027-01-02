@@ -38,15 +38,13 @@ describe('WaitingList', () => {
     expect(href()).toBe('/reports/supervision-stalled?project=7&step=14');
   });
 
-  it('hides the project filter from someone who cannot read projects', () => {
-    const { el, http, text } = open(
+  it('names the linked project from the options for someone who reads the dashboard only', () => {
+    const { http } = open(
       { permissions: ['ViewSupervisionContractingDashboard'], query: { project: '7' } },
       [],
     );
-    expect(el.querySelector('app-select[aria-label="المشروع"], app-select.project')).toBeNull();
-    http.expectNone((r) => r.url.startsWith('/api/SupervisionProjects'));
-    expect(text()).toContain('لا نتائج مطابقة');
-    expect(el.querySelector('a.export')).toBeNull();
+    http.expectNone((r) => r.url.startsWith('/api/SupervisionProjects/Get'));
+    http.expectOne((r) => r.url.startsWith('/api/SupervisionProjects/Options'));
   });
 
   it('says that nothing waits, when nothing does', () => {

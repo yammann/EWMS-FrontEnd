@@ -140,13 +140,25 @@ export class ContractingDashboard {
     (this.data()?.guarantees ?? []).map((g) => ({
       ...g,
       key: `${g.kind}:${g.currency}`,
-      amounts: amounts(g),
       query: {
         tab: 'guarantees',
         status: GuaranteeStatus.Held,
         kind: g.kind,
         ...this.branch(),
       },
+      // كل رقم يفتح قائمته بالعدد نفسه، بعملة سطره
+      amounts: amounts(g).map((a) => ({
+        ...a,
+        query: {
+          tab: 'guarantees',
+          status: GuaranteeStatus.Held,
+          kind: g.kind,
+          currency: g.currency,
+          ...(a.key === 'held' ? {} : { state: a.key }),
+          ...(a.key === 'expiring' ? { days: this.data()!.horizonDays } : {}),
+          ...this.branch(),
+        },
+      })),
     })),
   );
 

@@ -21,6 +21,7 @@ import { DOCUMENT_EFFECTS, DocumentEffect } from '../../utils/document-effects';
 import { SupervisionStatusKind } from '../../utils/supervision-tones';
 import { StepTrack, TrackStep } from '../common/step-track';
 import { SupervisionChip } from '../common/supervision-chip';
+import { SupervisionActivity } from '../common/supervision-activity';
 import { SignaturesPanel } from '../signing/signatures-panel';
 
 const SUBMIT = 'تُرسل إلى موقّعيها بالترتيب، ولا تُعدَّل أثناء ذلك إلا بسحبها.';
@@ -40,6 +41,7 @@ const SUBMIT = 'تُرسل إلى موقّعيها بالترتيب، ولا ت�
     Icon,
     ReasonDialog,
     SignaturesPanel,
+    SupervisionActivity,
     StepTrack,
     SupervisionChip,
   ],

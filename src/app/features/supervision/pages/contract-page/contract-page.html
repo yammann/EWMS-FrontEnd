@@ -15,6 +15,8 @@
     </div>
     <div class="header-actions">
       @if (page.record(); as c) {
+        @if (c.canAddChange) { <button class="btn btn-ghost" type="button" (click)="adding.set('change')">أمر تغيير</button> }
+        @if (c.canAddWarning) { <button class="btn btn-ghost" type="button" (click)="warn(0)">إنذار</button> }
         @if (c.canEdit) { <a class="btn btn-ghost" [routerLink]="['/supervision/contracts', c.id, 'edit']"><app-action-icon kind="edit" /> تعديل</a> }
         @if (c.canReturnToPreparation) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="ask('ReturnToPreparation')">إعادة إلى الإعداد</button> }
         @if (c.canCancel) { <button class="btn btn-ghost" type="button" [disabled]="!!page.pending()" (click)="ask('Cancel')">إلغاء العقد</button> }
@@ -24,7 +26,7 @@
   </header>
 
   <app-alert [message]="page.error()" retryLabel="إعادة المحاولة" (retry)="page.load()" />
-  @if (!asking()) { <app-alert [message]="page.actionError()" /> }
+  @if (!asking() && !rating()) { <app-alert [message]="page.actionError()" /> }
 
   @if (page.record(); as c) {
     <app-project-chain [contract]="c" (run)="runStep($event)" />
@@ -35,6 +37,7 @@
         <dl class="facts">
           <div><dt>المباشرة</dt><dd>{{ c.commencementDate | date:'yyyy/MM/dd' }}</dd></div>
           <div><dt>الإنجاز التعاقدي</dt><dd>{{ c.plannedEndDate | date:'yyyy/MM/dd' }}
+            @if (c.extensionDays) { <span class="sub">الأصلي {{ c.originalEndDate | date:'yyyy/MM/dd' }}</span> }
             @if (c.followUp.daysLeft !== null) { <span class="sub">بقي {{ daysAr(c.followUp.daysLeft) }}</span> }
             @else if (c.followUp.delayDays) { <span class="sub late">تأخر {{ daysAr(c.followUp.delayDays) }}</span> }</dd></div>
           @if (c.actualEndDate) { <div><dt>الانتهاء الفعلي</dt><dd>{{ c.actualEndDate | date:'yyyy/MM/dd' }}</dd></div> }
@@ -56,6 +59,15 @@
       </ul>
     }
 
+    @if (c.suggestedWarnings.length) {
+      <ul class="warnings" aria-label="إنذارات مقترحة">
+        @for (s of c.suggestedWarnings; track s.reason) {
+          <li class="alert alert-warning state-note"><app-icon name="warning" [size]="16" /><span><strong>{{ s.reasonName }}.</strong> {{ s.why }}</span>
+            <button type="button" class="btn btn-sm" (click)="warn(s.reason)">إعداد إنذار</button></li>
+        }
+      </ul>
+    }
+
     <app-page-tabs [tabs]="tabs()" [active]="tab()" label="أقسام العقد" />
 
     @switch (tab()) {
@@ -64,8 +76,9 @@
           <div class="panel-heading"><h2>البيانات</h2></div>
           <dl class="facts">
             <div><dt>المقاول</dt><dd>@if (can().viewContractors) { <a [routerLink]="['/supervision/contractors', c.contractorId]">{{ c.contractorName }}</a> } @else { {{ c.contractorName }} }@if (c.contractorCompany) { <span class="sub">{{ c.contractorCompany }}</span> }</dd></div>
-            <div><dt>القيمة</dt><dd class="num">{{ c.value | amount:c.currency }}@if (c.usdToSypRate) { <span class="sub">سعر الصرف {{ c.usdToSypRate | amount }} ل.س للدولار</span> }</dd></div>
-            <div><dt>المدة</dt><dd>{{ daysAr(c.durationDays) }}</dd></div>
+            <div><dt>القيمة</dt><dd class="num">{{ c.currentValue | amount:c.currency }}@if (c.changesValue) { <span class="sub">الأصلية {{ c.value | amount:c.currency }}</span> }@if (c.usdToSypRate) { <span class="sub">سعر الصرف {{ c.usdToSypRate | amount }} ل.س للدولار</span> }@if (c.canSetExchangeRate) { <button type="button" class="link-btn sub" (click)="openRate()">{{ c.usdToSypRate ? 'تعديل سعر الصرف' : 'إضافة سعر الصرف' }}</button> }</dd></div>
+            <div><dt>المدة</dt><dd>{{ daysAr(c.currentDurationDays) }}@if (c.extensionDays) { <span class="sub">الأصلية {{ daysAr(c.durationDays) }}</span> }</dd></div>
+            @if (c.justifiedDays) { <div><dt>أيام تأخير مبررة</dt><dd>{{ daysAr(c.justifiedDays) }}<span class="sub">من أوامر التغيير، عدا الجمعة</span></dd></div> }
             <div><dt>التوقيع</dt><dd>{{ c.contractDate ? (c.contractDate | date:'yyyy/MM/dd') : '—' }}</dd></div>
             <div><dt>التصديق</dt><dd>{{ c.certifiedDate ? (c.certifiedDate | date:'yyyy/MM/dd') : '—' }}</dd></div>
             <div><dt>التأمين النهائي</dt><dd>@if (c.finalGuaranteeExempt) { معفى } @else { <span class="num">{{ c.finalGuaranteeHeld | amount:c.currency }}</span><span class="sub">من {{ c.finalGuaranteeRequired | amount:c.currency }} مطلوبة</span> }</dd></div>
@@ -93,7 +106,7 @@
                     <td class="mono">{{ i.code }}</td>
                     <td class="description">{{ i.description }}@if (!i.boqItemId) { <span class="sub">خاص بالعقد</span> }</td>
                     <td>{{ i.unit }}</td>
-                    <td class="num" [class.late]="over(i)">{{ i.quantity | quantity }}</td>
+                    <td class="num" [class.late]="over(i)">{{ i.currentQuantity | quantity }}@if (i.quantityChange) { <span class="sub">{{ i.quantity ? 'الأصلية ' + (i.quantity | quantity) : 'أضافه أمر تغيير' }}</span> }</td>
                     @if (linked()) { <td class="num">{{ i.boqQuantity | quantity }}</td><td class="num">{{ i.otherContractsQuantity | quantity }}</td> }
                     <td class="num nowrap">{{ i.unitPrice | amount:c.currency }}</td><td class="num nowrap">{{ i.total | amount:c.currency }}</td>
                   </tr>
@@ -104,6 +117,13 @@
             <app-pager [sizes]="items.sizes" [page]="items.page()" [pageSize]="items.size()" [total]="items.total()" (pageChange)="items.go($event)" (sizeChange)="items.setSize($event)" />
           }
         </section>
+
+        @if (c.changeLimit.increases || c.changeLimit.decreases) {
+          <section class="panel">
+            <div class="panel-heading"><div><h2>حد أوامر التغيير</h2><p>من أوامر العقد المعتمدة.</p></div></div>
+            <app-change-limit-bars [limit]="c.changeLimit" [currency]="c.currency" />
+          </section>
+        }
 
         @if (c.canDelete) {
           <section class="panel danger-zone">
@@ -121,11 +141,15 @@
       }
       @case ('materials') { <app-materials-list heading="مطابقة المواد" [contract]="c" /> }
       @case ('documents') { <app-documents-list heading="الوثائق" [contract]="c" /> }
+      @case ('changes') { <app-changes-list [contract]="c" /> }
+      @case ('warnings') { <app-warnings-list [contract]="c" /> }
       @case ('acceptance') { <app-acceptance-steps [contractId]="c.id" [contract]="c" /> }
       @case ('checklist') { <app-contract-checklist [contract]="c" (saved)="page.load()" /> }
       @case ('attachments') { <app-supervision-attachments [ownerType]="owner" [ownerId]="c.id" [canWrite]="c.canAttach" [defaultKind]="letter" /> }
     }
 
+    @if (adding() === 'change') { <app-change-form-dialog [contract]="c" (saved)="added($event.document)" (closed)="adding.set(null)" /> }
+    @if (adding() === 'warning') { <app-warning-form-dialog [contract]="c" [presetReason]="presetReason()" (saved)="added($event.document)" (closed)="adding.set(null)" /> }
     @if (dating(); as step) { <app-contract-date-dialog [contract]="c" [step]="step" (saved)="dated($event)" (closed)="dating.set(null)" /> }
     @if (commencing()) { <app-document-form-dialog [presetKind]="commencement" [contract]="c" (saved)="commenced($event)" (closed)="commencing.set(false)" /> }
     @if (asking(); as action) {
@@ -138,3 +162,6 @@
     }
   } @else if (page.loading()) { <app-empty-state panel>جارٍ التحميل…</app-empty-state> }
 </div>
+@if (rating() && page.record(); as c) {
+  <app-exchange-rate-dialog heading="سعر الصرف" [subheading]="c.title" note="لا يغيّر قيمة العقد ولا الغرامة ولا التأمينات: يدخل في متوسط إنجاز مشروع عقوده بعملتين، ويُسجَّل القديم والجديد." [value]="c.usdToSypRate" required [busy]="page.pending() === 'rate'" [error]="page.actionError()" (confirmed)="saveRate(c, $event)" (closed)="rating.set(false)" />
+}

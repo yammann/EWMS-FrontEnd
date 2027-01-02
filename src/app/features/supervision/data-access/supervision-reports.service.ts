@@ -11,6 +11,7 @@ import {
   SupervisionQuantityReport,
   SupervisionQuantityReportInput,
   SupervisionQuantitySummary,
+  SupervisionDocumentPick,
 } from './supervision.models';
 
 const QUANTITIES = '/SupervisionQuantityReports';
@@ -28,6 +29,10 @@ export class SupervisionReportsService {
     );
   }
   /** allItems = كل بنود العقد، وما لم يُكتب منها سطر فارغ (لشبكة الإدخال) */
+  /** محاضر حصر العقد المؤرشفة، الأحدث أولاً */
+  quantityPick(contractId: number) {
+    return this.api.get<SupervisionDocumentPick[]>(`${QUANTITIES}/Pick/${contractId}`);
+  }
   quantity(id: number, allItems = false) {
     return this.api.get<SupervisionQuantityReport>(
       `${QUANTITIES}/Get/${id}` + query({ allItems: allItems || null }),

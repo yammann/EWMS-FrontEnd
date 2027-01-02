@@ -77,6 +77,14 @@ export interface SupervisionTender {
   offerValidityDays: number;
   terms: SupervisionTerms;
   paymentTerms: string | null;
+  /** نطاق الأعمال: يُطبع في الإعلان ويُنسخ إلى العقد */
+  scope: string | null;
+  /** جهة الاستفسار ورقمها */
+  inquiryContact: string | null;
+  /** منذ متى اكتمل طلب المسودة؛ null = ناقص عند من أعدّه */
+  readyAt: string | null;
+  /** أقل مدة إعلان في إعدادات الفرع (0 للمباشر) — في التفاصيل فقط */
+  minAnnouncementDays: number | null;
   docsPassScore: number;
   technicalPassScore: number | null;
   technicalWeightPercent: number | null;
@@ -219,6 +227,9 @@ export interface SupervisionTenderInput {
   offerValidityDays?: number | null;
   terms?: SupervisionTerms | null;
   paymentTerms?: string | null;
+  /** يُرسلان في التعديل دائماً، وإلا مسحهما الحفظ */
+  scope?: string | null;
+  inquiryContact?: string | null;
   docsPassScore?: number | null;
   technicalPassScore?: number | null;
   technicalWeightPercent?: number | null;
@@ -235,6 +246,8 @@ export interface SupervisionTenderAnnounceInput {
   opensAt: string;
   closesAt: string;
   receivingPlace?: string | null;
+  /** غيابه = يبقى كما في الطلب، والنص الفارغ يمسحه */
+  inquiryContact?: string | null;
   /** القرار المعلل بمدة أقصر من الإعدادات */
   shortPeriodReason?: string | null;
   rowVersion?: string | null;
@@ -400,6 +413,9 @@ export interface SupervisionBidPriceInput {
 /** محضر جلسة فض (62): رأس الوثيقة (وفي members لجنتها ومعها المتممون) وجدول نتائج عروضها */
 export interface SupervisionTenderSession {
   document: SupervisionDocument;
+  /** عملة أسعار عروضها */
+  currency: number;
+  currencyName: string;
   phase: number;
   phaseName: string;
   /** قرار تشكيل اللجنة ومدته */
@@ -415,6 +431,9 @@ export interface SupervisionTenderSession {
   countMatches: boolean;
   noBanned: boolean;
   noKinship: boolean;
+  /** إقرارا المالية: فُضّت بالتسلسل وأشّر رئيس اللجنة، وتحققت من الحسابات. null = لم تُسأل، ومنها الوثائق والفني */
+  openedInOrder: boolean | null;
+  pricesVerified: boolean | null;
   /** للمالية: الموصى به؛ فارغ = توصي بإعلان الفشل */
   recommendedBidId: number | null;
   recommendedName: string | null;
@@ -439,6 +458,9 @@ export interface SupervisionTenderSessionInput {
   countMatches: boolean;
   noBanned: boolean;
   noKinship: boolean;
+  /** يُرسلان دائماً: طلب بلاهما يمحو المحفوظ */
+  openedInOrder: boolean | null;
+  pricesVerified: boolean | null;
   recommendedBidId?: number | null;
   /** للمالية: true بالإجماع، false بالأغلبية */
   isUnanimous?: boolean | null;

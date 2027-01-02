@@ -58,13 +58,14 @@ describe('أوراق وثائق الاستلام', () => {
   it('مرحلة المشروع يوم الوثيقة، لا كما صارت بعدها', () => {
     const { document } = surveyFixture();
     const contract = { ...document.contract!, statusName: 'مستلم نهائياً' };
-    const stage = (over: object) =>
-      value(
-        surveyPaper(printFixture({ ...document, contract }, over), surveyFixture()),
-        'مرحلة المشروع',
-      );
-    expect(stage({ endOfWorksDate: document.documentDate })).toBe('انتهت الأعمال');
-    expect(stage({ endOfWorksDate: null })).toBe('مستلم نهائياً');
+    const paper = surveyPaper(
+      printFixture(
+        { ...document, contract },
+        { contractStatusAtDate: 3, contractStatusAtDateName: 'انتهت الأعمال' },
+      ),
+      surveyFixture(),
+    );
+    expect(value(paper, 'مرحلة المشروع')).toBe('انتهت الأعمال');
   });
 
   it('مطابقة الكشوف: الفرق بكلمته، والخلاصة بصافيها', () => {

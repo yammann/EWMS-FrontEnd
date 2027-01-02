@@ -47,12 +47,12 @@ describe('DocumentsList', () => {
 
   it('وثائق العقد: تُطلب بعقده، والإضافة لعقد موقّع وحده', () => {
     const { create, http } = supervisionTest();
-    const contract = { id: 12, projectId: 4, status: 1, projectStatus: 1 } as SupervisionContract;
+    const contract = { id: 12, projectId: 4, canAddDocument: false } as SupervisionContract;
     const { fixture, button } = create(DocumentsList, { contract });
     const request = http.expectOne((r) => r.url.startsWith('/api/SupervisionDocuments/GetAll'));
     expect(request.request.urlWithParams).toContain('contractId=12');
     expect(button('وثيقة جديدة')).toBeUndefined();
-    fixture.componentRef.setInput('contract', { ...contract, status: 4 });
+    fixture.componentRef.setInput('contract', { ...contract, canAddDocument: true });
     fixture.detectChanges();
     expect(button('وثيقة جديدة')).toBeDefined();
   });

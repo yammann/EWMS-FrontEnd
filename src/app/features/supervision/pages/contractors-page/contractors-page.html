@@ -38,7 +38,8 @@
                 @if (c.status !== statusOf.Active) {
                   <span class="sub">@if (c.isEligible) { انتهت المدة، يُتعاقد معه } @else if (c.statusUntil) { حتى {{ c.statusUntil | date:'yyyy/MM/dd' }} } @else { حتى إشعار آخر }</span>
                 }
-                @for (w of c.warnings; track w) { <span class="sub soon">{{ w }}</span> }</td>
+                @for (w of c.warnings; track w) { <span class="sub soon">{{ w }}</span> }
+                @if (c.warningLetters; as w) { <span class="sub soon">إنذارات: {{ w.count }}</span> }</td>
               <td class="num">{{ c.openContractsCount }}@if (c.contractsCount > c.openContractsCount) { <span class="sub">من {{ c.contractsCount }}</span> }</td>
             </tr>
           }

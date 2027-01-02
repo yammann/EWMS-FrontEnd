@@ -36,6 +36,15 @@
           <label class="check"><input type="checkbox" formControlName="noBanned"> لا محروم من التعاقد بين العارضين</label>
           <label class="check"><input type="checkbox" formControlName="noKinship"> لا قرابة بين أعضاء اللجنة والعارضين</label>
         </div>
+        @if (financial()) {
+          @for (q of questions; track q.name) {
+            <fieldset class="choices" [attr.aria-label]="q.label">
+              <span class="question">{{ q.label }}</span>
+              <label class="choice" [class.on]="s[q.name] === true"><input type="radio" [name]="q.name" [formControlName]="q.name" [value]="true"> نعم</label>
+              <label class="choice" [class.on]="s[q.name] === false"><input type="radio" [name]="q.name" [formControlName]="q.name" [value]="false"> لا</label>
+            </fieldset>
+          }
+        }
         @if (!s.declared) { <p class="hint">ما لا تقرّ به اللجنة يُشرح في الملخص، وإلا لم يُرسل المحضر للتوقيع.</p> }
       </section>
 

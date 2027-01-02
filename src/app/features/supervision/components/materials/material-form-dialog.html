@@ -34,7 +34,7 @@
           <label class="form-field"><span class="form-label">تاريخه</span><app-date-input formControlName="withdrawalReportDate" [max]="today" /></label>
           <label class="form-field"><span class="form-label">رقم تقرير لجنة رقابة المستودع</span><input autocomplete="off" formControlName="controlReportNumber" maxlength="50" dir="auto"></label>
           <label class="form-field"><span class="form-label">تاريخه</span><app-date-input formControlName="controlReportDate" [max]="today" /></label>
-          @if (can().viewQuantities && form.controls.contractId.value) {
+          @if (form.controls.contractId.value) {
             <label class="form-field full"><span class="form-label">محضر الكميات المنفذة المعتمد <small class="hint">(اختياري)</small></span>
               <app-select formControlName="quantityReportId" [searchWith]="findReports" [selectedLabel]="report()?.quantityReportNumber" emptyOption="بلا محضر" [emptyValue]="null" placeholder="ابحث برقم المحضر" /></label>
           }

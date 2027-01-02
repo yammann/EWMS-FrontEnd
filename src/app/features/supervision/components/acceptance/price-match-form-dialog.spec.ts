@@ -1,7 +1,6 @@
 import { SelectItem } from '@shared/ui/search-select';
 import { priceMatchFixture } from '../../testing/price-match-fixture';
-import { quantityFixture } from '../../testing/report-fixtures';
-import { paged, supervisionTest } from '../../testing/supervision-testing';
+import { supervisionTest } from '../../testing/supervision-testing';
 import { PriceMatchFormDialog } from './price-match-form-dialog';
 
 const contract = { id: 12, number: '15', title: 'الأعمال المدنية' };
@@ -36,13 +35,12 @@ describe('PriceMatchFormDialog', () => {
     const { create, sent, http } = supervisionTest();
     const { c } = create(PriceMatchFormDialog, { match: priceMatchFixture() });
     let found: readonly SelectItem[] = [];
-    c.findReports('P04').subscribe((options) => (found = options));
-    const search = http.expectOne((r) =>
-      r.url.startsWith('/api/SupervisionQuantityReports/GetAll'),
-    );
-    expect(search.request.urlWithParams).toContain('contractId=12');
-    expect(search.request.urlWithParams).toContain('status=3');
-    search.flush(paged([quantityFixture()]));
+    c.findReports('p04').subscribe((options) => (found = options));
+    http.expectOne('/api/SupervisionQuantityReports/Pick/12').flush([
+      { id: 340, number: 'P04-1', periodTo: '2026-12-20T00:00:00', kindName: 'حصر فعلي' },
+      { id: 341, number: 'Q-2', periodTo: '2026-12-21T00:00:00' },
+    ]);
+    // الرقم يُصفّى في الواجهة، فالخادم يعيدها كلها
     expect(found.map((x) => x.value)).toEqual([340]);
     c.save();
     expect(sent('PUT', 'SupervisionPriceMatches/Update/43').request.body).toMatchObject({

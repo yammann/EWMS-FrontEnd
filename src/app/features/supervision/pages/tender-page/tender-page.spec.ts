@@ -133,6 +133,8 @@ describe('TenderPage', () => {
       winnerName: 'شركة باء',
       awardDeadline: '2027-02-01T00:00:00',
       canCreateContract: true,
+      // بالليرة: تأكيد وحده؛ وعقد الدولار يُسأل معه سعر الصرف
+      currency: 2,
     });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     vi.spyOn(TestBed.inject(ConfirmService), 'ask').mockResolvedValue(true);

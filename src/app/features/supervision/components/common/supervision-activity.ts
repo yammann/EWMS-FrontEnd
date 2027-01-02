@@ -10,6 +10,12 @@ import { SupervisionRecordsService } from '../../data-access/supervision-records
 
 const PAGE_SIZE = 20;
 
+const ENTITIES = {
+  project: 'SupervisionProject',
+  contractor: 'SupervisionContractor',
+  document: 'SupervisionDocument',
+};
+
 /** أيقونة كل إجراء ولونه (SupervisionLogAction) */
 const ACTIONS: Record<number, { icon: IconName; tone: ActivityTone }> = {
   1: { icon: 'plus', tone: 'plain' },
@@ -26,7 +32,7 @@ const ACTIONS: Record<number, { icon: IconName; tone: ActivityTone }> = {
   12: { icon: 'folder', tone: 'ok' },
 };
 
-/** سجل مشروع إشراف (بعقوده وكفالاته ووثائقه) أو سجل مقاول، من الأحدث إلى الأقدم. من يعرضه يتحقق من ViewSupervisionActivityLog. */
+/** سجل مشروع إشراف (بعقوده وكفالاته ووثائقه) أو مقاول أو وثيقة بعينها، من الأحدث إلى الأقدم. من يعرضه يتحقق من ViewSupervisionActivityLog. */
 @Component({
   selector: 'app-supervision-activity',
   imports: [ActivityLog, Alert, Pager],
@@ -34,7 +40,7 @@ const ACTIONS: Record<number, { icon: IconName; tone: ActivityTone }> = {
     <section class="panel">
       <div class="panel-heading"><div>
         <h2>السجل</h2>
-        <p>{{ owner() === 'project' ? 'كل ما جرى على المشروع وعقوده ووثائقه، من الأحدث إلى الأقدم.' : 'كل ما جرى على سجل المقاول، من الأحدث إلى الأقدم.' }}</p>
+        <p>{{ scopes[owner()] }}، من الأحدث إلى الأقدم.</p>
       </div></div>
       <app-alert [message]="error()" retryLabel="إعادة المحاولة" (retry)="load()" />
       @if (loading() && !rows().length) { <p class="muted" role="status">جارٍ التحميل…</p> }
@@ -50,10 +56,15 @@ export class SupervisionActivity {
   private service = inject(SupervisionRecordsService);
   private latest = latestRequest();
 
-  owner = input.required<'project' | 'contractor'>();
+  owner = input.required<'project' | 'contractor' | 'document'>();
   ownerId = input.required<number>();
 
   pageSize = PAGE_SIZE;
+  readonly scopes = {
+    project: 'كل ما جرى على المشروع وعقوده ووثائقه',
+    contractor: 'كل ما جرى على سجل المقاول',
+    document: 'كل ما جرى على هذه الوثيقة',
+  };
   rows = signal<SupervisionActivityLog[]>([]);
   total = signal(0);
   page = signal(1);
@@ -70,9 +81,7 @@ export class SupervisionActivity {
 
   constructor() {
     liveReload('supervision', () => this.load(), {
-      keys: () => [
-        `${this.owner() === 'project' ? 'SupervisionProject' : 'SupervisionContractor'}:${this.ownerId()}`,
-      ],
+      keys: () => [`${ENTITIES[this.owner()]}:${this.ownerId()}`],
     });
     effect(() => {
       this.owner();
@@ -91,10 +100,13 @@ export class SupervisionActivity {
 
   load() {
     const args = [this.ownerId(), this.page(), PAGE_SIZE] as const;
+    const owner = this.owner();
     const request =
-      this.owner() === 'project'
+      owner === 'project'
         ? this.service.projectLog(...args)
-        : this.service.contractorLog(...args);
+        : owner === 'contractor'
+          ? this.service.contractorLog(...args)
+          : this.service.documentLog(...args);
     this.latest(request, this.loading, this.error, (r) => {
       this.rows.set(r.items);
       this.total.set(r.totalCount);

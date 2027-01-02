@@ -22,8 +22,6 @@
             <label class="form-field full"><span class="form-label">آخر يوم في التأخير</span><app-date-input formControlName="delayTo" [max]="today" />
               @if (shown('delayTo')) { <small class="form-error">أدخل آخر يوم في التأخير</small> } @else { <small class="hint">العقد مفسوخ ولم يُسجَّل انتهاء أعماله.</small> }</label>
           }
-          <label class="form-field"><span class="form-label">الأيام المبررة</span><input autocomplete="off" type="number" min="0" formControlName="justifiedDays">
-            @if (shown('justifiedDays')) { <small class="form-error">عدد أيام صحيح، صفر أو أكثر</small> } @else { <small class="hint">عدا أيام الجمعة، فهي تُطرح وحدها.</small> }</label>
           <label class="form-field"><span class="form-label">مجموع الكشوف النهائية <small class="hint">(اختياري)</small></span><input autocomplete="off" type="number" min="0" step="any" formControlName="statementsTotal">
             @if (shown('statementsTotal')) { <small class="form-error">مبلغ أكبر من صفر بمنزلتين على الأكثر، أو فارغ</small> } @else { <small class="hint">بعملة العقد. الغرامة من الأكبر بينه وبين قيمة العقد.</small> }</label>
         </div>

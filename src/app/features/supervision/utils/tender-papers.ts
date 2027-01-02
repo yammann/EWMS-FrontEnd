@@ -4,12 +4,10 @@ import { AR_WEEKDAYS, DAY_MS } from '@core/utils/format';
 import {
   BidStatus,
   DocumentKind,
-  DocumentStatus,
   SupervisionBid,
   SupervisionDocumentPrint,
   SupervisionTender,
   SupervisionTenderAward,
-  SupervisionTenderPaper,
   SupervisionTenderSession,
   TenderPath,
   TenderPhase,
@@ -142,6 +140,21 @@ function findings(s: SupervisionTenderSession, tender: SupervisionTender | null)
     s.noKinship
       ? 'تم التحقق من عدم وجود أي صلة قرابة بين أي من أعضاء اللجنة وأي من المتقدمين.'
       : 'لم تقرّ اللجنة بعدم وجود صلة قرابة بين أعضائها والمتقدمين.',
+    // إقرارا المالية؛ ما لم تُسأل عنه اللجنة (null) لا يُطبع عنه شيء
+    ...(s.openedInOrder == null
+      ? []
+      : [
+          s.openedInOrder
+            ? 'تم فض العروض المالية بالتسلسل وأشّر رئيس اللجنة على المفتوح منها.'
+            : 'لم تقرّ اللجنة بفض العروض المالية بالتسلسل والتأشير على المفتوح منها.',
+        ]),
+    ...(s.pricesVerified == null
+      ? []
+      : [
+          s.pricesVerified
+            ? 'تم التحقق من النتائج الحسابية للعروض.'
+            : 'لم تقرّ اللجنة بالتحقق من النتائج الحسابية للعروض.',
+        ]),
     ...(s.phase === TenderPhase.Financial && tender?.hasSecretValue
       ? ['تم استلام السعر المتوقع من قسم التسعير.']
       : []),
@@ -162,13 +175,13 @@ function recommendation(s: SupervisionTenderSession, tender: SupervisionTender |
   const guarantee =
     tender && lowest
       ? [
-          `تُحدَّد قيمة التأمينات النهائية للمشروع بنسبة ${put(percent(tender.terms.finalGuaranteePercent))} اعتماداً على العرض المالي للعارض الأقل (${put(amount(lowest.price, tender.currency))})${ratio === null ? '' : `، ونسبة سعره إلى السعر المتوقع من قسم التسعير ${put(percent(ratio))}`}.`,
+          `تُحدَّد قيمة التأمينات النهائية للمشروع بنسبة ${put(percent(tender.terms.finalGuaranteePercent))} اعتماداً على العرض المالي للعارض الأقل (${put(amount(lowest.price, s.currency))})${ratio === null ? '' : `، ونسبة سعره إلى السعر المتوقع من قسم التسعير ${put(percent(ratio))}`}.`,
         ]
       : [];
   const vote =
     s.isUnanimous === null ? '(بالإجماع / بالأغلبية)' : s.isUnanimous ? 'بالإجماع' : 'بالأغلبية';
   const chosen = s.bids.find((b) => b.id === s.recommendedBidId);
-  const price = chosen?.price == null ? '' : amount(chosen.price, tender?.currency);
+  const price = chosen?.price == null ? '' : amount(chosen.price, s.currency);
   const duration = chosen?.durationDays == null ? '' : daysAr(chosen.durationDays);
   const advice =
     !s.recommendedName && s.document.summary
@@ -213,7 +226,7 @@ export function sessionMinutesPaper(
         text: financial
           ? 'تم فض العروض المالية المقبولة، وكانت النتائج كالتالي:'
           : 'وكانت النتائج كالتالي:',
-        table: bidsTable(s, tender?.currency ?? null),
+        table: bidsTable(s, s.currency),
       },
       ...(financial ? [{ bullets: recommendation(s, tender) }] : []),
       ...summaryBlock(p, 'أسباب اللجنة وملاحظاتها'),
@@ -262,23 +275,6 @@ export function awardPaper(
   };
 }
 
-/**
- * كتاب الترسية الذي يخطر به هذا الإخطار: آخر كتاب مؤرشف. أما إخطار فائز انسحب (بلا مهلة) فكتابه أقدم من ذلك،
- * فإن تعذّر الجزم به يبقى اسم الفائز فارغاً ولا يُطبع اسم غيره.
- */
-export function awardOfNotice(
-  { document: d }: SupervisionDocumentPrint,
-  papers: readonly SupervisionTenderPaper[],
-): number | null {
-  const awards = papers
-    .filter((x) => x.kind === DocumentKind.TenderAward && x.status === DocumentStatus.Archived)
-    .sort((a, b) => a.documentId - b.documentId);
-  if (d.status !== DocumentStatus.Archived || d.tender?.awardDeadline)
-    return awards.at(-1)?.documentId ?? null;
-  const before = awards.filter((x) => x.documentDate <= d.documentDate);
-  return before.length === 1 ? before[0].documentId : null;
-}
-
 /** «14 يوماً من تاريخ الكتاب (حتى 2027/02/05)» */
 function deadline({ document: d }: SupervisionDocumentPrint): string {
   if (!d.validUntil) return `${put('')} من تاريخ الكتاب`;
@@ -287,11 +283,11 @@ function deadline({ document: d }: SupervisionDocumentPrint): string {
   return `${put(daysAr(days))} من تاريخ الكتاب (حتى ${put(day(d.validUntil))})`;
 }
 
-/** إخطار الفائز بالترسية ومهلته؛ award = null لمن لا يرى العملية، فيُكتب الاسم والقيمة باليد */
-export function noticePaper(p: SupervisionDocumentPrint, a: SupervisionTenderAward | null): Paper {
+/** إخطار الفائز بالترسية ومهلته؛ negotiated = رست بغير سعر عرضه، لمن يرى كتاب الترسية */
+export function noticePaper(p: SupervisionDocumentPrint, negotiated = false): Paper {
   const d = p.document;
-  const negotiated = a && a.offerPrice !== null && a.offerPrice !== a.value;
-  const reference = `كتاب اعتماد مقاول رقم ${put(a?.document.number)} تاريخ ${put(day(a?.document.documentDate))}`;
+  const a = d.tender?.award ?? null;
+  const reference = `كتاب اعتماد مقاول رقم ${put(a?.number)} تاريخ ${put(day(a?.documentDate))}`;
   return {
     title: 'إخطار بالترسية والدعوة لاستكمال إجراءات التعاقد',
     letter: letter(
